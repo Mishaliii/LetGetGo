@@ -1,0 +1,10 @@
+{
+  "extends": "@letgetgo/config/tsconfig/react-library.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["src", "tests", "tokens.css"]
+}

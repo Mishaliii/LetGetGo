@@ -1,0 +1,10 @@
+{
+  "name": "@letgetgo/config",
+  "version": "0.1.0",
+  "private": true,
+  "files": [
+    "tsconfig",
+    "eslint",
+    "tailwind"
+  ]
+}
