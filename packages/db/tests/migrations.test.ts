@@ -6,11 +6,34 @@ describe("Supabase SQL Migrations & RLS Policies Verification", () => {
   const migrationsDir = path.resolve(__dirname, "../../../supabase/migrations");
   const testsDir = path.resolve(__dirname, "../../../supabase/tests");
 
-  it("ensures all 3 required migration files exist", () => {
+  it("ensures all required migration files exist", () => {
     const files = fs.readdirSync(migrationsDir);
     expect(files).toContain("0001_schema.sql");
     expect(files).toContain("0002_security_functions.sql");
     expect(files).toContain("0003_policies.sql");
+    expect(files).toContain("0004_catalogue_ops_admin.sql");
+  });
+
+  it("verifies 0004_catalogue_ops_admin migration schema, functions, and admin write policies", () => {
+    const m4Sql = fs.readFileSync(path.join(migrationsDir, "0004_catalogue_ops_admin.sql"), "utf-8");
+    expect(m4Sql).toContain("ALTER TYPE app_role ADD VALUE IF NOT EXISTS 'ops_admin'");
+    expect(m4Sql).toContain("private.is_ops_admin");
+    expect(m4Sql).toContain("source_reference");
+    expect(m4Sql).toContain("fact_checked_at");
+    expect(m4Sql).toContain("photographer_credit");
+    expect(m4Sql).toContain("licence_reference");
+    expect(m4Sql).toContain("valid_from");
+    expect(m4Sql).toContain("is_active");
+    expect(m4Sql).toContain("included_items");
+    expect(m4Sql).toContain("excluded_items");
+    expect(m4Sql).toContain("cancellation_terms");
+    expect(m4Sql).toContain("quoted_total_paise");
+    expect(m4Sql).toContain("price_snapshot");
+    expect(m4Sql).toContain("destinations_admin_write");
+    expect(m4Sql).toContain("places_admin_write");
+    expect(m4Sql).toContain("place_media_admin_write");
+    expect(m4Sql).toContain("routes_admin_write");
+    expect(m4Sql).toContain("prices_admin_write");
   });
 
   it("verifies Bug A fix: settlements_member_insert uses qualified column references", () => {

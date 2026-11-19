@@ -6,7 +6,7 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[];
 
-export type AppRole = 'customer' | 'driver' | 'supplier' | 'admin' | 'super_admin';
+export type AppRole = 'customer' | 'driver' | 'supplier' | 'admin' | 'super_admin' | 'ops_admin';
 export type ContentStatus = 'draft' | 'published' | 'archived';
 export type BookingStatus =
   | 'requested'
@@ -55,6 +55,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       user_roles: {
         Row: {
@@ -69,6 +70,7 @@ export interface Database {
           user_id?: string;
           role?: AppRole;
         };
+        Relationships: [];
       };
       destinations: {
         Row: {
@@ -110,6 +112,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       places: {
         Row: {
@@ -123,6 +126,8 @@ export interface Database {
           lng: number;
           address: string | null;
           status: ContentStatus;
+          source_reference: string | null;
+          fact_checked_at: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -137,6 +142,8 @@ export interface Database {
           lng: number;
           address?: string | null;
           status?: ContentStatus;
+          source_reference?: string | null;
+          fact_checked_at?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -151,9 +158,12 @@ export interface Database {
           lng?: number;
           address?: string | null;
           status?: ContentStatus;
+          source_reference?: string | null;
+          fact_checked_at?: string | null;
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       place_media: {
         Row: {
@@ -163,6 +173,8 @@ export interface Database {
           caption: string | null;
           is_primary: boolean;
           sort_order: number;
+          photographer_credit: string | null;
+          licence_reference: string | null;
           created_at: string;
         };
         Insert: {
@@ -172,6 +184,8 @@ export interface Database {
           caption?: string | null;
           is_primary?: boolean;
           sort_order?: number;
+          photographer_credit?: string | null;
+          licence_reference?: string | null;
           created_at?: string;
         };
         Update: {
@@ -181,8 +195,11 @@ export interface Database {
           caption?: string | null;
           is_primary?: boolean;
           sort_order?: number;
+          photographer_credit?: string | null;
+          licence_reference?: string | null;
           created_at?: string;
         };
+        Relationships: [];
       };
       transfer_vehicle_types: {
         Row: {
@@ -218,6 +235,7 @@ export interface Database {
           sort_order?: number;
           created_at?: string;
         };
+        Relationships: [];
       };
       transfer_routes: {
         Row: {
@@ -268,6 +286,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       transfer_prices: {
         Row: {
@@ -277,6 +296,12 @@ export interface Database {
           base_fare_paise: number;
           toll_included: boolean;
           night_surcharge_paise: number;
+          valid_from: string;
+          valid_until: string | null;
+          is_active: boolean;
+          included_items: string[];
+          excluded_items: string[];
+          cancellation_terms: string;
           created_at: string;
           updated_at: string;
         };
@@ -287,6 +312,12 @@ export interface Database {
           base_fare_paise: number;
           toll_included?: boolean;
           night_surcharge_paise?: number;
+          valid_from?: string;
+          valid_until?: string | null;
+          is_active?: boolean;
+          included_items?: string[];
+          excluded_items?: string[];
+          cancellation_terms?: string;
           created_at?: string;
           updated_at?: string;
         };
@@ -297,9 +328,16 @@ export interface Database {
           base_fare_paise?: number;
           toll_included?: boolean;
           night_surcharge_paise?: number;
+          valid_from?: string;
+          valid_until?: string | null;
+          is_active?: boolean;
+          included_items?: string[];
+          excluded_items?: string[];
+          cancellation_terms?: string;
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       driver_profiles: {
         Row: {
@@ -338,6 +376,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       driver_vehicles: {
         Row: {
@@ -376,6 +415,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       driver_documents: {
         Row: {
@@ -405,6 +445,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       bookings: {
         Row: {
@@ -421,6 +462,8 @@ export interface Database {
           passenger_count: number;
           luggage_count: number;
           total_amount_paise: number;
+          quoted_total_paise: number;
+          price_snapshot: Json | null;
           status: BookingStatus;
           payment_status: PaymentStatus;
           notes: string | null;
@@ -441,6 +484,8 @@ export interface Database {
           passenger_count?: number;
           luggage_count?: number;
           total_amount_paise: number;
+          quoted_total_paise?: number;
+          price_snapshot?: Json | null;
           status?: BookingStatus;
           payment_status?: PaymentStatus;
           notes?: string | null;
@@ -461,12 +506,15 @@ export interface Database {
           passenger_count?: number;
           luggage_count?: number;
           total_amount_paise?: number;
+          quoted_total_paise?: number;
+          price_snapshot?: Json | null;
           status?: BookingStatus;
           payment_status?: PaymentStatus;
           notes?: string | null;
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       booking_events: {
         Row: {
@@ -496,6 +544,7 @@ export interface Database {
           triggered_by?: string | null;
           created_at?: string;
         };
+        Relationships: [];
       };
       payment_transactions: {
         Row: {
@@ -531,6 +580,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       payment_webhook_events: {
         Row: {
@@ -557,6 +607,7 @@ export interface Database {
           processed?: boolean;
           created_at?: string;
         };
+        Relationships: [];
       };
       trip_spaces: {
         Row: {
@@ -595,6 +646,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       trip_members: {
         Row: {
@@ -618,6 +670,7 @@ export interface Database {
           role?: TripMemberRole;
           joined_at?: string;
         };
+        Relationships: [];
       };
       trip_invites: {
         Row: {
@@ -647,6 +700,7 @@ export interface Database {
           used_by?: string | null;
           created_at?: string;
         };
+        Relationships: [];
       };
       trip_itinerary_items: {
         Row: {
@@ -685,6 +739,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       trip_polls: {
         Row: {
@@ -714,6 +769,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       trip_poll_options: {
         Row: {
@@ -734,6 +790,7 @@ export interface Database {
           label?: string;
           created_at?: string;
         };
+        Relationships: [];
       };
       trip_poll_votes: {
         Row: {
@@ -757,6 +814,7 @@ export interface Database {
           user_id?: string;
           created_at?: string;
         };
+        Relationships: [];
       };
       trip_expenses: {
         Row: {
@@ -792,6 +850,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       trip_expense_splits: {
         Row: {
@@ -815,6 +874,7 @@ export interface Database {
           split_amount_paise?: number;
           created_at?: string;
         };
+        Relationships: [];
       };
       trip_settlements: {
         Row: {
@@ -850,6 +910,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       trip_checklist_items: {
         Row: {
@@ -882,6 +943,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       trip_files: {
         Row: {
@@ -914,6 +976,7 @@ export interface Database {
           mime_type?: string | null;
           created_at?: string;
         };
+        Relationships: [];
       };
       journal_articles: {
         Row: {
@@ -952,6 +1015,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       support_tickets: {
         Row: {
@@ -984,7 +1048,20 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      [_ in never]: never;
+    };
+    Enums: {
+      [_ in never]: never;
+    };
+    CompositeTypes: {
+      [_ in never]: never;
     };
   };
 }
