@@ -1,0 +1,112 @@
+﻿* {
+    outline: 0 !important;
+    -webkit-appearance: none;
+    box-shadow: none !important;
+}
+
+body {
+}
+
+.navbar-brand img {
+    height:50px;
+}
+.accordion-button::after {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%230c63e4'%3e%3cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3e%3c/svg%3e");
+}
+.list-group-item {
+    background-color: #414448;
+} 
+input:focus {
+    border: 2px solid #000 !important;
+}
+
+@media(max-width: 991px){
+    .w-md-50 {
+        width: 50% !important;
+    }
+}
+
+@media (max-width: 768px){
+    .w-sm-75 {
+        width: 75% !important;
+    }
+}
+
+.navbar-nav > li > a {
+    padding-top: 22px;
+    padding-bottom: 22px;
+    color: black;
+}
+.navbar-default .navbar-nav > .active > a, .navbar-default .navbar-nav > .active > a:hover, .navbar-default .navbar-nav > .active > a:focus {
+    color: #555;
+    background-color: #f6f6f6;
+}
+.list-group-item-action {
+    color: #fff;
+    font-size: 13px;
+}
+.accordion-button {
+    font-size: 13px;
+}
+.list-group-flush .accordion-button {
+    color: #fff;
+    padding: 1rem;
+}
+.list-group-flush .accordion-button:not(.collapsed) {
+        background: #0031bc;
+        border: none;
+    }
+.list-group-flush .accordion-body {
+    background: rgb(245 245 245 / 15%);
+    padding: 0;
+}
+
+button#menu-toggle {
+    color: #555;
+    background-color: #f6f6f6;
+}
+
+#wrapper {
+    overflow-x: hidden;
+}
+
+#sidebar-wrapper {
+    min-height: 100vh;
+    margin-left: -13rem;
+    -webkit-transition: margin .25s ease-out;
+    -moz-transition: margin .25s ease-out;
+    -o-transition: margin .25s ease-out;
+    transition: margin .25s ease-out;
+}
+
+    #sidebar-wrapper .sidebar-heading {
+        padding: 0.875rem 1.25rem;
+        font-size: 1.2rem;
+    }
+
+    #sidebar-wrapper .list-group {
+        width: 13rem;
+    }
+
+#page-content-wrapper {
+    min-width: 100vw;
+}
+
+#wrapper.toggled #sidebar-wrapper {
+    margin-left: 0;
+}
+
+@media (min-width: 768px) {
+    #sidebar-wrapper {
+        margin-left: 0;
+    }
+
+    #page-content-wrapper {
+        min-width: 0;
+        width: 100%;
+    }
+
+    #wrapper.toggled #sidebar-wrapper {
+        margin-left: -13rem;
+    }
+}

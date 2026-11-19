@@ -1,0 +1,5 @@
+# HTTrack Website Copier Cookie File
+# This file format is compatible with Netscape cookies
+.iconscout.com	TRUE	/	FALSE	1999999999	__cfduid	d328309cf5c6fdbe49c9d94074cb1a98a1618942086
+unicons.iconscout.com	TRUE	/	FALSE	1999999999	SameSite	Lax
+

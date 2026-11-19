@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="en">
+
+
+<!-- Mirrored from letgetgo.gtcsmartshop.com/booking.html by HTTrack Website Copier/3.x [XR&CO'2014], Tue, 20 Apr 2021 18:08:04 GMT -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>booking</title>
+    <link rel="stylesheet" href="../unicons.iconscout.com/release/v3.0.6/css/line.css">
+    <link rel="stylesheet" href="scss/demo.css">
+    <link rel="stylesheet" href="scss/styles.css">
+
+</head>
+
+<body>
+    <header>
+        <div class="container-fluid">
+            <nav class="flight-header" id="navbar">
+                <div class="col1">
+                    <div class="menu" id="burger">
+                        <i class="uil uil-bars"></i>
+                    </div>
+                    <img src="images/logo/logo.png" alt="">
+                    <div class="search-box" id="find">
+                        <span class="input-icon">
+                            <i class="uil uil-search"></i>
+                        </span>
+                        <span></span>
+                    </div>
+                    <div class="search_icon" id="nav_find">
+                        <i class="uil uil-search"></i>
+                    </div>
+                </div>
+                <div class="col2">
+                    <button class="btn btn-icon">
+                        <span>
+                            <i class="uil uil-plus"></i>
+
+                        </span>
+                        <p>
+                            Post
+                        </p>
+                    </button>
+                    <button class="btn btn-icon">
+                        <span>
+                            <i class="uil uil-bell"></i>
+                        </span>
+                        <p>
+                            Alert
+                        </p>
+                    </button>
+                    <button class="btn btn-icon">
+                        <span>
+                            <i class="uil uil-heart-sign"></i>
+                        </span>
+                        <p>
+                            Trips
+                        </p>
+                    </button>
+                    <button class="btn btn-rounded btn-grad">Login</button>
+                </div>
+
+            </nav>
+
+
+        </div>
+    </header>
+    <hr class="full-width">
+    <section id="links">
+        <div class="container">
+            <div class="row">
+                <button class="btn btn-icon">
+                    <span>
+                        <i class="uil uil-plane"></i>
+                    </span>
+                    <p>
+                        Flights
+                    </p>
+                </button>
+                <button class="btn btn-icon">
+                    <span>
+                        <i class="uil uil-estate"></i>
+                    </span>
+                    <p>
+                        Vacation Rentals
+                    </p>
+                </button>
+                <button class="btn btn-icon">
+                    <span>
+                        <i class="uil uil-restaurant"></i>
+                    </span>
+                    <p>
+                        Restaurants
+                    </p>
+                </button>
+                <button class="btn btn-icon">
+                    <span>
+                        <i class="uil uil-book"></i>
+                    </span>
+                    <p>
+                        Book Bus
+                    </p>
+                </button>
+                <button class="btn btn-icon">
+                    <span>
+                        <i class="uil uil-comment-alt-edit"></i>
+                    </span>
+                    <p>
+                        Write Review
+                    </p>
+                </button> <button class="btn btn-icon">
+                    <span>
+                        <i class="uil uil-elipsis-double-v-alt"></i>
+                    </span>
+
+                </button>
+            </div>
+        </div>
+    </section>
+    <section class="search-filter" id="search-filter">
+        <div class="container">
+            <div class="row">
+                <div class="select-trip">
+                    <div class="check-box">
+                        <form action="#">
+                            <div class="checkBox">
+                                <div class="d-flex">
+                                    <div class="input-container">
+                                        <input type="radio" class="toggle-input" id="inputRadio" name="singleRadio" checked>
+                                        <label class="toggle radio" for="inputRadio">
+                                            <div class="toggle-inner"></div>
+                                        </label>
+                                        <label for="inputRadio" class="text-label">One-way</label>
+                                    </div>
+                                    <div class="input-container">
+                                        <input type="radio" class="toggle-input" id="inputRadio2" name="singleRadio">
+                                        <label class="toggle radio" for="inputRadio2">
+                                            <div class="toggle-inner"></div>
+                                        </label>
+                                        <label for="inputRadio2" class="text-label">Round-trip</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <h4 class="text">Domestic and International Flights</h4>
+                </div>
+                <div class="text-boxes">
+                    <div class="row">
+                        <div class="from">
+                            <div class="input-group">
+                                <i class="uil uil-map-marker"></i>
+                                <input type="text" placeholder="From">
+                            </div>
+                        </div>
+                        <div class="to">
+                            <div class="line"></div>
+                            <div class="input-group pos">
+                                <i class="arrow uil uil-exchange"></i>
+                                <i class="uil uil-map-marker"></i>
+                                <input type="text" placeholder="to">
+                            </div>
+                        </div>
+                        <div class="departure">
+                            <div class="input-group">
+                                <input type="date" placeholder="Departure">
+                            </div>
+                        </div>
+                        <div class="return">
+                            <div class="input-group">
+                                <input type="date" placeholder="Return">
+                            </div>
+                        </div>
+                        <div class="class">
+                            <div class="input-group">
+                                <i class="uil uil-head-side"></i>
+                                <input type="text" id="dropdown">
+                            </div>
+                            <div class="select-class" id="selectedClass">
+                                <div class="row">
+                                    <div>
+                                        <span class="variation">Adult <span>
+                                                (12+ yrs)
+                                            </span></span>
+                                        <div>
+                                            <span class="input-number-decrement">–</span><input class="input-number" type="text" value="1" min="0" max="10"><span class="input-number-increment">+</span>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <span class="variation">Children <span>
+                                                (2 - 12+ yrs)
+                                            </span></span>
+                                        <div>
+                                            <span class="input-number-decrement">–</span><input class="input-number" type="text" value="1" min="0" max="10"><span class="input-number-increment">+</span>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <span class="variation">Infant(s) <span>
+                                                (below 2 yrs)
+                                            </span></span>
+                                        <div>
+                                            <span class="input-number-decrement">–</span><input class="input-number" type="text" value="1" min="0" max="10"><span class="input-number-increment">+</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="dropdown">
+                                    <h2>Travel Class</h2>
+                                    <select class="form-control">
+                                        <option value="0">Economy</option>
+                                        <option value="1">Business</option>
+                                        <option value="2">First class</option>
+                                        <option value="3">Premium Economy</option>
+                                    </select>
+
+
+                                </div>
+
+                            </div>
+
+                        </div>
+                        <div class="button">
+                            <div class="input-group none">
+
+                                <input type="submit" value="Search">
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="container-fluid">
+            <div class="row">
+                <div class="flex-container">
+                    <div class="col1">
+                        <div class="box">
+                            <div class="box-header">
+                                <h4 class="box-title">Ticket Details</h4>
+                            </div>
+                            <div class="box-body">
+                                <!-- items1 -->
+                                <div class="items">
+                                    <div class="header">
+                                        <span class="destination">
+                                            <span><i class="uil uil-plane"></i></span>
+                                        <h3 class="text">Kochi - Dubai Friday, 12 Mar 2021</h3>
+                                        </span>
+                                        <a href="#">Baggage and Fare Rules</a>
+                                    </div>
+                                    <div class="box-content">
+                                        <div class="border">
+                                            <div class="circleTop"></div>
+                                            <div class="tab-details">
+                                                <div class="name">
+                                                    <div class="image">
+                                                        <img src="../goibibo.ibcdn.com/images/v2/carrierImages/UK.gif" class="flightImagesNew" alt="flights">
+                                                        <span class="f-name" data-cy="flydubai">
+                                                            Vistara</span>
+                                                        <!-- <span class="f-num" data-cy="flydubai">UK - 886</span> -->
+                                                        <span class="f-class">
+                                                            Economy
+                                                        </span>
+                                                        <span class="f-class">
+                                                            (6E-67)
+                                                        </span>
+                                                        <span class="f-class">
+                                                            (Aircraft: 320)
+                                                        </span>
+                                                    </div>
+
+
+                                                    <div class="from">
+                                                        <span class="date">
+                                                                Fri Mar 12 2021
+                                                            </span>
+                                                        <span class="portName">DXB
+                                                                <span class="">02:40</span>
+                                                        </span>
+                                                        <span class="portDetails">
+                                                                    <span>
+                                                                        Dubai International,
+                                                                    </span>
+                                                        <span>
+                                                                        Dubai, United Arab Emirates
+                                                                    </span>
+                                                        <span>
+                                                                        (Terminal: 2)
+                                                                    </span>
+                                                        </span>
+                                                    </div>
+
+                                                    <div class="duration">
+                                                        <span class="underline">
+                                                            <i class="uil uil-plane-fly"></i>
+                                                            <span>3h 15m</span>
+                                                        <i class="uil uil-plane-arrival"></i>
+                                                        </span>
+
+                                                        <span class="text-duration">Flight Duration</span>
+                                                    </div>
+                                                    <div class="to">
+                                                        <span class="date">
+                                                            Fri Mar 12 2021
+                                                        </span>
+                                                        <span class="portName">DXB
+                                                            <span class="">02:40</span>
+                                                        </span>
+                                                        <span class="portDetails">
+                                                                <span>
+                                                                    Dubai International,
+                                                                </span>
+                                                        <span>
+                                                                    Dubai, United Arab Emirates
+                                                                </span>
+                                                        <span>
+                                                                    (Terminal: 2)
+                                                                </span>
+                                                        </span>
+                                                    </div>
+
+                                                </div>
+
+                                                <div class="footer">
+                                                    <span>
+                                                        <span><i class="uil uil-clipboard-alt"></i>
+                                                            <span>30 Kgs Check-In</span>
+                                                    <span>7 Kgs Cabin</span></span>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div class="circleBottom"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- items1 -->
+                                <!-- items2 -->
+                                <div class="items">
+                                    <div class="header">
+                                        <span class="destination">
+                                            <span><i class="uil uil-plane"></i></span>
+                                        <h3 class="text">Kochi - Dubai Friday, 12 Mar 2021</h3>
+                                        </span>
+                                        <a href="#">Baggage and Fare Rules</a>
+                                    </div>
+                                    <div class="box-content">
+                                        <div class="border">
+                                            <div class="circleTop"></div>
+                                            <div class="tab-details">
+                                                <div class="name">
+                                                    <div class="image">
+                                                        <img src="../goibibo.ibcdn.com/images/v2/carrierImages/UK.gif" class="flightImagesNew" alt="flights">
+                                                        <span class="f-name" data-cy="flydubai">
+                                                            Vistara</span>
+                                                        <!-- <span class="f-num" data-cy="flydubai">UK - 886</span> -->
+                                                        <span class="f-class">
+                                                            Economy
+                                                        </span>
+                                                        <span class="f-class">
+                                                            (6E-67)
+                                                        </span>
+                                                        <span class="f-class">
+                                                            (Aircraft: 320)
+                                                        </span>
+                                                    </div>
+
+
+                                                    <div class="from">
+                                                        <span class="date">
+                                                                Fri Mar 12 2021
+                                                            </span>
+                                                        <span class="portName">DXB
+                                                                <span class="">02:40</span>
+                                                        </span>
+                                                        <span class="portDetails">
+                                                                    <span>
+                                                                        Dubai International,
+                                                                    </span>
+                                                        <span>
+                                                                        Dubai, United Arab Emirates
+                                                                    </span>
+                                                        <span>
+                                                                        (Terminal: 2)
+                                                                    </span>
+                                                        </span>
+                                                    </div>
+
+                                                    <div class="duration">
+                                                        <span class="underline">
+                                                            <i class="uil uil-plane-fly"></i>
+                                                            <span>3h 15m</span>
+                                                        <i class="uil uil-plane-arrival"></i>
+                                                        </span>
+
+                                                        <span class="text-duration">Flight Duration</span>
+                                                    </div>
+                                                    <div class="to">
+                                                        <span class="date">
+                                                            Fri Mar 12 2021
+                                                        </span>
+                                                        <span class="portName">DXB
+                                                            <span class="">02:40</span>
+                                                        </span>
+                                                        <span class="portDetails">
+                                                                <span>
+                                                                    Dubai International,
+                                                                </span>
+                                                        <span>
+                                                                    Dubai, United Arab Emirates
+                                                                </span>
+                                                        <span>
+                                                                    (Terminal: 2)
+                                                                </span>
+                                                        </span>
+                                                    </div>
+
+                                                </div>
+
+                                                <div class="footer">
+                                                    <span>
+                                                        <span><i class="uil uil-clipboard-alt"></i>
+                                                            <span>30 Kgs Check-In</span>
+                                                    <span>7 Kgs Cabin</span></span>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div class="circleBottom"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- items2 -->
+                            </div>
+
+                        </div>
+                        <div class="box">
+                            <div class="box-header">
+                                <h4 class="box-title">Traveller Details</h4>
+                            </div>
+                            <!-- box-header ends-->
+
+                            <div class="box-body">
+                                <div class="travel-details">
+                                    <div class="form">
+                                        <div class="bg">
+                                            <div>
+                                                <h3 class="text">Passenger <span>1</span></h3>
+                                                <span class="cat">(Adult)</span>
+                                                <span class="icon"><i class="uil uil-info-circle"></i></span>
+                                            </div>
+                                            <div class="gender">
+                                                <form action="#">
+                                                    <div class="input">
+                                                        <input type="radio" name="gender" id="male">
+                                                        <label for="male">Male</label>
+                                                    </div>
+                                                    <div class="input">
+                                                        <input type="radio" name="gender" id="female">
+                                                        <label for="female">Female</label>
+                                                    </div>
+                                                </form>
+
+                                            </div>
+                                            <div class="inputs">
+                                                <div class="name">
+                                                    <div class="input-group">
+                                                        <label for=""> First name(s)</label>
+                                                        <input type="text" name="" id="" class="form-control" placeholder="Eg.stephen">
+                                                    </div>
+                                                    <div class="input-group">
+                                                        <label for=""> Surname</label>
+                                                        <input type="text" name="" id="" class="form-control" placeholder="Eg.stephen">
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                            <!-- inputs ends -->
+                                            <div class="request-meal">
+                                                <input type="checkbox" name="" id="meals">
+                                                <label for="meals">Request meal type or add frequent flyer number (optional) </label>
+                                            </div>
+                                            <div class="hidden">
+                                                <div class="frequent-flyer">
+                                                    <div class="border">
+                                                        <span><i class="uil uil-plane"></i></span>
+                                                        <div>
+                                                            <p>Are you part of a frequent flyer program? (optional)</p>
+                                                        </div>
+
+                                                    </div>
+                                                    <div class="input">
+                                                        <div class="input-group">
+                                                            <label for="">Frequent flyer number:</label>
+                                                            <input type="text" name="" id="">
+                                                        </div>
+
+                                                    </div>
+
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                        <!-- bg ends -->
+                                        <div class="baggage">
+                                            <div class="baggage-container">
+                                                <div class="baggage-title">
+                                                    <span><i class="uil uil-shopping-cart-alt"></i></span>
+                                                    <h4>Check-in baggage included!</h4>
+                                                </div>
+                                                <div class="row-baggage">
+                                                    <div class="col1">
+                                                        <span><img src="../goibibo.ibcdn.com/images/v2/carrierImages/UK.gif" class="flightImagesNew" alt="flights"></span>
+                                                    </div>
+                                                    <div class="col2">
+                                                        <span class="departure">
+                                                       Departure
+                                                   </span>
+                                                        <span class="destination">
+                                                       <span>  Kochi (Cochin), Kerala </span>
+                                                        <span><i class="uil uil-arrow-right"></i></span>
+                                                        <span>Dubai</span>
+                                                        </span>
+                                                    </div>
+                                                    <div class="col3">
+                                                        <span class="button">Include</span>
+                                                        <span class="icon"><i class="uil uil-shopping-cart-alt"></i>
+                                                <span class="number">
+                                                    3
+                                                </span>
+                                                        </span>
+                                                        <span class="kg">Includes baggage allowance of 30kg</span>
+                                                    </div>
+                                                </div>
+
+                                                <div class="row-baggage">
+                                                    <div class="col1">
+                                                        <span><img src="../goibibo.ibcdn.com/images/v2/carrierImages/UK.gif" class="flightImagesNew" alt="flights"></span>
+                                                    </div>
+                                                    <div class="col2">
+                                                        <span class="departure">
+                                                    Departure
+                                                </span>
+                                                        <span class="destination">
+                                                    <span>  Kochi (Cochin), Kerala </span>
+                                                        <span><i class="uil uil-arrow-right"></i></span>
+                                                        <span>Dubai</span>
+                                                        </span>
+                                                    </div>
+                                                    <div class="col3">
+                                                        <span class="button">Include</span>
+                                                        <span class="icon"><i class="uil uil-shopping-cart-alt"></i>
+                                             <span class="number">
+                                                 3
+                                             </span>
+                                                        </span>
+                                                        <span class="kg">Includes baggage allowance of 30kg</span>
+                                                    </div>
+                                                </div>
+
+
+                                            </div>
+                                            <!-- inputs ends -->
+                                        </div>
+                                    </div>
+                                    <!-- form ends -->
+                                </div>
+                                <!-- travel details ends-->
+                            </div>
+                            <!-- box body ends-->
+
+                            <div class="box-footer">
+                                <button type="button" class="btn btn-rounded btn-grad">Add another adult</button>
+                            </div>
+
+
+                        </div>
+                        <!-- box ends-->
+
+                        <div class="box">
+                            <div class="box-header contact">
+                                <h4 class="box-title">Contact Details</h4>
+                                <span>
+                                        <span>
+                                            <i class="uil uil-info-circle"></i>
+                                        </span>
+                                <span></span>
+                                </span>
+                            </div>
+                            <!-- box-header ends-->
+
+                            <div class="box-body">
+                                <div class="contact-details">
+                                    <form action="#">
+                                        <div class="row">
+                                            <div class="w50">
+                                                <div class="input-group">
+                                                    <label for="email"> Email</label>
+                                                    <input type="text" class="form-control" name="" id="" placeholder="name@example.com">
+                                                </div>
+                                            </div>
+                                            <div class="w50">
+                                                <div class="input-group">
+                                                    <label for="email">Confirm Email</label>
+                                                    <input type="text" class="form-control" name="" id="" placeholder="Confirm email">
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="w50">
+                                                <div class="input-group">
+                                                    <label for="email">Address</label>
+                                                    <input type="text" class="form-control" name="" id="" placeholder="Address">
+                                                </div>
+                                            </div>
+                                            <div class="w50">
+                                                <div class="input-group">
+                                                    <label for="email">City</label>
+                                                    <input type="text" class="form-control" name="" id="" placeholder="City">
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="w50">
+                                                <div class="input-group">
+                                                    <label for="email">Country</label>
+                                                    <select name="" id="" class="form-control">
+                                                 <option value="">India</option>
+                                             </select>
+                                                </div>
+                                            </div>
+                                            <div class="w50">
+                                                <div class="input-group">
+                                                    <label for="email">Postcode</label>
+                                                    <input type="text" class="form-control" name="" id="" placeholder="Postcode">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="w50">
+                                                <div class="input-group">
+                                                    <label for="email">Country code
+                                                </label>
+                                                    <select name="" id="" class="form-control">
+                                                 <option value="">+91</option>
+                                             </select>
+                                                </div>
+                                            </div>
+                                            <div class="w50">
+                                                <div class="input-group">
+                                                    <label for="email">Phone Number</label>
+                                                    <input type="text" class="form-control" name="" id="" placeholder="Phone Number">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+
+                            </div>
+                            <div class="box-footer contact">
+                                <div>
+                                    <p>
+                                        After booking with us, you will receive your booking confirmation by email, plus similar travel offers from time to time. If you do not wish to receive special deals, click <a href="#">Subscribe to receive promotional emails</a>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Box ends -->
+
+                        <div class="box">
+                            <div class="box-body">
+                                <span>
+                                    <input type="checkbox" name="" id="secure">
+                                </span>
+                                <label for="secure">Securely store details for future purchases </label>
+                            </div>
+                        </div>
+                        <div class="box">
+                            <div class="box-header contact">
+                                <span>
+                                    <span>
+                                        <i class="uil uil-user-nurse"></i>
+                                    </span>
+
+                                </span>
+                                <h4 class="box-title">Choose your level of support</h4>
+
+                            </div>
+                            <div class="box-body">
+                                <div class="price-container">
+                                    <div class="items price-box1">
+                                        <div class="header">
+
+                                        </div>
+                                        <div class="price-body">
+                                            <ul>
+                                                <li>
+                                                    <span class="text">
+                                                        Any changes to your booking
+                                                    </span>
+                                                    <span class="icon">
+                                                        <i class="uil uil-info-circle"></i>
+                                                    </span>
+                                                </li>
+                                                <li>
+                                                    <span class="text">
+                                                        Confirmation email on demand
+                                                    </span>
+                                                    <span class="icon">
+                                                        <i class="uil uil-info-circle"></i>
+                                                    </span>
+                                                </li>
+                                                <li>
+                                                    <span class="text">
+                                                        Live updates on your flights and <b>COVID-19 </b> travel restrictions
+                                                    </span>
+                                                    <span class="icon">
+                                                        <i class="uil uil-info-circle"></i>
+                                                    </span>
+                                                </li>
+
+                                                <li>
+                                                    <span class="text">
+                                                        Flight booking confirmation by SMS
+                                                    </span>
+                                                    <span class="icon">
+                                                        <i class="uil uil-info-circle"></i>
+                                                    </span>
+                                                </li>
+
+                                                <li>
+                                                    <span class="text">
+                                                        Mobile flight alerts notifications
+                                                    </span>
+                                                    <span class="icon">
+                                                        <i class="uil uil-info-circle"></i>
+                                                    </span>
+                                                </li>
+                                                <li>
+                                                    <span class="text">
+                                                        Preferential, free customer service
+                                                    </span>
+                                                    <span class="icon">
+                                                        <i class="uil uil-info-circle"></i>
+                                                    </span>
+                                                </li>
+                                                <li>
+                                                    <span class="text">
+                                                        Speedy refund
+                                                    </span>
+                                                    <span class="icon">
+                                                        <i class="uil uil-info-circle"></i>
+                                                    </span>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                        <div class="price-footer">
+                                            <h2>
+                                                We'll send alerts via SMS to this telephone number.
+                                            </h2>
+                                            <span>
+                                                <span><i class="uil uil-phone-alt"></i></span>
+                                            <span>
+                                                    IN (+91) 9895678789 
+                                                    <a href="#">Change</a>
+                                                </span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="items price-box2">
+                                        <div class="header">
+                                            <span>basic</span>
+
+                                        </div>
+                                        <div class="price-body">
+                                            <ul>
+                                                <li class="center">
+                                                    <span class="icon">
+                                                        <i class="uil uil-check"></i>
+                                                    </span>
+                                                    <span class="icon">
+                                                        <i class="uil uil-info-circle"></i>
+                                                    </span>
+                                                </li>
+                                                <li class="center">
+                                                    <span class="free"> 
+                                                        free
+                                                       
+                                                    </span>
+                                                </li>
+                                                <li class="center">
+                                                    <span class="icon">
+                                                        <i class="uil uil-check"></i>
+                                                    </span>
+                                                    <span class="icon">
+                                                        <i class="uil uil-info-circle"></i>
+                                                    </span>
+                                                </li>
+                                                <li class="center">
+                                                    <span class="free"> 
+                                                        free
+                                                       
+                                                    </span>
+                                                </li>
+                                                <li class="center">
+                                                    <span class="free"> 
+                                                        free
+                                                       
+                                                    </span>
+                                                </li>
+                                                <li class="center">
+                                                    <span class="free"> 
+                                                        free
+                                                       
+                                                    </span>
+                                                </li>
+                                                <li class="center">
+                                                    <span class="free"> 
+                                                        free
+                                                       
+                                                    </span>
+                                                </li>
+
+
+                                            </ul>
+                                        </div>
+                                        <div class="price-footer content">
+                                            <h1>
+                                                No thanks
+                                            </h1>
+                                            <span clasa="span">
+                                                stay basic
+                                            </span>
+                                            <button class="btn btn-grad btn-rounded">Select</button>
+
+                                        </div>
+
+
+                                    </div>
+                                    <div class="items price-box3 ">
+                                        <div class="header">
+                                            <span>Standard</span>
+
+                                        </div>
+                                        <div class="price-body">
+                                            <ul>
+                                                <li class="center">
+                                                    <span class="free"> 
+                                                        free
+                                                       
+                                                    </span>
+                                                </li>
+                                                <li class="center">
+                                                    <span class="icon">
+                                                        <i class="uil uil-check"></i>
+                                                    </span>
+                                                    <span class="icon">
+                                                        <i class="uil uil-info-circle"></i>
+                                                    </span>
+                                                </li>
+                                                <li class="center">
+                                                    <span class="free"> 
+                                                        free
+                                                       
+                                                    </span>
+                                                </li>
+                                                <li class="center">
+                                                    <span class="free"> 
+                                                        free
+                                                       
+                                                    </span>
+                                                </li>
+                                                <li class="center">
+                                                    <span class="free"> 
+                                                        free
+                                                       
+                                                    </span>
+                                                </li>
+                                                <li class="center">
+                                                    <span class="icon">
+                                                        <i class="uil uil-check"></i>
+                                                    </span>
+                                                    <span class="icon">
+                                                        <i class="uil uil-info-circle"></i>
+                                                    </span>
+                                                </li>
+                                                <li class="center">
+                                                    <span class="icon">
+                                                        <i class="uil uil-check"></i>
+                                                    </span>
+                                                    <span class="icon">
+                                                        <i class="uil uil-info-circle"></i>
+                                                    </span>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                        <div class="price-footer content">
+                                            <h1>
+                                                No thanks
+                                            </h1>
+                                            <span clasa="span">
+                                                stay basic
+                                            </span>
+                                            <button class="btn btn-grad btn-rounded">Select</button>
+
+                                        </div>
+                                    </div>
+                                    <div class="items price-box4">
+                                        <div class="header">
+                                            <span>Premium</span>
+
+                                        </div>
+                                        <div class="price-body">
+                                            <ul>
+                                                <li class="center">
+                                                    <span class="icon">
+                                                        <i class="uil uil-check"></i>
+                                                    </span>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                        <div class="price-footer content">
+                                            <h1>
+                                                No thanks
+                                            </h1>
+                                            <span clasa="span">
+                                                stay basic
+                                            </span>
+                                            <button class="btn btn-grad btn-rounded">Select</button>
+
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col2">
+                        <div class="box">
+                            <div class="box-header">
+                                <h4 class="box-title">Fare Summary</h4>
+                                <p>
+                                    <span>Travelers </span>
+                                    <span class="grey">1 Adult </span>
+                                </p>
+                            </div>
+                            <!-- box-header ends-->
+                            <div class="box-body">
+                                <div>
+                                    <div class="fare-info">
+                                        <h3>
+                                            Base Fare
+                                        </h3>
+                                        <div>
+                                            <span><i class="uil uil-rupee-sign"></i></span>
+                                            <span class="amt">2,345</span>
+                                            <span class="ind">
+                                                <i class="uil uil-info-circle"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="box-body">
+                                <div class="wallet-container">
+                                    <span>
+                                        <i class="uil uil-coronavirus"></i>
+                                    </span>
+                                    <div class="wallet">
+                                        <h3>
+                                            Wallet Discount
+                                        </h3>
+                                        <a href="#">Sign In / Sign Up to use Wallet</a>
+                                    </div>
+                                    <div class="amt">
+                                        <span><i class="uil uil-rupee-sign"></i></span>
+                                        <span class="amt">2,345</span>
+                                    </div>
+
+                                </div>
+                            </div>
+                            <div class="box-footer">
+                                <div class="total-fare">
+                                    <div class="total">
+                                        <h3>Total Amount</h3>
+                                        <p>
+                                            No Cost EMI starting @ ₹5,202/month
+                                        </p>
+                                    </div>
+                                    <div class="amt">
+                                        <span><i class="uil uil-rupee-sign"></i></span>
+                                        <span class="amt">2,345</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="box">
+                            <div class="box-body help">
+                                <h2>
+                                    For booking related help
+                                </h2>
+                                <span>
+                                        <span><i class="uil uil-phone-alt"></i></span>
+                                <span class="tel"><a href="tel:+4733378901">+47 333 78 901</a>
+                                    </span>
+                                </span>
+                            </div>
+                        </div>
+                        <!-- <div class="box">
+                            <div class="box-header offer">
+                                <h4 class="box-title">LetGetGo offers</h4>
+                                <p>
+                                    <span>Remove </span>
+                                   
+                                </p>
+                            </div>   
+                            <div class="box-body offer">
+                                <div>
+                                    <span>
+                                        <input type="radio" name="" id="">
+                                    </span>
+                                    <div class="right">
+                                        <p>
+                                            <span>FLYINT</span>
+                                            <span>
+                                                <img src="https://gos3.ibcdn.com/offerg-1550058133.png" width="30" height="20" class="padL10">
+                                            </span>
+                                        </p>
+                                            <span class="get">Get INR 312 Instant Discount</span>
+                                            <span class="discount">Apply this coupon to avail this superb discount!</span>
+                                       
+                                    </div>
+                                  
+                                </div>
+                            </div>
+                        </div> -->
+
+                        <!-- <div class="box">
+                            <div class="box-header discount">
+                                <h4 class="box-title">Apply Discount</h4>
+                                <span>
+                                   Have a discount/ promo code to redeem
+                                </span>
+                            </div> 
+                            <div class="box-body discount">
+                                    <div>
+                                        <input type="text" class="form-control" name="" id="" placeholder="Promo code">
+                                        <button type="button" class="btn btn-primary">Apply</button>
+                                    </div>
+                            </div>
+                        </div> -->
+
+                        <div class="box">
+                            <div class="box-header">
+                                <h4 class="box-title">Share this deal</h4>
+                            </div>
+                            <div class="box-body share">
+                                <div class="flex">
+                                    <input type="text" class="form-control" name="" id="">
+                                    <button type="button" class="btn btn-rounded btn-grad">Sent by email</button>
+                                    <div class="card">
+                                        <h2>
+                                            Why book with eDreams?
+                                        </h2>
+                                        <div>
+                                            <ul>
+                                                <li>
+                                                    <span>
+                                                        <b>10 Years</b> of travel industry excellence
+                                                    </span>
+                                                </li>
+                                                <li>
+                                                    <span>
+                                                        <b>10 Years</b> of travel industry excellence
+                                                    </span>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+
+
+
+
+    <div class="overlay" id="overlay">
+
+    </div>
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-content">
+            <div class="close" id="close">
+                <i class="uil uil-multiply"></i>
+            </div>
+            <div class="nav">
+                <ul>
+                    <li>
+                        <a href="#">Post</a>
+                    </li>
+                    <li>
+                        <a href="#">Alerts</a>
+                    </li>
+                    <li>
+                        <a href="#">Trips</a>
+                    </li>
+                    <li>
+                        <a href="#">Booking</a>
+                    </li>
+                    <li>
+                        <a href="#">Insurance</a>
+                    </li>
+                </ul>
+            </div>
+            <div class="margin"></div>
+            <div class="nav2">
+                <ul>
+                    <li><a href="#">
+                            Hotels
+                        </a></li>
+                    <li><a href="#">
+                            Things to do
+                        </a></li>
+                    <li><a href="#">
+                            Restaurants
+                        </a></li>
+                    <li><a href="#">
+                            Flights
+                        </a></li>
+                    <li><a href="#">
+                            Vacation Rentals
+                        </a></li>
+                    <li><a href="#">
+                            Shopping
+                        </a></li>
+                    <li><a href="#">
+                            Vacation Packages
+                        </a></li>
+                    <li><a href="#">
+                            Cruises
+                        </a></li>
+                    <li><a href="#">
+                            Rental Cars
+                        </a></li>
+                    <li><a href="#">
+                            More
+                        </a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    </div>
+
+
+
+    <!-- The Modal -->
+    <div id="myModal" class="modal">
+        <!-- Modal content -->
+        <div class="modal-content">
+            <div class="w-50">
+                <div class="search-box">
+                    <form action="#">
+                        <div class="text-box">
+                            <span id="popup_close">
+                            <i class="close uil uil-arrow-left"></i>
+                        </span>
+                            <input class="form-control" type="text" name="">
+                            <span>
+                            <i class="uil uil-search"></i>
+                        </span>
+                        </div>
+                    </form>
+                    <div class="search-result">
+                        <div class="nearme">
+                            <span>
+                                <i class="uil uil-navigator"></i>
+                                <p>Nearby</p>
+                            </span>
+
+                        </div>
+                        <div class="results">
+                            <h4>
+                                Recently viewed
+                            </h4>
+                            <div class="rs">
+                                <img src="../dynamic-media-cdn.tripadvisor.com/media/photo-o/14/b9/a9/0f/one-bedroom-suite1d57.jpg?w=100&amp;h=-1&amp;s=1" alt="">
+                                <div>
+                                    <h4>The Ritz-Carlton, Hong Kong</h4>
+                                    <h6>Hong Kong, China</h6>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+    <script src="js/main.js"></script>
+    <script>
+        var searchFilter = document.getElementById('search-filter');
+
+        window.onscroll = function() {
+            if (window.pageYOffset > 100) { //You can set it according to your need. 
+                // searchFilter.classList.add("sticky");
+            } else {
+                // searchFilter.classList.remove("sticky");
+            }
+        }
+
+        //sidebar starts
+        var menu = document.getElementById('burger');
+        var close = document.getElementById('close');
+
+        var overlay = document.getElementById("overlay");
+        var sidebar = document.getElementById("sidebar");
+
+
+
+        menu.addEventListener('click', () => {
+            overlay.style.display = "block";
+            sidebar.style.display = "block";
+        })
+        close.addEventListener('click', () => {
+            overlay.style.display = "none";
+            sidebar.style.display = "none";
+        })
+        overlay.addEventListener('click', () => {
+                overlay.style.display = "none";
+                sidebar.style.display = "none";
+            })
+            //sidebar ends
+
+
+        // textbox
+        var input = document.getElementById("find");
+        var popupClose = document.getElementById("popup_close");
+        var navFind = document.getElementById("nav_find");
+
+        // Get the modal
+        var modal = document.getElementById("myModal");
+
+        // Get the button that opens the modal
+        var searchBox = document.getElementById("find");
+
+        // Get the <span> element that closes the modal
+        var span = document.getElementsByClassName("close")[0];
+
+        // When the user clicks the button, open the modal 
+        searchBox.onclick = function() {
+                modal.style.display = "block";
+            }
+            //for resposive hide and show
+        navFind.onclick = function() {
+            modal.style.display = "block";
+        }
+
+        // When the user clicks on <span> (x), close the modal
+        popupClose.onclick = function() {
+            modal.style.display = "none";
+        }
+
+        // number increment
+        var dropdown = document.getElementById("dropdown");
+
+        var selectedClass = document.getElementById("selectedClass");
+        dropdown.addEventListener('click', () => {
+            selectedClass.style.display = "block";
+
+        })
+
+        // When the user clicks anywhere outside of the modal, close it
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+
+
+        //preferred airports
+        // nav
+        var a = document.querySelectorAll(".nav li a");
+        for (var i = 0, length = a.length; i < length; i++) {
+            a[i].onclick = function() {
+                var b = document.querySelector(".nav li.active");
+                if (b) b.classList.remove("active");
+                this.parentNode.classList.add('active');
+            };
+        }
+        // nav2
+        var a = document.querySelectorAll(".nav2 li a");
+        for (var i = 0, length = a.length; i < length; i++) {
+            a[i].onclick = function() {
+                var b = document.querySelector(".nav2 li.active");
+                if (b) b.classList.remove("active");
+                this.parentNode.classList.add('active');
+            };
+        }
+
+        // PRICE RANGE SLIDER
+        function getVals() {
+            // Get slider values
+            let parent = this.parentNode;
+            let slides = parent.getElementsByTagName("input");
+            let slide1 = parseFloat(slides[0].value);
+            let slide2 = parseFloat(slides[1].value);
+            // Neither slider will clip the other, so make sure we determine which is larger
+            if (slide1 > slide2) {
+                let tmp = slide2;
+                slide2 = slide1;
+                slide1 = tmp;
+            }
+
+            let displayElement = parent.getElementsByClassName("rangeValues")[0];
+            displayElement.innerHTML = "$" + slide1 + " - $" + slide2;
+        }
+
+        window.onload = function() {
+            // Initialize Sliders
+            let sliderSections = document.getElementsByClassName("range-slider");
+            for (let x = 0; x < sliderSections.length; x++) {
+                let sliders = sliderSections[x].getElementsByTagName("input");
+                for (let y = 0; y < sliders.length; y++) {
+                    if (sliders[y].type === "range") {
+                        sliders[y].oninput = getVals;
+                        // Manually trigger event first time to display values
+                        sliders[y].oninput();
+                    }
+                }
+            }
+        }
+    </script>
+
+    <script>
+        const tabsList = document.querySelectorAll(".tabs");
+
+        function calculateLeft(element) {
+            return element ?
+                element.offsetWidth + calculateLeft(element.previousElementSibling) :
+                16;
+        }
+
+        tabsList.forEach((tabs) => {
+            const indicator = tabs.querySelector(".indicator");
+            tabs.addEventListener("click", function(e) {
+                if (e.target.nodeName === "A") {
+                    e.preventDefault();
+                    for (let i = 0; i < tabs.children.length; i++) {
+                        tabs.children[i].classList.remove("active");
+                    }
+                    e.target.parentNode.classList.add("active");
+                    indicator.style.left = `${calculateLeft(
+                        e.target.parentNode.previousElementSibling
+                    )}px`;
+                    indicator.style.width = `${e.target.offsetWidth}px`;
+                }
+            });
+        });
+
+        function myFunction() {
+            var x = document.getElementById("showMore");
+            if (x.style.display === "none") {
+                x.style.display = "block";
+            } else {
+                x.style.display = "none";
+            }
+        }
+    </script>
+
+
+
+
+
+</body>
+
+
+<!-- Mirrored from letgetgo.gtcsmartshop.com/booking.html by HTTrack Website Copier/3.x [XR&CO'2014], Tue, 20 Apr 2021 18:08:07 GMT -->
+</html>
