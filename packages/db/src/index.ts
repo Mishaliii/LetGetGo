@@ -1,2 +1,17 @@
-export { createSupabaseClient, getSupabaseConfig } from "./client";
+export {
+  createSupabaseBrowserClient,
+  createSupabaseClient,
+  getSupabaseConfig
+} from "./client";
 export type { SupabaseConfig } from "./client";
+
+export { createSupabaseServerClient } from "./server";
+export type { CookieAdapter } from "./server";
+
+export { createSupabaseMiddlewareClient } from "./middleware";
+export type {
+  MiddlewareRequestAdapter,
+  MiddlewareResponseAdapter
+} from "./middleware";
+
+export type * from "./types/database";

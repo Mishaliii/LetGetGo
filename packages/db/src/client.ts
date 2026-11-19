@@ -1,4 +1,5 @@
-import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import { createBrowserClient } from "@supabase/ssr";
+import type { Database } from "./types/database";
 
 export interface SupabaseConfig {
   url?: string;
@@ -7,19 +8,21 @@ export interface SupabaseConfig {
 
 export function getSupabaseConfig(): { url: string; publishableKey: string } {
   const url = process.env["NEXT_PUBLIC_SUPABASE_URL"] ?? "https://placeholder.supabase.co";
-  const publishableKey = process.env["NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"] ?? "placeholder_publishable_key";
+  const publishableKey =
+    process.env["NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"] ??
+    process.env["NEXT_PUBLIC_SUPABASE_ANON_KEY"] ??
+    "placeholder_publishable_key";
+
   return { url, publishableKey };
 }
 
-export function createSupabaseClient(config?: SupabaseConfig): SupabaseClient {
+export function createSupabaseBrowserClient(config?: SupabaseConfig) {
   const fallback = getSupabaseConfig();
   const url = config?.url ?? fallback.url;
   const key = config?.publishableKey ?? fallback.publishableKey;
 
-  return createClient(url, key, {
-    auth: {
-      persistSession: true,
-      autoRefreshToken: true
-    }
-  });
+  return createBrowserClient<Database>(url, key);
 }
+
+// Retain backward-compatible alias
+export const createSupabaseClient = createSupabaseBrowserClient;
