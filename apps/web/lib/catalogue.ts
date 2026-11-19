@@ -1,0 +1,244 @@
+import { cookies } from "next/headers";
+import { createSupabaseServerClient } from "@letgetgo/db";
+import type { Database } from "@letgetgo/db";
+
+export type DestinationRow = Database["public"]["Tables"]["destinations"]["Row"];
+export type PlaceRow = Database["public"]["Tables"]["places"]["Row"];
+export type PlaceMediaRow = Database["public"]["Tables"]["place_media"]["Row"];
+export type TransferRouteRow = Database["public"]["Tables"]["transfer_routes"]["Row"];
+export type TransferPriceRow = Database["public"]["Tables"]["transfer_prices"]["Row"];
+
+export interface HeroDestinationItem {
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string | null;
+  district: string;
+  heroImageUrl: string | null;
+  headline: string;
+  routeTitle: string | null;
+  fromPriceInr: number | null; // read from transfer_prices in integer paise, or null
+  fromPricePaise: number | null;
+}
+
+export interface DestinationWithPlaces extends DestinationRow {
+  places: Array<PlaceRow & { primaryMedia?: PlaceMediaRow | null }>;
+  media: PlaceMediaRow[];
+  routes: Array<{
+    route: TransferRouteRow;
+    lowestPriceInr: number | null;
+    vehicleType?: string | null;
+  }>;
+}
+
+export async function getWebSupabaseClient() {
+  const cookieStore = await cookies();
+  return createSupabaseServerClient({
+    getAll() {
+      return cookieStore.getAll();
+    },
+    setAll(cookiesToSet) {
+      try {
+        for (const { name, value, options } of cookiesToSet) {
+          cookieStore.set(name, value, options);
+        }
+      } catch {
+        // Can be called during SSR read-only renders
+      }
+    }
+  });
+}
+
+/**
+ * Reads published hero destinations and joins their real lowest verified transfer route price.
+ * Strictly adheres to: NEVER hard-code prices; read from transfer_prices where is_active = TRUE and published = TRUE.
+ */
+export async function getHeroDestinations(): Promise<HeroDestinationItem[]> {
+  try {
+    const supabase = await getWebSupabaseClient();
+
+    // 1. Fetch published destinations (max 3 for the sole card selector)
+    const { data: destinations, error: destError } = await supabase
+      .from("destinations")
+      .select("id, slug, name, tagline, district, hero_image_url")
+      .eq("status", "published")
+      .order("name", { ascending: true })
+      .limit(3);
+
+    if (destError || !destinations || destinations.length === 0) {
+      return [];
+    }
+
+    // 2. Fetch published routes
+    const { data: routes } = await supabase
+      .from("transfer_routes")
+      .select("id, slug, origin_name, destination_name")
+      .eq("published", true);
+
+    const routeList = routes || [];
+
+    // 3. Fetch active prices
+    const { data: prices } = await supabase
+      .from("transfer_prices")
+      .select("route_id, base_fare_paise, is_active")
+      .eq("is_active", true)
+      .order("base_fare_paise", { ascending: true });
+
+    const priceList = prices || [];
+
+    return destinations.map((dest) => {
+      // Find matching route for this destination (e.g. matching destination_name or slug)
+      const matchingRoute = routeList.find(
+        (r) =>
+          r.destination_name.toLowerCase().includes(dest.name.toLowerCase()) ||
+          r.slug.toLowerCase().includes(dest.slug.toLowerCase())
+      );
+
+      let lowestPricePaise: number | null = null;
+      let routeTitle: string | null = null;
+
+      if (matchingRoute) {
+        routeTitle = `${matchingRoute.origin_name} to ${dest.name}`;
+        const activeRoutePrices = priceList.filter((p) => p.route_id === matchingRoute.id);
+        const firstPrice = activeRoutePrices[0];
+        if (firstPrice) {
+          lowestPricePaise = firstPrice.base_fare_paise;
+        }
+      }
+
+      const fromPriceInr = lowestPricePaise !== null ? Math.round(lowestPricePaise / 100) : null;
+
+      return {
+        id: dest.id,
+        slug: dest.slug,
+        name: dest.name,
+        tagline: dest.tagline,
+        district: dest.district,
+        heroImageUrl: dest.hero_image_url,
+        headline: `Tell us the trip. We'll price the road to ${dest.name}.`,
+        routeTitle: routeTitle ? `${routeTitle}` : null,
+        fromPriceInr,
+        fromPricePaise: lowestPricePaise
+      };
+    });
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Fetches all published destinations for the index page.
+ */
+export async function getPublishedDestinations(): Promise<DestinationRow[]> {
+  try {
+    const supabase = await getWebSupabaseClient();
+    const { data, error } = await supabase
+      .from("destinations")
+      .select("*")
+      .eq("status", "published")
+      .order("name", { ascending: true });
+
+    if (error || !data) {
+      return [];
+    }
+
+    return data;
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Fetches single published destination by slug with published places, primary media, and verified routes.
+ */
+export async function getDestinationBySlug(slug: string): Promise<DestinationWithPlaces | null> {
+  try {
+    const supabase = await getWebSupabaseClient();
+
+    // 1. Destination
+    const { data: dest, error: destError } = await supabase
+      .from("destinations")
+      .select("*")
+      .eq("slug", slug)
+      .eq("status", "published")
+      .maybeSingle();
+
+    if (destError || !dest) {
+      return null;
+    }
+
+    // 2. Published Places
+    const { data: places } = await supabase
+      .from("places")
+      .select("*")
+      .eq("destination_id", dest.id)
+      .eq("status", "published")
+      .order("name", { ascending: true });
+
+    const placeList = places || [];
+    const placeIds = placeList.map((p) => p.id);
+
+    // 3. Place Media
+    let mediaList: PlaceMediaRow[] = [];
+    if (placeIds.length > 0) {
+      const { data: media } = await supabase
+        .from("place_media")
+        .select("*")
+        .in("place_id", placeIds)
+        .order("sort_order", { ascending: true });
+      mediaList = media || [];
+    }
+
+    // Attach primary media to each place
+    const enrichedPlaces = placeList.map((p) => {
+      const primaryMedia = mediaList.find((m) => m.place_id === p.id && m.is_primary) ||
+        mediaList.find((m) => m.place_id === p.id) || null;
+      return {
+        ...p,
+        primaryMedia
+      };
+    });
+
+    // 4. Relevant Published Transfer Routes and lowest active fare
+    const { data: routes } = await supabase
+      .from("transfer_routes")
+      .select("*")
+      .eq("published", true);
+
+    const relevantRoutes = (routes || []).filter(
+      (r) =>
+        r.destination_name.toLowerCase().includes(dest.name.toLowerCase()) ||
+        r.origin_name.toLowerCase().includes(dest.name.toLowerCase()) ||
+        r.slug.toLowerCase().includes(dest.slug.toLowerCase())
+    );
+
+    const routeIds = relevantRoutes.map((r) => r.id);
+    let routePrices: TransferPriceRow[] = [];
+    if (routeIds.length > 0) {
+      const { data: prices } = await supabase
+        .from("transfer_prices")
+        .select("*")
+        .in("route_id", routeIds)
+        .eq("is_active", true)
+        .order("base_fare_paise", { ascending: true });
+      routePrices = (prices as TransferPriceRow[]) || [];
+    }
+
+    const routeItems = relevantRoutes.map((route) => {
+      const matchingPrice = routePrices.find((p) => p.route_id === route.id);
+      return {
+        route,
+        lowestPriceInr: matchingPrice ? Math.round(matchingPrice.base_fare_paise / 100) : null
+      };
+    });
+
+    return {
+      ...dest,
+      places: enrichedPlaces,
+      media: mediaList,
+      routes: routeItems
+    };
+  } catch {
+    return null;
+  }
+}
