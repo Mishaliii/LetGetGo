@@ -1,39 +1,69 @@
 :root {
-  /* LetGetGo Core Brand Palette */
+  /* ==========================================================================
+     LetGetGo Brand Tokens
+     Warm, editorial, Kerala. Like a well-designed travel magazine.
+     ========================================================================== */
+
+  /* Palette */
   --color-paper: #F6F1E7;
   --color-ink: #14110F;
   --color-monsoon: #0F3D2E;
-  --color-laterite: #B8371F;
+  --color-laterite: #B8371F; /* Darkened from logo red so Paper text passes AA contrast */
   --color-mist: #E4DED2;
   --color-brass: #B98A3E;
 
-  /* Semantic Mappings */
-  --bg-primary: var(--color-paper);
-  --text-primary: var(--color-ink);
-  --accent-primary: var(--color-monsoon);
-  --accent-secondary: var(--color-laterite);
-  --border-subtle: var(--color-mist);
+  /* Semantic Color Aliases */
+  --bg-page: var(--color-paper);
+  --text-main: var(--color-ink);
+  --text-muted: rgba(20, 17, 15, 0.72);
+  --border-hairline: var(--color-mist);
 
-  /* Fluid Typography */
-  --font-display: "Fraunces", "Instrument Serif", Georgia, serif;
-  --font-body: "Inter", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-malayalam: "Noto Sans Malayalam", sans-serif;
+  /* Primary Action: Strictly Laterite */
+  --action-primary-bg: var(--color-laterite);
+  --action-primary-hover: #9E2E1A;
+  --action-primary-text: var(--color-paper);
 
-  --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
-  --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
-  --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
-  --text-lg: clamp(1.125rem, 1.05rem + 0.4vw, 1.35rem);
-  --text-xl: clamp(1.35rem, 1.2rem + 0.75vw, 1.75rem);
-  --text-2xl: clamp(1.75rem, 1.5rem + 1.25vw, 2.5rem);
-  --text-3xl: clamp(2.25rem, 1.8rem + 2vw, 3.5rem);
-  --text-hero: clamp(2.75rem, 2rem + 3.5vw, 5.5rem);
+  /* Secondary Action: Monsoon */
+  --action-secondary-bg: var(--color-monsoon);
+  --action-secondary-hover: #0a291f;
+  --action-secondary-text: var(--color-paper);
 
-  /* Spacing */
+  /* Fluid Typography Clamps (calibrated for 360px - 1440px) */
+  --text-xs: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+  --text-sm: clamp(0.875rem, 0.84rem + 0.18vw, 0.9375rem);
+  --text-base: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --text-lg: clamp(1.125rem, 1.05rem + 0.38vw, 1.25rem);
+  --text-xl: clamp(1.2rem, 1.1rem + 0.45vw, 1.45rem);
+  --text-2xl: clamp(1.4rem, 1.25rem + 0.8vw, 2rem);
+  --text-3xl: clamp(1.85rem, 1.55rem + 1.4vw, 3.15rem);
+  --text-hero: clamp(2.35rem, 1.85rem + 2.5vw, 4.75rem);
+
+  /* Section Padding */
   --section-padding-desktop: clamp(96px, 14vh, 200px);
   --section-padding-mobile: clamp(64px, 10vh, 120px);
+
+  /* Prose Width Constraint */
   --body-max-width: 60ch;
 
-  /* Motion Curves */
+  /* Restrained UI Transition Curves */
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
-  --duration-ui: 250ms;
+  --duration-ui: 200ms;
+}
+
+/* Base Body Application */
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body, "Inter", sans-serif);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Hairline Rule Utility */
+.hairline-b {
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.hairline-t {
+  border-top: 1px solid var(--border-hairline);
 }
