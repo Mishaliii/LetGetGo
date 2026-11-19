@@ -24,7 +24,7 @@ export function HeroDestinationCrossfade({ destinations }: HeroDestinationCrossf
             Tell us the trip. We&apos;ll price the road.
           </h1>
           <p className="font-body text-fluid-base text-ink/80 leading-relaxed mb-8">
-            Kerala, planned around your kind of trip. Verified ground transfers, upfront quotes in paise, and curated highland and coastal routes.
+            Kerala, planned around your kind of trip.
           </p>
           <Link href="/kerala">
             <Button variant="primary" className="bg-laterite hover:bg-laterite/90 text-paper px-8 py-3.5">
@@ -87,7 +87,7 @@ export function HeroDestinationCrossfade({ destinations }: HeroDestinationCrossf
           </h1>
 
           <p className="font-body text-fluid-base text-paper/85 leading-relaxed mb-6 max-w-[50ch]">
-            Kerala, planned around your kind of trip. Upfront verified fares, driver allowances included, no surge pricing on high-range roads.
+            Kerala, planned around your kind of trip.
           </p>
 
           {/* Fixed-Price Line Read Dynamically from Database */}

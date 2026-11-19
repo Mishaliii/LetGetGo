@@ -11,9 +11,9 @@ export interface NavigationProps extends React.HTMLAttributes<HTMLElement> {
 export const Navigation: React.FC<NavigationProps> = ({
   brandName = "LetGetGo",
   links = [
-    { label: "Transfers", href: "#transfers" },
-    { label: "Stays", href: "#stays" },
-    { label: "Trip Space", href: "#space" }
+    { label: "Transfers", href: "/#transfers" },
+    { label: "Destinations", href: "/kerala" },
+    { label: "Trip Space", href: "/#space" }
   ],
   action,
   className,

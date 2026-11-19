@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import "maplibre-gl/dist/maplibre-gl.css";
 import type { DestinationRow } from "../lib/catalogue";
 
 interface MapLibreOverviewProps {
@@ -17,6 +18,12 @@ const COORDS_MAP: Record<string, [number, number]> = {
   alleppey: [76.3388, 9.4981],
   wayanad: [76.083, 11.605]
 };
+
+// Kerala geographical bounding box: [Southwest [lng, lat], Northeast [lng, lat]]
+const KERALA_BOUNDS: [[number, number], [number, number]] = [
+  [74.85, 8.25], // SW (Arabian Sea off Kovalam / Thiruvananthapuram)
+  [77.45, 12.85] // NE (High ranges / Kasaragod border)
+];
 
 export function MapLibreOverview({
   destinations,
@@ -37,6 +44,11 @@ export function MapLibreOverview({
         const maplibre = await import("maplibre-gl");
 
         if (isCancelled) return;
+
+        // Serve worker locally from public folder to eliminate CDN dependency and CSP issues
+        if (typeof window !== "undefined" && typeof (maplibre as any).setWorkerUrl === "function") {
+          (maplibre as any).setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
+        }
 
         mapInstance = new maplibre.Map({
           container: mapContainerRef.current,
@@ -60,8 +72,10 @@ export function MapLibreOverview({
               }
             ]
           },
-          center: [76.5, 10.0], // Center of Kerala
-          zoom: 7.2
+          center: [76.35, 10.35], // Exact geographic center of Kerala
+          zoom: 7.0,
+          bounds: KERALA_BOUNDS,
+          fitBoundsOptions: { padding: 24, maxZoom: 8 }
         });
 
         mapInstance.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");

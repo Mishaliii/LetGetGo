@@ -12,6 +12,30 @@ interface KeralaIndexClientProps {
 export function KeralaIndexClient({ destinations }: KeralaIndexClientProps) {
   const [selectedSlug, setSelectedSlug] = useState<string>(destinations[0]?.slug || "munnar");
 
+  if (!destinations || destinations.length === 0) {
+    return (
+      <div className="py-16 px-6 border border-mist rounded-sm bg-mist/10 text-center max-w-2xl mx-auto space-y-4">
+        <span className="text-xs uppercase tracking-widest text-monsoon font-semibold block">
+          Destination Directory &bull; TODO(content)
+        </span>
+        <h3 className="font-display text-2xl text-ink font-normal">
+          No published destinations yet.
+        </h3>
+        <p className="font-body text-sm text-ink/70 leading-relaxed max-w-md mx-auto">
+          Our verified pilot destinations (Kochi, Munnar, Alappuzha) are currently being curated with fact-checked road travel times and municipal references.
+        </p>
+        <div className="pt-2">
+          <Link
+            href="/"
+            className="inline-block bg-laterite hover:bg-laterite/90 text-paper text-xs uppercase tracking-wider font-semibold px-6 py-3 rounded-sm transition-colors"
+          >
+            Explore Verified Transfers
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-16">
       {/* Interactive MapLibre & Region Overview */}

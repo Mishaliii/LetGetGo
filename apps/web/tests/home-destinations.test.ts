@@ -3,6 +3,7 @@ import React from "react";
 import { renderToString } from "react-dom/server";
 import { HeroDestinationCrossfade } from "../components/hero-destination-crossfade";
 import { ContextualWhatsApp } from "../components/contextual-whatsapp";
+import { KeralaIndexClient } from "../app/kerala/kerala-client";
 import type { HeroDestinationItem } from "../lib/catalogue";
 
 describe("Slice 5: Home and Destinations Components", () => {
@@ -71,5 +72,15 @@ describe("Slice 5: Home and Destinations Components", () => {
     expect(html).toContain("919400000000");
     expect(html).toContain("Munnar");
     expect(html).toContain("Ask Local Desk");
+  });
+
+  it("renders Page 3 empty state when destination directory is empty with TODO(content)", () => {
+    const html = renderToString(
+      React.createElement(KeralaIndexClient, { destinations: [] })
+    );
+
+    expect(html).toContain("TODO(content)");
+    expect(html).toContain("No published destinations yet");
+    expect(html).toContain("Explore Verified Transfers");
   });
 });

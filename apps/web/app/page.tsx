@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { Check } from "lucide-react";
 import { Navigation, Footer, Button, HairlineDivider } from "@letgetgo/ui";
 import { getHeroDestinations, getPublishedDestinations } from "../lib/catalogue";
 import { HeroDestinationCrossfade } from "../components/hero-destination-crossfade";
@@ -67,19 +68,19 @@ export default async function HomePage() {
                 </h3>
                 <ul className="space-y-3 text-sm text-ink/80">
                   <li className="flex items-start gap-3">
-                    <span className="text-monsoon font-bold mt-0.5">&check;</span>
+                    <Check className="w-4 h-4 text-monsoon shrink-0 mt-0.5" aria-hidden="true" />
                     <div>
                       <strong className="text-ink font-semibold">Tolls, parking &amp; permits included:</strong> No unexpected cash requests at state checkposts or highland ghat tolls.
                     </div>
                   </li>
                   <li className="flex items-start gap-3">
-                    <span className="text-monsoon font-bold mt-0.5">&check;</span>
+                    <Check className="w-4 h-4 text-monsoon shrink-0 mt-0.5" aria-hidden="true" />
                     <div>
                       <strong className="text-ink font-semibold">Experienced highland drivers:</strong> Vehicles operated by verified local drivers experienced on hairpin curves and monsoon rain.
                     </div>
                   </li>
                   <li className="flex items-start gap-3">
-                    <span className="text-monsoon font-bold mt-0.5">&check;</span>
+                    <Check className="w-4 h-4 text-monsoon shrink-0 mt-0.5" aria-hidden="true" />
                     <div>
                       <strong className="text-ink font-semibold">24-hour calm cancellation:</strong> Plans shift. Full refunds back to your UPI or card if cancelled a day prior.
                     </div>

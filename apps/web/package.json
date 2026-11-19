@@ -3,18 +3,21 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node -e \"const fs = require('fs'); const path = require('path'); const src = path.dirname(require.resolve('maplibre-gl/dist/maplibre-gl.mjs', { paths: [process.cwd()] })); fs.mkdirSync('public/maplibre', { recursive: true }); fs.copyFileSync(path.join(src, 'maplibre-gl-worker.mjs'), 'public/maplibre/maplibre-gl-worker.mjs'); fs.copyFileSync(path.join(src, 'maplibre-gl-shared.mjs'), 'public/maplibre/maplibre-gl-shared.mjs');\"",
     "dev": "next dev --port 3000",
+    "prebuild": "node -e \"const fs = require('fs'); const path = require('path'); const src = path.dirname(require.resolve('maplibre-gl/dist/maplibre-gl.mjs', { paths: [process.cwd()] })); fs.mkdirSync('public/maplibre', { recursive: true }); fs.copyFileSync(path.join(src, 'maplibre-gl-worker.mjs'), 'public/maplibre/maplibre-gl-worker.mjs'); fs.copyFileSync(path.join(src, 'maplibre-gl-shared.mjs'), 'public/maplibre/maplibre-gl-shared.mjs');\"",
     "build": "next build",
     "start": "next start --port 3000",
-    "lint": "next lint",
+    "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
     "@letgetgo/db": "workspace:*",
     "@letgetgo/ui": "workspace:*",
+    "lucide-react": "^1.75.0",
     "maplibre-gl": "^6.19.0",
-    "next": "15.2.1",
+    "next": "16.4.6",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
@@ -25,7 +28,7 @@
     "@types/react-dom": "^19.0.4",
     "autoprefixer": "^10.4.20",
     "eslint": "^8.57.1",
-    "eslint-config-next": "15.2.1",
+    "eslint-config-next": "16.4.6",
     "postcss": "^8.5.3",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.8.2",

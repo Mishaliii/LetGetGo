@@ -40,9 +40,9 @@ export const Footer: React.FC<FooterProps> = ({
               Platform
             </div>
             <ul className="space-y-2">
-              <li><a href="#transfers" className="hover:text-monsoon transition-colors">Verified Transfers</a></li>
-              <li><a href="#stays" className="hover:text-monsoon transition-colors">Kerala Stays</a></li>
-              <li><a href="#groups" className="hover:text-monsoon transition-colors">Trip Space</a></li>
+              <li><a href="/#transfers" className="hover:text-monsoon transition-colors">Verified Transfers</a></li>
+              <li><a href="/kerala" className="hover:text-monsoon transition-colors">Kerala Destinations</a></li>
+              <li><a href="/#space" className="hover:text-monsoon transition-colors">Trip Space</a></li>
             </ul>
           </div>
 

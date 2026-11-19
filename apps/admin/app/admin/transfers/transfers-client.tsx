@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { Check } from "lucide-react";
 import { Button, Input, Select, ValidationError } from "@letgetgo/ui";
 import {
   createRouteAction,
@@ -400,7 +401,8 @@ export function TransfersClient({ routes, vehicleTypes, prices }: TransfersClien
               <ul className="space-y-1 text-ink/80">
                 {previewInclusions.split(",").map((item, idx) => (
                   <li key={idx} className="flex items-center gap-1.5">
-                    <span className="text-monsoon font-bold">&check;</span> {item.trim()}
+                    <Check className="w-3.5 h-3.5 text-monsoon shrink-0" aria-hidden="true" />
+                    <span>{item.trim()}</span>
                   </li>
                 ))}
               </ul>
