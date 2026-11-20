@@ -1,29 +1,32 @@
 import type { Metadata } from "next";
-import { Fraunces, Inter, Noto_Sans_Malayalam } from "next/font/google";
+import { Poppins, Quicksand, Noto_Sans_Malayalam } from "next/font/google";
 import React from "react";
 import "./globals.css";
 
-const fraunces = Fraunces({
+const poppins = Poppins({
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
-  variable: "--font-display"
+  variable: "--font-poppins"
 });
 
-const inter = Inter({
+const quicksand = Quicksand({
   subsets: ["latin"],
+  weight: ["500", "600", "700"],
   display: "swap",
-  variable: "--font-body"
+  variable: "--font-quicksand"
 });
 
 const notoMalayalam = Noto_Sans_Malayalam({
   subsets: ["malayalam"],
+  weight: ["400", "600"],
   display: "swap",
   variable: "--font-malayalam"
 });
 
 export const metadata: Metadata = {
   title: "LetGetGo — Kerala-first Travel Platform",
-  description: "AI-planned trips, fixed-price transfers, and authentic Kerala journeys."
+  description: "Flights, Stays, Transfers, and authentic Kerala journeys."
 };
 
 export default function RootLayout({
@@ -34,9 +37,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${inter.variable} ${notoMalayalam.variable}`}
+      className={`${poppins.variable} ${quicksand.variable} ${notoMalayalam.variable}`}
     >
-      <body className="min-h-screen bg-paper text-ink font-body antialiased">
+      <body className="min-h-screen bg-white text-ink font-poppins antialiased">
         {children}
       </body>
     </html>

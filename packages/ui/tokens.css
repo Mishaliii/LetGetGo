@@ -1,34 +1,65 @@
 :root {
   /* ==========================================================================
-     LetGetGo Brand Tokens
-     Warm, editorial, Kerala. Like a well-designed travel magazine.
+     LetGetGo Legacy Brand Tokens (Clone Foundation)
+     Source: legacy/leegetgo home/letgetgo.gtcsmartshop.com/scss/styles.css
      ========================================================================== */
 
-  /* Palette */
-  --color-paper: #F6F1E7;
-  --color-ink: #14110F;
-  --color-monsoon: #0F3D2E;
-  --color-laterite: #B8371F; /* Darkened from logo red so Paper text passes AA contrast */
-  --color-mist: #E4DED2;
+  /* Core Legacy Palette */
+  --color-navy: #042859;
+  --color-red: #d32027;
+  --color-blue: #0d6efd;      /* Action / Search button */
+  --color-mid-blue: #386c99;  /* Secondary blue accent */
+  --color-ink: #212529;       /* High contrast body text */
+  --color-muted: #6c757d;     /* Muted secondary text (use only on white, not ground) */
+  --color-line: #e6e6e6;      /* Borders and hairlines */
+  --color-ground: #e8edf3;    /* Grey-blue section / card background */
+  --color-white: #ffffff;
+
+  /* Approved Brand Gradient (Strictly 3 stops from legacy CSS) */
+  --gradient-brand: linear-gradient(90deg, #042859 14.23%, #386c99 50.96%, #d32027 87.69%);
+
+  /* Typography Variables */
+  --font-poppins: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-quicksand: "Quicksand", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-malayalam: "Noto Sans Malayalam", sans-serif;
+
+  /* Backward Compatibility Aliases (for existing slices) */
+  --color-paper: var(--color-white);
+  --color-laterite: var(--color-red);
+  --color-monsoon: var(--color-navy);
+  --color-mist: var(--color-line);
   --color-brass: #B98A3E;
 
   /* Semantic Color Aliases */
-  --bg-page: var(--color-paper);
+  --bg-page: var(--color-white);
   --text-main: var(--color-ink);
-  --text-muted: rgba(20, 17, 15, 0.72);
-  --border-hairline: var(--color-mist);
+  --text-muted: var(--color-muted);
+  --border-hairline: var(--color-line);
 
-  /* Primary Action: Strictly Laterite */
-  --action-primary-bg: var(--color-laterite);
-  --action-primary-hover: #9E2E1A;
-  --action-primary-text: var(--color-paper);
+  /* Primary Action */
+  --action-primary-bg: var(--color-red);
+  --action-primary-hover: #b81b21;
+  --action-primary-text: var(--color-white);
 
-  /* Secondary Action: Monsoon */
-  --action-secondary-bg: var(--color-monsoon);
-  --action-secondary-hover: #0a291f;
-  --action-secondary-text: var(--color-paper);
+  /* Secondary Action */
+  --action-secondary-bg: var(--color-navy);
+  --action-secondary-hover: #031c3f;
+  --action-secondary-text: var(--color-white);
 
-  /* Fluid Typography Clamps (calibrated for 360px - 1440px) */
+  /* Search Action */
+  --action-search-bg: var(--color-blue);
+  --action-search-hover: #0b5ed7;
+  --action-search-text: var(--color-white);
+
+  /* Radii */
+  --radius-full: 9999px;
+  --radius-pill: 9999px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  /* Fluid Typography Clamps (360px - 1440px) */
   --text-xs: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
   --text-sm: clamp(0.875rem, 0.84rem + 0.18vw, 0.9375rem);
   --text-base: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
@@ -38,28 +69,23 @@
   --text-3xl: clamp(1.85rem, 1.55rem + 1.4vw, 3.15rem);
   --text-hero: clamp(2.35rem, 1.85rem + 2.5vw, 4.75rem);
 
-  /* Section Padding */
-  --section-padding-desktop: clamp(96px, 14vh, 200px);
-  --section-padding-mobile: clamp(64px, 10vh, 120px);
+  /* Section Spacing */
+  --section-padding-desktop: clamp(64px, 10vh, 160px);
+  --section-padding-mobile: clamp(40px, 8vh, 80px);
 
-  /* Prose Width Constraint */
-  --body-max-width: 60ch;
-
-  /* Restrained UI Transition Curves */
-  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Transitions */
+  --ease-legacy: cubic-bezier(0.16, 1, 0.3, 1);
   --duration-ui: 200ms;
 }
 
-/* Base Body Application */
 body {
-  background-color: var(--color-paper);
+  background-color: var(--color-white);
   color: var(--color-ink);
-  font-family: var(--font-body, "Inter", sans-serif);
+  font-family: var(--font-poppins);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Hairline Rule Utility */
 .hairline-b {
   border-bottom: 1px solid var(--border-hairline);
 }

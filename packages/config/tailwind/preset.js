@@ -3,26 +3,55 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        paper: "var(--color-paper, #F6F1E7)",
-        ink: {
-          DEFAULT: "var(--color-ink, #14110F)",
-          muted: "var(--text-muted, rgba(20, 17, 15, 0.72))"
+        // Legacy Brand Tokens
+        navy: {
+          DEFAULT: "var(--color-navy, #042859)",
+          dark: "#021633"
         },
+        red: {
+          DEFAULT: "var(--color-red, #d32027)",
+          hover: "#b81b21"
+        },
+        blue: {
+          DEFAULT: "var(--color-blue, #0d6efd)",
+          hover: "#0b5ed7"
+        },
+        "mid-blue": "var(--color-mid-blue, #386c99)",
+        ink: {
+          DEFAULT: "var(--color-ink, #212529)",
+          muted: "var(--color-muted, #6c757d)"
+        },
+        muted: "var(--color-muted, #6c757d)",
+        line: "var(--color-line, #e6e6e6)",
+        ground: "var(--color-ground, #e8edf3)",
+
+        // Backward compatibility mappings
+        paper: "var(--color-paper, #ffffff)",
         monsoon: {
-          DEFAULT: "var(--color-monsoon, #0F3D2E)",
-          hover: "#0a291f"
+          DEFAULT: "var(--color-monsoon, #042859)",
+          hover: "#031c3f"
         },
         laterite: {
-          DEFAULT: "var(--color-laterite, #B8371F)",
-          hover: "#9E2E1A"
+          DEFAULT: "var(--color-laterite, #d32027)",
+          hover: "#b81b21"
         },
-        mist: "var(--color-mist, #E4DED2)",
+        mist: "var(--color-mist, #e6e6e6)",
         brass: "var(--color-brass, #B98A3E)"
       },
+      backgroundImage: {
+        "gradient-brand": "var(--gradient-brand)"
+      },
       fontFamily: {
-        display: ["var(--font-display)", "Fraunces", "Instrument Serif", "Georgia", "serif"],
-        body: ["var(--font-body)", "Inter", "Geist", "-apple-system", "sans-serif"],
+        poppins: ["var(--font-poppins)", "Poppins", "-apple-system", "sans-serif"],
+        quicksand: ["var(--font-quicksand)", "Quicksand", "-apple-system", "sans-serif"],
+        sans: ["var(--font-poppins)", "Poppins", "-apple-system", "sans-serif"],
+        body: ["var(--font-poppins)", "Poppins", "-apple-system", "sans-serif"],
+        display: ["var(--font-poppins)", "Poppins", "sans-serif"],
+        accent: ["var(--font-quicksand)", "Quicksand", "sans-serif"],
         malayalam: ["var(--font-malayalam)", "Noto Sans Malayalam", "sans-serif"]
+      },
+      borderRadius: {
+        pill: "var(--radius-pill, 9999px)"
       },
       fontSize: {
         "fluid-xs": "var(--text-xs)",
@@ -42,7 +71,7 @@ module.exports = {
         "section-mobile": "var(--section-padding-mobile)"
       },
       borderColor: {
-        hairline: "var(--border-hairline, #E4DED2)"
+        hairline: "var(--border-hairline, #e6e6e6)"
       }
     }
   },

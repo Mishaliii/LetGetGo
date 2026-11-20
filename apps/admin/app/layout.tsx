@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { Poppins, Quicksand } from "next/font/google";
 import React from "react";
 import "./globals.css";
 
-const fraunces = Fraunces({
+const poppins = Poppins({
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
-  variable: "--font-display"
+  variable: "--font-poppins"
 });
 
-const inter = Inter({
+const quicksand = Quicksand({
   subsets: ["latin"],
+  weight: ["500", "600", "700"],
   display: "swap",
-  variable: "--font-body"
+  variable: "--font-quicksand"
 });
 
 export const metadata: Metadata = {
@@ -26,8 +28,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${inter.variable}`}>
-      <body className="min-h-screen bg-paper text-ink font-body antialiased">
+    <html lang="en" className={`${poppins.variable} ${quicksand.variable}`}>
+      <body className="min-h-screen bg-white text-ink font-poppins antialiased">
         {children}
       </body>
     </html>

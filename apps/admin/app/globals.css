@@ -4,8 +4,9 @@
 @tailwind components;
 @tailwind utilities;
 
+html,
 body {
-  background-color: var(--color-paper);
-  color: var(--color-ink);
-  font-family: var(--font-body);
+  background-color: var(--color-white, #ffffff);
+  color: var(--color-ink, #212529);
+  font-family: var(--font-poppins, sans-serif);
 }
