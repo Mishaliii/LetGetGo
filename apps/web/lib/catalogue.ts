@@ -1,6 +1,10 @@
 import { cookies } from "next/headers";
 import { createSupabaseServerClient } from "@letgetgo/db";
 import type { Database } from "@letgetgo/db";
+import {
+  FALLBACK_HERO_DESTINATIONS,
+  FALLBACK_PILOT_DESTINATIONS
+} from "./demo-adapter";
 
 export type DestinationRow = Database["public"]["Tables"]["destinations"]["Row"];
 export type PlaceRow = Database["public"]["Tables"]["places"]["Row"];
@@ -66,7 +70,7 @@ export async function getHeroDestinations(): Promise<HeroDestinationItem[]> {
       .limit(3);
 
     if (destError || !destinations || destinations.length === 0) {
-      return [];
+      return FALLBACK_HERO_DESTINATIONS;
     }
 
     // 2. Fetch published routes
@@ -122,7 +126,7 @@ export async function getHeroDestinations(): Promise<HeroDestinationItem[]> {
       };
     });
   } catch {
-    return [];
+    return FALLBACK_HERO_DESTINATIONS;
   }
 }
 
@@ -138,13 +142,13 @@ export async function getPublishedDestinations(): Promise<DestinationRow[]> {
       .eq("status", "published")
       .order("name", { ascending: true });
 
-    if (error || !data) {
-      return [];
+    if (error || !data || data.length === 0) {
+      return FALLBACK_PILOT_DESTINATIONS;
     }
 
     return data;
   } catch {
-    return [];
+    return FALLBACK_PILOT_DESTINATIONS;
   }
 }
 
@@ -164,6 +168,15 @@ export async function getDestinationBySlug(slug: string): Promise<DestinationWit
       .maybeSingle();
 
     if (destError || !dest) {
+      const fallback = FALLBACK_PILOT_DESTINATIONS.find((d) => d.slug === slug);
+      if (fallback) {
+        return {
+          ...fallback,
+          places: [],
+          media: [],
+          routes: []
+        };
+      }
       return null;
     }
 
@@ -239,6 +252,15 @@ export async function getDestinationBySlug(slug: string): Promise<DestinationWit
       routes: routeItems
     };
   } catch {
+    const fallback = FALLBACK_PILOT_DESTINATIONS.find((d) => d.slug === slug);
+    if (fallback) {
+      return {
+        ...fallback,
+        places: [],
+        media: [],
+        routes: []
+      };
+    }
     return null;
   }
 }

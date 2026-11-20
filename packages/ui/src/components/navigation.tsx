@@ -11,9 +11,10 @@ export interface NavigationProps extends React.HTMLAttributes<HTMLElement> {
 export const Navigation: React.FC<NavigationProps> = ({
   brandName = "LetGetGo",
   links = [
+    { label: "Flights", href: "/#flights" },
+    { label: "Stays", href: "/#stays" },
     { label: "Transfers", href: "/#transfers" },
-    { label: "Destinations", href: "/kerala" },
-    { label: "Trip Space", href: "/#space" }
+    { label: "Destinations", href: "/kerala" }
   ],
   action,
   className,
@@ -23,35 +24,34 @@ export const Navigation: React.FC<NavigationProps> = ({
     <header
       className={twMerge(
         clsx(
-          "w-full bg-paper border-b border-mist px-4 sm:px-6 md:px-12 py-3.5 md:py-5 sticky top-0 z-40",
+          "w-full bg-white border-b border-line px-4 sm:px-6 md:px-8 py-3.5 sticky top-0 z-40 shadow-xs",
           className
         )
       )}
       {...props}
     >
-      <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
-        <a href="/" className="group flex items-baseline gap-1.5 sm:gap-2 text-ink hover:text-monsoon transition-colors flex-shrink-0">
-          <span className="font-display text-xl sm:text-2xl md:text-3xl font-normal tracking-tight">
-            {brandName}
-          </span>
-          <span className="text-[10px] sm:text-xs uppercase tracking-widest text-monsoon font-semibold font-body">
-            Kerala
-          </span>
+      <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+        <a href="/" className="group flex items-center gap-2 text-navy hover:opacity-90 transition-opacity shrink-0">
+          <img
+            src="/images/logo.png"
+            alt={brandName}
+            className="h-8 sm:h-9 w-auto object-contain"
+          />
         </a>
 
-        <nav className="hidden md:flex items-center gap-8 text-sm font-body text-ink/80">
+        <nav className="hidden md:flex items-center gap-6 text-sm font-poppins font-medium text-ink">
           {links.map((link) => (
             <a
               key={link.label}
               href={link.href}
-              className="hover:text-monsoon transition-colors tracking-wide"
+              className="hover:text-navy transition-colors tracking-normal"
             >
               {link.label}
             </a>
           ))}
         </nav>
 
-        {action ? <div className="flex items-center gap-2 flex-shrink-0">{action}</div> : null}
+        {action ? <div className="flex items-center gap-2 shrink-0">{action}</div> : null}
       </div>
     </header>
   );

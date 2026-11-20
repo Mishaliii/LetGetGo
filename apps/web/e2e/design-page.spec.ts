@@ -10,7 +10,6 @@ test.describe("Design System & UI Foundation Showcase", () => {
     page.on("console", (msg) => {
       if (msg.type() === "error") {
         const text = msg.text();
-        // Ignore benign browser favicon lookup
         if (!text.includes("favicon.ico")) {
           consoleErrors.push(text);
         }
@@ -51,6 +50,85 @@ test.describe("Design System & UI Foundation Showcase", () => {
     }
 
     // 3. Assert zero console errors
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test("loads / with legacy header, category pills, search row, and zero console errors", async ({ page }) => {
+    const consoleErrors: string[] = [];
+
+    page.on("console", (msg) => {
+      if (msg.type() === "error") {
+        const text = msg.text();
+        if (!text.includes("favicon.ico")) {
+          consoleErrors.push(text);
+        }
+      }
+    });
+
+    page.on("pageerror", (err) => {
+      consoleErrors.push(err.message);
+    });
+
+    const response = await page.goto("/");
+    expect(response?.status()).toBe(200);
+
+    await expect(page.locator("text=Domestic & International Flights")).toBeVisible();
+    await expect(page.locator("text=Featured Kerala Transfers & Partner Flights")).toBeVisible();
+
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test("loads /kerala with legacy inner header, category pills, and directory", async ({ page }) => {
+    const consoleErrors: string[] = [];
+
+    page.on("console", (msg) => {
+      if (msg.type() === "error") {
+        const text = msg.text();
+        if (!text.includes("favicon.ico")) {
+          consoleErrors.push(text);
+        }
+      }
+    });
+
+    page.on("pageerror", (err) => {
+      consoleErrors.push(err.message);
+    });
+
+    const response = await page.goto("/kerala");
+    expect(response?.status()).toBe(200);
+
+    await expect(page.locator("text=Where in Kerala next?")).toBeVisible();
+    await expect(page.locator("text=Pilot Destinations Directory")).toBeVisible();
+
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test("loads /sign-in and validates auth redirect for /account with zero console errors", async ({ page }) => {
+    const consoleErrors: string[] = [];
+
+    page.on("console", (msg) => {
+      if (msg.type() === "error") {
+        const text = msg.text();
+        if (!text.includes("favicon.ico")) {
+          consoleErrors.push(text);
+        }
+      }
+    });
+
+    page.on("pageerror", (err) => {
+      consoleErrors.push(err.message);
+    });
+
+    // Check sign in page
+    const signInRes = await page.goto("/sign-in");
+    expect(signInRes?.status()).toBe(200);
+    await expect(page.locator("text=Welcome back to LetGetGo")).toBeVisible();
+
+    // Check /account redirects unauthenticated user to /sign-in
+    await page.goto("/account");
+    await page.waitForURL((url) => url.pathname.includes("/sign-in"));
+    await expect(page.locator("text=Welcome back to LetGetGo")).toBeVisible();
+
     expect(consoleErrors).toEqual([]);
   });
 });

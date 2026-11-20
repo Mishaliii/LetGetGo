@@ -14,6 +14,7 @@ import {
 
 export interface HeaderProps {
   variant?: "home" | "inner";
+  activePath?: string;
   currency?: string;
   language?: string;
   onSearchSubmit?: (query: string) => void;

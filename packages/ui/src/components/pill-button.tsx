@@ -3,7 +3,7 @@ import { Loader2 } from "lucide-react";
 
 export interface PillButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "gradient" | "red" | "blue" | "outline" | "ghost";
+  variant?: "primary" | "gradient" | "red" | "blue" | "outline" | "ghost";
   size?: "sm" | "md" | "lg";
   isLoading?: boolean;
 }
@@ -24,6 +24,8 @@ export function PillButton({
     lg: "px-8 py-3.5 text-base font-semibold"
   }[size];
 
+  const effectiveVariant = variant === "primary" ? "gradient" : variant;
+
   const variantStyles = {
     gradient:
       "bg-gradient-brand text-white shadow-sm hover:opacity-95 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2",
@@ -33,7 +35,7 @@ export function PillButton({
       "bg-white border border-navy text-navy hover:bg-navy/5 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2",
     ghost:
       "bg-transparent text-navy hover:bg-navy/5 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2"
-  }[variant];
+  }[effectiveVariant];
 
   return (
     <button

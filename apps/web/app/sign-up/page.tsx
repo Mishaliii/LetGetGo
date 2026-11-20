@@ -4,12 +4,11 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Navigation,
+  Header,
   Footer,
-  Button,
+  PillButton,
   Input,
-  ValidationError,
-  HairlineDivider
+  ValidationError
 } from "@letgetgo/ui";
 import { createSupabaseBrowserClient } from "@letgetgo/db";
 
@@ -57,45 +56,37 @@ export default function SignUpPage() {
   };
 
   return (
-    <div className="min-h-screen bg-paper text-ink flex flex-col justify-between selection:bg-mist selection:text-ink w-full overflow-x-hidden">
-      <Navigation brandName="LetGetGo" />
+    <div className="min-h-screen bg-ground text-ink flex flex-col justify-between selection:bg-navy selection:text-white w-full overflow-x-hidden font-poppins">
+      <Header variant="inner" />
 
-      <main className="w-full flex-1 flex flex-col justify-center px-4 sm:px-6 md:px-12 py-[var(--section-padding-mobile)] md:py-[var(--section-padding-desktop)]">
-        <div className="max-w-xl mx-auto w-full">
-          <div className="mb-8">
-            <div className="flex items-center gap-2 mb-3">
-              <span className="text-[11px] sm:text-xs uppercase tracking-wider text-monsoon font-semibold">
-                Quick Registration
-              </span>
-              <span className="text-mist">/</span>
-              <span className="font-malayalam text-xs text-ink/60">
-                തുടങ്ങാം
-              </span>
-            </div>
-
-            <h1 className="font-display text-fluid-2xl md:text-fluid-3xl font-normal text-ink leading-tight mb-3">
-              Start your journey with LetGetGo.
+      <main className="w-full flex-1 flex flex-col justify-center items-center px-4 sm:px-6 py-12">
+        <div className="bg-white rounded-2xl border border-line p-8 sm:p-10 shadow-xs max-w-md w-full">
+          <div className="mb-6 text-center">
+            <span className="text-xs uppercase tracking-wider text-muted font-semibold block mb-2">
+              Quick Registration
+            </span>
+            <h1 className="text-2xl font-bold text-navy mb-2">
+              Start your journey with LetGetGo
             </h1>
-
-            <p className="font-body text-fluid-sm text-ink/75 leading-relaxed max-w-[50ch]">
-              Create your account in seconds. Minimal details required—no endless forms or unnecessary questions.
+            <p className="text-xs text-ink/75 leading-relaxed">
+              Create your account in seconds. Minimal details required—no endless forms.
             </p>
           </div>
 
           {isSuccess ? (
-            <div className="bg-mist/30 border border-mist p-6 rounded-sm my-6 text-center">
-              <h3 className="font-display text-xl text-monsoon mb-2">Check your email</h3>
-              <p className="font-body text-sm text-ink/80 leading-relaxed mb-4">
+            <div className="bg-ground border border-line p-6 rounded-xl my-4 text-center">
+              <h3 className="text-lg font-bold text-navy mb-2">Check your email</h3>
+              <p className="text-xs text-ink/80 leading-relaxed mb-4">
                 We sent a confirmation link to <span className="font-semibold">{email}</span>. Click the link to complete registration.
               </p>
-              <Link href="/sign-in" className="text-xs text-monsoon font-semibold hover:underline">
+              <Link href="/sign-in" className="text-xs text-red font-semibold hover:underline">
                 Return to Sign In
               </Link>
             </div>
           ) : (
-            <form onSubmit={handleSignUp} className="space-y-5">
+            <form onSubmit={handleSignUp} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-ink/80 mb-1.5 uppercase tracking-wider">
+                <label className="block text-xs font-semibold text-navy mb-1.5 uppercase tracking-wider">
                   Email Address
                 </label>
                 <Input
@@ -109,7 +100,7 @@ export default function SignUpPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-ink/80 mb-1.5 uppercase tracking-wider">
+                <label className="block text-xs font-semibold text-navy mb-1.5 uppercase tracking-wider">
                   Password (8+ characters)
                 </label>
                 <Input
@@ -124,46 +115,49 @@ export default function SignUpPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-ink/80 mb-1.5 uppercase tracking-wider">
+                <label className="block text-xs font-semibold text-navy mb-1.5 uppercase tracking-wider">
                   Display Name (Optional)
                 </label>
                 <Input
                   type="text"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder="How should your travel group address you?"
+                  placeholder="How should we address you?"
                 />
               </div>
 
               {errorMsg ? <ValidationError message={errorMsg} /> : null}
 
-              <p className="text-[11px] text-ink/60 font-body leading-relaxed pt-1">
+              <p className="text-[11px] text-muted leading-relaxed pt-1">
                 By creating an account, you consent to essential travel booking notifications in compliance with the Digital Personal Data Protection (DPDP) Act.
               </p>
 
-              {/* The single primary action on this screen — Laterite #B8371F */}
               <div className="pt-2">
-                <Button
+                <PillButton
                   type="submit"
                   variant="primary"
-                  size="lg"
+                  size="md"
                   isLoading={isLoading}
-                  className="w-full"
+                  className="w-full justify-center shadow-sm font-semibold"
                 >
                   Create Member Account
-                </Button>
+                </PillButton>
               </div>
             </form>
           )}
 
-          <HairlineDivider label="Already registered?" />
+          <div className="my-6 border-t border-line text-center relative">
+            <span className="bg-white px-3 text-xs text-muted relative -top-2">
+              Already registered?
+            </span>
+          </div>
 
           <div className="text-center">
             <Link
               href="/sign-in"
-              className="font-body text-sm text-ink/80 hover:text-monsoon underline underline-offset-4"
+              className="text-xs font-semibold text-navy hover:underline"
             >
-              Sign in with existing credentials
+              Sign in with existing credentials &rarr;
             </Link>
           </div>
         </div>

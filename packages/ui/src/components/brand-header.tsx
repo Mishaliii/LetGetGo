@@ -12,13 +12,13 @@ export const BrandHeader: React.FC<BrandHeaderProps> = ({
   className = ""
 }) => {
   return (
-    <header className={`py-6 px-4 bg-paper text-ink border-b border-mist ${className}`}>
-      <div className="max-w-4xl mx-auto">
-        <h1 className="font-display text-2xl md:text-3xl font-semibold tracking-tight text-monsoon">
+    <header className={`py-6 px-4 bg-white text-ink border-b border-line ${className}`}>
+      <div className="max-w-5xl mx-auto flex flex-col items-start gap-1">
+        <h1 className="font-poppins text-2xl md:text-3xl font-semibold tracking-tight text-navy">
           {title}
         </h1>
         {subtitle ? (
-          <p className="mt-2 font-body text-sm text-ink/80 max-w-[60ch]">
+          <p className="font-poppins text-sm text-ink/80 max-w-[60ch]">
             {subtitle}
           </p>
         ) : null}

@@ -1,41 +1,36 @@
 import React from "react";
+import { Header, CategoryPills, Footer } from "@letgetgo/ui";
 
 export default function KeralaLoading() {
   return (
-    <div className="min-h-screen bg-paper text-ink flex flex-col justify-between selection:bg-mist selection:text-ink w-full overflow-x-hidden animate-pulse">
-      {/* Header skeleton */}
-      <div className="w-full bg-paper border-b border-mist px-4 sm:px-6 md:px-12 py-4">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <div className="h-6 w-32 bg-mist/60 rounded" />
-          <div className="h-8 w-20 bg-mist/40 rounded" />
-        </div>
-      </div>
+    <div className="min-h-screen bg-ground text-ink flex flex-col justify-between selection:bg-navy selection:text-white w-full overflow-x-hidden animate-pulse">
+      <Header variant="inner" activePath="/kerala" />
+      <CategoryPills activeCategory="stays" />
 
-      <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 py-16 space-y-16">
+      <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 py-10 space-y-10 flex-1">
         {/* Hero skeleton */}
-        <div className="max-w-[60ch] space-y-4">
-          <div className="h-3 w-40 bg-mist/60 rounded" />
-          <div className="h-10 w-3/4 bg-mist/50 rounded" />
-          <div className="h-4 w-full bg-mist/40 rounded" />
-          <div className="h-4 w-5/6 bg-mist/40 rounded" />
-          <div className="h-10 w-44 bg-mist/50 rounded pt-2" />
+        <div className="bg-white rounded-2xl border border-line p-8 space-y-4">
+          <div className="h-3 w-40 bg-line rounded" />
+          <div className="h-10 w-2/3 bg-line rounded" />
+          <div className="h-4 w-full bg-line rounded" />
+          <div className="h-10 w-44 bg-line rounded-full pt-2" />
         </div>
 
         {/* Map & selection skeleton */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center border-t border-mist pt-12">
+        <div className="bg-white rounded-2xl border border-line p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-5 space-y-4">
-            <div className="h-3 w-32 bg-mist/60 rounded" />
-            <div className="h-8 w-4/5 bg-mist/50 rounded" />
-            <div className="h-16 w-full bg-mist/30 rounded" />
+            <div className="h-3 w-32 bg-line rounded" />
+            <div className="h-8 w-4/5 bg-line rounded" />
+            <div className="h-16 w-full bg-line rounded" />
             <div className="flex gap-2">
-              <div className="h-7 w-20 bg-mist/50 rounded" />
-              <div className="h-7 w-20 bg-mist/50 rounded" />
-              <div className="h-7 w-20 bg-mist/50 rounded" />
+              <div className="h-8 w-20 bg-line rounded-full" />
+              <div className="h-8 w-20 bg-line rounded-full" />
+              <div className="h-8 w-20 bg-line rounded-full" />
             </div>
           </div>
           <div className="lg:col-span-7">
-            <div className="w-full h-80 sm:h-96 bg-mist/30 rounded border border-mist flex items-center justify-center">
-              <span className="text-xs uppercase tracking-widest text-ink/40">
+            <div className="w-full h-80 bg-line/60 rounded-xl flex items-center justify-center">
+              <span className="text-xs uppercase tracking-widest text-muted">
                 Loading Kerala Road Geometry...
               </span>
             </div>
@@ -43,22 +38,19 @@ export default function KeralaLoading() {
         </div>
 
         {/* Directory cards skeleton */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 border-t border-mist pt-12">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="border border-mist rounded p-6 space-y-4 bg-paper">
-              <div className="h-4 w-28 bg-mist/60 rounded" />
-              <div className="h-6 w-40 bg-mist/50 rounded" />
-              <div className="h-12 w-full bg-mist/30 rounded" />
-              <div className="h-4 w-32 bg-mist/40 rounded" />
+            <div key={i} className="border border-line rounded-2xl p-6 space-y-4 bg-white">
+              <div className="h-4 w-28 bg-line rounded" />
+              <div className="h-6 w-40 bg-line rounded" />
+              <div className="h-12 w-full bg-line rounded" />
+              <div className="h-4 w-32 bg-line rounded" />
             </div>
           ))}
         </div>
       </main>
 
-      {/* Footer skeleton */}
-      <div className="w-full border-t border-mist px-4 py-8 max-w-6xl mx-auto">
-        <div className="h-4 w-48 bg-mist/40 rounded" />
-      </div>
+      <Footer />
     </div>
   );
 }
