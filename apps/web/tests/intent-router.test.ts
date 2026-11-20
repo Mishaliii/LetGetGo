@@ -28,7 +28,7 @@ describe("Web Intent Router (Local Fast Fallback)", () => {
     expect(result.intent).toBe("hotel");
     expect(result.confidence).toBeGreaterThanOrEqual(0.7);
     expect(result.extracted_fields.destination?.toLowerCase()).toContain("munnar");
-    expect(result.target_url).toContain("/hotels");
+    expect(result.target_url).toContain("/stays");
   });
 
   it("classifies itinerary and trip planning queries", () => {

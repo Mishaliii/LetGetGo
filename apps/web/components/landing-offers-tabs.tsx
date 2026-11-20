@@ -60,7 +60,7 @@ const OFFERS_DATA: OfferCardItem[] = [
     description: "Centuries-old Dutch & Portuguese colonial quarter stay. Verified direct municipal licence reference and transparent room rates.",
     priceNote: "Verified Catalogue",
     priceValue: "₹ ---- Sample — TODO(content)",
-    linkHref: "/hotels?destination=kochi",
+    linkHref: "/stays?destination=kochi",
     linkText: "View Stay"
   },
   {
@@ -71,7 +71,7 @@ const OFFERS_DATA: OfferCardItem[] = [
     description: "Locally operated canal-side backwater cottages with traditional authentic Kerala breakfast. Verified pilot property.",
     priceNote: "Verified Catalogue",
     priceValue: "₹ ---- Sample — TODO(content)",
-    linkHref: "/hotels?destination=alappuzha",
+    linkHref: "/stays?destination=alappuzha",
     linkText: "View Stay"
   },
   {

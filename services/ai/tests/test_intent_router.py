@@ -69,6 +69,8 @@ def test_intent_router_eval_prompts(query, expected_intent, expected_orig, expec
         assert len(data["suggested_pages"]) >= 2
     else:
         assert data["target_url"].startswith("/")
+        if data["intent"] == IntentType.HOTEL.value:
+            assert data["target_url"].startswith("/stays")
 
 
 def test_intent_router_empty_query():

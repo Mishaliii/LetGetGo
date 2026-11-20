@@ -227,7 +227,7 @@ export function classifyIntentLocally(query: string): IntentResponse {
   // 4. Hotel / Stay
   if (/\b(hotel|stay|resort|homestay|room|rooms|accommodation|kettuvallam|houseboat stay|lodging)\b/.test(q)) {
     const destSlug = destination ? destination.toLowerCase() : "munnar";
-    let target = `/hotels?destination=${destSlug}`;
+    let target = `/stays?destination=${destSlug}`;
     if (depDate) target += `&checkin=${encodeURIComponent(depDate)}`;
     if (people) target += `&guests=${people}`;
     return {

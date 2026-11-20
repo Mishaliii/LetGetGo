@@ -228,7 +228,7 @@ def classify_intent_rules(query: str) -> IntentResponse:
     # 4. Hotel / Stay Intent
     if re.search(r"\b(hotel|stay|resort|homestay|room|rooms|accommodation|kettuvallam|houseboat stay|lodging)\b", q):
         dest_slug = destination.lower() if destination else "munnar"
-        target_url = f"/hotels?destination={dest_slug}"
+        target_url = f"/stays?destination={dest_slug}"
         if dep_date:
             target_url += f"&checkin={dep_date}"
         if people:

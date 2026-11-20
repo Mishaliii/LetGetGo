@@ -1,7 +1,7 @@
 import React from "react";
 import { Header, Footer, Badge } from "@letgetgo/ui";
 
-interface HotelsPageProps {
+interface StaysPageProps {
   searchParams: Promise<{
     destination?: string;
     checkin?: string;
@@ -9,7 +9,7 @@ interface HotelsPageProps {
   }>;
 }
 
-export default async function HotelsPage({ searchParams }: HotelsPageProps) {
+export default async function StaysPage({ searchParams }: StaysPageProps) {
   const params = await searchParams;
   const destination = params.destination ? params.destination.toUpperCase() : "MUNNAR";
 
