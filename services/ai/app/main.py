@@ -1,13 +1,15 @@
 from datetime import datetime, timezone
-from fastapi import FastAPI
+import time
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from app.config import settings
+from app.intent_router import IntentRequest, IntentResponse, classify_intent_rules
 
 app = FastAPI(
     title="LetGetGo AI Service",
     version=settings.version,
-    description="FastAPI AI service for Kerala travel planning and itinerary synthesis."
+    description="FastAPI AI service for Kerala travel planning, intent routing, and itinerary synthesis."
 )
 
 
@@ -37,3 +39,21 @@ def get_root():
         "version": settings.version,
         "docs": "/docs"
     }
+
+
+@app.post("/api/v1/intent-router", response_model=IntentResponse, tags=["AI Router"])
+def route_intent(payload: IntentRequest) -> IntentResponse:
+    """
+    Classifies free text user intent into flight, hotel, transfer, group_trip,
+    itinerary, package, destination, or unknown, extracting structured parameters.
+    """
+    if not payload.query or not payload.query.strip():
+        raise HTTPException(status_code=400, detail="Query cannot be empty.")
+    
+    start_time = time.perf_counter()
+    response = classify_intent_rules(payload.query)
+    elapsed_ms = (time.perf_counter() - start_time) * 1000
+    
+    # Attach timing note to reasoning
+    response.reasoning = f"{response.reasoning or ''} (processed in {elapsed_ms:.1f}ms)".strip()
+    return response

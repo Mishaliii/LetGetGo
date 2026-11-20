@@ -17,6 +17,7 @@ export interface HeaderProps {
   activePath?: string;
   currency?: string;
   language?: string;
+  hideSearch?: boolean;
   onSearchSubmit?: (query: string) => void;
   onPostClick?: () => void;
   onAlertClick?: () => void;
@@ -29,6 +30,7 @@ export function Header({
   variant = "inner",
   currency = "INR",
   language = "EN",
+  hideSearch = false,
   onSearchSubmit,
   onPostClick,
   onAlertClick,
@@ -99,30 +101,32 @@ export function Header({
             />
           </div>
 
-          <form onSubmit={handleSearch} className="w-full max-w-xl relative">
-            <div className="relative flex items-center rounded-full border-2 border-line bg-white shadow-sm hover:border-navy focus-within:border-navy transition-colors">
-              <span className="pl-5 text-muted pointer-events-none">
-                <Search className="w-5 h-5 text-navy" aria-hidden="true" />
-              </span>
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Where to?"
-                className="w-full py-3.5 pl-3 pr-28 rounded-full text-sm sm:text-base text-ink placeholder:text-muted/70 focus:outline-none"
-              />
-              <div className="absolute right-2">
-                <PillButton
-                  type="submit"
-                  variant="gradient"
-                  size="sm"
-                  className="px-5 py-2"
-                >
-                  Search
-                </PillButton>
+          {!hideSearch && (
+            <form onSubmit={handleSearch} className="w-full max-w-xl relative">
+              <div className="relative flex items-center rounded-full border-2 border-line bg-white shadow-sm hover:border-navy focus-within:border-navy transition-colors">
+                <span className="pl-5 text-muted pointer-events-none">
+                  <Search className="w-5 h-5 text-navy" aria-hidden="true" />
+                </span>
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Where to?"
+                  className="w-full py-3.5 pl-3 pr-28 rounded-full text-sm sm:text-base text-ink placeholder:text-muted/70 focus:outline-none"
+                />
+                <div className="absolute right-2">
+                  <PillButton
+                    type="submit"
+                    variant="gradient"
+                    size="sm"
+                    className="px-5 py-2"
+                  >
+                    Search
+                  </PillButton>
+                </div>
               </div>
-            </div>
-          </form>
+            </form>
+          )}
         </div>
       </header>
     );
