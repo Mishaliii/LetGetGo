@@ -7,7 +7,7 @@ pages it contains. The look, layout, spacing, components and user flow match the
 text may change; the UI and UX may not drift. Flights and hotel booking are in scope. The landing search is an
 AI search that routes the visitor to the right page (flight, hotel, transfer, group trip, itinerary, package).
 On top of the old UX we add lively motion (section 4). Where this block conflicts with sections 1 to 3, this block wins.
-Nothing else changes: no fake prices, no third-party brand assets, no invented availability, real data only.
+Nothing else changes: no third-party brand assets, no invented availability outside labelled demo mode (section 3b), real data everywhere else.
 
 Read this file completely before every task. These rules override your defaults.
 If a task conflicts with a rule here, stop and say so instead of working around it.
@@ -61,6 +61,7 @@ Tokens live in `packages/ui/tokens.css`. Never hard-code colours, radii or font 
 Hard bans (reject your own output if it contains any):
 - Lorem ipsum, "Revolutionize", "Seamless", "Unlock", "Elevate", "Empower", "Your journey begins".
 - Fake prices, fake availability, fake reviews or review counts, fake testimonials, fake logos, AI-generated people, stock filler.
+  The only exception is labelled demo data under section 3b, which must follow every demo rule there.
 - Third-party brand assets or names (OYO, eDreams, Booking, Tripadvisor, Goibibo, airline logos, hotel chains) unless a licensed
   partner agreement for that asset is recorded in `docs/legacy-audit.md`.
 - Leftover legacy placeholder text ("Spread the Festivals Cheers!", "Eg.stephen", "UK - 886", "Why book with eDreams?").
@@ -74,11 +75,22 @@ Conversion rules (this product must sell):
 Copy: short, specific, concrete. Use real place names. Use placeholders only where marked `TODO(content)` and list them in the PR.
 
 ## 3b. Flights and hotels (data sources)
-- Flights: use a licensed partner API or an affiliate deep link. If no partner is configured, the flight pages render the full UI
-  with a clear "Search through our partner" state and never show invented fares. `FLIGHT_PROVIDER` is an env setting behind one interface.
-- Hotels: our own catalogue (homestays and partner properties added in admin) first; a partner feed later behind one interface.
-- Booking of hotels and flights goes through the same request, ops confirmation, payment and record flow as transfers, unless a
-  partner handles checkout. The user always sees the total, the cancellation terms and who the seller is.
+- Both go through one interface each (`FlightProvider`, `HotelProvider`) selected by env (`FLIGHT_PROVIDER`, `HOTEL_PROVIDER`).
+  Implementations: `demo` (now), `partner` (when the lead supplies an API or feed), and for hotels `catalogue` (our own admin-managed rows).
+  Pages only talk to the interface, so switching from demo to a real source changes env and one adapter, never the UI.
+- Demo mode (approved by the lead for the UI phase): the full flight and hotel journeys run on sample data so the UI can be
+  reviewed end to end. Demo rules, all mandatory:
+  1. Every demo page shows a visible "Demo data: not real fares or availability" banner, and every demo price carries a "Sample" label.
+  2. Sample data lives in one folder (`packages/db/seed/demo/`) and, for hotels, in rows flagged `is_demo = true`, so it can be removed in one step.
+  3. Use invented names only: fictional airlines ("Sample Air"), fictional hotels and IATA-style codes. Never real airline, hotel or
+     brand names, logos or photos. Photos are labelled placeholders until owned or licensed images exist.
+  4. A demo booking never takes payment, never sends a real confirmation to a supplier, and ends on a page that says it is a demo.
+  5. A production build refuses to start with `demo` selected unless `ALLOW_DEMO_IN_PRODUCTION=true` is set by the owner.
+  6. The completion report lists every screen that still shows demo data, and the adapter that replaces it.
+- Real mode: a licensed partner API or an affiliate deep link. If no provider is configured and demo is off, the page renders the
+  full UI with a "Search through our partner" state and never shows invented fares.
+- Booking of hotels and flights in real mode goes through the same request, ops confirmation, payment and record flow as transfers,
+  unless a partner handles checkout. The user always sees the total, the cancellation terms and who the seller is.
 - Airline names are shown as text and IATA codes unless the partner supplies licensed logos.
 
 ## 4. Motion rules
