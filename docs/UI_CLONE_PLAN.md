@@ -1,125 +1,127 @@
-# UI_CLONE_PLAN.md — Legacy UI & UX Clone Roadmap
+# LetGetGo: UI clone plan (lead decision of 20 Nov 2026)
 
-## 1. Executive Summary & Lead Mandate (20 Nov 2026)
-Following the lead decision recorded in `AGENTS.md` Section 0, the complete UI and UX of the legacy prototype (`legacy/`) is being cloned into the modern LetGetGo codebase (`apps/web`, `apps/admin`, `packages/ui`).
+## 1. The decision
 
-- **Visual & UX Truth:** The look, layout, spacing, components, and user flows match the legacy pages closely.
-- **Scope Expansion:** Flights and hotels are formally in scope alongside verified ground transfers and Trip Space.
-- **Brand Palette:** Legacy white background, navy `#042859`, red `#d32027`, blue `#0d6efd`, mid-blue `#386c99`, ink `#212529`, muted `#6c757d`, ground `#e8edf3`.
-- **Typography:** Self-hosted Poppins (headings and body) and Quicksand (accents), plus Noto Sans Malayalam.
-- **Search Experience:** Landing search features an AI intent router categorizing free text into flights, hotels, transfers, group trips, itineraries, or packages.
-- **Data Integrity:** Real data only; zero fake prices, zero invented availability, and zero third-party copyright assets.
+The lead wants the complete UI and UX of the old site rebuilt in the new project. Code and stack may change. The look and flow must match. Flights and hotel booking are in scope. The landing page search becomes an AI search that sends the visitor to the right page. We add lively motion on top.
 
----
+This is a valid product decision and the plan below follows it. The new project, database, login, admin and payments work stays. What changes is the front end design and the scope.
 
-## 2. Legacy Page-to-Route Mapping
+## 2. Things to tell the lead plainly (not objections, facts that affect the plan)
 
-| Legacy Directory | Target Route in `apps/web` / `apps/admin` | Primary Purpose |
-| :--- | :--- | :--- |
-| `legacy/leegetgo home/` | `apps/web/app/page.tsx` | Landing page, AI intent search, category pills, deals |
-| `legacy/letgetgo flight/` & `flight2/` | `apps/web/app/flights/page.tsx` | Flight search results with sticky filter sidebar |
-| `legacy/letgetgo fight details/` | `apps/web/app/flights/[id]/page.tsx` | Multi-tab flight details, baggage, cancellation policy |
-| `legacy/letgetgo-flightbooking/` | `apps/web/app/flights/book/page.tsx` | Passenger details, add-ons, sticky fare summary |
-| `legacy/letgetgo-accomodation/` | `apps/web/app/hotels/page.tsx` | Hotel listings with filter sidebar (stars, price, amenities) |
-| `legacy/letgetgo-accommodation2/` | `apps/web/app/hotels/[slug]/page.tsx` | Hotel photo gallery grid, room types, reviews, map |
-| Hotel Checkout Flow | `apps/web/app/hotels/book/page.tsx` | Guest details, stay policy, room fare confirmation |
-| Booking Checkout & Payment | `apps/web/app/checkout/page.tsx` | Unified Razorpay payment, UPI, confirmation receipt |
-| `legacy/letgetgoadmin/` | `apps/admin/app/admin/*` | Ops dashboard, flight/hotel bookings, markups, promo codes |
-| `legacy/supplier/` | `apps/admin/app/supplier/*` | Supplier portal for vehicle operators and hotel partners |
+1. **Flights and hotels need a data source.** The old pages show fixed sample fares. A real flight page needs a licensed provider (an API) or affiliate links. A real hotel page needs our own catalogue or a partner feed. The UI can be built now. Real results cannot appear until a source is chosen. Until then the pages show a clear "through our partner" state, never invented prices.
+2. **The old UI contains other companies' assets.** Airline logos (Vistara, flydubai), Tripadvisor and Goibibo images, a Ritz-Carlton hotel photo, and an "eDreams" panel. The clone replaces them with owned or licensed material or labelled placeholders. The layout stays the same.
+3. **Size of the work.** The old customer site has 8 real pages. Admin has 31 and supplier 11. The clone of the 8 customer pages is manageable. Whether admin and supplier must also look identical is a question for the lead (section 7).
+4. **Time.** Flights and hotels add two full booking journeys on top of transfers, planner and Trip Space. Plan on a longer schedule and ask Antigravity for an estimate for each slice before agreeing dates.
+5. **Booking mechanics differ.** Transfers go through request, ops confirmation, payment, driver assignment. Flights and hotels need a partner flow or the same ops flow. The lead should say which.
 
----
+## 3. Legacy pages to clone (customer side)
 
-## 3. Implementation Roadmap: Slices C1 to C12
+| Legacy file | New route | Notes |
+|---|---|---|
+| `index.html` (home) | `/` | Logo, big AI search "Where to?", Nearby and Recently viewed dropdown, top bar with currency, language and My Profile |
+| `flight-index.html` | `/flights` and `/explore/[place]` | Category pills (Flights, Vacation Rentals, Restaurants, Book Bus, Write Review), gradient search band, destination guide sections (Explore, Travel Advice, Essential, Great For, map) |
+| `flights.html` | `/flights/results` | Filter sidebar (departure, stops, price, airlines, airports), sort bar, fare calendar, result cards with Flight Details tabs |
+| `flight-details.html` | `/flights/[offer]` | Ticket details, fare summary with wallet and EMI line, share panel, trust panel |
+| `booking.html` | `/flights/[offer]/book` | Traveller details, baggage, contact details, add another adult, payment |
+| `accomodation.html` | `/stays` | Hotel list with filters and badges |
+| `gallery1.html` | `/stays/[hotel]/photos` | Photo gallery |
+| `book-accomodation.html` | `/stays/[hotel]/book` | Dates, guests, price summary |
 
-### Slice C1: UI Foundation & Legacy Design System (`feature/ui-foundation`)
-- **Deliverables:**
-  - `packages/ui/tokens.css` updated with legacy palette, rounded radii, and Poppins/Quicksand typography.
-  - Core primitives: pill buttons (`btn-pill`), outlined pills, navy-to-red gradient search band, filter sidebar containers, result cards, tab bars, fare summary cards, and form inputs.
-  - Header (logo, search pill, Post, Alert, Trips, Login pill), category pills bar, and legacy footer.
-  - `/design` showcase route in `apps/web` demonstrating all primitives across 360px, 390px, 768px, and 1440px.
+New pages in the same style: `/transfers`, `/plan`, `/trip/...`, `/packages`, `/groups`, `/account`, `/driver`.
 
-### Slice C2: Landing Page & AI Intent Router (`feature/ui-home-ai-search`)
-- **Deliverables:**
-  - Landing page rebuilt matching `legacy/leegetgo home/index.html`.
-  - Hero search box with category selector tabs (Flights, Hotels, Transfers, Packages, Group Trips).
-  - Free-text AI Search Intent Router connecting to `services/ai` intent endpoint.
-  - Top Kerala destination highlights, trending flight/stay deals, and trust signals.
+Admin (31 pages) and supplier (11 pages): see question 3 in section 7.
 
-### Slice C3: Flight Search & Filters (`feature/ui-flight-search`)
-- **Deliverables:**
-  - Flight search query bar (origin, destination, departure/return dates, passengers, cabin class).
-  - Sticky filter sidebar: stops (direct, 1 stop, 2+ stops), departure/arrival time windows, airline checklist, price range slider, refundable filter.
-  - Client-side URL query state management.
+## 4. The AI search on the landing page
 
-### Slice C4: Flight Results Listing (`feature/ui-flight-results`)
-- **Deliverables:**
-  - Flight result card list matching `legacy/letgetgo flight/`.
-  - Airline name & IATA code, flight duration, departure/arrival airports, stops badge.
-  - Price display in integer paise formatted in INR with taxes included.
-  - Sorting bar: Cheapest, Fastest, Earliest departure.
-  - Empty, loading, and error states.
+- The visitor types anything: "flight to Dubai next Friday", "family package Munnar 3 days under 20k", "10 friends Alleppey houseboat", "hotel in Kochi near airport", "airport to Munnar transfer".
+- The AI service returns JSON: intent (flight, hotel, transfer, group_trip, itinerary, package, destination, unknown), places, dates, people, budget, confidence.
+- The site redirects to the matching page with fields prefilled: flight search, hotel list, transfer route, Trip Space creation, planner, package list, or destination page.
+- Low confidence shows two or three page suggestions instead of guessing.
+- It never books or prices. If the model is slow, a keyword fallback routes the visitor.
+- Needs 20 or more evaluation prompts before launch.
 
-### Slice C5: Flight Details & Fare Rules (`feature/ui-flight-details`)
-- **Deliverables:**
-  - Flight details view matching `legacy/letgetgo fight details/`.
-  - Multi-tab component:
-    1. *Flight Information:* Detailed segment breakdown, layovers, aircraft info.
-    2. *Baggage Allowance:* Cabin and check-in weight limits.
-    3. *Fare Rules & Cancellation:* Clear refund terms, date-change fees.
-    4. *Price Breakdown:* Base fare, partner taxes, and final total.
+## 5. Revised slice plan
 
-### Slice C6: Flight Booking & Passenger Checkout (`feature/ui-flight-booking`)
-- **Deliverables:**
-  - Checkout screen matching `legacy/letgetgo-flightbooking/`.
-  - Passenger information forms with Zod validation (adults, children, infants).
-  - Add-ons: seat preferences, extra baggage, meal requests.
-  - Sticky right-rail fare summary with live total price.
+Slices 1 to 4 stay as built. Slice 5 (home and destinations) is redone in the old look.
 
-### Slice C7: Hotel Listing & Filter Sidebar (`feature/ui-hotel-list`)
-- **Deliverables:**
-  - Hotel directory matching `legacy/letgetgo-accomodation/`.
-  - Search bar: destination city/region, check-in/out dates, room and guest counts.
-  - Filter sidebar: star ratings (1–5 stars), verified guest rating thresholds, amenities (Wi-Fi, pool, breakfast), price per night slider.
-  - Hotel card listing with thumbnail carousel, location badge, verified amenities, and "from" price.
+| Slice | Branch | What |
+|---|---|---|
+| C1 | `feature/ui-foundation` | Tokens from legacy CSS (colours, Poppins and Quicksand), logo, header, footer, pills, buttons, inputs, cards, filter sidebar, tabs, gradient band. A `/design` page showing them. Header and footer replace the current ones |
+| C2 | `feature/ui-landing` | Landing page clone: logo, AI search box with dropdown (Nearby, recently viewed), top bar. Search works with a keyword router first |
+| C3 | `feature/ui-explore` | Category pills and the destination guide page (Kerala content from the database) |
+| C4 | `feature/ui-flights` | Flight search, results with filters, details, booking checkout. Partner interface and a clear no-provider state. Playwright tests |
+| C5 | `feature/ui-stays` | Hotel list, gallery, booking page, from our own catalogue |
+| C6 | `feature/transfers` | Transfer finder, route, booking, ops confirmation, Razorpay (unchanged from the old plan, in the new look) |
+| C7 | `feature/driver-portal` | Unchanged |
+| C8 | `feature/ai-search-planner` | The AI intent router, then the planner |
+| C9 | `feature/trip-space` | Unchanged, in the new look. Also group booking entry |
+| C10 | `feature/packages-journal-legal` | Packages, journal, legal pages |
+| C11 | `feature/motion-layer` | Lively motion across pages |
+| C12 | `feature/admin-ui` | Admin and supplier in the old style, if the lead requires it |
 
-### Slice C8: Hotel Gallery & Room Selection (`feature/ui-hotel-details`)
-- **Deliverables:**
-  - Hotel detail page matching `legacy/letgetgo-accommodation2/`.
-  - Editorial photo gallery grid with modal viewer.
-  - Property description, house rules, check-in/out policies.
-  - Room options comparison table (Deluxe, Suite, Standard) with cancellation terms and meal inclusions.
-  - Location coordinates and MapLibre nearby points of interest.
+Do C1 first. Everything after it reuses it.
 
-### Slice C9: Hotel Booking Flow (`feature/ui-hotel-booking`)
-- **Deliverables:**
-  - Guest booking form for chosen room category.
-  - Stay dates verification, guest contact details, estimated arrival time, special requests.
-  - Price summary breakdown: room rates, applicable taxes, refundable security deposit.
+## 6. Prompts
 
-### Slice C10: Unified Checkout & Payment Integration (`feature/ui-booking-checkout`)
-- **Deliverables:**
-  - Centralized checkout architecture handling Transfers, Flights, and Hotel reservations.
-  - Razorpay payment modal with UPI, cards, and netbanking.
-  - Webhook verification updating Supabase `bookings` and `payment_transactions`.
-  - Booking confirmation screen with printable voucher, PDF download, and WhatsApp link.
+### 6.1 Gemini: sync message (attach the new `AGENTS.md` and this file)
 
-### Slice C11: Admin Operations Portal Clone (`feature/ui-admin-clone`)
-- **Deliverables:**
-  - Rebuild `legacy/letgetgoadmin/` layout into `apps/admin`.
-  - Ops Dashboard: Live queue of flight bookings, hotel reservations, transfers, and open inquiries.
-  - Catalogue Markup Manager: partner margin rules, promo code creation, role-based access.
+```
+Project update. Slices 1 to 5 are merged in the new Next.js and Supabase project. The lead has now decided that the complete UI and UX of the old site must be rebuilt in the new project: landing page, flight search and results, flight details, flight booking, hotel list, gallery, hotel booking, destination guide. The look and flow must match the old pages closely. Code and stack may change. Flights and hotel booking are in scope, and the landing search becomes an AI intent router. Lively motion is added on top.
 
-### Slice C12: Supplier Portal, Motion & Launch Verification (`feature/ui-supplier-polish`)
-- **Deliverables:**
-  - Rebuild `legacy/supplier/` for ground fleet and property operators.
-  - Signature page motion and lively scroll transitions (Section 4).
-  - Comprehensive Playwright test suite for critical booking paths.
-  - Full responsive audit (360px, 390px, 768px, 1440px) with Lighthouse Mobile Performance ≥ 85 and Accessibility ≥ 95.
+Read the attached AGENTS.md fully; section 0 and 3b are new. Read UI_CLONE_PLAN.md.
 
----
+Do these, without writing application code:
+1. Update docs/page-specs.md and docs/legacy-migration.md for the 8 legacy customer pages using the route map in section 3 of UI_CLONE_PLAN.md. For each page list the components it needs, the data it reads, the states (loading, empty, error, success), and what is replaced because it came from another company.
+2. Update the slice table with slices C1 to C12.
+3. Write the Antigravity prompt for slice C1 only, under 70 lines, with the completion report format from the playbook.
+4. List the questions the lead must answer before C4 and C5 (flight data provider, hotel source, booking flow, admin clone).
+Mark every guess as ASSUMPTION. Do not invent prices, fares, hotel names or legal text.
+```
 
-## 4. Governance & Constraints
-1. **Never Touch `legacy/`:** Treated strictly as a read-only visual reference. Never edit or delete files within it.
-2. **Never Commit Secrets:** `.env*` remains ignored; `.env.example` documents all required keys.
-3. **One Branch Per Slice:** Each slice (`feature/ui-...`) branches from `develop` and opens a PR into `develop`.
-4. **Definition of Done:** `pnpm typecheck`, `pnpm lint`, `pnpm test`, and `pnpm build` pass with zero errors.
+### 6.2 Antigravity: before slice C1 (do this first)
+
+```
+Create branch feature/agents-update from develop. Replace AGENTS.md in the repo root with the attached file and copy it to docs/AGENTS.md. Add UI_CLONE_PLAN.md to docs/. Add this line to docs/slice-log.md: "2026-11-20: Lead decision: clone legacy UI and UX into the new build; flights and hotels in scope; slices C1 to C12". Change no other file. Commit and open a pull request into develop. Report the diff summary.
+```
+
+### 6.3 Antigravity: slice C1 (use Gemini's final wording, or this)
+
+```
+Create branch feature/ui-foundation from develop. Plan first and wait for my approval.
+
+Goal: rebuild the legacy site's visual language in the new project. Attached: screenshots of the legacy pages (home, flight search, results, flight details, booking, admin) and the company logo file. Open the legacy pages in the browser from the legacy folder as a visual reference. Do not edit legacy. Do not copy its code or CSS.
+
+Build in packages/ui and apps/web: 
+- tokens.css with the legacy colours, radii and spacing read from the legacy CSS and screenshots, Poppins and Quicksand self-hosted;
+- header (logo, search pill, Post, Alert, Trips, Login pill), category pills row, footer;
+- components: pill button, outlined pill, gradient band, search field row, filter sidebar group, result card, tab row, fare summary panel, form input with label and error, badge, breadcrumb;
+- a /design page showing each component.
+Replace the current header and footer in apps/web and apps/admin only where they conflict; keep all existing routes working.
+
+Rules: AGENTS.md sections 0, 3 and 5. No third-party names or logos. Match the screenshots at 1440 and 390 px. Add loading, empty and error states to every component that needs them. No motion except hover and focus.
+
+Report: files changed, commands run with output (typecheck, lint, test, build), screenshots at 360, 390, 768 and 1440 px next to the legacy references, and what does not match yet.
+```
+
+### 6.4 Antigravity: demo data addendum (add to slices C4 and C5)
+
+```
+Flights and hotels run in demo mode for now, as AGENTS.md section 3b says. Build FlightProvider and HotelProvider interfaces in packages/db, a demo adapter that reads sample files from packages/db/seed/demo/, and a stub partner adapter that throws "not configured". Select by FLIGHT_PROVIDER and HOTEL_PROVIDER. Show the "Demo data" banner and "Sample" price labels. Use only invented airline and hotel names. Hotels go in the catalogue tables with is_demo = true. Demo booking takes no payment and ends on a demo confirmation page. Make the production build fail if demo is selected without ALLOW_DEMO_IN_PRODUCTION=true. Add a Playwright test for the demo journey and a unit test that proves swapping the provider needs no UI change. In the report, list every screen showing demo data and the adapter that will replace it.
+```
+
+## 7. Questions for the lead (short)
+
+1. Flights: demo data now is agreed. Which provider or affiliate programme will replace it, and roughly when?
+2. Hotels: demo data now is agreed. Will the real source be our own catalogue of homestays and partner hotels, or a hotel partner feed?
+3. Admin and supplier: must the 31 admin pages and 11 supplier pages look identical to the old ones, or only the customer pages?
+4. Booking flow: should flights and hotels use ops confirmation like transfers, or partner checkout?
+5. Logo: please send the logo file and say whether the "ANYWHERE" tagline stays, given the Kerala-first start.
+6. Currency and language: INR only at first, with the USD and EN switcher shown but inactive? Or fully working?
+7. Third-party images: please confirm that Tripadvisor, Goibibo and airline images are replaced with owned or licensed material.
+
+## 8. Order of work this week
+
+1. Run 6.2 in Antigravity and merge.
+2. Send Gemini the message in 6.1 with the two files.
+3. Run slice C1 once Gemini returns the final prompt.
+4. Send the lead the seven questions.
