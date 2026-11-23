@@ -111,8 +111,7 @@ export function LandingHeroSearch({ heroDestinations }: LandingHeroSearchProps) 
             <button
               type="submit"
               disabled={isLoading}
-              className="w-8 h-8 rounded-full text-white font-bold text-xs flex items-center justify-center shrink-0 cursor-pointer shadow-xs hover:opacity-90 active:scale-95 transition-all"
-              style={{ background: "#d32027" }}
+              className="w-8 h-8 rounded-full text-white font-bold text-xs flex items-center justify-center shrink-0 cursor-pointer shadow-xs hover:opacity-90 active:scale-95 transition-all bg-red"
               aria-label="Submit search"
             >
               {isLoading ? (
