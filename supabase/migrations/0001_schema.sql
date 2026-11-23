@@ -8,8 +8,20 @@
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
+-- Ensure gen_random_bytes is accessible in public schema when pgcrypto is installed in extensions
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'gen_random_bytes' AND pronamespace = 'public'::regnamespace) THEN
+    IF EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'gen_random_bytes' AND pronamespace = 'extensions'::regnamespace) THEN
+      CREATE OR REPLACE FUNCTION public.gen_random_bytes(integer)
+      RETURNS bytea LANGUAGE sql PARALLEL SAFE IMMUTABLE AS $f$ SELECT extensions.gen_random_bytes($1); $f$;
+    END IF;
+  END IF;
+END $$;
+
 -- 2. Custom Schemas
 CREATE SCHEMA IF NOT EXISTS private;
+CREATE SCHEMA IF NOT EXISTS extensions;
 
 -- 3. Enums
 CREATE TYPE app_role AS ENUM (
@@ -17,7 +29,8 @@ CREATE TYPE app_role AS ENUM (
   'driver',
   'supplier',
   'admin',
-  'super_admin'
+  'super_admin',
+  'ops_admin'
 );
 
 CREATE TYPE content_status AS ENUM (
