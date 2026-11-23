@@ -2,18 +2,28 @@ import React from "react";
 
 export default function DestinationDetailLoading() {
   return (
-    <div className="min-h-screen bg-paper text-ink flex flex-col justify-center items-center py-24">
-      <div className="max-w-md w-full px-6 text-center space-y-4">
-        <span className="text-xs uppercase tracking-widest text-monsoon font-semibold animate-pulse">
-          Loading Destination Guide...
-        </span>
-        <h2 className="font-display text-2xl text-ink font-normal">
-          Kerala Field Guide
-        </h2>
-        <p className="text-xs text-ink/60">
-          Fetching verified places of interest, fact-checked coordinates, and active transfer fares.
-        </p>
-      </div>
+    <div className="min-h-screen bg-ground text-ink flex flex-col justify-start">
+      {/* Top placeholder */}
+      <div className="w-full bg-white border-b border-line h-16 animate-pulse" />
+      <div className="w-full bg-white border-b border-line h-12 animate-pulse" />
+
+      {/* Main Skeleton */}
+      <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 md:px-12 py-10 space-y-8 animate-pulse">
+        <div className="space-y-4 max-w-xl">
+          <div className="h-4 bg-line rounded w-32" />
+          <div className="h-10 bg-line rounded w-64" />
+          <div className="h-4 bg-line rounded w-full" />
+          <div className="h-4 bg-line rounded w-5/6" />
+        </div>
+
+        <div className="w-full h-64 bg-line rounded-2xl" />
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="h-40 bg-line rounded-2xl" />
+          <div className="h-40 bg-line rounded-2xl" />
+          <div className="h-40 bg-line rounded-2xl" />
+        </div>
+      </main>
     </div>
   );
 }

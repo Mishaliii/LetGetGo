@@ -5,8 +5,8 @@
 | C1 | feature/ui-foundation | Stage 3 / Shared UI | Legacy tokens, Header, CategoryPills, Footer, primitives, /design | merged to develop |
 | C2 | feature/c2-landing-intent-search | Stage 4 / Stage 3 | AI intent router + initial landing integration | merged to develop |
 | C2b | feature/c2b-landing-layout | Stage 3 | Superseded by C2c (AGENTS.md §0b.1) | Superseded |
-| C2c | feature/c2c-landing-realign | Stage 3 | Landing layout realigned to 01-home reference screenshots | on a branch not merged |
-| C3 | feature/ui-explore | Stage 3 / Stage 2 | Destination guide (/kerala, /kerala/[slug]) + category pills; comes after C2c | not started |
+| C2c | feature/c2c-landing-realign | Stage 3 | Landing layout realigned to 01-home reference screenshots | merged to develop |
+| C3 | feature/ui-explore | Stage 3 / Stage 2 | Destination guide (/kerala, /kerala/[slug]) + category pills; comes after C2c | on a branch not merged |
 | C13 | feature/places-reviews | Stage 2 / Stage 3 | Starts after C3; reviews.booking_id is a plain nullable uuid in C13, with FK to bookings added in C6 migration; "Visited through LetGetGo" badge stays hidden until completed bookings exist in C6 | not started |
 | C4 | feature/ui-flights | Stage 3 / Stage 5 | Flights flow (FLIGHT_PROVIDER=demo now) | not started |
 | C5 | feature/ui-stays | Stage 3 / Stage 5 | Stays flow (/stays, /hotels redirect; HOTEL_PROVIDER=demo now) | not started |

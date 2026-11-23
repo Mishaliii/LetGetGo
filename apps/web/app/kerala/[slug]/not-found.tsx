@@ -1,27 +1,33 @@
 import React from "react";
 import Link from "next/link";
-import { Navigation, Footer, Button } from "@letgetgo/ui";
+import { Header, CategoryPills, Footer, PillButton } from "@letgetgo/ui";
 
 export default function DestinationNotFound() {
   return (
-    <div className="min-h-screen bg-paper text-ink flex flex-col justify-between">
-      <Navigation brandName="LetGetGo" />
+    <div className="min-h-screen bg-ground text-ink flex flex-col justify-between selection:bg-navy selection:text-white font-poppins">
+      <Header variant="inner" activePath="/kerala" />
+      <CategoryPills activeCategory="destinations" />
 
-      <main className="max-w-xl mx-auto px-6 py-24 text-center space-y-6">
-        <span className="text-xs uppercase tracking-widest text-laterite font-semibold block">
+      <main className="max-w-xl mx-auto px-6 py-20 text-center space-y-6 my-auto">
+        <span className="text-xs uppercase tracking-widest text-muted font-semibold block font-mono">
           404 &bull; Unpublished or Unknown Region
         </span>
-        <h1 className="font-display text-3xl sm:text-4xl text-ink font-normal">
+        <h1 className="text-3xl sm:text-4xl font-bold text-navy">
           Destination Not Found
         </h1>
-        <p className="font-body text-sm text-ink/70 leading-relaxed">
+        <p className="text-sm text-ink/75 leading-relaxed max-w-md mx-auto">
           The requested Kerala destination either does not exist or has not yet completed editorial fact-checking and route pricing verification.
         </p>
-        <div>
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
           <Link href="/kerala">
-            <Button variant="primary" className="bg-laterite text-paper px-6 py-2.5 text-sm">
+            <PillButton variant="primary" size="md">
               View Published Kerala Destinations
-            </Button>
+            </PillButton>
+          </Link>
+          <Link href="/">
+            <PillButton variant="outline" size="md">
+              Return Home
+            </PillButton>
           </Link>
         </div>
       </main>
