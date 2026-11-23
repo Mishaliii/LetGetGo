@@ -26,6 +26,10 @@ export default defineConfig({
     command: "pnpm --filter @letgetgo/web start -p 3000",
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
-    timeout: 60000
+    timeout: 60000,
+    env: {
+      ALLOW_DEMO_IN_PRODUCTION: "true",
+      FLIGHT_PROVIDER: "demo"
+    }
   }
 });
