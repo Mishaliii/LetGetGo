@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import "maplibre-gl/dist/maplibre-gl.css";
 import type { DestinationRow } from "../lib/catalogue";
 
 interface MapLibreOverviewProps {
@@ -16,7 +15,10 @@ const COORDS_MAP: Record<string, [number, number]> = {
   munnar: [77.0595, 10.0889],
   alappuzha: [76.3388, 9.4981],
   alleppey: [76.3388, 9.4981],
-  wayanad: [76.083, 11.605]
+  wayanad: [76.083, 11.605],
+  varkala: [76.7163, 8.7379],
+  kumarakom: [76.4300, 9.6175],
+  kovalam: [76.9790, 8.4004]
 };
 
 // Kerala geographical bounding box: [Southwest [lng, lat], Northeast [lng, lat]]
@@ -36,12 +38,33 @@ export function MapLibreOverview({
   useEffect(() => {
     let mapInstance: any = null;
     let isCancelled = false;
+    let observer: IntersectionObserver | null = null;
+
+    if (!mapContainerRef.current) return;
+
+    if (typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries[0]?.isIntersecting) {
+            observer?.disconnect();
+            initMap();
+          }
+        },
+        { rootMargin: "200px" }
+      );
+      observer.observe(mapContainerRef.current);
+    } else {
+      initMap();
+    }
 
     async function initMap() {
-      if (!mapContainerRef.current) return;
+      if (!mapContainerRef.current || isCancelled) return;
 
       try {
-        const maplibre = await import("maplibre-gl");
+        const [maplibre] = await Promise.all([
+          import("maplibre-gl"),
+          import("maplibre-gl/dist/maplibre-gl.css")
+        ]);
 
         if (isCancelled) return;
 
@@ -115,11 +138,10 @@ export function MapLibreOverview({
       }
     }
 
-    initMap();
-
     // Clean up MapLibre GL instance on unmount
     return () => {
       isCancelled = true;
+      observer?.disconnect();
       if (mapInstance) {
         try {
           mapInstance.remove();
@@ -132,8 +154,8 @@ export function MapLibreOverview({
 
   if (mapError) {
     return (
-      <div className="w-full h-80 sm:h-96 bg-paper border border-mist rounded-sm p-6 flex flex-col justify-center items-center text-center">
-        <span className="text-xs uppercase tracking-widest text-monsoon font-semibold mb-2">
+      <div className="w-full h-80 sm:h-96 bg-ground border border-line rounded-xl p-6 flex flex-col justify-center items-center text-center">
+        <span className="text-xs uppercase tracking-widest text-muted font-semibold mb-2">
           Kerala Route Map
         </span>
         <p className="text-sm text-ink/70 max-w-sm mb-4">
@@ -145,7 +167,7 @@ export function MapLibreOverview({
               key={d.id}
               type="button"
               onClick={() => onSelectDestination && onSelectDestination(d.slug)}
-              className="text-xs px-2.5 py-1 bg-mist/40 hover:bg-mist rounded text-ink border border-mist"
+              className="text-xs px-2.5 py-1 bg-white hover:bg-ground rounded text-ink border border-line"
             >
               {d.name}
             </button>
@@ -156,9 +178,9 @@ export function MapLibreOverview({
   }
 
   return (
-    <div className="relative w-full h-80 sm:h-96 rounded-sm overflow-hidden border border-mist shadow-inner">
+    <div className="relative w-full h-80 sm:h-96 rounded-xl overflow-hidden border border-line shadow-inner">
       <div ref={mapContainerRef} className="w-full h-full" />
-      <div className="absolute bottom-2 left-2 bg-paper/90 backdrop-blur-sm border border-mist px-2.5 py-1 rounded text-[10px] text-ink/70">
+      <div className="absolute bottom-2 left-2 bg-white/90 backdrop-blur-sm border border-line px-2.5 py-1 rounded text-[10px] text-ink/70">
         MapLibre GL &bull; Kerala Road Network
       </div>
     </div>

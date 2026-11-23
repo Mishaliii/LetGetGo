@@ -97,6 +97,8 @@ export function Header({
             <img
               src="/images/logo.png"
               alt="LetGetGo Logo"
+              width={240}
+              height={80}
               className="max-h-full max-w-full object-contain"
             />
           </div>
@@ -155,6 +157,8 @@ export function Header({
               <img
                 src="/images/logo.png"
                 alt="LetGetGo Logo"
+                width={160}
+                height={48}
                 className="max-h-full max-w-full object-contain"
               />
             </a>
