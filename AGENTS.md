@@ -9,6 +9,30 @@ AI search that routes the visitor to the right page (flight, hotel, transfer, gr
 On top of the old UX we add lively motion (section 4). Where this block conflicts with sections 1 to 3, this block wins.
 Nothing else changes: no third-party brand assets, no invented availability outside labelled demo mode (section 3b), real data everywhere else.
 
+## 0b. Lead reference screens (21 Nov 2026, folder `docs/reference/lead-screens/`)
+The lead supplied six screenshots of the target site: home, package detail, train results, flight results, car booking with payment, Trip with AI. They are the layout reference, together with `legacy/`. Rules that come with them:
+1. Match their layout, spacing, components and flow. Where a screenshot and a mock by Claude or Gemini differ, the screenshot wins. Every slice report shows a side-by-side of the page and its reference screenshot.
+2. The home page hero is white: top corner bar (a "Create Trip with AI" gradient pill on the left; EN, currency and My Profile on the right), the logo beside one search field with the round "go" button, and a "Near By" dropdown under it. There is no gradient hero on home. Sub-pages use the header with logo, small search pill, Post, Alert, Trips and the Login pill, then the category pill row (Flights, Trains, Hotels, Cars, Flight + Hotel, Cruise, Destinations).
+3. Scope of the pills. Flights, Hotels, Cars (built as fixed-price Transfers), Packages and Destinations are in scope. Trains, Cruise and Bus appear in the screenshots but are not in scope until the lead decides: hide them, or show them as "Coming soon". Do not build their data.
+4. Everything in the screenshots that belongs to another company is replaced: airline names (IndiGo, Air India, SpiceJet, Vistara, Go First), hotel names (Le Meurice, Lutetia, Ritz, Plaza Athenee), train and cruise operators, car models used as brand claims, and all stock photos. Use invented names under section 3b and labelled placeholders. Paris, New York, Tokyo and Dubai sample places become Kerala places from the database. Prices are INR, never USD.
+5. Remove claims we cannot back: "We Price Match", "Holiday Deal Discount", "unbeatable deals", "24/7 customer support", "hundreds of airlines", fake fare calendars. Show a fare per date only if the provider returns it (demo mode: labelled Sample). Rewrite the footer SEO texts with true statements only. Fix footer errors from the screenshots (repeated Privacy Policy under Product Offering, the "Tranks" typo) and list only pages that exist.
+6. Payment screen: never build card, CVV or bank fields. Payment methods are shown by Razorpay Checkout as an overlay (real transfers) or as a disabled sample in demo mode. Our page collects no card data.
+7. The rocket emoji on the Trip with AI page is replaced by a line icon. The "Notify me" email form needs a consent checkbox. When the real planner ships, the page becomes the planner.
+8. The Google Maps embed is replaced by MapLibre. Lorem ipsum and "LetGetGo....?" placeholder text are replaced by real copy marked TODO(content).
+
+## 0c. Lead master plan and the places module (22 Nov 2026, file `docs/reference/master-plan.pdf`)
+1. The master plan is the lead's product plan: stages 0 to 11, three brands, agency SaaS, creator marketplace, Thrillworth, LetGetCare and a Flutter app. This repository builds LetGetGo web first. Everything else in it is a later stage. Do not build it without a written task that names the stage.
+2. The master plan names NestJS, MongoDB and Flutter. Section 2 of this file stays in force until the lead answers in writing (see `docs/open-questions.md`). Do not introduce NestJS, MongoDB or Flutter code.
+3. Master plan rules that apply now: a successful payment is never a booking confirmation (confirmation comes from ops or the supplier); AI never confirms, charges, refunds or cancels; indicative prices are labelled and never shown as confirmed; no static mock data in production workflows outside labelled demo mode; platform verification is never called government certification; patient data (LetGetCare, later) is kept isolated from travel data.
+4. Places module (destination guide, attractions, food spots, ratings, reviews, photos, videos):
+   a. Data: places of type attraction or food spot belong to a destination. Fields: name, Malayalam name, area, short description in English and Malayalam, map point, photos, videos, source note. Food spots add cuisine, signature dishes and an editor price band labelled "Editor estimate". Opening hours appear only when verified and dated.
+   b. Ratings and reviews are real rows only. A rating, count or "best" label is never typed in by hand or invented. With no reviews the page says "No reviews yet" and shows no stars. One review per signed-in user per place, with a visit date, 1 to 5 stars and text. Reviews are moderated (pending, published, rejected), can be reported, and the author can edit or delete their own. A "Visited through LetGetGo" badge appears only if a booking row proves it.
+   c. "Best" lists rank by a Bayesian average and show only places with at least 5 published reviews (value in env). Until then a list shows "Editor's pick" labels set by staff in the admin, clearly not ratings.
+   d. Media: our own editorial photos and videos first. Traveller photos next, traveller videos after moderation tools exist. Uploads go to Supabase Storage with type and size limits (images jpg, png, webp up to 8 MB; video mp4 up to 60 s and 50 MB), the uploader confirms they own the rights, location metadata is stripped, nothing publishes before moderation, and there is a takedown route. Photos and videos are served through `next/image` and a lazy video player with captions field.
+   e. Never copy or scrape ratings, reviews, photos or text from Tripadvisor, Google, Booking or any other site. Third-party rating feeds only under a recorded licence in `docs/legacy-audit.md`.
+   f. Seed content is entered by our team through the admin with a source note, and listed as `TODO(content)`. Starting destinations from the master plan: Kochi and Fort Kochi, Munnar, Alappuzha, Wayanad, Varkala, Kumarakom, Kovalam.
+   g. Every table has RLS and tests: a user can edit only their own reviews and media, and only published rows are public.
+
 Read this file completely before every task. These rules override your defaults.
 If a task conflicts with a rule here, stop and say so instead of working around it.
 
@@ -47,7 +71,7 @@ Tokens live in `packages/ui/tokens.css`. Never hard-code colours, radii or font 
 - Navy `#042859`, Red `#d32027`, Blue `#0d6efd` (search button), Mid-blue `#386c99`, Ink `#212529`, Muted `#6c757d`,
   Line `#e6e6e6`, Ground `#e8edf3`, White `#ffffff`. Take exact values from the legacy CSS and put them in tokens.
 - Fonts: Poppins (body, headings) and Quicksand (accents), self-hosted. Malayalam: Noto Sans Malayalam. Fluid type with `clamp()`.
-- The navy-to-red gradient is an approved brand element for the search band, the Login and BOOK buttons and the logo only.
+- The navy-to-red gradient is an approved brand element for the search band, the Login and BOOK buttons, the logo, the footer, the "LetGetGo....?" call-to-action band and the AI planner page background (all shown in the lead's reference screens, section 0b). Nowhere else.
   No other gradients. No purple or pink gradients, glow blobs, glassmorphism or neon.
 - Icons: one consistent line-icon set (Lucide or Unicons-style). No emoji.
 - Layout and components for every page the legacy covers (home, flight search, results with filter sidebar, flight details with
