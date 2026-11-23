@@ -110,7 +110,7 @@ export default function AccountPage() {
               <EditorialRow
                 number={1}
                 title="Cochin Airport (COK) to Munnar"
-                subtitle="Toyota Innova Crysta · 24-Nov-2026 at 09:30 AM IST · Booking Ref: LGG-2611-COK"
+                subtitle="Sample 7-Seater MPV · 24-Nov-2026 at 09:30 AM IST · Booking Ref: LGG-2611-COK"
                 action={
                   <div className="flex items-center gap-3">
                     <span className="text-xs uppercase tracking-wider text-navy font-semibold px-3 py-1 bg-ground rounded-full border border-line">

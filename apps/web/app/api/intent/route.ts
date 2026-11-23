@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json(data);
       }
     } catch {
-      // Python AI service offline or timed out; seamless instant fallback below
+      // Python AI service offline or timed out; deterministic instant fallback below
     }
 
     // Instant local keyword fallback
