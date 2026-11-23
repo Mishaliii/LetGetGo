@@ -14,4 +14,6 @@ export type {
   MiddlewareResponseAdapter
 } from "./middleware";
 
+export * from "./flights";
+
 export type * from "./types/database";

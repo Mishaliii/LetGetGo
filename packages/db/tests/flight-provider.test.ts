@@ -1,0 +1,122 @@
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import {
+  getFlightProvider,
+  DemoFlightProvider,
+  PartnerFlightProvider,
+  DEMO_AIRLINES
+} from "../src/flights";
+
+describe("FlightProvider & Demo Isolation (AGENTS.md §3b)", () => {
+  const originalEnv = process.env;
+
+  beforeEach(() => {
+    process.env = { ...originalEnv };
+  });
+
+  afterEach(() => {
+    process.env = originalEnv;
+  });
+
+  it("resolves DemoFlightProvider when FLIGHT_PROVIDER=demo", () => {
+    process.env.FLIGHT_PROVIDER = "demo";
+    delete process.env.NODE_ENV;
+
+    const provider = getFlightProvider();
+    expect(provider).toBeInstanceOf(DemoFlightProvider);
+    expect(provider?.isDemo).toBe(true);
+  });
+
+  it("resolves PartnerFlightProvider when FLIGHT_PROVIDER=partner", () => {
+    process.env.FLIGHT_PROVIDER = "partner";
+
+    const provider = getFlightProvider();
+    expect(provider).toBeInstanceOf(PartnerFlightProvider);
+    expect(provider?.isDemo).toBe(false);
+  });
+
+  it("refuses to run demo provider in production without ALLOW_DEMO_IN_PRODUCTION=true", () => {
+    process.env.FLIGHT_PROVIDER = "demo";
+    process.env.NODE_ENV = "production";
+    delete process.env.ALLOW_DEMO_IN_PRODUCTION;
+
+    expect(() => getFlightProvider()).toThrow(/AGENTS.md §3b Violation/);
+  });
+
+  it("allows demo provider in production when ALLOW_DEMO_IN_PRODUCTION=true is set", () => {
+    process.env.FLIGHT_PROVIDER = "demo";
+    process.env.NODE_ENV = "production";
+    process.env.ALLOW_DEMO_IN_PRODUCTION = "true";
+
+    const provider = getFlightProvider();
+    expect(provider).toBeInstanceOf(DemoFlightProvider);
+  });
+
+  it("uses only fictional airline names and IATA codes (never real airlines)", () => {
+    const carrierNames = DEMO_AIRLINES.map((a) => a.name.toLowerCase());
+    const carrierCodes = DEMO_AIRLINES.map((a) => a.code.toUpperCase());
+
+    // Never real airlines (IndiGo, Air India, SpiceJet, Vistara, Go First)
+    expect(carrierNames).not.toContain("indigo");
+    expect(carrierNames).not.toContain("air india");
+    expect(carrierNames).not.toContain("spicejet");
+    expect(carrierNames).not.toContain("vistara");
+    expect(carrierNames).not.toContain("go first");
+
+    // Invented names only
+    expect(carrierNames).toContain("sample air");
+    expect(carrierNames).toContain("emerald skies");
+    expect(carrierCodes).toContain("SA");
+  });
+
+  it("returns search results with total fare in INR and isDemo flag", async () => {
+    const provider = new DemoFlightProvider();
+    const result = await provider.search({
+      origin: "DEL",
+      destination: "COK",
+      date: "2026-12-01",
+      passengers: 2,
+      tripType: "oneway"
+    });
+
+    expect(result.offers.length).toBeGreaterThan(0);
+    expect(result.isDemo).toBe(true);
+
+    const firstOffer = result.offers[0]!;
+    expect(firstOffer.isDemo).toBe(true);
+    expect(firstOffer.price.currency).toBe("INR");
+    expect(firstOffer.price.totalInr).toBeGreaterThan(0);
+    expect(firstOffer.price.totalPaise).toBe(firstOffer.price.totalInr * 100);
+    expect(firstOffer.airline).toMatch(/Sample Air|Emerald Skies|Malabar Skyways|Coastal Wings/);
+  });
+
+  it("returns 7-day date strip fares for price calendar", async () => {
+    const provider = new DemoFlightProvider();
+    const dateFares = await provider.getDateFares("DEL", "COK", "2026-12-05");
+
+    const dates = Object.keys(dateFares);
+    expect(dates.length).toBe(7);
+    expect(dates).toContain("2026-12-05");
+    expect(dateFares["2026-12-05"]).toBeGreaterThan(0);
+  });
+
+  it("returns offer with segments, baggage, cancellation policy and seller disclosure", async () => {
+    const provider = new DemoFlightProvider();
+    const searchRes = await provider.search({
+      origin: "BOM",
+      destination: "COK",
+      date: "2026-12-10",
+      passengers: 1,
+      tripType: "oneway"
+    });
+
+    const offerId = searchRes.offers[0]!.id;
+    const offer = await provider.getOffer(offerId);
+
+    expect(offer).not.toBeNull();
+    expect(offer?.id).toBe(offerId);
+    expect(offer?.segments.length).toBeGreaterThan(0);
+    expect(offer?.baggage.cabin).toContain("7 kg");
+    expect(offer?.cancellationPolicy.refundable).toBe(true);
+    expect(offer?.sellerDisclosure).toContain("Demo mode");
+  });
+});
