@@ -23,16 +23,16 @@ Mapping from the lead's reference screenshots (`docs/reference/lead-screens/`) t
 
 Mapping from the visual reference files in `legacy/` to the modern Next.js routes:
 
-| Legacy Source File | Modern Route | Components & Layout | Data Sources & Status |
-|---|---|---|---|
-| `legacy/leegetgo home/index.html` | `apps/web/app/page.tsx` | White hero, logo + AI search input + round go button, Near By dropdown, offers carousel, categorized section rows with chips, photo collage, gradient footer, SEO blocks, CTA band. | Intent Router (`/api/intent`), Supabase destinations & transfers. **Migrated (Slice C2).** |
-| `legacy/letgetgo-flight/index.html` | `apps/web/app/flights/page.tsx` & `/explore/[place]` | Sub-page header, category pills row, navy-to-red gradient search band (trip type toggle, origin/destination inputs, date pickers, passenger selector), destination guide sections. | `FlightProvider` interface (`demo` / `partner`). **Pending (Slice C4).** |
-| `legacy/letgetgo-flight2/flights.html` | `apps/web/app/flights/results/page.tsx` | Filter sidebar group (stops, airlines, price range, departure times), sort bar, fare calendar date strip, flight result cards with tabs. | `FlightProvider` interface with URL query param state. **Pending (Slice C4).** |
-| `legacy/letgetgo-flight3/flight-details.html` | `apps/web/app/flights/[offer]/page.tsx` | Flight information tabs (flight details, fare rules, baggage allowance, cancellation policy), fare breakdown summary panel, share panel. | `FlightProvider` offer lookup. **Pending (Slice C4).** |
-| `legacy/letgetgo-flight4/booking.html` | `apps/web/app/flights/[offer]/book/page.tsx` | Multi-step checkout: traveller details form, contact information, baggage add-ons, fare breakdown, booking review. | Booking engine + Razorpay / ops flow. **Pending (Slice C4).** |
-| `legacy/letgetgo-accomodation/accomodation.html` | `apps/web/app/stays/page.tsx` | Stay listings with filter sidebar (star rating, price range, amenities, property type), stay result cards with photos, badges, pricing. | `HotelProvider` interface (`demo` / `catalogue`). **In Progress (Slice C5).** |
-| `legacy/letgetgo-accommodation2/gallery1.html` | `apps/web/app/stays/[slug]/page.tsx` & `/photos` | Photo gallery grid, property overview, room type cards, guest reviews list, verified stay score, location map. | Catalogue database stays + verified media. **Pending (Slice C5).** |
-| Hotel Checkout Flow (`book-accomodation.html`) | `apps/web/app/stays/[slug]/book/page.tsx` | Guest details form, check-in/out dates, room selection, fare summary panel, stay policies and cancellation terms. | Booking engine + ops confirmation. **Pending (Slice C5).** |
+| Legacy Source File | Modern Route | Components & Layout | Data Sources | Status |
+|---|---|---|---|---|
+| `legacy/leegetgo home/index.html` | `apps/web/app/page.tsx` | White hero, logo + AI search input + round go button, Near By dropdown, offers carousel, categorized section rows with chips, photo collage, gradient footer, SEO blocks, CTA band. | Intent Router (`/api/intent`), Supabase destinations & transfers. | migrated |
+| `legacy/letgetgo-flight/index.html` | `/flights` & `/kerala/[destination]`, with `/explore/[place]` as a redirect | Sub-page header, category pills row, navy-to-red gradient search band (trip type toggle, origin/destination inputs, date pickers, passenger selector), destination guide sections. | `FlightProvider` interface (`demo` / `partner`) & `destinations` catalogue. | not migrated |
+| `legacy/letgetgo-flight2/flights.html` | `apps/web/app/flights/results/page.tsx` | Filter sidebar group (stops, airlines, price range, departure times), sort bar, fare calendar date strip, flight result cards with tabs. | `FlightProvider` interface with URL query param state. | not migrated |
+| `legacy/letgetgo-flight3/flight-details.html` | `apps/web/app/flights/[offer]/page.tsx` | Flight information tabs (flight details, fare rules, baggage allowance, cancellation policy), fare breakdown summary panel, share panel. | `FlightProvider` offer lookup. | not migrated |
+| `legacy/letgetgo-flight4/booking.html` | `apps/web/app/flights/[offer]/book/page.tsx` | Multi-step checkout: traveller details form, contact information, baggage add-ons, fare breakdown, booking review. | Booking engine + Razorpay / ops flow. | not migrated |
+| `legacy/letgetgo-accomodation/accomodation.html` | `apps/web/app/stays/page.tsx` | Stay listings with filter sidebar (star rating, price range, amenities, property type), stay result cards with photos, badges, pricing. | `HotelProvider` interface (`demo` / `catalogue`). | not migrated |
+| `legacy/letgetgo-accommodation2/gallery1.html` | `apps/web/app/stays/[slug]/page.tsx` & `/photos` | Photo gallery grid, property overview, room type cards, guest reviews list, verified stay score, location map. | Catalogue database stays + verified media. | not migrated |
+| `Hotel Checkout Flow (book-accomodation.html)` | `apps/web/app/stays/[slug]/book/page.tsx` | Guest details form, check-in/out dates, room selection, fare summary panel, stay policies and cancellation terms. | Booking engine + ops confirmation. | not migrated |
 
 ---
 
@@ -40,12 +40,12 @@ Mapping from the visual reference files in `legacy/` to the modern Next.js route
 
 Pages not present in the legacy archive but built with the same brand tokens, layout conventions, and component library:
 
-| New Route | Purpose & Components | Data & Status |
-|---|---|---|
-| `/transfers` | Verified fixed-price Kerala airport & inter-city routes, vehicle selector, route fare breakdown. | Live Supabase `transfer_routes` & `transfer_prices`. **Active.** |
-| `/transfers/[route]/book` | Transfer booking request, date/time picker, passenger count, terms agreement, ops confirmation timeline. | Booking engine (`/bookings/[id]`). **Active.** |
-| `/plan` | AI day-by-day itinerary planner, interactive MapLibre map, place cards, Save Trip flow. | FastAPI AI service + Supabase pgvector. **Active.** |
-| `/kerala` & `/kerala/[slug]` | Field guide overview and regional destination guides (Kochi, Munnar, Alappuzha, Wayanad). | Supabase `destinations` table. **Active.** |
-| `/design` | Component showcase: buttons, pills, cards, inputs, badges, breadcrumbs, search rows, fare panels. | Component library tests (`packages/ui`). **Active.** |
-| `/account` | Traveller portal: my bookings, saved trips, profile settings, booking timeline tracker. | Supabase Auth + RLS. **Active.** |
-| `/driver` | Driver portal: assigned trips, trip start/complete actions, availability schedule. | Supabase Auth + driver role check. **Planned (Slice C7).** |
+| New Route | Purpose & Components | Data & Status | Status |
+|---|---|---|---|
+| `/transfers` | Verified fixed-price Kerala airport & inter-city routes, vehicle selector, route fare breakdown. | Live Supabase `transfer_routes` & `transfer_prices`. | migrated |
+| `/transfers/[route]/book` | Transfer booking request, date/time picker, passenger count, terms agreement, ops confirmation timeline. | Booking engine (`/bookings/[id]`). | migrated |
+| `/plan` | AI day-by-day itinerary planner, interactive MapLibre map, place cards, Save Trip flow. | FastAPI AI service + Supabase pgvector. | migrated |
+| `/kerala` & `/kerala/[slug]` | Field guide overview and regional destination guides (Kochi, Munnar, Alappuzha, Wayanad). | Supabase `destinations` table. | migrated |
+| `/design` | Component showcase: buttons, pills, cards, inputs, badges, breadcrumbs, search rows, fare panels. | Component library tests (`packages/ui`). | migrated |
+| `/account` | Traveller portal: my bookings, saved trips, profile settings, booking timeline tracker. | Supabase Auth + RLS. | migrated |
+| `/driver` | Driver portal: assigned trips, trip start/complete actions, availability schedule. | Supabase Auth + driver role check. | not migrated |
