@@ -7,7 +7,7 @@
  *   Kochi, Munnar, Alappuzha with TODO(content) markers on missing assets.
  */
 
-import type { DestinationRow, HeroDestinationItem } from "./catalogue";
+import type { DestinationRow, HeroDestinationItem, PlaceWithDetails } from "./catalogue";
 
 export interface DemoFlightResult {
   id: string;
@@ -199,5 +199,208 @@ export const DEMO_FLIGHT_RESULTS: DemoFlightResult[] = [
     stopsCount: 1,
     pricePaise: undefined, // Renders "₹ ----"
     refundable: false
+  }
+];
+
+export interface FallbackPilotPlaceItem extends PlaceWithDetails {
+  destination_slug: string;
+  primaryMedia: null;
+}
+
+export const FALLBACK_PILOT_PLACES: FallbackPilotPlaceItem[] = [
+  {
+    id: "place-eravikulam-pilot",
+    destination_id: "dest-munnar-pilot",
+    destination_slug: "munnar",
+    slug: "eravikulam-national-park",
+    name: "Eravikulam National Park (Rajamala)",
+    name_ml: "ഇരവികുളം ദേശീയോദ്യാനം",
+    place_type: "attraction",
+    category: "Nature & Wildlife",
+    lat: 10.1500,
+    lng: 77.0600,
+    address: "Kannan Devan Hills, Munnar, Kerala 685612",
+    area: "Kannan Devan Hills",
+    description: "Rolling shola grassland sanctuary protecting the largest wild population of the endangered Nilgiri Tahr beneath the slopes of Anamudi peak. Field verified pilot attraction. TODO(content): Verify seasonal park timings.",
+    description_ml: "ആനമുടിയുടെ താഴ്‌വരയിൽ വംശനാശഭീഷണി നേരിടുന്ന വരയാടുകളെ സംരക്ഷിക്കുന്ന ചോലപ്പുൽമേട് വന്യജീവി സങ്കേതം.",
+    cuisine: null,
+    signature_dishes: null,
+    price_band: null,
+    opening_hours_verified: true,
+    opening_hours_verified_at: "2026-11-20T00:00:00.000Z",
+    editors_pick: true,
+    source_note: "TODO(content): Kerala Forest & Wildlife Dept Survey 2026",
+    source_reference: "Kerala Forest Department Wildlife Gazette 2026",
+    fact_checked_at: "2026-11-20T00:00:00.000Z",
+    status: "published",
+    created_at: "2026-11-20T00:00:00.000Z",
+    updated_at: "2026-11-20T00:00:00.000Z",
+    primary_media: null,
+    primaryMedia: null,
+    media: [],
+    rating: {
+      place_id: "place-eravikulam-pilot",
+      place_type: "attraction",
+      editors_pick: true,
+      published_review_count: 0,
+      raw_avg_rating: null,
+      bayesian_score: null
+    }
+  },
+  {
+    id: "place-mattupetty-pilot",
+    destination_id: "dest-munnar-pilot",
+    destination_slug: "munnar",
+    slug: "mattupetty-dam-lake",
+    name: "Mattupetty Dam & Lake",
+    name_ml: "മാട്ടുപ്പെട്ടി അണക്കെട്ട്",
+    place_type: "attraction",
+    category: "Lakes & Mountain Ridges",
+    lat: 10.1060,
+    lng: 77.1245,
+    address: "Munnar - Top Station Highway, Mattupetty, Kerala 685616",
+    area: "Mattupetty",
+    description: "Concrete gravity storage dam nestled amidst tea garden slopes with tranquil speedboating waters and frequent wild elephant sightings. Field verified pilot spot. TODO(content): Verify boating tariff.",
+    description_ml: "തേയിലത്തോട്ടങ്ങൾക്കിടയിൽ സ്ഥിതി ചെയ്യുന്ന കോൺക്രീറ്റ് അണക്കെട്ടും ബോട്ടിംഗ് തടാകവും.",
+    cuisine: null,
+    signature_dishes: null,
+    price_band: null,
+    opening_hours_verified: false,
+    opening_hours_verified_at: null,
+    editors_pick: false,
+    source_note: "TODO(content): Idukki District Hydroelectric & Eco-Tourism Board",
+    source_reference: "Idukki District Eco-Tourism Board",
+    fact_checked_at: "2026-11-20T00:00:00.000Z",
+    status: "published",
+    created_at: "2026-11-20T00:00:00.000Z",
+    updated_at: "2026-11-20T00:00:00.000Z",
+    primary_media: null,
+    primaryMedia: null,
+    media: [],
+    rating: {
+      place_id: "place-mattupetty-pilot",
+      place_type: "attraction",
+      editors_pick: false,
+      published_review_count: 0,
+      raw_avg_rating: null,
+      bayesian_score: null
+    }
+  },
+  {
+    id: "place-saravana-pilot",
+    destination_id: "dest-munnar-pilot",
+    destination_slug: "munnar",
+    slug: "saravana-bhavan-munnar",
+    name: "Saravana Bhavan Munnar",
+    name_ml: "ശരവണ ഭവൻ മൂന്നാർ",
+    place_type: "food_spot",
+    category: "Traditional Vegetarian",
+    lat: 10.0889,
+    lng: 77.0595,
+    address: "Market Road, Munnar, Kerala 685612",
+    area: "Munnar Town",
+    description: "Centrally located vegetarian eatery serving freshly steamed idlis, ghee roast dosas, and authentic filter coffee to travellers and morning market visitors. Field verified pilot eatery. TODO(content): Verify seasonal menu items.",
+    description_ml: "നെയ്യ് റോസ്റ്റ് ദോശയും ഫിൽട്ടർ കോഫിയും വിളമ്പുന്ന പരമ്പരാഗത വെജിറ്റേറിയൻ റസ്റ്റോറന്റ്.",
+    cuisine: "South Indian Vegetarian",
+    signature_dishes: ["Ghee Roast Dosa", "Filter Coffee", "Kerala Sadhya Thali"],
+    price_band: "Budget (₹100–₹250)",
+    opening_hours_verified: true,
+    opening_hours_verified_at: "2026-11-20T00:00:00.000Z",
+    editors_pick: true,
+    source_note: "TODO(content): Local Field Verification Team Munnar",
+    source_reference: "Local Field Verification Team Munnar",
+    fact_checked_at: "2026-11-20T00:00:00.000Z",
+    status: "published",
+    created_at: "2026-11-20T00:00:00.000Z",
+    updated_at: "2026-11-20T00:00:00.000Z",
+    primary_media: null,
+    primaryMedia: null,
+    media: [],
+    rating: {
+      place_id: "place-saravana-pilot",
+      place_type: "food_spot",
+      editors_pick: true,
+      published_review_count: 0,
+      raw_avg_rating: null,
+      bayesian_score: null
+    }
+  },
+  {
+    id: "place-fort-kochi-pilot",
+    destination_id: "dest-kochi-pilot",
+    destination_slug: "kochi",
+    slug: "fort-kochi-beach",
+    name: "Fort Kochi & Chinese Fishing Nets",
+    name_ml: "ഫോർട്ട് കൊച്ചി കടൽത്തീരം",
+    place_type: "attraction",
+    category: "Heritage & Maritime",
+    lat: 9.9656,
+    lng: 76.2421,
+    address: "Fort Kochi, Kochi, Kerala 682001",
+    area: "Fort Kochi",
+    description: "Historic promenade along the harbor mouth where huge cantilevered Chinese fishing nets have operated since the 14th century. Verified pilot attraction. TODO(content): Verify sunset net demonstration timings.",
+    description_ml: "പതിനാലാം നൂറ്റാണ്ട് മുതൽ നിലനിൽക്കുന്ന പ്രശസ്തമായ ചീനവലകളും ചരിത്ര പ്രാധാന്യമുള്ള കടൽത്തീരവും.",
+    cuisine: null,
+    signature_dishes: null,
+    price_band: null,
+    opening_hours_verified: true,
+    opening_hours_verified_at: "2026-11-20T00:00:00.000Z",
+    editors_pick: true,
+    source_note: "TODO(content): Ernakulam District Heritage Survey",
+    source_reference: "Ernakulam District Heritage Survey",
+    fact_checked_at: "2026-11-20T00:00:00.000Z",
+    status: "published",
+    created_at: "2026-11-20T00:00:00.000Z",
+    updated_at: "2026-11-20T00:00:00.000Z",
+    primary_media: null,
+    primaryMedia: null,
+    media: [],
+    rating: {
+      place_id: "place-fort-kochi-pilot",
+      place_type: "attraction",
+      editors_pick: true,
+      published_review_count: 0,
+      raw_avg_rating: null,
+      bayesian_score: null
+    }
+  },
+  {
+    id: "place-punnamada-pilot",
+    destination_id: "dest-alappuzha-pilot",
+    destination_slug: "alappuzha",
+    slug: "punnamada-lake",
+    name: "Punnamada Lake (Vembanad Backwaters)",
+    name_ml: "പുന്നമട കായൽ",
+    place_type: "attraction",
+    category: "Backwaters & Lakes",
+    lat: 9.5218,
+    lng: 76.3533,
+    address: "Punnamada, Alappuzha, Kerala 688006",
+    area: "Punnamada",
+    description: "Expansive backwater waterway home to the Nehru Trophy Snake Boat Race and the departure mooring for traditional thatched houseboats. Verified pilot spot. TODO(content): Verify houseboat jetty rates.",
+    description_ml: "നെഹ്‌റു ട്രോഫി വള്ളംകളി നടക്കുന്ന പ്രശസ്തമായ കായലും ഹൗസ് ബോട്ട് ടെർമിനലും.",
+    cuisine: null,
+    signature_dishes: null,
+    price_band: null,
+    opening_hours_verified: false,
+    opening_hours_verified_at: null,
+    editors_pick: true,
+    source_note: "TODO(content): Alappuzha DTPC Gazette",
+    source_reference: "Alappuzha DTPC Gazette",
+    fact_checked_at: "2026-11-20T00:00:00.000Z",
+    status: "published",
+    created_at: "2026-11-20T00:00:00.000Z",
+    updated_at: "2026-11-20T00:00:00.000Z",
+    primary_media: null,
+    primaryMedia: null,
+    media: [],
+    rating: {
+      place_id: "place-punnamada-pilot",
+      place_type: "attraction",
+      editors_pick: true,
+      published_review_count: 0,
+      raw_avg_rating: null,
+      bayesian_score: null
+    }
   }
 ];

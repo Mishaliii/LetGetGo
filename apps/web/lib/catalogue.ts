@@ -1,9 +1,16 @@
 import { cookies } from "next/headers";
-import { createSupabaseServerClient, createSupabaseBrowserClient } from "@letgetgo/db";
-import type { Database } from "@letgetgo/db";
+import {
+  createSupabaseServerClient,
+  createSupabaseBrowserClient,
+  assertSupabaseConfigured,
+  isSupabaseConfigured,
+  getMinReviewsForBest
+} from "@letgetgo/db";
+import type { Database, PlaceWithDetails, PlaceRatingRow, ReviewRow } from "@letgetgo/db";
 import {
   FALLBACK_HERO_DESTINATIONS,
-  FALLBACK_PILOT_DESTINATIONS
+  FALLBACK_PILOT_DESTINATIONS,
+  FALLBACK_PILOT_PLACES
 } from "./demo-adapter";
 
 export type DestinationRow = Database["public"]["Tables"]["destinations"]["Row"];
@@ -11,6 +18,8 @@ export type PlaceRow = Database["public"]["Tables"]["places"]["Row"];
 export type PlaceMediaRow = Database["public"]["Tables"]["place_media"]["Row"];
 export type TransferRouteRow = Database["public"]["Tables"]["transfer_routes"]["Row"];
 export type TransferPriceRow = Database["public"]["Tables"]["transfer_prices"]["Row"];
+export type { PlaceWithDetails, PlaceRatingRow, ReviewRow };
+export { getMinReviewsForBest };
 
 export interface HeroDestinationItem {
   id: string;
@@ -26,13 +35,19 @@ export interface HeroDestinationItem {
 }
 
 export interface DestinationWithPlaces extends DestinationRow {
-  places: Array<PlaceRow & { primaryMedia?: PlaceMediaRow | null }>;
+  places: Array<PlaceWithDetails & { primaryMedia?: PlaceMediaRow | null }>;
   media: PlaceMediaRow[];
   routes: Array<{
     route: TransferRouteRow;
     lowestPriceInr: number | null;
     vehicleType?: string | null;
   }>;
+}
+
+export interface PlaceDetailResult {
+  destination: DestinationRow;
+  place: PlaceWithDetails;
+  reviews: ReviewRow[];
 }
 
 export async function getWebSupabaseClient() {
@@ -222,26 +237,39 @@ export async function getDestinationBySlugWithSource(
     const placeList = places || [];
     const placeIds = placeList.map((p) => p.id);
 
-    // 3. Place Media
+    // 3. Place Media & Place Ratings
     let mediaList: PlaceMediaRow[] = [];
+    let ratingsList: PlaceRatingRow[] = [];
     if (placeIds.length > 0) {
-      const { data: media } = await supabase
-        .from("place_media")
-        .select("*")
-        .in("place_id", placeIds)
-        .order("sort_order", { ascending: true });
+      const [{ data: media }, { data: ratings }] = await Promise.all([
+        supabase
+          .from("place_media")
+          .select("*")
+          .in("place_id", placeIds)
+          .order("sort_order", { ascending: true }),
+        supabase
+          .from("place_ratings")
+          .select("*")
+          .in("place_id", placeIds)
+      ]);
       mediaList = media || [];
+      ratingsList = (ratings as PlaceRatingRow[]) || [];
     }
 
-    // Attach primary media to each place
-    const enrichedPlaces = placeList.map((p) => {
+    // Attach primary media and rating to each place
+    const enrichedPlaces: Array<PlaceWithDetails & { primaryMedia?: PlaceMediaRow | null }> = placeList.map((p) => {
+      const pMedia = mediaList.filter((m) => m.place_id === p.id);
       const primaryMedia =
-        mediaList.find((m) => m.place_id === p.id && m.is_primary) ||
-        mediaList.find((m) => m.place_id === p.id) ||
+        pMedia.find((m) => m.is_primary) ||
+        pMedia[0] ||
         null;
+      const rating = ratingsList.find((r) => r.place_id === p.id) || null;
       return {
         ...p,
-        primaryMedia
+        primaryMedia,
+        primary_media: primaryMedia,
+        media: pMedia,
+        rating
       };
     });
 
@@ -291,10 +319,11 @@ export async function getDestinationBySlugWithSource(
     console.warn(`[Catalogue] Exception reading destination ${slug} from database:`, err);
     const fallback = FALLBACK_PILOT_DESTINATIONS.find((d) => d.slug === slug);
     if (fallback) {
+      const fallbackPlaces = FALLBACK_PILOT_PLACES.filter((p) => p.destination_slug === slug);
       return {
         data: {
           ...fallback,
-          places: [],
+          places: fallbackPlaces,
           media: [],
           routes: []
         },
@@ -312,3 +341,128 @@ export async function getDestinationBySlug(slug: string): Promise<DestinationWit
   const result = await getDestinationBySlugWithSource(slug);
   return result.data;
 }
+
+/**
+ * Fetches published place details, its primary and gallery media, Bayesian rating view, and published reviews.
+ * Enforces: Fail loudly outside demo mode if required Supabase env vars are missing.
+ */
+export async function getPlaceDetailWithSource(
+  destinationSlug: string,
+  placeSlug: string
+): Promise<DestinationQueryResult<PlaceDetailResult | null>> {
+  // If not configured and not in demo mode, fail loudly
+  if (!isSupabaseConfigured() && process.env.ALLOW_DEMO_IN_PRODUCTION !== "true") {
+    // When demo mode is active or dev fallback allowed, proceed to fallback
+    if (process.env.NODE_ENV === "production" && process.env.FLIGHT_PROVIDER !== "demo") {
+      assertSupabaseConfigured();
+    }
+  }
+
+  try {
+    const supabase = await getWebSupabaseClient();
+
+    // 1. Fetch published destination
+    const { data: dest, error: destError } = await supabase
+      .from("destinations")
+      .select("*")
+      .eq("slug", destinationSlug)
+      .eq("status", "published")
+      .maybeSingle();
+
+    if (destError || !dest) {
+      const fallbackDest = FALLBACK_PILOT_DESTINATIONS.find((d) => d.slug === destinationSlug);
+      if (fallbackDest) {
+        const fallbackPlace = FALLBACK_PILOT_PLACES.find(
+          (p) => p.destination_slug === destinationSlug && p.slug === placeSlug
+        );
+        if (fallbackPlace) {
+          return {
+            data: {
+              destination: fallbackDest,
+              place: fallbackPlace,
+              reviews: []
+            },
+            source: "fallback"
+          };
+        }
+      }
+      return { data: null, source: "fallback" };
+    }
+
+    // 2. Fetch published place
+    const { data: place, error: placeError } = await supabase
+      .from("places")
+      .select("*")
+      .eq("destination_id", dest.id)
+      .eq("slug", placeSlug)
+      .eq("status", "published")
+      .maybeSingle();
+
+    if (placeError || !place) {
+      const fallbackPlace = FALLBACK_PILOT_PLACES.find(
+        (p) => p.destination_slug === destinationSlug && p.slug === placeSlug
+      );
+      if (fallbackPlace) {
+        return {
+          data: {
+            destination: dest,
+            place: fallbackPlace,
+            reviews: []
+          },
+          source: "fallback"
+        };
+      }
+      return { data: null, source: "fallback" };
+    }
+
+    // 3. Fetch place media, ratings view, and published reviews in parallel
+    const [mediaRes, ratingRes, reviewsRes] = await Promise.all([
+      supabase
+        .from("place_media")
+        .select("*")
+        .eq("place_id", place.id)
+        .eq("status", "published")
+        .order("sort_order", { ascending: true }),
+      supabase
+        .from("place_ratings")
+        .select("*")
+        .eq("place_id", place.id)
+        .maybeSingle(),
+      supabase
+        .from("reviews")
+        .select("*")
+        .eq("place_id", place.id)
+        .eq("status", "published")
+        .order("created_at", { ascending: false })
+    ]);
+
+    const mediaList = mediaRes.data || [];
+    const primaryMedia =
+      mediaList.find((m) => m.is_primary) ||
+      mediaList[0] ||
+      null;
+
+    const rating = (ratingRes.data as PlaceRatingRow) || null;
+    const reviews = (reviewsRes.data as ReviewRow[]) || [];
+
+    const enrichedPlace: PlaceWithDetails = {
+      ...place,
+      primary_media: primaryMedia,
+      media: mediaList,
+      rating
+    };
+
+    return {
+      data: {
+        destination: dest,
+        place: enrichedPlace,
+        reviews
+      },
+      source: "database"
+    };
+  } catch (err) {
+    console.warn(`[Catalogue] Exception fetching place ${placeSlug} in ${destinationSlug}:`, err);
+    return { data: null, source: "fallback" };
+  }
+}
+

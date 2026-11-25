@@ -15,7 +15,10 @@ import {
   Calendar,
   AlertCircle,
   Tag,
-  ShieldCheck
+  ShieldCheck,
+  Star,
+  Sparkles,
+  ArrowRight
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import type { DestinationWithPlaces } from "../../../lib/catalogue";
@@ -88,10 +91,10 @@ export function DestinationDetailClient({
     null;
 
   const attractions = destination.places.filter(
-    (p) => p.category?.toLowerCase() !== "food" && p.category?.toLowerCase() !== "restaurant"
+    (p) => p.place_type === "attraction" || (p.place_type !== "food_spot" && p.category?.toLowerCase() !== "food" && p.category?.toLowerCase() !== "restaurant")
   );
   const foodSpots = destination.places.filter(
-    (p) => p.category?.toLowerCase() === "food" || p.category?.toLowerCase() === "restaurant"
+    (p) => p.place_type === "food_spot" || p.category?.toLowerCase() === "food" || p.category?.toLowerCase() === "restaurant"
   );
 
   return (
@@ -358,30 +361,85 @@ export function DestinationDetailClient({
             >
               {attractions.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {attractions.map((place) => (
-                    <div
-                      key={place.id}
-                      className="bg-white rounded-2xl border border-line p-6 shadow-xs space-y-3"
-                    >
-                      <div className="flex justify-between items-baseline">
-                        <span className="text-[11px] uppercase tracking-wider font-semibold text-muted">
-                          {place.category || "Attraction"}
-                        </span>
-                        <span className="text-[10px] font-mono text-navy font-semibold bg-ground px-2 py-0.5 rounded-full">
-                          Verified
-                        </span>
-                      </div>
-                      <h4 className="text-base font-bold text-navy">{place.name}</h4>
-                      <p className="text-xs text-ink/75 leading-relaxed">
-                        {place.description || "Curated spot with verified access notes."}
-                      </p>
-                      {place.address && (
-                        <div className="text-[11px] text-muted pt-2 border-t border-line">
-                          {place.address}
+                  {attractions.map((place) => {
+                    const reviewCount = place.rating?.published_review_count || 0;
+                    const showBayesian = reviewCount >= 5 && place.rating?.bayesian_score;
+                    const showEditorsPick = place.editors_pick && reviewCount < 5;
+
+                    return (
+                      <div
+                        key={place.id}
+                        className="bg-white rounded-2xl border border-line p-6 shadow-xs flex flex-col justify-between space-y-4 hover:border-navy/30 transition-all"
+                      >
+                        <div className="space-y-3">
+                          <div className="flex justify-between items-baseline gap-2">
+                            <span className="text-[11px] uppercase tracking-wider font-semibold text-muted font-mono">
+                              {place.category || "Attraction"}
+                            </span>
+                            <div className="flex items-center gap-1.5">
+                              {showEditorsPick && (
+                                <span className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold text-red bg-red/10 px-2 py-0.5 rounded-full border border-red/20">
+                                  <Sparkles className="w-3 h-3 text-red" />
+                                  <span>Editor&apos;s pick</span>
+                                </span>
+                              )}
+                              <span className="text-[10px] font-mono text-navy font-semibold bg-ground px-2 py-0.5 rounded-full border border-line">
+                                Verified Spot
+                              </span>
+                            </div>
+                          </div>
+
+                          <div>
+                            <h4 className="text-lg font-bold text-navy leading-snug">
+                              {place.name}
+                            </h4>
+                            {place.name_ml && (
+                              <span className="text-xs text-muted block font-normal">
+                                {place.name_ml}
+                              </span>
+                            )}
+                          </div>
+
+                          <p className="text-xs text-ink/75 leading-relaxed line-clamp-3">
+                            {place.description || "Curated Kerala spot with verified access notes."}
+                          </p>
+
+                          {/* Ratings Presentation: strictly Zero fake reviews rule */}
+                          <div className="pt-2 border-t border-line flex items-center justify-between">
+                            {showBayesian ? (
+                              <div className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-navy">
+                                <Star className="w-3.5 h-3.5 fill-red text-red" />
+                                <span>{place.rating!.bayesian_score}</span>
+                                <span className="text-[10px] text-muted font-normal">
+                                  ({reviewCount} reviews)
+                                </span>
+                              </div>
+                            ) : (
+                              <span className="text-xs text-muted font-mono">
+                                No reviews yet
+                              </span>
+                            )}
+
+                            {place.opening_hours_verified && (
+                              <span className="text-[10px] font-mono text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                                Verified Hours
+                              </span>
+                            )}
+                          </div>
                         </div>
-                      )}
-                    </div>
-                  ))}
+
+                        <div className="pt-2">
+                          <Link
+                            href={`/kerala/${destination.slug}/places/${place.slug}`}
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-navy hover:text-red transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded-sm"
+                          >
+                            <span>Explore Place &amp; Reviews</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </Link>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               ) : (
                 <div className="bg-white rounded-2xl border border-line p-10 text-center max-w-xl mx-auto space-y-3">
@@ -410,25 +468,100 @@ export function DestinationDetailClient({
             >
               {foodSpots.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {foodSpots.map((place) => (
-                    <div
-                      key={place.id}
-                      className="bg-white rounded-2xl border border-line p-6 shadow-xs space-y-3"
-                    >
-                      <div className="flex justify-between items-baseline">
-                        <span className="text-[11px] uppercase tracking-wider font-semibold text-muted">
-                          Culinary &bull; Verified
-                        </span>
+                  {foodSpots.map((place) => {
+                    const reviewCount = place.rating?.published_review_count || 0;
+                    const showBayesian = reviewCount >= 5 && place.rating?.bayesian_score;
+                    const showEditorsPick = place.editors_pick && reviewCount < 5;
+
+                    return (
+                      <div
+                        key={place.id}
+                        className="bg-white rounded-2xl border border-line p-6 shadow-xs flex flex-col justify-between space-y-4 hover:border-navy/30 transition-all"
+                      >
+                        <div className="space-y-3">
+                          <div className="flex justify-between items-baseline gap-2">
+                            <span className="text-[11px] uppercase tracking-wider font-semibold text-muted font-mono">
+                              Culinary Spot
+                            </span>
+                            <div className="flex items-center gap-1.5">
+                              {showEditorsPick && (
+                                <span className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold text-red bg-red/10 px-2 py-0.5 rounded-full border border-red/20">
+                                  <Sparkles className="w-3 h-3 text-red" />
+                                  <span>Editor&apos;s pick</span>
+                                </span>
+                              )}
+                              <span className="text-[10px] font-mono text-navy font-semibold bg-ground px-2 py-0.5 rounded-full border border-line">
+                                Verified
+                              </span>
+                            </div>
+                          </div>
+
+                          <div>
+                            <h4 className="text-lg font-bold text-navy leading-snug">
+                              {place.name}
+                            </h4>
+                            {place.name_ml && (
+                              <span className="text-xs text-muted block font-normal">
+                                {place.name_ml}
+                              </span>
+                            )}
+                          </div>
+
+                          <p className="text-xs text-ink/75 leading-relaxed line-clamp-3">
+                            {place.description || "Curated Kerala food spot with verified culinary traditions."}
+                          </p>
+
+                          {/* Food Spot Details: Price Band & Cuisine */}
+                          <div className="space-y-1.5 text-xs">
+                            {place.price_band && (
+                              <div className="text-ink/80 text-[11px] font-mono">
+                                <span className="text-muted">Editor estimate:</span>{" "}
+                                <strong className="text-navy font-semibold">{place.price_band}</strong>
+                              </div>
+                            )}
+                            {place.cuisine && (
+                              <div className="text-[11px] text-muted font-mono">
+                                Cuisine: {place.cuisine}
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Ratings: strictly Zero fake reviews rule */}
+                          <div className="pt-2 border-t border-line flex items-center justify-between">
+                            {showBayesian ? (
+                              <div className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-navy">
+                                <Star className="w-3.5 h-3.5 fill-red text-red" />
+                                <span>{place.rating!.bayesian_score}</span>
+                                <span className="text-[10px] text-muted font-normal">
+                                  ({reviewCount} reviews)
+                                </span>
+                              </div>
+                            ) : (
+                              <span className="text-xs text-muted font-mono">
+                                No reviews yet
+                              </span>
+                            )}
+
+                            {place.area && (
+                              <span className="text-[11px] text-muted font-mono">
+                                {place.area}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="pt-2">
+                          <Link
+                            href={`/kerala/${destination.slug}/places/${place.slug}`}
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-navy hover:text-red transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded-sm"
+                          >
+                            <span>Explore Place &amp; Reviews</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </Link>
+                        </div>
                       </div>
-                      <h4 className="text-base font-bold text-navy">{place.name}</h4>
-                      <p className="text-xs text-ink/75 leading-relaxed">
-                        {place.description || "Curated local food spot."}
-                      </p>
-                      <span className="text-[10px] font-mono text-muted block">
-                        Price band: Editor estimate &bull; TODO(content)
-                      </span>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               ) : (
                 <div className="bg-white rounded-2xl border border-line p-10 text-center max-w-xl mx-auto space-y-3">
