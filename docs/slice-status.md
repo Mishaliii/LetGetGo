@@ -9,8 +9,8 @@
 | C3 | feature/ui-explore | Stage 3 / Stage 2 | Destination guide (/kerala, /kerala/[slug]) + category pills; comes after C2c | merged to develop |
 | C13 | feature/places-reviews | Stage 2 / Stage 3 | Starts after C3; reviews.booking_id is a plain nullable uuid in C13, with FK to bookings added in C6 migration; "Visited through LetGetGo" badge stays hidden until completed bookings exist in C6 | not started |
 | C4 | feature/ui-flights | Stage 3 / Stage 5 | Flights flow (FLIGHT_PROVIDER=demo now) | merged to develop |
-| C0b | feature/db-rls-tests | Stage 1 / Stage 2 | Supabase dev project link, migrations 0001-0006, live RLS tests & data source tracking | on a branch not merged |
-| C5 | feature/ui-stays | Stage 3 / Stage 5 | Stays flow (/stays, /hotels redirect; HOTEL_PROVIDER=demo now) | not started |
+| C0b | feature/db-rls-tests | Stage 1 / Stage 2 | Supabase dev project link, migrations 0001-0006, live RLS tests & data source tracking | merged to develop |
+| C5 | feature/ui-stays | Stage 3 / Stage 5 | Stays flow (/stays, /hotels redirect; HOTEL_PROVIDER=demo now) | on a branch not merged |
 | C6 | feature/transfers | Stage 5 | Transfers + unified /bookings/[id] + next-step panel; adds FK from reviews.booking_id to bookings | not started |
 | C7 | feature/driver-portal | Stage 5 | Driver portal feeding /bookings/[id] | not started |
 | C8 | feature/ai-search-planner | Stage 4 | Streaming AI planner (/plan) | not started |
