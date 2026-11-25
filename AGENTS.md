@@ -162,7 +162,7 @@ Never claim something works unless you ran it. If you could not run it, say so.
 - Secrets only in env vars; never commit `.env*`. Provide `.env.example` with every variable documented.
 - RLS policies written with every migration; test them (user A cannot read user B's rows).
 - Money in integer paise. Dates in UTC in the DB, shown in Asia/Kolkata. Phone numbers in E.164.
-- Migrations only via Supabase migration files; never edit the database by hand.
+- Migrations only via Supabase migration files; never edit the database by hand. Applied migrations are never edited, only new numbered migrations added (e.g. 0007_*.sql). Never rewrite, edit or delete applied migration files.
 - Small, composable components; one responsibility each. No file over ~300 lines.
 - No dead code, no commented-out code, no `console.log` left behind.
 - Server Components by default; `"use client"` only when needed.
