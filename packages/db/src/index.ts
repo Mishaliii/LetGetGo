@@ -17,5 +17,6 @@ export type {
 } from "./middleware";
 
 export * from "./flights";
+export * from "./stays";
 
 export type * from "./types/database";

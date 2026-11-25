@@ -29,7 +29,8 @@ export default defineConfig({
     timeout: 60000,
     env: {
       ALLOW_DEMO_IN_PRODUCTION: "true",
-      FLIGHT_PROVIDER: "demo"
+      FLIGHT_PROVIDER: "demo",
+      HOTEL_PROVIDER: "demo"
     }
   }
 });

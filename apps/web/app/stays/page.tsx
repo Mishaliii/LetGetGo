@@ -1,40 +1,90 @@
 import React from "react";
-import { Header, Footer, Badge } from "@letgetgo/ui";
+import { getHotelProvider } from "@letgetgo/db";
+import { StaysClient } from "./stays-client";
+
+export const dynamic = "force-dynamic";
 
 interface StaysPageProps {
   searchParams: Promise<{
     destination?: string;
     checkin?: string;
+    checkout?: string;
     guests?: string;
+    rooms?: string;
+    minPrice?: string;
+    maxPrice?: string;
+    propertyType?: string;
+    amenities?: string;
+    sort?: "price_asc" | "rating_desc" | "recommended";
   }>;
 }
 
 export default async function StaysPage({ searchParams }: StaysPageProps) {
   const params = await searchParams;
-  const destination = params.destination ? params.destination.toUpperCase() : "MUNNAR";
+
+  const destination = params.destination || "all";
+  const checkin = params.checkin;
+  const checkout = params.checkout;
+  const guests = params.guests ? parseInt(params.guests, 10) : 2;
+  const rooms = params.rooms ? parseInt(params.rooms, 10) : 1;
+  const minPrice = params.minPrice ? parseInt(params.minPrice, 10) : undefined;
+  const maxPrice = params.maxPrice ? parseInt(params.maxPrice, 10) : undefined;
+  const propertyTypes = params.propertyType
+    ? params.propertyType.split(",").filter(Boolean)
+    : undefined;
+  const amenities = params.amenities
+    ? params.amenities.split(",").filter(Boolean)
+    : undefined;
+  const sort = params.sort;
+
+  const provider = getHotelProvider();
+
+  let searchResult = null;
+  if (provider) {
+    searchResult = await provider.search({
+      destination,
+      checkin,
+      checkout,
+      guests,
+      rooms,
+      minPrice,
+      maxPrice,
+      propertyTypes,
+      amenities,
+      sort
+    });
+  }
 
   return (
-    <div className="min-h-screen bg-white text-ink flex flex-col justify-between font-poppins">
-      <Header variant="inner" />
-      <main className="w-full flex-1 max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-6">
-        <div className="flex items-center gap-3">
-          <Badge variant="navy">Curated Stays</Badge>
-          <span className="text-xs text-muted">Homestays, plantation bungalows &amp; boutique resorts</span>
+    <>
+      {process.env.NODE_ENV === "development" && (
+        <div
+          data-testid="data-source-indicator"
+          className="bg-navy/95 text-white text-[11px] font-mono px-4 py-1.5 flex items-center justify-between border-b border-white/10"
+        >
+          <span>
+            Provider: <strong>{provider ? provider.name : "None (Partner Fallback)"}</strong>
+          </span>
+          <span>
+            {provider?.isDemo ? "Demo Mode (Sample Data - AGENTS.md §3b)" : "Real Partner Mode"}
+          </span>
         </div>
-        <h1 className="text-3xl font-extrabold text-navy">
-          Stays in {destination}
-        </h1>
-        <p className="text-muted text-sm">
-          Destination: {destination} {params.guests ? `| ${params.guests} guests` : ""}
-        </p>
-        <div className="p-8 rounded-2xl border border-line bg-ground text-center space-y-2">
-          <p className="font-semibold text-navy">Direct Host Connections &amp; Verified Properties</p>
-          <p className="text-xs text-muted max-w-md mx-auto">
-            Catalogue stays and partner feeds coming in Slice C5. Direct WhatsApp host verification.
-          </p>
-        </div>
-      </main>
-      <Footer />
-    </div>
+      )}
+      <StaysClient
+        initialResult={searchResult}
+        searchParams={{
+          destination,
+          checkin,
+          checkout,
+          guests,
+          rooms,
+          minPrice,
+          maxPrice,
+          propertyTypes,
+          amenities,
+          sort
+        }}
+      />
+    </>
   );
 }
