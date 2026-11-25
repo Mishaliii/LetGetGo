@@ -330,21 +330,14 @@ describe("Live Supabase Row Level Security (RLS) Verification", () => {
 
     expect(insertMediaErr).not.toBeNull();
 
-    // Audit Reviews table: verify it is not present in migrations 0001-0006
-    const { error: reviewsCheckErr } = await adminClient
-      .from("reviews" as unknown as "destinations")
+    // Audit Reviews table: in C13 (0009_places_reviews.sql), reviews table is now present and active
+    const { data: reviewsCheckData, error: reviewsCheckErr } = await adminClient
+      .from("reviews")
       .select("id")
       .limit(1);
 
-    // "relation public.reviews does not exist" or table missing from schema cache -> Confirmed pending for Slice C13
-    expect(reviewsCheckErr).not.toBeNull();
-    expect(
-      reviewsCheckErr?.message?.toLowerCase().includes("does not exist") ||
-      reviewsCheckErr?.message?.toLowerCase().includes("schema cache") ||
-      reviewsCheckErr?.message?.toLowerCase().includes("reviews") ||
-      reviewsCheckErr?.code === "42P01" ||
-      reviewsCheckErr?.code === "PGRST205"
-    ).toBe(true);
+    expect(reviewsCheckErr).toBeNull();
+    expect(Array.isArray(reviewsCheckData)).toBe(true);
   });
 
   it("Test 6: Crypto Privileges Boundary - Anonymous client cannot execute gen_random_bytes; authenticated client can create trips with invite code", async () => {

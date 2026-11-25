@@ -16,6 +16,27 @@ describe("Supabase SQL Migrations & RLS Policies Verification", () => {
     expect(files).toContain("0006_grant_public_read.sql");
     expect(files).toContain("0007_restrict_crypto_grants.sql");
     expect(files).toContain("0008_admin_write_grants.sql");
+    expect(files).toContain("0009_places_reviews.sql");
+    expect(files).toContain("0010_places_reviews_refinements.sql");
+  });
+
+  it("verifies 0010_places_reviews_refinements migration refines trigger and review_reports policy", () => {
+    const m10Sql = fs.readFileSync(path.join(migrationsDir, "0010_places_reviews_refinements.sql"), "utf-8");
+    expect(m10Sql).toContain("is_privileged := (auth.role() = 'service_role') OR (auth.uid() IS NOT NULL AND private.is_admin(auth.uid()))");
+    expect(m10Sql).toContain("review_reports_select_policy");
+  });
+
+  it("verifies 0009_places_reviews migration creates reviews, reports, place_ratings view and strict RLS", () => {
+    const m9Sql = fs.readFileSync(path.join(migrationsDir, "0009_places_reviews.sql"), "utf-8");
+    expect(m9Sql).toContain("CREATE TABLE IF NOT EXISTS public.reviews");
+    expect(m9Sql).toContain("CREATE TABLE IF NOT EXISTS public.review_reports");
+    expect(m9Sql).toContain("CREATE VIEW public.place_ratings");
+    expect(m9Sql).toContain("WITH (security_invoker = true)");
+    expect(m9Sql).toContain("unique_place_user_review UNIQUE (place_id, user_id)");
+    expect(m9Sql).toContain("unique_review_reporter UNIQUE (review_id, reporter_id)");
+    expect(m9Sql).toContain("trigger_enforce_review_rules");
+    expect(m9Sql).toContain("GRANT SELECT ON public.reviews TO anon, authenticated");
+    expect(m9Sql).toContain("GRANT SELECT ON public.place_ratings TO anon, authenticated, service_role");
   });
 
   it("verifies 0007_restrict_crypto_grants migration revokes crypto execution from public and anon", () => {

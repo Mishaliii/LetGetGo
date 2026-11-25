@@ -19,5 +19,6 @@ export type {
 
 export * from "./flights";
 export * from "./stays";
+export * from "./places";
 
 export type * from "./types/database";
