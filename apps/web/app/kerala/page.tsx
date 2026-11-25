@@ -12,18 +12,25 @@ export default async function KeralaDestinationsPage() {
 
   return (
     <div className="min-h-screen bg-ground text-ink flex flex-col justify-between selection:bg-navy selection:text-white w-full overflow-x-hidden font-poppins">
-      {/* Developer Data Source Indicator (visible in development only) */}
-      {process.env.NODE_ENV === "development" && (
+      {/* Notice whenever data source is fallback in every environment (including production) */}
+      {source === "fallback" && (
         <div
           data-testid="data-source-indicator"
-          className={`px-4 py-1.5 text-xs font-mono font-medium border-b flex items-center justify-between ${
-            source === "database"
-              ? "bg-emerald-50 text-emerald-900 border-emerald-200"
-              : "bg-amber-50 text-amber-900 border-amber-200"
-          }`}
+          className="bg-amber-50 text-amber-950 border-b border-amber-200 px-4 py-2 text-xs font-mono font-medium flex items-center justify-between"
         >
-          <span>Data Source: <strong>{source}</strong></span>
-          <span>{source === "database" ? "✓ Real Supabase dev database" : "⚠ Local fallback catalog"}</span>
+          <span>Sample data: database not connected</span>
+          <span className="text-amber-800 hidden sm:inline">Local fallback catalog active</span>
+        </div>
+      )}
+
+      {/* Developer Data Source Indicator when database is connected (development only) */}
+      {process.env.NODE_ENV === "development" && source === "database" && (
+        <div
+          data-testid="data-source-indicator"
+          className="bg-emerald-50 text-emerald-900 border-b border-emerald-200 px-4 py-1.5 text-xs font-mono font-medium flex items-center justify-between"
+        >
+          <span>Data Source: <strong>database</strong></span>
+          <span>✓ Real Supabase dev database</span>
         </div>
       )}
 

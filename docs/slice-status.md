@@ -11,6 +11,7 @@
 | C4 | feature/ui-flights | Stage 3 / Stage 5 | Flights flow (FLIGHT_PROVIDER=demo now) | merged to develop |
 | C0b | feature/db-rls-tests | Stage 1 / Stage 2 | Supabase dev project link, migrations 0001-0006, live RLS tests & data source tracking | merged to develop |
 | C5 | feature/ui-stays | Stage 3 / Stage 5 | Stays flow (/stays, /hotels redirect; HOTEL_PROVIDER=demo now) | on a branch not merged |
+| Hardening | feature/db-hardening | Stage 1 / Stage 2 / Infrastructure | RLS admin write grants (0008), crypto permission restriction (0007), fallback notice in prod, Turbo build env vars, and Supabase config diagnostics | on a branch not merged |
 | C6 | feature/transfers | Stage 5 | Transfers + unified /bookings/[id] + next-step panel; adds FK from reviews.booking_id to bookings | not started |
 | C7 | feature/driver-portal | Stage 5 | Driver portal feeding /bookings/[id] | not started |
 | C8 | feature/ai-search-planner | Stage 4 | Streaming AI planner (/plan) | not started |

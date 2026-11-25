@@ -54,11 +54,14 @@ describe("Live Supabase Row Level Security (RLS) Verification", () => {
   let anonClient: SupabaseClient<Database>;
   let userAClient: SupabaseClient<Database>;
   let userBClient: SupabaseClient<Database>;
+  let opsAdminClient: SupabaseClient<Database>;
 
   let userAId: string;
   let userBId: string;
+  let opsAdminId: string;
   const userAEmail = `test-rls-usera-${Date.now()}@letgetgo-live-test.local`;
   const userBEmail = `test-rls-userb-${Date.now()}@letgetgo-live-test.local`;
+  const opsAdminEmail = `test-rls-opsadmin-${Date.now()}@letgetgo-live-test.local`;
   const testPassword = "TestPassword_123!Secure";
 
   const createdDestinationIds: string[] = [];
@@ -119,6 +122,33 @@ describe("Live Supabase Row Level Security (RLS) Verification", () => {
       password: testPassword
     });
     if (signInBErr) throw new Error(`User B signIn failed: ${signInBErr.message}`);
+
+    // 6. Create and authenticate Ops Admin client
+    const { data: opsRes, error: opsErr } = await adminClient.auth.admin.createUser({
+      email: opsAdminEmail,
+      password: testPassword,
+      email_confirm: true
+    });
+    if (opsErr || !opsRes.user) {
+      throw new Error(`Failed to create test Ops Admin: ${opsErr?.message}`);
+    }
+    opsAdminId = opsRes.user.id;
+
+    // Assign ops_admin role in user_roles table
+    const { error: assignRoleErr } = await adminClient.from("user_roles").insert({
+      user_id: opsAdminId,
+      role: "ops_admin"
+    });
+    if (assignRoleErr) throw new Error(`Failed to assign ops_admin role: ${assignRoleErr.message}`);
+
+    opsAdminClient = createClient<Database>(url, anonKey, {
+      auth: { autoRefreshToken: false, persistSession: false }
+    });
+    const { error: signInOpsErr } = await opsAdminClient.auth.signInWithPassword({
+      email: opsAdminEmail,
+      password: testPassword
+    });
+    if (signInOpsErr) throw new Error(`Ops Admin signIn failed: ${signInOpsErr.message}`);
   });
 
   afterAll(async () => {
@@ -135,6 +165,9 @@ describe("Live Supabase Row Level Security (RLS) Verification", () => {
     }
     if (userBId) {
       await adminClient.auth.admin.deleteUser(userBId);
+    }
+    if (opsAdminId) {
+      await adminClient.auth.admin.deleteUser(opsAdminId);
     }
   });
 
@@ -312,5 +345,236 @@ describe("Live Supabase Row Level Security (RLS) Verification", () => {
       reviewsCheckErr?.code === "42P01" ||
       reviewsCheckErr?.code === "PGRST205"
     ).toBe(true);
+  });
+
+  it("Test 6: Crypto Privileges Boundary - Anonymous client cannot execute gen_random_bytes; authenticated client can create trips with invite code", async () => {
+    // 1. Anonymous client attempts to call gen_random_bytes through the API/RPC
+    const { error: anonRpcErr } = await (anonClient as unknown as {
+      rpc: (fn: string, args?: Record<string, unknown>) => Promise<{ error: { code?: string; message?: string } | null }>
+    }).rpc("gen_random_bytes", { count: 16 });
+    expect(anonRpcErr).not.toBeNull();
+    // Rejection code or permission denied message
+    expect(
+      anonRpcErr?.code === "42501" ||
+      anonRpcErr?.code === "PGRST202" ||
+      anonRpcErr?.message?.toLowerCase().includes("permission denied") ||
+      anonRpcErr?.message?.toLowerCase().includes("not found")
+    ).toBe(true);
+
+    // 2. Authenticated regular user (User A) creates a trip space
+    // The invite_code column default evaluates encode(gen_random_bytes(6), 'hex') under authenticated role
+    const { data: trip, error: tripErr } = await userAClient
+      .from("trip_spaces")
+      .insert({
+        slug: `crypto-test-trip-${Date.now()}`,
+        title: "Crypto Test Trip Space",
+        start_date: "2026-12-01",
+        end_date: "2026-12-05",
+        owner_id: userAId
+      })
+      .select("id, invite_code")
+      .single();
+
+    expect(tripErr).toBeNull();
+    expect(trip).toBeDefined();
+    expect(trip?.invite_code).toBeDefined();
+    expect(typeof trip?.invite_code).toBe("string");
+    expect(trip!.invite_code.length).toBeGreaterThanOrEqual(8);
+
+    // Clean up created trip space
+    if (trip?.id) {
+      await adminClient.from("trip_spaces").delete().eq("id", trip.id);
+    }
+  });
+
+  it("Test 7: Admin Write Boundary - Logged-in non-admin cannot mutate destinations, transfer_routes, or transfer_prices; ops/admin user can", async () => {
+    // Part A: Non-admin User A is rejected on all write operations
+    // 1. Destinations
+    const { error: userAInsertDestErr } = await userAClient
+      .from("destinations")
+      .insert({
+        name: "Unauthorized Destination",
+        slug: `unauthorized-dest-${Date.now()}`,
+        district: "Ernakulam"
+      });
+    expect(userAInsertDestErr).not.toBeNull();
+
+    const { error: userAUpdateDestErr, data: userAUpdateDestData } = await userAClient
+      .from("destinations")
+      .update({ name: "Hacked Name" })
+      .eq("slug", "munnar")
+      .select();
+    expect(userAUpdateDestErr !== null || (userAUpdateDestData?.length ?? 0) === 0).toBe(true);
+
+    const { error: userADeleteDestErr, data: userADeleteDestData } = await userAClient
+      .from("destinations")
+      .delete()
+      .eq("slug", "munnar")
+      .select();
+    expect(userADeleteDestErr !== null || (userADeleteDestData?.length ?? 0) === 0).toBe(true);
+
+    // 2. Transfer Routes
+    const { error: userAInsertRouteErr } = await userAClient
+      .from("transfer_routes")
+      .insert({
+        slug: `unauthorized-route-${Date.now()}`,
+        origin_name: "Rogue Origin",
+        destination_name: "Rogue Dest",
+        origin_lat: 10.0,
+        origin_lng: 76.0,
+        dest_lat: 10.5,
+        dest_lng: 76.5,
+        distance_km: 50,
+        typical_duration_minutes: 60
+      });
+    expect(userAInsertRouteErr).not.toBeNull();
+
+    const { error: userAUpdateRouteErr, data: userAUpdateRouteData } = await userAClient
+      .from("transfer_routes")
+      .update({ origin_name: "Hacked Route" })
+      .eq("slug", "cochin-airport-to-munnar")
+      .select();
+    expect(userAUpdateRouteErr !== null || (userAUpdateRouteData?.length ?? 0) === 0).toBe(true);
+
+    const { error: userADeleteRouteErr, data: userADeleteRouteData } = await userAClient
+      .from("transfer_routes")
+      .delete()
+      .eq("slug", "cochin-airport-to-munnar")
+      .select();
+    expect(userADeleteRouteErr !== null || (userADeleteRouteData?.length ?? 0) === 0).toBe(true);
+
+    // 3. Transfer Prices
+    const { error: userAInsertPriceErr } = await userAClient
+      .from("transfer_prices")
+      .insert({
+        route_id: "00000000-0000-0000-0000-000000000000",
+        vehicle_type_id: "00000000-0000-0000-0000-000000000000",
+        base_fare_paise: 100000
+      });
+    expect(userAInsertPriceErr).not.toBeNull();
+
+    // Part B: Ops Admin user is permitted to insert, update and delete
+    // 1. Destination mutations under ops_admin
+    const opsDestSlug = `ops-dest-${Date.now()}`;
+    const { data: opsDest, error: opsInsertDestErr } = await opsAdminClient
+      .from("destinations")
+      .insert({
+        name: "Ops Admin Test Destination",
+        slug: opsDestSlug,
+        district: "Idukki",
+        status: "published"
+      })
+      .select("id, slug, name")
+      .single();
+
+    expect(opsInsertDestErr).toBeNull();
+    expect(opsDest?.id).toBeDefined();
+
+    const { data: opsUpdatedDest, error: opsUpdateDestErr } = await opsAdminClient
+      .from("destinations")
+      .update({ name: "Ops Admin Test Destination Updated" })
+      .eq("id", opsDest!.id)
+      .select("name")
+      .single();
+
+    expect(opsUpdateDestErr).toBeNull();
+    expect(opsUpdatedDest?.name).toBe("Ops Admin Test Destination Updated");
+
+    // 2. Transfer Route mutations under ops_admin
+    const opsRouteSlug = `ops-route-${Date.now()}`;
+    const { data: opsRoute, error: opsInsertRouteErr } = await opsAdminClient
+      .from("transfer_routes")
+      .insert({
+        slug: opsRouteSlug,
+        origin_name: "Ops Test Origin",
+        destination_name: "Ops Test Destination",
+        origin_lat: 10.15,
+        origin_lng: 76.40,
+        dest_lat: 10.08,
+        dest_lng: 77.06,
+        distance_km: 85,
+        typical_duration_minutes: 110,
+        published: true
+      })
+      .select("id, slug")
+      .single();
+
+    expect(opsInsertRouteErr).toBeNull();
+    expect(opsRoute?.id).toBeDefined();
+
+    const { data: opsUpdatedRoute, error: opsUpdateRouteErr } = await opsAdminClient
+      .from("transfer_routes")
+      .update({ distance_km: 95 })
+      .eq("id", opsRoute!.id)
+      .select("distance_km")
+      .single();
+
+    expect(opsUpdateRouteErr).toBeNull();
+    expect(opsUpdatedRoute?.distance_km).toBe(95);
+
+    // 3. Transfer Vehicle Type and Price mutations under ops_admin
+    const { data: vehicleType, error: insertVehErr } = await opsAdminClient
+      .from("transfer_vehicle_types")
+      .insert({
+        code: `test-sedan-${Date.now()}`,
+        name: "Test Standard AC Sedan",
+        passenger_capacity: 4,
+        luggage_capacity: 3,
+        is_active: true
+      })
+      .select("id")
+      .single();
+
+    expect(insertVehErr).toBeNull();
+    expect(vehicleType?.id).toBeDefined();
+
+    const { data: opsPrice, error: opsInsertPriceErr } = await opsAdminClient
+      .from("transfer_prices")
+      .insert({
+        route_id: opsRoute!.id,
+        vehicle_type_id: vehicleType!.id,
+        base_fare_paise: 420000,
+        is_active: true
+      })
+      .select("id, base_fare_paise")
+      .single();
+
+    expect(opsInsertPriceErr).toBeNull();
+    expect(opsPrice?.id).toBeDefined();
+
+    const { data: opsUpdatedPrice, error: opsUpdatePriceErr } = await opsAdminClient
+      .from("transfer_prices")
+      .update({ base_fare_paise: 450000 })
+      .eq("id", opsPrice!.id)
+      .select("base_fare_paise")
+      .single();
+
+    expect(opsUpdatePriceErr).toBeNull();
+    expect(opsUpdatedPrice?.base_fare_paise).toBe(450000);
+
+    // Clean up created entities under ops_admin
+    const { error: delPriceErr } = await opsAdminClient
+      .from("transfer_prices")
+      .delete()
+      .eq("id", opsPrice!.id);
+    expect(delPriceErr).toBeNull();
+
+    const { error: delVehErr } = await opsAdminClient
+      .from("transfer_vehicle_types")
+      .delete()
+      .eq("id", vehicleType!.id);
+    expect(delVehErr).toBeNull();
+
+    const { error: delRouteErr } = await opsAdminClient
+      .from("transfer_routes")
+      .delete()
+      .eq("id", opsRoute!.id);
+    expect(delRouteErr).toBeNull();
+
+    const { error: delDestErr } = await opsAdminClient
+      .from("destinations")
+      .delete()
+      .eq("id", opsDest!.id);
+    expect(delDestErr).toBeNull();
   });
 });

@@ -7,24 +7,43 @@ export interface SupabaseConfig {
 }
 
 /**
- * Checks whether valid, non-placeholder Supabase configuration is present.
+ * Diagnoses why Supabase configuration may be invalid or incomplete.
+ * Returns an array of specific diagnostic failure reasons without printing secret values.
  */
-export function isSupabaseConfigured(): boolean {
+export function getSupabaseConfigFailures(): string[] {
+  const failures: string[] = [];
   const url = process.env["NEXT_PUBLIC_SUPABASE_URL"];
   const key =
     process.env["NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"] ??
     process.env["NEXT_PUBLIC_SUPABASE_ANON_KEY"];
 
-  return Boolean(
-    url &&
-    !url.includes("placeholder") &&
-    key &&
-    !key.includes("placeholder")
-  );
+  if (!url || url.trim() === "") {
+    failures.push("NEXT_PUBLIC_SUPABASE_URL is missing or empty");
+  } else if (url.includes("placeholder")) {
+    failures.push("NEXT_PUBLIC_SUPABASE_URL contains placeholder text ('placeholder')");
+  } else if (!url.startsWith("https://") && !url.startsWith("http://")) {
+    failures.push("NEXT_PUBLIC_SUPABASE_URL must begin with https:// or http://");
+  }
+
+  if (!key || key.trim() === "") {
+    failures.push("Neither NEXT_PUBLIC_SUPABASE_ANON_KEY nor NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY is set or present");
+  } else if (key.includes("placeholder")) {
+    failures.push("NEXT_PUBLIC_SUPABASE_ANON_KEY / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY contains placeholder text ('placeholder')");
+  }
+
+  return failures;
 }
 
 /**
- * Throws a loud, descriptive error in non-demo mode if required Supabase credentials are missing.
+ * Checks whether valid, non-placeholder Supabase configuration is present.
+ */
+export function isSupabaseConfigured(): boolean {
+  return getSupabaseConfigFailures().length === 0;
+}
+
+/**
+ * Throws a loud, descriptive error in non-demo mode if required Supabase credentials are missing or invalid.
+ * Explicitly names which variable failed and why, without printing secret values.
  */
 export function assertSupabaseConfigured(): void {
   const isDemo =
@@ -35,8 +54,9 @@ export function assertSupabaseConfigured(): void {
     process.env["VITEST"] === "true";
 
   if (!isSupabaseConfigured() && !isDemo) {
+    const reasons = getSupabaseConfigFailures().join("; ");
     throw new Error(
-      "[Supabase Config Error] Missing required Supabase environment variables: NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY. Real database operations cannot proceed outside demo mode."
+      `[Supabase Config Error] Invalid or missing Supabase environment variables: ${reasons}. Real database operations cannot proceed outside demo mode.`
     );
   }
 }

@@ -12,6 +12,18 @@ describe("Supabase SQL Migrations & RLS Policies Verification", () => {
     expect(files).toContain("0002_security_functions.sql");
     expect(files).toContain("0003_policies.sql");
     expect(files).toContain("0004_catalogue_ops_admin.sql");
+    expect(files).toContain("0005_destinations_launch_catalog.sql");
+    expect(files).toContain("0006_grant_public_read.sql");
+    expect(files).toContain("0007_restrict_crypto_grants.sql");
+    expect(files).toContain("0008_admin_write_grants.sql");
+  });
+
+  it("verifies 0007_restrict_crypto_grants migration revokes crypto execution from public and anon", () => {
+    const m7Sql = fs.readFileSync(path.join(migrationsDir, "0007_restrict_crypto_grants.sql"), "utf-8");
+    expect(m7Sql).toContain("REVOKE EXECUTE ON FUNCTION public.gen_random_bytes(integer) FROM PUBLIC");
+    expect(m7Sql).toContain("REVOKE EXECUTE ON FUNCTION public.gen_random_bytes(integer) FROM anon");
+    expect(m7Sql).toContain("GRANT EXECUTE ON FUNCTION public.gen_random_bytes(integer) TO authenticated");
+    expect(m7Sql).toContain("GRANT EXECUTE ON FUNCTION public.gen_random_bytes(integer) TO service_role");
   });
 
   it("verifies 0004_catalogue_ops_admin migration schema, functions, and admin write policies", () => {

@@ -3,6 +3,7 @@ export {
   createSupabaseClient,
   getSupabaseConfig,
   isSupabaseConfigured,
+  getSupabaseConfigFailures,
   assertSupabaseConfigured
 } from "./client";
 export type { SupabaseConfig } from "./client";
