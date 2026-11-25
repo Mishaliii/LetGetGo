@@ -17,7 +17,7 @@ AS $$
   SELECT EXISTS (
     SELECT 1 FROM public.user_roles
     WHERE user_id = p_user_id
-      AND role IN ('admin', 'super_admin', 'ops_admin')
+      AND role::text IN ('admin', 'super_admin', 'ops_admin')
   );
 $$;
 
@@ -31,7 +31,7 @@ AS $$
   SELECT EXISTS (
     SELECT 1 FROM public.user_roles
     WHERE user_id = p_user_id
-      AND role = 'ops_admin'
+      AND role::text = 'ops_admin'
   );
 $$;
 

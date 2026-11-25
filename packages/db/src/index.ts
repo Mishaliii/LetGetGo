@@ -1,7 +1,9 @@
 export {
   createSupabaseBrowserClient,
   createSupabaseClient,
-  getSupabaseConfig
+  getSupabaseConfig,
+  isSupabaseConfigured,
+  assertSupabaseConfigured
 } from "./client";
 export type { SupabaseConfig } from "./client";
 

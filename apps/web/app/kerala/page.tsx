@@ -1,17 +1,32 @@
 import React from "react";
 import Link from "next/link";
 import { Header, CategoryPills, Footer, PillButton } from "@letgetgo/ui";
-import { getPublishedDestinations } from "../../lib/catalogue";
+import { getPublishedDestinationsWithSource } from "../../lib/catalogue";
 import { KeralaMapSection, KeralaIndexClient } from "./kerala-client";
 import { ContextualWhatsApp } from "../../components/contextual-whatsapp";
 
 export const revalidate = 60;
 
 export default async function KeralaDestinationsPage() {
-  const destinations = await getPublishedDestinations();
+  const { data: destinations, source } = await getPublishedDestinationsWithSource();
 
   return (
     <div className="min-h-screen bg-ground text-ink flex flex-col justify-between selection:bg-navy selection:text-white w-full overflow-x-hidden font-poppins">
+      {/* Developer Data Source Indicator (visible in development only) */}
+      {process.env.NODE_ENV === "development" && (
+        <div
+          data-testid="data-source-indicator"
+          className={`px-4 py-1.5 text-xs font-mono font-medium border-b flex items-center justify-between ${
+            source === "database"
+              ? "bg-emerald-50 text-emerald-900 border-emerald-200"
+              : "bg-amber-50 text-amber-900 border-amber-200"
+          }`}
+        >
+          <span>Data Source: <strong>{source}</strong></span>
+          <span>{source === "database" ? "✓ Real Supabase dev database" : "⚠ Local fallback catalog"}</span>
+        </div>
+      )}
+
       {/* Sub-page Header & Category Pills */}
       <Header variant="inner" activePath="/kerala" />
       <CategoryPills activeCategory="destinations" />

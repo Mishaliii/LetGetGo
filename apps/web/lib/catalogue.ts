@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { createSupabaseServerClient } from "@letgetgo/db";
+import { createSupabaseServerClient, createSupabaseBrowserClient } from "@letgetgo/db";
 import type { Database } from "@letgetgo/db";
 import {
   FALLBACK_HERO_DESTINATIONS,
@@ -36,21 +36,27 @@ export interface DestinationWithPlaces extends DestinationRow {
 }
 
 export async function getWebSupabaseClient() {
-  const cookieStore = await cookies();
-  return createSupabaseServerClient({
-    getAll() {
-      return cookieStore.getAll();
-    },
-    setAll(cookiesToSet) {
-      try {
-        for (const { name, value, options } of cookiesToSet) {
-          cookieStore.set(name, value, options);
+  try {
+    const cookieStore = await cookies();
+    return createSupabaseServerClient({
+      getAll() {
+        return cookieStore.getAll();
+      },
+      setAll(cookiesToSet) {
+        try {
+          for (const { name, value, options } of cookiesToSet) {
+            cookieStore.set(name, value, options);
+          }
+        } catch {
+          // Can be called during SSR read-only renders
         }
-      } catch {
-        // Can be called during SSR read-only renders
       }
-    }
-  });
+    });
+  } catch {
+    // When called outside Next.js request context (e.g. in tests or non-request scripts),
+    // fall back to stateless client which reads public catalogue directly from Supabase
+    return createSupabaseBrowserClient();
+  }
 }
 
 /**
@@ -130,10 +136,15 @@ export async function getHeroDestinations(): Promise<HeroDestinationItem[]> {
   }
 }
 
+export interface DestinationQueryResult<T> {
+  data: T;
+  source: "database" | "fallback";
+}
+
 /**
- * Fetches all published destinations for the index page.
+ * Fetches all published destinations along with data source metadata.
  */
-export async function getPublishedDestinations(): Promise<DestinationRow[]> {
+export async function getPublishedDestinationsWithSource(): Promise<DestinationQueryResult<DestinationRow[]>> {
   try {
     const supabase = await getWebSupabaseClient();
     const { data, error } = await supabase
@@ -143,19 +154,33 @@ export async function getPublishedDestinations(): Promise<DestinationRow[]> {
       .order("name", { ascending: true });
 
     if (error || !data || data.length === 0) {
-      return FALLBACK_PILOT_DESTINATIONS;
+      if (error) {
+        console.warn("[Catalogue] Error querying destinations from Supabase:", error.message);
+      }
+      return { data: FALLBACK_PILOT_DESTINATIONS, source: "fallback" };
     }
 
-    return data;
-  } catch {
-    return FALLBACK_PILOT_DESTINATIONS;
+    return { data, source: "database" };
+  } catch (err) {
+    console.warn("[Catalogue] Failed to connect to Supabase database, falling back to local seed:", err);
+    return { data: FALLBACK_PILOT_DESTINATIONS, source: "fallback" };
   }
 }
 
 /**
- * Fetches single published destination by slug with published places, primary media, and verified routes.
+ * Fetches all published destinations for the index page.
  */
-export async function getDestinationBySlug(slug: string): Promise<DestinationWithPlaces | null> {
+export async function getPublishedDestinations(): Promise<DestinationRow[]> {
+  const result = await getPublishedDestinationsWithSource();
+  return result.data;
+}
+
+/**
+ * Fetches single published destination by slug with source metadata.
+ */
+export async function getDestinationBySlugWithSource(
+  slug: string
+): Promise<DestinationQueryResult<DestinationWithPlaces | null>> {
   try {
     const supabase = await getWebSupabaseClient();
 
@@ -168,16 +193,22 @@ export async function getDestinationBySlug(slug: string): Promise<DestinationWit
       .maybeSingle();
 
     if (destError || !dest) {
+      if (destError) {
+        console.warn(`[Catalogue] Error fetching destination ${slug}:`, destError.message);
+      }
       const fallback = FALLBACK_PILOT_DESTINATIONS.find((d) => d.slug === slug);
       if (fallback) {
         return {
-          ...fallback,
-          places: [],
-          media: [],
-          routes: []
+          data: {
+            ...fallback,
+            places: [],
+            media: [],
+            routes: []
+          },
+          source: "fallback"
         };
       }
-      return null;
+      return { data: null, source: "fallback" };
     }
 
     // 2. Published Places
@@ -204,8 +235,10 @@ export async function getDestinationBySlug(slug: string): Promise<DestinationWit
 
     // Attach primary media to each place
     const enrichedPlaces = placeList.map((p) => {
-      const primaryMedia = mediaList.find((m) => m.place_id === p.id && m.is_primary) ||
-        mediaList.find((m) => m.place_id === p.id) || null;
+      const primaryMedia =
+        mediaList.find((m) => m.place_id === p.id && m.is_primary) ||
+        mediaList.find((m) => m.place_id === p.id) ||
+        null;
       return {
         ...p,
         primaryMedia
@@ -246,21 +279,36 @@ export async function getDestinationBySlug(slug: string): Promise<DestinationWit
     });
 
     return {
-      ...dest,
-      places: enrichedPlaces,
-      media: mediaList,
-      routes: routeItems
+      data: {
+        ...dest,
+        places: enrichedPlaces,
+        media: mediaList,
+        routes: routeItems
+      },
+      source: "database"
     };
-  } catch {
+  } catch (err) {
+    console.warn(`[Catalogue] Exception reading destination ${slug} from database:`, err);
     const fallback = FALLBACK_PILOT_DESTINATIONS.find((d) => d.slug === slug);
     if (fallback) {
       return {
-        ...fallback,
-        places: [],
-        media: [],
-        routes: []
+        data: {
+          ...fallback,
+          places: [],
+          media: [],
+          routes: []
+        },
+        source: "fallback"
       };
     }
-    return null;
+    return { data: null, source: "fallback" };
   }
+}
+
+/**
+ * Fetches single published destination by slug with published places, primary media, and verified routes.
+ */
+export async function getDestinationBySlug(slug: string): Promise<DestinationWithPlaces | null> {
+  const result = await getDestinationBySlugWithSource(slug);
+  return result.data;
 }
