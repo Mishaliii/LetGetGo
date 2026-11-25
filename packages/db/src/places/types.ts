@@ -25,6 +25,7 @@ export interface PlaceWithDetails extends PlaceRow {
 
 export interface ReviewSubmissionInput {
   place_id: string;
+  booking_id?: string | null;
   rating: number;
   title?: string | null;
   body: string;

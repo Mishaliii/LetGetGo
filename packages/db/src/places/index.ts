@@ -163,6 +163,7 @@ export async function submitReview(
     .from('reviews')
     .insert({
       place_id: input.place_id,
+      booking_id: input.booking_id || null,
       rating: input.rating,
       title: input.title || null,
       body: input.body,

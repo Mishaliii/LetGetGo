@@ -5,6 +5,7 @@ import { getWebSupabaseClient } from "../../lib/catalogue";
 
 const ReviewSubmissionSchema = z.object({
   placeId: z.string().uuid("Invalid place ID"),
+  bookingId: z.string().uuid("Invalid booking ID").optional().nullable(),
   rating: z.coerce.number().int().min(1, "Rating must be between 1 and 5").max(5, "Rating must be between 1 and 5"),
   title: z.string().max(100, "Title cannot exceed 100 characters").optional().nullable(),
   body: z.string().min(20, "Review must be at least 20 characters").max(1500, "Review cannot exceed 1500 characters"),
@@ -36,7 +37,7 @@ export async function submitPlaceReviewAction(
     };
   }
 
-  const { placeId, rating, title, body, visitedOn } = parsed.data;
+  const { placeId, bookingId, rating, title, body, visitedOn } = parsed.data;
 
   // Verify visit date is not in future
   const visitDate = new Date(visitedOn);
@@ -100,12 +101,12 @@ export async function submitPlaceReviewAction(
   const { error: insertError } = await supabase.from("reviews").insert({
     place_id: placeId,
     user_id: userId,
+    booking_id: bookingId || null,
     rating,
     title: title || null,
     body,
     visited_on: visitedOn,
-    status: "pending",
-    verified_visit: false
+    status: "pending"
   });
 
   if (insertError) {
