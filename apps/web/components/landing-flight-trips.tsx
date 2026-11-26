@@ -79,6 +79,13 @@ const SAMPLE_FLIGHT_TRIPS: FlightTripItem[] = [
 ];
 
 export function LandingFlightTrips() {
+  if (SAMPLE_FLIGHT_TRIPS.length === 0) {
+    return null;
+  }
+
+  // Arrows are only shown if scrollable; here 8 flights fit in 2 rows of 4 on desktop, so hide arrows on desktop
+  const showScrollArrows = false;
+
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10 w-full">
       <div className="flex items-center justify-between border-b border-line pb-4 mb-6">
@@ -92,38 +99,40 @@ export function LandingFlightTrips() {
           >
             View more &rarr;
           </Link>
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              className="w-6 h-6 rounded-full border border-line bg-white flex items-center justify-center text-muted hover:text-navy hover:border-navy transition-colors"
-              aria-label="Previous flight trips"
-            >
-              <ChevronLeft className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              className="w-6 h-6 rounded-full border border-line bg-white flex items-center justify-center text-muted hover:text-navy hover:border-navy transition-colors"
-              aria-label="Next flight trips"
-            >
-              <ChevronRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
+          {showScrollArrows && (
+            <div className="hidden sm:flex items-center gap-1">
+              <button
+                type="button"
+                className="w-6 h-6 rounded-full border border-line bg-white flex items-center justify-center text-muted hover:text-navy hover:border-navy transition-colors"
+                aria-label="Previous flight trips"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                className="w-6 h-6 rounded-full border border-line bg-white flex items-center justify-center text-muted hover:text-navy hover:border-navy transition-colors"
+                aria-label="Next flight trips"
+              >
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* 2 Rows of 4 Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* On Mobile: Horizontal Swipe Row with Scroll Snap; on sm+: 4-Col Grid with min-w-0 */}
+      <div className="flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pb-4 sm:pb-0 scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0">
         {SAMPLE_FLIGHT_TRIPS.map((flight) => (
           <Link
             key={flight.id}
             href={flight.targetUrl}
-            className="bg-white rounded-xl border border-line p-3.5 hover:shadow-md transition-shadow flex items-center justify-between gap-3 group"
+            className="bg-white rounded-xl border border-line p-3.5 hover:shadow-md transition-shadow flex items-center justify-between gap-3 group min-w-0 snap-start shrink-0 w-[260px] sm:w-auto"
           >
-            <div className="flex items-center gap-3 min-w-0">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
               <div className="w-9 h-9 rounded-lg bg-navy/10 text-navy flex items-center justify-center shrink-0">
                 <Plane className="w-4 h-4 text-navy" />
               </div>
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <p className="text-xs font-bold text-navy group-hover:text-red transition-colors truncate">
                   {flight.origin} &rarr; {flight.destination}
                 </p>

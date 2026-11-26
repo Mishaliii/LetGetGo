@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import {
   Header,
   Breadcrumb,
@@ -10,6 +9,7 @@ import {
 } from "@letgetgo/ui";
 import { DemoBanner } from "../../../components/demo-banner";
 import { ContextualWhatsApp } from "../../../components/contextual-whatsapp";
+import { LabelledPlaceholder } from "../../../components/labelled-placeholder";
 import { MapLibreSingle } from "../../../components/maplibre-single";
 import type { HotelProperty, RoomOption } from "@letgetgo/db";
 import { calculateStayPrice } from "@letgetgo/db";
@@ -138,50 +138,45 @@ export function HotelDetailClient({
 
           {/* Photos Grid */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3 h-80 sm:h-96 rounded-2xl overflow-hidden">
-            <div className="relative md:col-span-2 h-full bg-ground">
-              <Image
+            <div className="relative md:col-span-2 h-full">
+              <LabelledPlaceholder
+                title={property.name}
+                category="Exterior"
                 src={property.media[0]?.url || property.heroImage}
-                alt={property.media[0]?.caption || "Stay photo"}
-                fill
+                isDemo={property.isDemo}
+                aspect="h-full"
                 priority
-                className="object-cover"
                 sizes="(max-width: 768px) 100vw, 50vw"
               />
-              <span className="absolute bottom-3 left-3 bg-navy/80 text-white text-[11px] font-mono px-2 py-0.5 rounded">
-                Exterior &bull; TODO(content)
-              </span>
             </div>
-            <div className="relative hidden md:block h-full bg-ground">
-              <Image
-                src={property.media[1]?.url || "/images/placeholders/stay-room.svg"}
-                alt={property.media[1]?.caption || "Room photo"}
-                fill
-                className="object-cover"
+            <div className="relative hidden md:block h-full">
+              <LabelledPlaceholder
+                title={`${property.name} Room`}
+                category="Room"
+                src={property.media[1]?.url}
+                isDemo={property.isDemo}
+                aspect="h-full"
                 sizes="25vw"
               />
-              <span className="absolute bottom-3 left-3 bg-navy/80 text-white text-[11px] font-mono px-2 py-0.5 rounded">
-                Room &bull; TODO(content)
-              </span>
             </div>
             <div className="relative hidden md:flex flex-col gap-3 h-full">
-              <div className="relative flex-1 bg-ground rounded-xl overflow-hidden">
-                <Image
-                  src={property.media[2]?.url || "/images/placeholders/stay-dining.svg"}
-                  alt={property.media[2]?.caption || "Dining photo"}
-                  fill
-                  className="object-cover"
+              <div className="relative flex-1 rounded-xl overflow-hidden">
+                <LabelledPlaceholder
+                  title={`${property.name} Dining`}
+                  category="Dining"
+                  src={property.media[2]?.url}
+                  isDemo={property.isDemo}
+                  aspect="h-full"
                   sizes="25vw"
                 />
-                <span className="absolute bottom-2 left-2 bg-navy/80 text-white text-[10px] font-mono px-1.5 py-0.5 rounded">
-                  Dining &bull; TODO(content)
-                </span>
               </div>
-              <div className="relative flex-1 bg-ground rounded-xl overflow-hidden">
-                <Image
-                  src={property.media[3]?.url || "/images/placeholders/stay-grounds.svg"}
-                  alt={property.media[3]?.caption || "Grounds photo"}
-                  fill
-                  className="object-cover"
+              <div className="relative flex-1 rounded-xl overflow-hidden">
+                <LabelledPlaceholder
+                  title={`${property.name} Grounds`}
+                  category="Grounds"
+                  src={property.media[3]?.url}
+                  isDemo={property.isDemo}
+                  aspect="h-full"
                   sizes="25vw"
                 />
                 <Link

@@ -467,7 +467,7 @@ export function FlightBookClient({ offer }: BookClientProps) {
         </section>
       </main>
 
-      <ContextualWhatsApp destinationName="Flight Checkout Help" />
+      <ContextualWhatsApp destinationName="Flight Checkout Help" isBookingPage={true} />
       <Footer />
     </div>
   );

@@ -65,6 +65,9 @@ describe("Live Supabase Row Level Security (RLS) Verification", () => {
   const testPassword = "TestPassword_123!Secure";
 
   const createdDestinationIds: string[] = [];
+  const createdTransferRouteIds: string[] = [];
+  const createdVehicleTypeIds: string[] = [];
+  const createdTransferPriceIds: string[] = [];
 
   beforeAll(async () => {
     if (!isConfigured) {
@@ -154,10 +157,23 @@ describe("Live Supabase Row Level Security (RLS) Verification", () => {
   afterAll(async () => {
     if (!adminClient) return;
 
-    // Clean up created destinations
+    // Clean up created entities
+    if (createdTransferPriceIds.length > 0) {
+      await adminClient.from("transfer_prices").delete().in("id", createdTransferPriceIds);
+    }
+    if (createdVehicleTypeIds.length > 0) {
+      await adminClient.from("transfer_vehicle_types").delete().in("id", createdVehicleTypeIds);
+    }
+    if (createdTransferRouteIds.length > 0) {
+      await adminClient.from("transfer_routes").delete().in("id", createdTransferRouteIds);
+    }
     if (createdDestinationIds.length > 0) {
       await adminClient.from("destinations").delete().in("id", createdDestinationIds);
     }
+
+    // Safety sweep for any lingering test entities
+    await adminClient.from("destinations").delete().like("slug", "ops-dest-%");
+    await adminClient.from("transfer_routes").delete().like("slug", "ops-route-%");
 
     // Delete test users (cascades to profiles and owned trip spaces)
     if (userAId) {
@@ -462,6 +478,7 @@ describe("Live Supabase Row Level Security (RLS) Verification", () => {
 
     expect(opsInsertDestErr).toBeNull();
     expect(opsDest?.id).toBeDefined();
+    if (opsDest?.id) createdDestinationIds.push(opsDest.id);
 
     const { data: opsUpdatedDest, error: opsUpdateDestErr } = await opsAdminClient
       .from("destinations")
@@ -494,6 +511,7 @@ describe("Live Supabase Row Level Security (RLS) Verification", () => {
 
     expect(opsInsertRouteErr).toBeNull();
     expect(opsRoute?.id).toBeDefined();
+    if (opsRoute?.id) createdTransferRouteIds.push(opsRoute.id);
 
     const { data: opsUpdatedRoute, error: opsUpdateRouteErr } = await opsAdminClient
       .from("transfer_routes")
@@ -520,6 +538,7 @@ describe("Live Supabase Row Level Security (RLS) Verification", () => {
 
     expect(insertVehErr).toBeNull();
     expect(vehicleType?.id).toBeDefined();
+    if (vehicleType?.id) createdVehicleTypeIds.push(vehicleType.id);
 
     const { data: opsPrice, error: opsInsertPriceErr } = await opsAdminClient
       .from("transfer_prices")
@@ -534,6 +553,7 @@ describe("Live Supabase Row Level Security (RLS) Verification", () => {
 
     expect(opsInsertPriceErr).toBeNull();
     expect(opsPrice?.id).toBeDefined();
+    if (opsPrice?.id) createdTransferPriceIds.push(opsPrice.id);
 
     const { data: opsUpdatedPrice, error: opsUpdatePriceErr } = await opsAdminClient
       .from("transfer_prices")
@@ -569,5 +589,39 @@ describe("Live Supabase Row Level Security (RLS) Verification", () => {
       .delete()
       .eq("id", opsDest!.id);
     expect(delDestErr).toBeNull();
+  });
+
+  it("Test 9: Verifies zero test rows with ops-dest- slug remain in destinations or public queries", async () => {
+    if (!isConfigured) return;
+
+    // Check destinations for any slug starting with ops-dest- via anon/public client
+    const { data: testDests, error: destErr } = await anonClient
+      .from("destinations")
+      .select("id, slug, name, status")
+      .like("slug", "ops-dest-%");
+
+    expect(destErr).toBeNull();
+    expect(testDests).toBeDefined();
+    expect(testDests).toHaveLength(0);
+
+    // Also check admin client
+    const { data: allOpsDests, error: adminDestErr } = await adminClient
+      .from("destinations")
+      .select("id, slug")
+      .like("slug", "ops-dest-%");
+
+    expect(adminDestErr).toBeNull();
+    expect(allOpsDests).toBeDefined();
+    expect(allOpsDests).toHaveLength(0);
+
+    // Check for the specific test route ops-route-1795589850692
+    const { data: testRoutes, error: routeErr } = await adminClient
+      .from("transfer_routes")
+      .select("id, slug")
+      .eq("slug", "ops-route-1795589850692");
+
+    expect(routeErr).toBeNull();
+    expect(testRoutes).toBeDefined();
+    expect(testRoutes).toHaveLength(0);
   });
 });

@@ -316,14 +316,14 @@ export function PlanClient({ initialDestination, initialStart }: PlanClientProps
               {/* Gateway Selection */}
               <div className="space-y-1.5">
                 <label htmlFor="starting-gateway-select" className="text-xs font-semibold text-navy flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-brand-blue" />
+                  <MapPin className="w-3.5 h-3.5 text-navy" />
                   Starting Gateway
                 </label>
                 <select
                   id="starting-gateway-select"
                   value={startLocation}
                   onChange={(e) => setStartLocation(e.target.value)}
-                  className="w-full rounded-xl border border-line px-3.5 py-2.5 text-sm bg-white text-navy focus:outline-hidden focus:ring-2 focus:ring-brand-blue transition-all"
+                  className="w-full rounded-xl border border-line px-3.5 py-2.5 text-sm bg-white text-navy focus:outline-hidden focus:ring-2 focus:ring-navy transition-all"
                 >
                   {GATEWAY_OPTIONS.map((g) => (
                     <option key={g.code} value={g.code}>
@@ -336,7 +336,7 @@ export function PlanClient({ initialDestination, initialStart }: PlanClientProps
               {/* Duration Stepper */}
               <div className="space-y-1.5">
                 <label htmlFor="trip-duration-slider" className="text-xs font-semibold text-navy flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-brand-blue" />
+                  <Calendar className="w-3.5 h-3.5 text-navy" />
                   Duration (Days)
                 </label>
                 <div className="flex items-center gap-2">
@@ -348,7 +348,7 @@ export function PlanClient({ initialDestination, initialStart }: PlanClientProps
                     max={14}
                     value={durationDays}
                     onChange={(e) => setDurationDays(parseInt(e.target.value, 10))}
-                    className="flex-1 accent-brand-red cursor-pointer"
+                    className="flex-1 accent-red cursor-pointer"
                   />
                   <span className="w-12 text-center text-sm font-bold bg-ground border border-line py-1.5 rounded-lg text-navy">
                     {durationDays} d
@@ -359,7 +359,7 @@ export function PlanClient({ initialDestination, initialStart }: PlanClientProps
               {/* Group Type */}
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-navy flex items-center gap-1.5">
-                  <Users className="w-3.5 h-3.5 text-brand-blue" />
+                  <Users className="w-3.5 h-3.5 text-navy" />
                   Travel Group
                 </label>
                 <div className="grid grid-cols-4 gap-1">
@@ -367,11 +367,12 @@ export function PlanClient({ initialDestination, initialStart }: PlanClientProps
                     <button
                       key={g}
                       type="button"
+                      data-testid={`group-${g.toLowerCase()}`}
                       onClick={() => setGroupType(g)}
-                      className={`py-2 text-xs font-medium rounded-xl border transition-all text-center ${
+                      className={`py-2 text-xs font-medium rounded-xl border transition-all text-center cursor-pointer ${
                         groupType === g
                           ? "bg-navy text-white border-navy shadow-xs"
-                          : "bg-white text-muted border-line hover:border-mid-blue"
+                          : "bg-white text-ink border-line hover:border-navy hover:text-navy focus:outline-hidden focus:ring-2 focus:ring-navy"
                       }`}
                     >
                       {g}
@@ -383,7 +384,7 @@ export function PlanClient({ initialDestination, initialStart }: PlanClientProps
               {/* Pacing */}
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-navy flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-brand-blue" />
+                  <Clock className="w-3.5 h-3.5 text-navy" />
                   Travel Pace
                 </label>
                 <div className="grid grid-cols-3 gap-1">
@@ -391,11 +392,12 @@ export function PlanClient({ initialDestination, initialStart }: PlanClientProps
                     <button
                       key={p}
                       type="button"
+                      data-testid={`pace-${p.toLowerCase()}`}
                       onClick={() => setPace(p)}
-                      className={`py-2 text-xs font-medium rounded-xl border transition-all text-center ${
+                      className={`py-2 text-xs font-medium rounded-xl border transition-all text-center cursor-pointer ${
                         pace === p
-                          ? "bg-brand-blue text-white border-brand-blue shadow-xs"
-                          : "bg-white text-muted border-line hover:border-mid-blue"
+                          ? "bg-navy text-white border-navy shadow-xs"
+                          : "bg-white text-ink border-line hover:border-navy hover:text-navy focus:outline-hidden focus:ring-2 focus:ring-navy"
                       }`}
                     >
                       {p}
@@ -407,7 +409,7 @@ export function PlanClient({ initialDestination, initialStart }: PlanClientProps
               {/* Optional Target Budget */}
               <div className="space-y-1.5">
                 <label htmlFor="target-budget-input" className="text-xs font-semibold text-navy flex items-center gap-1.5">
-                  <span className="font-bold text-xs text-brand-blue">₹</span>
+                  <span className="font-bold text-xs text-navy">₹</span>
                   Target Budget (INR, Optional)
                 </label>
                 <input
@@ -417,14 +419,14 @@ export function PlanClient({ initialDestination, initialStart }: PlanClientProps
                   placeholder="e.g. 45000"
                   value={budgetInput}
                   onChange={(e) => setBudgetInput(e.target.value)}
-                  className="w-full rounded-xl border border-line px-3.5 py-2 text-sm bg-white text-navy focus:outline-hidden focus:ring-2 focus:ring-brand-blue transition-all"
+                  className="w-full rounded-xl border border-line px-3.5 py-2 text-sm bg-white text-navy focus:outline-hidden focus:ring-2 focus:ring-navy transition-all"
                 />
               </div>
 
               {/* Interests Multi-Select */}
               <div className="space-y-1.5 lg:col-span-2">
                 <label className="text-xs font-semibold text-navy flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-brand-red" />
+                  <Sparkles className="w-3.5 h-3.5 text-red" />
                   Interests & Landscapes
                 </label>
                 <div className="flex flex-wrap gap-1.5">
@@ -434,11 +436,12 @@ export function PlanClient({ initialDestination, initialStart }: PlanClientProps
                       <button
                         key={tag}
                         type="button"
+                        data-testid={`interest-${tag.toLowerCase().replace(/[^a-z0-9]/g, "-")}`}
                         onClick={() => toggleInterest(tag)}
-                        className={`px-3 py-1.5 text-xs font-medium rounded-full border transition-all ${
+                        className={`px-3 py-1.5 text-xs font-medium rounded-full border transition-all cursor-pointer ${
                           active
-                            ? "bg-brand-red text-white border-brand-red shadow-xs"
-                            : "bg-white text-navy border-line hover:border-mid-blue"
+                            ? "bg-red text-white border-red shadow-xs"
+                            : "bg-white text-ink border-line hover:border-navy hover:text-navy focus:outline-hidden focus:ring-2 focus:ring-navy"
                         }`}
                       >
                         {tag}
@@ -485,7 +488,7 @@ export function PlanClient({ initialDestination, initialStart }: PlanClientProps
         {/* Error Notification */}
         {errorMessage && (
           <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-center gap-2">
-            <Info className="w-4 h-4 text-brand-red" />
+            <Info className="w-4 h-4 text-red" />
             <span>{errorMessage}</span>
           </div>
         )}
@@ -493,7 +496,7 @@ export function PlanClient({ initialDestination, initialStart }: PlanClientProps
         {/* 5. Results Section */}
         {isLoading && streamingDays.length === 0 && (
           <div className="bg-white rounded-2xl border border-line p-8 text-center space-y-4">
-            <RefreshCw className="w-8 h-8 text-brand-blue animate-spin mx-auto" />
+            <RefreshCw className="w-8 h-8 text-navy animate-spin mx-auto" />
             <h3 className="text-base font-bold text-navy">
               Connecting to LetGetGo AI Planner...
             </h3>
@@ -595,7 +598,7 @@ export function PlanClient({ initialDestination, initialStart }: PlanClientProps
             {/* Day-by-Day Itinerary Cards */}
             <div className="space-y-4">
               <h3 className="text-base font-bold text-navy flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-brand-blue" />
+                <Calendar className="w-4 h-4 text-navy" />
                 <span>Day-by-Day Schedule</span>
               </h3>
 

@@ -10,36 +10,42 @@ export function Footer({ className = "" }: FooterProps) {
       className={`w-full bg-white border-t border-line py-8 px-4 sm:px-6 lg:px-8 text-ink ${className}`}
     >
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-        {/* Navigation list matching legacy index.html */}
+        {/* Navigation list matching verified existing routes */}
         <nav aria-label="Footer Navigation">
           <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm font-medium text-ink">
             <li>
-              <a href="/about" className="hover:text-navy transition-colors">
-                About us
-              </a>
-            </li>
-            <li className="text-line">•</li>
-            <li>
               <a href="/kerala" className="hover:text-navy transition-colors">
-                Popular destination
+                Destinations
               </a>
             </li>
             <li className="text-line">•</li>
             <li>
               <a href="/flights" className="hover:text-navy transition-colors">
-                top flights
+                Flights
+              </a>
+            </li>
+            <li className="text-line">•</li>
+            <li>
+              <a href="/stays" className="hover:text-navy transition-colors">
+                Stays
               </a>
             </li>
             <li className="text-line">•</li>
             <li>
               <a href="/transfers" className="hover:text-navy transition-colors">
-                Popular bus
+                Transfers
               </a>
             </li>
             <li className="text-line">•</li>
             <li>
-              <a href="/info" className="hover:text-navy transition-colors">
-                info
+              <a href="/packages" className="hover:text-navy transition-colors">
+                Packages
+              </a>
+            </li>
+            <li className="text-line">•</li>
+            <li>
+              <a href="/trip/new" className="hover:text-navy transition-colors">
+                Trip Space
               </a>
             </li>
           </ul>

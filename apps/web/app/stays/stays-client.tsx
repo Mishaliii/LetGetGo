@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Header,
@@ -12,6 +11,7 @@ import {
 import { DemoBanner } from "../../components/demo-banner";
 import { StaysSearchBand } from "../../components/stays-search-band";
 import { ContextualWhatsApp } from "../../components/contextual-whatsapp";
+import { LabelledPlaceholder } from "../../components/labelled-placeholder";
 import type { HotelSearchResult, HotelProperty } from "@letgetgo/db";
 import {
   Building2,
@@ -327,17 +327,15 @@ export function StaysClient({ initialResult, searchParams }: StaysClientProps) {
                         }`}
                       >
                         {/* Property Thumbnail */}
-                        <div className="relative w-full sm:w-44 h-36 sm:h-auto rounded-xl overflow-hidden bg-ground shrink-0">
-                          <Image
+                        <div className="relative w-full sm:w-44 h-36 sm:h-auto rounded-xl overflow-hidden shrink-0">
+                          <LabelledPlaceholder
+                            title={property.name}
+                            category={property.propertyType}
                             src={property.heroImage}
-                            alt={`${property.name} thumbnail placeholder`}
-                            fill
-                            className="object-cover"
+                            isDemo={property.isDemo}
+                            aspect="h-full min-h-[140px]"
                             sizes="(max-width: 640px) 100vw, 176px"
                           />
-                          <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-navy/90 text-white shadow">
-                            {property.propertyType}
-                          </span>
                         </div>
 
                         {/* Content */}
@@ -416,17 +414,15 @@ export function StaysClient({ initialResult, searchParams }: StaysClientProps) {
               <aside className="hidden lg:block lg:col-span-3 bg-white p-5 rounded-2xl border border-line shadow-sm space-y-4 sticky top-6">
                 {selectedProperty ? (
                   <div className="space-y-4">
-                    <div className="relative w-full h-40 rounded-xl overflow-hidden bg-ground">
-                      <Image
+                    <div className="relative w-full h-40 rounded-xl overflow-hidden">
+                      <LabelledPlaceholder
+                        title={selectedProperty.name}
+                        category={selectedProperty.propertyType}
                         src={selectedProperty.heroImage}
-                        alt={`${selectedProperty.name} preview`}
-                        fill
-                        className="object-cover"
+                        isDemo={selectedProperty.isDemo}
+                        aspect="h-40"
                         sizes="260px"
                       />
-                      <span className="absolute top-2 right-2 px-2 py-0.5 rounded text-[10px] font-bold bg-red text-white uppercase">
-                        Sample Stay
-                      </span>
                     </div>
 
                     <div>

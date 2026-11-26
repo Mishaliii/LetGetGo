@@ -167,32 +167,41 @@ export function LandingHeroSearch({ heroDestinations }: LandingHeroSearchProps) 
           </div>
         )}
 
-        {/* "Near By" Dropdown Card (matching 01-home-1 reference) */}
+        {/* "Popular in Kerala" Dropdown Card (matching 01-home-1 reference) */}
         {heroDestinations.length > 0 && (
-          <div className="flex justify-center sm:justify-end max-w-lg mx-auto sm:mr-8 md:mr-16">
-            <div className="bg-white rounded-xl border border-line shadow-xs p-3 w-64 text-left space-y-2">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-navy border-b border-line pb-1.5">
-                <Compass className="w-3.5 h-3.5 text-navy" />
-                <span>Near By</span>
+          <div className="w-full max-w-lg mx-auto">
+            <div className="bg-white rounded-2xl border border-line shadow-xs p-4 text-left space-y-3">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-navy border-b border-line pb-2">
+                <Compass className="w-4 h-4 text-navy" />
+                <span>Popular in Kerala</span>
               </div>
 
-              <div className="space-y-2">
-                {heroDestinations.slice(0, 2).map((item) => (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {heroDestinations.slice(0, 4).map((item) => (
                   <Link
                     key={item.id}
                     href={`/kerala/${item.slug}`}
-                    className="flex items-center gap-3 p-1 rounded-lg hover:bg-ground transition-colors group"
+                    className="flex items-center gap-3 p-2 rounded-xl hover:bg-ground transition-colors group border border-transparent hover:border-line"
                   >
-                    <div className="w-10 h-10 rounded-md bg-navy/10 text-navy flex items-center justify-center shrink-0 font-bold text-[10px] overflow-hidden">
-                      <span className="text-muted text-[9px]">Kerala</span>
+                    <div className="w-12 h-12 rounded-lg bg-ground text-navy flex items-center justify-center shrink-0 font-bold text-[10px] overflow-hidden border border-line">
+                      {item.heroImageUrl && item.heroImageUrl.startsWith("http") ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={item.heroImageUrl}
+                          alt={item.name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <span className="text-ink/80 text-[10px] font-semibold">Photo</span>
+                      )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-semibold text-navy group-hover:text-red transition-colors truncate">
-                        {item.name} Escape
+                      <p className="text-xs font-bold text-navy group-hover:text-red transition-colors truncate">
+                        {item.name}
                       </p>
                       {item.fromPricePaise ? (
                         <p className="text-[11px] font-mono text-muted">
-                          ₹ {(item.fromPricePaise / 100).toLocaleString("en-IN")}
+                          from ₹ {(item.fromPricePaise / 100).toLocaleString("en-IN")}
                         </p>
                       ) : null}
                     </div>
