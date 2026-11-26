@@ -19,6 +19,23 @@ describe("Supabase SQL Migrations & RLS Policies Verification", () => {
     expect(files).toContain("0009_places_reviews.sql");
     expect(files).toContain("0010_places_reviews_refinements.sql");
     expect(files).toContain("0011_transfers_bookings_fk.sql");
+    expect(files).toContain("0012_trip_space.sql");
+    expect(files).toContain("0013_fix_trip_owner_role.sql");
+  });
+
+  it("verifies 0013_fix_trip_owner_role migration sets owner role in trigger", () => {
+    const m13Sql = fs.readFileSync(path.join(migrationsDir, "0013_fix_trip_owner_role.sql"), "utf-8");
+    expect(m13Sql).toContain("role = 'owner'");
+    expect(m13Sql).toContain("trigger_auto_add_trip_owner_as_member");
+  });
+
+  it("verifies 0012_trip_space migration enhances trip tables, adds trip_notes and auto owner membership", () => {
+    const m12Sql = fs.readFileSync(path.join(migrationsDir, "0012_trip_space.sql"), "utf-8");
+    expect(m12Sql).toContain("destination_corridor");
+    expect(m12Sql).toContain("fk_itinerary_booking");
+    expect(m12Sql).toContain("CREATE TABLE IF NOT EXISTS public.trip_notes");
+    expect(m12Sql).toContain("trigger_auto_add_trip_owner_as_member");
+    expect(m12Sql).toContain("GRANT SELECT, INSERT, UPDATE, DELETE ON public.trip_spaces TO authenticated");
   });
 
   it("verifies 0011_transfers_bookings_fk migration adds reviews booking foreign key and trigger", () => {

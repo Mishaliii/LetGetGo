@@ -21,5 +21,6 @@ export * from "./flights";
 export * from "./stays";
 export * from "./places";
 export * from "./transfers";
+export * from "./trips";
 
 export type * from "./types/database";
