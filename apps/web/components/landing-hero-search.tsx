@@ -113,7 +113,7 @@ export function LandingHeroSearch({ heroDestinations }: LandingHeroSearchProps) 
               type="submit"
               disabled={isLoading}
               className="w-8 h-8 rounded-full text-white font-bold text-xs flex items-center justify-center shrink-0 cursor-pointer shadow-xs hover:opacity-90 active:scale-95 transition-all bg-red"
-              aria-label="Submit search"
+              aria-label="Go - submit search"
             >
               {isLoading ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
