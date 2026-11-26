@@ -712,6 +712,10 @@ export interface Database {
           invite_code: string;
           start_date: string | null;
           end_date: string | null;
+          destination_corridor?: string | null;
+          duration_days?: number | null;
+          group_size?: number | null;
+          target_budget_inr?: number | null;
           created_at: string;
           updated_at: string;
         };
@@ -724,6 +728,10 @@ export interface Database {
           invite_code?: string;
           start_date?: string | null;
           end_date?: string | null;
+          destination_corridor?: string | null;
+          duration_days?: number | null;
+          group_size?: number | null;
+          target_budget_inr?: number | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -736,6 +744,10 @@ export interface Database {
           invite_code?: string;
           start_date?: string | null;
           end_date?: string | null;
+          destination_corridor?: string | null;
+          duration_days?: number | null;
+          group_size?: number | null;
+          target_budget_inr?: number | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -803,6 +815,11 @@ export interface Database {
           title: string;
           description: string | null;
           location_name: string | null;
+          destination_slug?: string | null;
+          place_slug?: string | null;
+          activity_type?: string | null;
+          estimated_cost_inr?: number | null;
+          booking_id?: string | null;
           start_time: string | null;
           end_time: string | null;
           created_at: string;
@@ -815,6 +832,11 @@ export interface Database {
           title: string;
           description?: string | null;
           location_name?: string | null;
+          destination_slug?: string | null;
+          place_slug?: string | null;
+          activity_type?: string | null;
+          estimated_cost_inr?: number | null;
+          booking_id?: string | null;
           start_time?: string | null;
           end_time?: string | null;
           created_at?: string;
@@ -827,8 +849,43 @@ export interface Database {
           title?: string;
           description?: string | null;
           location_name?: string | null;
+          destination_slug?: string | null;
+          place_slug?: string | null;
+          activity_type?: string | null;
+          estimated_cost_inr?: number | null;
+          booking_id?: string | null;
           start_time?: string | null;
           end_time?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      trip_notes: {
+        Row: {
+          id: string;
+          trip_id: string;
+          author_id: string;
+          title: string;
+          content: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          trip_id: string;
+          author_id: string;
+          title: string;
+          content: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          trip_id?: string;
+          author_id?: string;
+          title?: string;
+          content?: string;
           created_at?: string;
           updated_at?: string;
         };

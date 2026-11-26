@@ -91,5 +91,25 @@ test.describe("Capture Responsive Realigned UI Screenshots for Slice C3", () => 
       const screenshotPath = path.join(targetDir, fileName);
       await page.screenshot({ path: screenshotPath, fullPage: true });
     });
+
+    test(`capture Trip Space page at ${vp.width}px`, async ({ page }) => {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.goto("/trip/demo-kerala-corridor-trip");
+      await page.waitForTimeout(800);
+
+      const fileName = `c9-trip-space-${vp.width}px.png`;
+      const screenshotPath = path.join(targetDir, fileName);
+      await page.screenshot({ path: screenshotPath, fullPage: true });
+    });
+
+    test(`capture Trip Space New page at ${vp.width}px`, async ({ page }) => {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.goto("/trip/new?title=Kerala%20Grand%20Group%20Tour&duration=5");
+      await page.waitForTimeout(800);
+
+      const fileName = `c9-trip-new-${vp.width}px.png`;
+      const screenshotPath = path.join(targetDir, fileName);
+      await page.screenshot({ path: screenshotPath, fullPage: true });
+    });
   }
 });
