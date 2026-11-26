@@ -18,6 +18,15 @@ describe("Supabase SQL Migrations & RLS Policies Verification", () => {
     expect(files).toContain("0008_admin_write_grants.sql");
     expect(files).toContain("0009_places_reviews.sql");
     expect(files).toContain("0010_places_reviews_refinements.sql");
+    expect(files).toContain("0011_transfers_bookings_fk.sql");
+  });
+
+  it("verifies 0011_transfers_bookings_fk migration adds reviews booking foreign key and trigger", () => {
+    const m11Sql = fs.readFileSync(path.join(migrationsDir, "0011_transfers_bookings_fk.sql"), "utf-8");
+    expect(m11Sql).toContain("fk_reviews_booking");
+    expect(m11Sql).toContain("REFERENCES public.bookings(id)");
+    expect(m11Sql).toContain("has_valid_completed_booking");
+    expect(m11Sql).toContain("NEW.verified_visit := TRUE");
   });
 
   it("verifies 0010_places_reviews_refinements migration refines trigger and review_reports policy", () => {

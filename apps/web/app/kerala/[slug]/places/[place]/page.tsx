@@ -10,10 +10,13 @@ export const revalidate = 60;
 
 interface PlacePageProps {
   params: Promise<{ slug: string; place: string }>;
+  searchParams?: Promise<{ booking_id?: string }>;
 }
 
-export default async function PlaceDetailPage({ params }: PlacePageProps) {
+export default async function PlaceDetailPage({ params, searchParams }: PlacePageProps) {
   const { slug, place: placeSlug } = await params;
+  const sParams = searchParams ? await searchParams : {};
+  const bookingId = sParams.booking_id || null;
   const { data, source } = await getPlaceDetailWithSource(slug, placeSlug);
 
   if (!data || !data.place || !data.destination) {
@@ -98,6 +101,7 @@ export default async function PlaceDetailPage({ params }: PlacePageProps) {
           initialReviews={reviews}
           currentUser={currentUser}
           userExistingReview={userExistingReview}
+          bookingId={bookingId}
         />
       </main>
 

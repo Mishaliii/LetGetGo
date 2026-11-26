@@ -30,7 +30,8 @@ export default defineConfig({
     env: {
       ALLOW_DEMO_IN_PRODUCTION: "true",
       FLIGHT_PROVIDER: "demo",
-      HOTEL_PROVIDER: "demo"
+      HOTEL_PROVIDER: "demo",
+      TRANSFER_PROVIDER: "demo"
     }
   }
 });
