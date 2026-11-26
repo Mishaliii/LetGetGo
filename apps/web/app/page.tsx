@@ -92,7 +92,11 @@ const CAR_CARDS: DeckCardItem[] = [
   }
 ];
 
-export default async function HomePage() {
+export default async function HomePage(props: {
+  searchParams?: Promise<{ loc?: string }>;
+}) {
+  const resolvedParams = props.searchParams ? await props.searchParams : undefined;
+  const initialLoc = resolvedParams?.loc;
   const heroDestinations = await getHeroDestinations();
   const allDestinations = await getPublishedDestinations();
 
@@ -136,6 +140,7 @@ export default async function HomePage() {
           chips={packageLocationChips}
           cards={SAMPLE_PACKAGE_CARDS}
           viewMoreUrl="/packages"
+          initialLoc={initialLoc}
         />
 
         {/* b. Hotels by category -> /stays */}

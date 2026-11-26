@@ -22,6 +22,7 @@ interface LandingSectionDeckProps {
   cards: DeckCardItem[];
   viewMoreUrl: string;
   paramKey?: string;
+  initialLoc?: string;
 }
 
 interface DeckViewProps extends LandingSectionDeckProps {
@@ -209,15 +210,15 @@ function LandingSectionDeckView({
 }
 
 function LandingSectionDeckInner(props: LandingSectionDeckProps) {
-  const { chips, paramKey = "loc" } = props;
+  const { chips, paramKey = "loc", initialLoc } = props;
   const searchParams = useSearchParams();
-  const queryChip = searchParams?.get(paramKey);
+  const queryChip = searchParams?.get(paramKey) || initialLoc;
 
   const matchedQueryChip = queryChip
-    ? chips.find((c) => c.toLowerCase() === queryChip.toLowerCase())
+    ? chips.find((c) => c.toLowerCase() === queryChip.toLowerCase()) || queryChip
     : null;
 
-  const [selectedChip, setSelectedChip] = useState<string>(chips[0] || "");
+  const [selectedChip, setSelectedChip] = useState<string>(initialLoc || chips[0] || "");
   const activeChip = matchedQueryChip || selectedChip || chips[0] || "";
 
   React.useEffect(() => {
@@ -255,7 +256,7 @@ function LandingSectionDeckFallback(props: LandingSectionDeckProps) {
   return (
     <LandingSectionDeckView
       {...props}
-      activeChip={props.chips[0] || ""}
+      activeChip={props.initialLoc || props.chips[0] || ""}
     />
   );
 }
