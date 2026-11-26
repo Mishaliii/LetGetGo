@@ -211,7 +211,7 @@ function LandingSectionDeckInner(props: LandingSectionDeckProps) {
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
       url.searchParams.set(paramKey, chip.toLowerCase());
-      window.history.pushState(null, "", url.toString());
+      window.history.replaceState(null, "", url.toString());
     }
   };
 

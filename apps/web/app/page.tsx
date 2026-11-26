@@ -1,5 +1,6 @@
 import React from "react";
 import { getHeroDestinations, getPublishedDestinations } from "../lib/catalogue";
+import { SAMPLE_PACKAGE_CARDS } from "../lib/demo-adapter";
 import { LandingTopBar } from "../components/landing-top-bar";
 import { LandingHeroSearch } from "../components/landing-hero-search";
 import { LandingOffersCarousel } from "../components/landing-offers-carousel";
@@ -10,46 +11,6 @@ import { LandingCollage } from "../components/landing-collage";
 import { LandingPromoBanner } from "../components/landing-promo-banner";
 import { LandingFooter } from "../components/landing-footer";
 import { ContextualWhatsApp } from "../components/contextual-whatsapp";
-
-// Sample Kerala Package Cards (AGENTS.md §3b: Labelled Sample in Demo Mode)
-const PACKAGE_CARDS: DeckCardItem[] = [
-  {
-    id: "pkg-1",
-    title: "Munnar Misty Tea Trail",
-    priceText: "₹ 8,999 Sample",
-    description: "3 Nights / 4 Days covering tea plantations and waterfalls.",
-    category: "Munnar",
-    targetUrl: "/packages",
-    isDemo: true
-  },
-  {
-    id: "pkg-2",
-    title: "Vembanad Houseboat Voyage",
-    priceText: "₹ 11,499 Sample",
-    description: "2 Nights / 3 Days luxury backwater cruise with meals.",
-    category: "Alappuzha",
-    targetUrl: "/packages",
-    isDemo: true
-  },
-  {
-    id: "pkg-3",
-    title: "Fort Kochi Heritage & Spice",
-    priceText: "₹ 6,499 Sample",
-    description: "2 Nights / 3 Days colonial walking tour and harbour sunsets.",
-    category: "Kochi",
-    targetUrl: "/packages",
-    isDemo: true
-  },
-  {
-    id: "pkg-4",
-    title: "Wayanad Rainforest Explorer",
-    priceText: "₹ 9,800 Sample",
-    description: "3 Nights / 4 Days wildlife safaris and bamboo rafting.",
-    category: "Wayanad",
-    targetUrl: "/packages",
-    isDemo: true
-  }
-];
 
 // Sample Stay Cards (AGENTS.md §3b: Labelled Sample in Demo Mode)
 const HOTEL_CARDS: DeckCardItem[] = [
@@ -135,10 +96,8 @@ export default async function HomePage() {
   const heroDestinations = await getHeroDestinations();
   const allDestinations = await getPublishedDestinations();
 
-  // Dynamic chips from real DB destinations if available (ensuring Munnar and core pilot destinations are included)
-  const packageLocationChips = allDestinations.length > 0
-    ? allDestinations.map((d) => d.name).slice(0, 6)
-    : ["Munnar", "Kochi", "Alappuzha", "Wayanad"];
+  // Dynamic chips derived 100% from database destinations (zero hard-coded Munnar)
+  const packageLocationChips = allDestinations.map((d) => d.name);
 
   return (
     <div className="min-h-screen bg-white text-ink flex flex-col justify-between selection:bg-navy selection:text-white w-full overflow-x-hidden font-poppins">
@@ -159,11 +118,11 @@ export default async function HomePage() {
         <LandingOffersCarousel offers={[]} />
 
         {/* 4. Categorized Sections (Order per Reference screens): */}
-        {/* a. Packages by location */}
+        {/* a. Packages by location (Shared data source with /packages) */}
         <LandingSectionDeck
           title="Explore Our Packages By Location"
           chips={packageLocationChips}
-          cards={PACKAGE_CARDS}
+          cards={SAMPLE_PACKAGE_CARDS}
           viewMoreUrl="/packages"
         />
 

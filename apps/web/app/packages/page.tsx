@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { Header, CategoryPills, Footer, Badge, WhatsAppButton } from "@letgetgo/ui";
 import { getWebSupabaseClient } from "../../lib/catalogue";
+import { SAMPLE_PACKAGE_CARDS } from "../../lib/demo-adapter";
 import { LabelledPlaceholder } from "../../components/labelled-placeholder";
 import { ContextualWhatsApp } from "../../components/contextual-whatsapp";
 import { MapPin, Sparkles } from "lucide-react";
@@ -26,15 +27,26 @@ interface DbPackageRow {
   hero_image_url?: string | null;
 }
 
+interface DisplayPackage {
+  id: string;
+  title: string;
+  destination: string;
+  duration: string;
+  priceText: string;
+  description: string;
+  isDemo: boolean;
+  heroImageUrl?: string | null;
+  targetUrl: string;
+}
+
 export default async function PackagesPage({ searchParams }: PackagesPageProps) {
   const params = await searchParams;
-  const activeLoc = (params.loc || params.destination || "").trim();
+  const activeLoc = (params.loc || params.destination || params.category || "").trim();
 
-  // Read-only query for real published database rows (zero invented packages)
+  // Read-only query for real published database rows
   let dbPackages: DbPackageRow[] = [];
   try {
     const supabase = await getWebSupabaseClient();
-    // Query 'packages' table if present in schema
     const { data, error } = await supabase
       .from("packages" as unknown as "destinations")
       .select("id, slug, title, destination, duration_days, base_price_paise, description, status, hero_image_url")
@@ -44,17 +56,43 @@ export default async function PackagesPage({ searchParams }: PackagesPageProps) 
       dbPackages = data as unknown as DbPackageRow[];
     }
   } catch {
-    // If table does not exist in current schema, dbPackages remains empty
     dbPackages = [];
   }
 
+  // Use database packages if available; otherwise use the shared SAMPLE_PACKAGE_CARDS (labelled Sample)
+  const packagesList: DisplayPackage[] =
+    dbPackages.length > 0
+      ? dbPackages.map((pkg) => ({
+          id: pkg.id,
+          title: pkg.title,
+          destination: pkg.destination,
+          duration: `${pkg.duration_days} Days`,
+          priceText: `₹ ${(pkg.base_price_paise / 100).toLocaleString("en-IN")}`,
+          description: pkg.description,
+          isDemo: false,
+          heroImageUrl: pkg.hero_image_url,
+          targetUrl: `/plan?destination=${encodeURIComponent(pkg.destination)}`
+        }))
+      : SAMPLE_PACKAGE_CARDS.map((pkg) => ({
+          id: pkg.id,
+          title: pkg.title,
+          destination: pkg.category,
+          duration: pkg.duration || "4 Days / 3 Nights",
+          priceText: pkg.priceText,
+          description: pkg.description,
+          isDemo: true,
+          heroImageUrl: null,
+          targetUrl: `/plan?destination=${encodeURIComponent(pkg.category)}`
+        }));
+
   // Filter by location query if provided
   const filteredPackages = activeLoc
-    ? dbPackages.filter((p) =>
-        p.destination?.toLowerCase().includes(activeLoc.toLowerCase()) ||
-        p.title?.toLowerCase().includes(activeLoc.toLowerCase())
+    ? packagesList.filter(
+        (p) =>
+          p.destination.toLowerCase().includes(activeLoc.toLowerCase()) ||
+          p.title.toLowerCase().includes(activeLoc.toLowerCase())
       )
-    : dbPackages;
+    : packagesList;
 
   return (
     <div className="min-h-screen bg-white text-ink flex flex-col justify-between font-poppins selection:bg-navy selection:text-white">
@@ -77,20 +115,21 @@ export default async function PackagesPage({ searchParams }: PackagesPageProps) 
           </p>
         </div>
 
-        {/* Database Packages Grid (Real published rows only) */}
+        {/* Packages Grid: Real DB rows or Sample Packages (labelled Sample) */}
         {filteredPackages.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredPackages.map((pkg) => (
               <div
                 key={pkg.id}
-                className="bg-white rounded-2xl border border-line overflow-hidden shadow-xs flex flex-col justify-between"
+                data-testid="package-card"
+                className="bg-white rounded-2xl border border-line overflow-hidden shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between"
               >
                 <div className="w-full aspect-4/3 relative">
                   <LabelledPlaceholder
                     title={pkg.title}
                     category={pkg.destination}
-                    src={pkg.hero_image_url}
-                    isDemo={false}
+                    src={pkg.heroImageUrl}
+                    isDemo={pkg.isDemo}
                     aspect="h-full"
                   />
                 </div>
@@ -98,7 +137,7 @@ export default async function PackagesPage({ searchParams }: PackagesPageProps) 
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-1.5 text-xs text-muted">
                       <MapPin className="w-3.5 h-3.5 text-red shrink-0" />
-                      <span>{pkg.destination} • {pkg.duration_days} Days</span>
+                      <span>{pkg.destination} • {pkg.duration}</span>
                     </div>
                     <h2 className="text-base font-bold text-navy leading-snug">
                       {pkg.title}
@@ -111,11 +150,11 @@ export default async function PackagesPage({ searchParams }: PackagesPageProps) 
                     <div>
                       <span className="text-xs text-muted block">From</span>
                       <span className="text-sm font-bold text-navy font-mono">
-                        ₹ {(pkg.base_price_paise / 100).toLocaleString("en-IN")}
+                        {pkg.priceText}
                       </span>
                     </div>
                     <Link
-                      href={`/plan?destination=${encodeURIComponent(pkg.destination)}`}
+                      href={pkg.targetUrl}
                       className="px-4 py-2 rounded-full bg-navy text-white text-xs font-semibold hover:bg-navy/90 transition-colors"
                     >
                       Plan Trip
@@ -125,44 +164,44 @@ export default async function PackagesPage({ searchParams }: PackagesPageProps) 
               </div>
             ))}
           </div>
-        ) : null}
+        ) : (
+          /* Empty message appears only when there are really zero matches */
+          <div className="bg-ground rounded-2xl border border-line p-8 sm:p-10 text-center space-y-4 max-w-2xl mx-auto">
+            <div className="w-12 h-12 rounded-full bg-navy/10 text-navy flex items-center justify-center mx-auto">
+              <Sparkles className="w-6 h-6 text-navy" />
+            </div>
 
-        {/* When few or zero published packages in DB, show the exact mandated message */}
-        <div className="bg-ground rounded-2xl border border-line p-8 sm:p-10 text-center space-y-4 max-w-2xl mx-auto">
-          <div className="w-12 h-12 rounded-full bg-navy/10 text-navy flex items-center justify-center mx-auto">
-            <Sparkles className="w-6 h-6 text-navy" />
-          </div>
+            <div className="space-y-1.5">
+              <h2 className="text-lg sm:text-xl font-bold text-navy">
+                More packages coming. Ask Local Desk.
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-700 max-w-md mx-auto leading-relaxed">
+                We only publish verified packages with confirmed local pricing and vetted transport. For customized private itineraries, our Kerala desk coordinates drivers and stays directly on WhatsApp.
+              </p>
+            </div>
 
-          <div className="space-y-1.5">
-            <h2 className="text-lg sm:text-xl font-bold text-navy">
-              More packages coming. Ask Local Desk.
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-700 max-w-md mx-auto leading-relaxed">
-              We only publish verified packages with confirmed local pricing and vetted transport. For customized private itineraries, our Kerala desk coordinates drivers and stays directly on WhatsApp.
-            </p>
+            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <WhatsAppButton
+                options={{
+                  phoneNumber: "+919400000000",
+                  message: activeLoc
+                    ? `Hello LetGetGo team, I am inquiring about available tour packages for ${activeLoc}.`
+                    : "Hello LetGetGo team, I am inquiring about available Kerala tour packages."
+                }}
+                variant="primary"
+                size="md"
+                label="Ask Local Desk on WhatsApp"
+                className="w-full sm:w-auto rounded-full shadow-xs"
+              />
+              <Link
+                href="/plan"
+                className="w-full sm:w-auto px-5 py-2.5 rounded-full border border-line bg-white text-navy text-xs font-semibold hover:border-navy transition-colors inline-flex items-center justify-center gap-2"
+              >
+                <span>Build Custom Plan with AI</span>
+              </Link>
+            </div>
           </div>
-
-          <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <WhatsAppButton
-              options={{
-                phoneNumber: "+919400000000",
-                message: activeLoc
-                  ? `Hello LetGetGo team, I am inquiring about available tour packages for ${activeLoc}.`
-                  : "Hello LetGetGo team, I am inquiring about available Kerala tour packages."
-              }}
-              variant="primary"
-              size="md"
-              label="Ask Local Desk on WhatsApp"
-              className="w-full sm:w-auto rounded-full shadow-xs"
-            />
-            <Link
-              href="/plan"
-              className="w-full sm:w-auto px-5 py-2.5 rounded-full border border-line bg-white text-navy text-xs font-semibold hover:border-navy transition-colors inline-flex items-center justify-center gap-2"
-            >
-              <span>Build Custom Plan with AI</span>
-            </Link>
-          </div>
-        </div>
+        )}
       </main>
 
       <ContextualWhatsApp pageContext="inquiring about Kerala holiday packages" />

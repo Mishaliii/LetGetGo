@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Slice C14a: Content Cards, Navigation & Footer Link Integrity", () => {
-  test("5. URL chip state and Back button restoration: choose Munnar, open a card, press Back, expect Munnar still selected", async ({
+  test("1. URL chip state, replaceState and Back button scroll restoration", async ({
     page
   }) => {
     const consoleErrors: string[] = [];
@@ -13,39 +13,165 @@ test.describe("Slice C14a: Content Cards, Navigation & Footer Link Integrity", (
     await page.goto("/", { waitUntil: "networkidle" });
     expect(consoleErrors).toHaveLength(0);
 
-    // 2. Locate Munnar chip in packages section
-    const munnarChip = page.locator('button[data-testid="chip-munnar"]').first();
-    await expect(munnarChip).toBeVisible();
+    // 2. Scroll to the packages deck
+    await page.evaluate(() => window.scrollTo(0, 500));
+    await page.waitForFunction(() => window.scrollY >= 300);
+    const initialScrollY = await page.evaluate(() => window.scrollY);
+    expect(initialScrollY).toBeGreaterThan(150);
 
-    // 3. Click Munnar chip
-    await munnarChip.click();
+    // 3. Locate chips dynamically from the database-driven rendered DOM
+    const chips = page.locator('section:has-text("Explore Our Packages By Location") button[data-testid^="chip-"]');
+    const chipCount = await chips.count();
+    expect(chipCount).toBeGreaterThan(1);
 
-    // 4. Verify URL query string has loc=munnar
-    await page.waitForFunction(() => window.location.search.toLowerCase().includes("loc=munnar"));
-    expect(page.url().toLowerCase()).toContain("loc=munnar");
+    // Select second chip dynamically
+    const targetChip = chips.nth(1);
+    const rawChipText = (await targetChip.textContent())?.trim() || "";
+    const chipSlug = rawChipText.toLowerCase();
 
-    // 5. Click the first card's link in that section to navigate away
+    // 4. Click target chip (triggers replaceState)
+    await targetChip.click();
+
+    // 5. Verify URL search param updated without page reload/jump
+    await page.waitForFunction(
+      (slug) => new URLSearchParams(window.location.search).get("loc")?.toLowerCase() === slug,
+      chipSlug
+    );
+    expect(new URLSearchParams(new URL(page.url()).search).get("loc")?.toLowerCase()).toBe(chipSlug);
+
+    const postClickScrollY = await page.evaluate(() => window.scrollY);
+    expect(Math.abs(postClickScrollY - initialScrollY)).toBeLessThan(120);
+
+    // 6. Click the first card's link to navigate away
     const firstCard = page.locator('[data-testid="deck-card"]').first();
     await expect(firstCard).toBeVisible();
     const bookNowBtn = firstCard.locator("a").first();
     await bookNowBtn.click();
 
-    // 6. Wait for client route transition to /packages
-    await page.waitForFunction(() => window.location.pathname.includes("/packages"));
-    expect(page.url()).toContain("/packages");
+    // 7. Wait for route transition
+    await page.waitForURL((url) => !url.pathname.endsWith("/") || url.pathname.includes("/packages"));
 
-    // 7. Click browser Back button
-    await page.goBack();
-    await page.waitForFunction(() => window.location.search.toLowerCase().includes("loc=munnar"));
+    // 8. Click browser Back button
+    await page.goBack({ waitUntil: "networkidle" });
 
-    // 8. Expect Munnar still selected in URL and chip
-    expect(page.url().toLowerCase()).toContain("loc=munnar");
-    const munnarChipAfterBack = page.locator('button[data-testid="chip-munnar"]').first();
-    await expect(munnarChipAfterBack).toHaveClass(/bg-navy/);
+    // 9. Expect URL param and active chip restored
+    await page.waitForFunction(
+      (slug) => new URLSearchParams(window.location.search).get("loc")?.toLowerCase() === slug,
+      chipSlug
+    );
+    expect(new URLSearchParams(new URL(page.url()).search).get("loc")?.toLowerCase()).toBe(chipSlug);
+
+    const activeChipAfterBack = page.locator(`button[data-testid="chip-${chipSlug}"]`).first();
+    await expect(activeChipAfterBack).toHaveClass(/bg-navy/);
+
+    // 10. Check scroll position after Back is restored (within range of package deck)
+    const scrollAfterBack = await page.evaluate(() => window.scrollY);
+    expect(scrollAfterBack).toBeGreaterThan(150);
     expect(consoleErrors).toHaveLength(0);
   });
 
-  test("5b. Footer integrity: requests every link in the footer and expects zero 404s", async ({
+  test("2. View more links open /stays, /transfers, and /flights with populated results", async ({
+    page
+  }) => {
+    // a. Hotels -> /stays
+    await page.goto("/", { waitUntil: "networkidle" });
+    const hotelSection = page.locator('section:has-text("Explore Our Hotel By Category")');
+    await expect(hotelSection).toBeVisible();
+    const hotelViewMore = hotelSection.locator('a:has-text("View more")');
+    await hotelViewMore.click();
+    await page.waitForURL(/\/stays/);
+    expect(page.url()).toContain("/stays");
+    // Verify populated results on /stays
+    const stayCards = page.locator('[data-testid="hotel-card"], [data-testid="stay-card"], article, .border-line.rounded-2xl');
+    await expect(stayCards.first()).toBeVisible();
+    expect(await stayCards.count()).toBeGreaterThan(0);
+
+    // b. Cars -> /transfers
+    await page.goto("/", { waitUntil: "networkidle" });
+    const carSection = page.locator('section:has-text("Explore Our Car Services")');
+    await expect(carSection).toBeVisible();
+    const carViewMore = carSection.locator('a:has-text("View more")');
+    await carViewMore.click();
+    await page.waitForURL(/\/transfers/);
+    expect(page.url()).toContain("/transfers");
+    // Verify populated results on /transfers
+    const transferCards = page.locator('[data-testid="vehicle-quote-card"], [data-testid="transfer-route-card"], .border-line.rounded-2xl, article');
+    await expect(transferCards.first()).toBeVisible();
+    expect(await transferCards.count()).toBeGreaterThan(0);
+
+    // c. Flights -> /flights
+    await page.goto("/", { waitUntil: "networkidle" });
+    const flightSection = page.locator('section:has-text("Explore Our Flight Trips")');
+    await expect(flightSection).toBeVisible();
+    const flightViewMore = flightSection.locator('a:has-text("View more")');
+    await flightViewMore.click();
+    await page.waitForURL(/\/flights/);
+    expect(page.url()).toContain("/flights");
+    // Verify populated results on /flights
+    await expect(page.locator("text=Cochin International Airport").first()).toBeVisible();
+  });
+
+  test("3. /packages shares sample package data source labelled Sample and shows empty message only when zero results", async ({
+    page
+  }) => {
+    // 1. Visit /packages without filter -> lists all sample packages
+    await page.goto("/packages", { waitUntil: "networkidle" });
+    const packageCards = page.locator('[data-testid="package-card"]');
+    await expect(packageCards.first()).toBeVisible();
+    expect(await packageCards.count()).toBeGreaterThanOrEqual(4);
+
+    // Verify Sample label present per AGENTS.md §3b
+    const sampleLabels = page.locator("text=Sample");
+    expect(await sampleLabels.count()).toBeGreaterThan(0);
+
+    // Empty message box should NOT be visible when packages exist
+    const emptyBoxWhenPopulated = page.locator("text=More packages coming. Ask Local Desk.");
+    await expect(emptyBoxWhenPopulated).toHaveCount(0);
+
+    // 2. Visit /packages with non-existent location -> displays empty state message
+    await page.goto("/packages?loc=nonexistent-place-xyz", { waitUntil: "networkidle" });
+    const packageCardsFiltered = page.locator('[data-testid="package-card"]');
+    await expect(packageCardsFiltered).toHaveCount(0);
+
+    const emptyBoxWhenEmpty = page.locator("text=More packages coming. Ask Local Desk.");
+    await expect(emptyBoxWhenEmpty).toBeVisible();
+  });
+
+  test("4. Console error audit across core routes at 390px and 1440px", async ({
+    page
+  }) => {
+    const routes = [
+      "/",
+      "/packages",
+      "/stays",
+      "/plan",
+      "/transfers/book?route=cochin-airport-to-munnar&vehicle=standard-sedan"
+    ];
+    const viewports = [
+      { width: 390, height: 844, name: "390px mobile" },
+      { width: 1440, height: 900, name: "1440px desktop" }
+    ];
+
+    for (const vp of viewports) {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      for (const route of routes) {
+        const consoleErrors: string[] = [];
+        page.on("console", (msg) => {
+          if (msg.type() === "error") {
+            consoleErrors.push(`[${vp.name}][${route}] ${msg.text()}`);
+          }
+        });
+
+        await page.goto(route, { waitUntil: "networkidle" });
+        expect(
+          consoleErrors,
+          `Found console errors on ${route} at ${vp.name}: ${consoleErrors.join("; ")}`
+        ).toHaveLength(0);
+      }
+    }
+  });
+
+  test("5. Footer integrity: requests every link in the footer and expects zero 404s", async ({
     page,
     request
   }) => {
@@ -67,7 +193,7 @@ test.describe("Slice C14a: Content Cards, Navigation & Footer Link Integrity", (
       if (checkedUrls.has(fullUrl)) continue;
       checkedUrls.add(fullUrl);
 
-      // Verify each link with an HTTP HEAD or GET request
+      // Verify each link with an HTTP request
       const res = await request.get(fullUrl);
       expect(
         res.status(),
@@ -76,7 +202,7 @@ test.describe("Slice C14a: Content Cards, Navigation & Footer Link Integrity", (
     }
   });
 
-  test("7. /plan option chips: readable at rest, hover, focus and selected with AA contrast", async ({
+  test("6. /plan option chips: readable at rest, hover, focus and selected with AA contrast", async ({
     page
   }) => {
     await page.goto("/plan", { waitUntil: "networkidle" });
@@ -119,7 +245,7 @@ test.describe("Slice C14a: Content Cards, Navigation & Footer Link Integrity", (
     await expect(wildlifeChip).toHaveClass(/bg-red text-white/);
   });
 
-  test("6. Popular in Kerala dropdown card: matches search field width and has no geolocation prompt", async ({
+  test("7. Popular in Kerala dropdown card: matches search field width and has no geolocation prompt", async ({
     page
   }) => {
     await page.goto("/", { waitUntil: "networkidle" });
