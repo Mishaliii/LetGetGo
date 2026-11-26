@@ -16,8 +16,8 @@ export function LandingTopBar() {
 
         {/* Right: Currency & Profile */}
         <div className="flex items-center gap-4 sm:gap-6 font-medium text-[11px] sm:text-xs">
-          <span className="text-muted hover:text-navy cursor-default">EN</span>
-          <span className="text-muted hover:text-navy cursor-default font-mono">INR</span>
+          <span className="text-slate-600 hover:text-navy cursor-default">EN</span>
+          <span className="text-slate-600 hover:text-navy cursor-default font-mono">INR</span>
           <Link
             href="/account"
             className="text-navy hover:text-red transition-colors font-semibold"

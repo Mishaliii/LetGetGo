@@ -274,4 +274,37 @@ test.describe("Slice C14a: Content Cards, Navigation & Footer Link Integrity", (
     await expect(waBooking).toBeVisible();
     await expect(waBooking).toHaveClass(/bottom-\[calc\(5\.5rem\+env\(safe-area-inset-bottom,0px\)\)\]/);
   });
+
+  test("9. Package chips only show locations with packages, and tapping an empty location chip displays a clear message without breaking or showing a blank section", async ({
+    page
+  }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    // 1. Check rendered chips under Explore Our Packages By Location
+    const pkgSection = page.locator('section:has-text("Explore Our Packages By Location")');
+    await expect(pkgSection).toBeVisible();
+
+    const chips = pkgSection.locator('button[data-testid^="chip-"]');
+    const chipCount = await chips.count();
+    expect(chipCount).toBeGreaterThan(0);
+
+    // Each rendered chip must have at least one card when tapped
+    for (let i = 0; i < chipCount; i++) {
+      const chip = chips.nth(i);
+      await chip.click();
+      const cards = pkgSection.locator('[data-testid="deck-card"]');
+      await expect(cards.first()).toBeVisible();
+      expect(await cards.count()).toBeGreaterThan(0);
+    }
+
+    // 2. Direct navigation to an empty location (e.g. ?loc=kovalam) must never show a blank or broken section
+    await page.goto("/?loc=kovalam", { waitUntil: "networkidle" });
+    const pkgSectionEmptyLoc = page.locator('section:has-text("Explore Our Packages By Location")');
+    await expect(pkgSectionEmptyLoc).toBeVisible();
+
+    const emptyState = pkgSectionEmptyLoc.locator('[data-testid="deck-empty-state"]');
+    await expect(emptyState).toBeVisible();
+    await expect(emptyState).toContainText('No published items for "kovalam" yet');
+    await expect(emptyState.locator("text=Plan kovalam trip with AI")).toBeVisible();
+  });
 });

@@ -59,6 +59,7 @@ export function LandingHeroSearch({ heroDestinations }: LandingHeroSearchProps) 
 
   return (
     <section className="bg-white py-10 md:py-16 px-4 sm:px-6 lg:px-8 w-full">
+      <h1 className="sr-only">LetGetGo - Kerala Travel Planning, Fixed-Price Transfers, Stays &amp; Holiday Packages</h1>
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Centered Logo + Search Bar on One Row */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6">

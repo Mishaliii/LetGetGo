@@ -136,7 +136,7 @@ export function LandingFlightTrips() {
                 <p className="text-xs font-bold text-navy group-hover:text-red transition-colors truncate">
                   {flight.origin} &rarr; {flight.destination}
                 </p>
-                <p className="text-[11px] text-muted truncate">
+                <p className="text-[11px] text-slate-600 truncate">
                   {flight.airlineLabel}
                 </p>
               </div>
