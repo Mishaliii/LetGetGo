@@ -81,5 +81,15 @@ test.describe("Capture Responsive Realigned UI Screenshots for Slice C3", () => 
       const screenshotPath = path.join(targetDir, fileName);
       await page.screenshot({ path: screenshotPath, fullPage: true });
     });
+
+    test(`capture AI plan page at ${vp.width}px`, async ({ page }) => {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.goto("/plan");
+      await page.waitForTimeout(800);
+
+      const fileName = `c8-plan-${vp.width}px.png`;
+      const screenshotPath = path.join(targetDir, fileName);
+      await page.screenshot({ path: screenshotPath, fullPage: true });
+    });
   }
 });

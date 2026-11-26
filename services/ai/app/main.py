@@ -1,10 +1,17 @@
 from datetime import datetime, timezone
 import time
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from app.config import settings
 from app.intent_router import IntentRequest, IntentResponse, classify_intent_rules
+from app.itinerary_planner import (
+    PlanRequest,
+    PlanResponse,
+    generate_deterministic_itinerary,
+    stream_itinerary_events
+)
 
 app = FastAPI(
     title="LetGetGo AI Service",
@@ -57,3 +64,30 @@ def route_intent(payload: IntentRequest) -> IntentResponse:
     # Attach timing note to reasoning
     response.reasoning = f"{response.reasoning or ''} (processed in {elapsed_ms:.1f}ms)".strip()
     return response
+
+
+@app.post("/api/v1/plan", response_model=PlanResponse, tags=["AI Planner"])
+def create_plan(payload: PlanRequest) -> PlanResponse:
+    """
+    Synthesizes a structured Kerala day-by-day itinerary grounded in verified pilot
+    destinations and places with deterministic fallback and mandatory AI disclosure.
+    """
+    return generate_deterministic_itinerary(payload)
+
+
+@app.post("/api/v1/plan/stream", tags=["AI Planner"])
+async def stream_plan(payload: PlanRequest):
+    """
+    Streams a structured Kerala itinerary as Server-Sent Events (SSE).
+    Events emitted: start, day, done.
+    """
+    return StreamingResponse(
+        stream_itinerary_events(payload),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no"
+        }
+    )
+
