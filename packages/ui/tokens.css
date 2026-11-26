@@ -10,7 +10,7 @@
   --color-blue: #0d6efd;      /* Action / Search button */
   --color-mid-blue: #386c99;  /* Secondary blue accent */
   --color-ink: #212529;       /* High contrast body text */
-  --color-muted: #6c757d;     /* Muted secondary text (use only on white, not ground) */
+  --color-muted: #545f6c;     /* Muted secondary text (AA contrast compliant on white and ground) */
   --color-line: #e6e6e6;      /* Borders and hairlines */
   --color-ground: #e8edf3;    /* Grey-blue section / card background */
   --color-white: #ffffff;

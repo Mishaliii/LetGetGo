@@ -84,7 +84,7 @@ function LandingSectionDeckView({
                   className={`px-3 py-1 rounded-full text-xs font-medium transition-all cursor-pointer ${
                     isActive
                       ? "bg-navy text-white shadow-2xs"
-                      : "bg-white text-slate-800 border border-slate-300 hover:border-navy"
+                      : "bg-white text-ink border border-line hover:border-navy"
                   }`}
                 >
                   {chip}
@@ -106,14 +106,14 @@ function LandingSectionDeckView({
             <div className="hidden sm:flex items-center gap-1">
               <button
                 type="button"
-                className="w-6 h-6 rounded-full border border-line bg-white flex items-center justify-center text-slate-600 hover:text-navy hover:border-navy transition-colors"
+                className="w-6 h-6 rounded-full border border-line bg-white flex items-center justify-center text-muted hover:text-navy hover:border-navy transition-colors"
                 aria-label="Previous items"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
               </button>
               <button
                 type="button"
-                className="w-6 h-6 rounded-full border border-line bg-white flex items-center justify-center text-slate-600 hover:text-navy hover:border-navy transition-colors"
+                className="w-6 h-6 rounded-full border border-line bg-white flex items-center justify-center text-muted hover:text-navy hover:border-navy transition-colors"
                 aria-label="Next items"
               >
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -138,7 +138,7 @@ function LandingSectionDeckView({
                   <span className="text-[11px] font-bold text-navy uppercase tracking-widest block line-clamp-1">
                     {card.title}
                   </span>
-                  <span className="text-[10px] text-slate-700 font-medium block mt-1">
+                  <span className="text-[10px] text-muted font-medium block mt-1">
                     TODO(content): Kerala photography
                   </span>
                 </div>
@@ -160,7 +160,7 @@ function LandingSectionDeckView({
                       {card.priceText}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-600 line-clamp-2 mt-1">
+                  <p className="text-xs text-muted line-clamp-2 mt-1">
                     {card.description}
                   </p>
                 </div>
@@ -186,7 +186,7 @@ function LandingSectionDeckView({
           <h3 className="text-base font-bold text-navy">
             No published items for {activeChip ? `"${activeChip}"` : "this category"} yet
           </h3>
-          <p className="text-xs text-slate-700 max-w-md mx-auto leading-relaxed">
+          <p className="text-xs text-muted max-w-md mx-auto leading-relaxed">
             We only list verified options with confirmed local rates. For custom coordination in {activeChip || "Kerala"}, connect with our local desk on WhatsApp.
           </p>
           <div className="pt-2 flex flex-wrap items-center justify-center gap-3">

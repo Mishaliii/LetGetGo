@@ -110,7 +110,7 @@ export default async function PackagesPage({ searchParams }: PackagesPageProps) 
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-navy">
             {activeLoc ? `Kerala Packages: ${activeLoc}` : "Kerala Holiday Packages"}
           </h1>
-          <p className="text-xs sm:text-sm text-slate-700 max-w-2xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-muted max-w-2xl leading-relaxed">
             Curated travel packages combining verified point-to-point road transfers, authentic stays, and guided experiences across Kerala.
           </p>
         </div>
@@ -142,7 +142,7 @@ export default async function PackagesPage({ searchParams }: PackagesPageProps) 
                     <h2 className="text-base font-bold text-navy leading-snug">
                       {pkg.title}
                     </h2>
-                    <p className="text-xs text-slate-600 line-clamp-2">
+                    <p className="text-xs text-muted line-clamp-2">
                       {pkg.description}
                     </p>
                   </div>
@@ -175,7 +175,7 @@ export default async function PackagesPage({ searchParams }: PackagesPageProps) 
               <h2 className="text-lg sm:text-xl font-bold text-navy">
                 More packages coming. Ask Local Desk.
               </h2>
-              <p className="text-xs sm:text-sm text-slate-700 max-w-md mx-auto leading-relaxed">
+              <p className="text-xs sm:text-sm text-muted max-w-md mx-auto leading-relaxed">
                 We only publish verified packages with confirmed local pricing and vetted transport. For customized private itineraries, our Kerala desk coordinates drivers and stays directly on WhatsApp.
               </p>
             </div>

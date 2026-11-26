@@ -118,8 +118,8 @@ export default async function HomePage(props: {
   return (
     <div className="min-h-screen bg-white text-ink flex flex-col justify-between selection:bg-navy selection:text-white w-full overflow-x-hidden font-poppins">
       {/* Demo Mode Notice Banner (AGENTS.md §3b.1) */}
-      <div className="w-full bg-slate-100 border-b border-slate-300 px-4 py-1.5 text-center text-[11px] font-medium text-slate-800 flex items-center justify-center gap-2">
-        <span className="font-bold uppercase tracking-wider text-navy bg-white px-2 py-0.5 rounded border border-slate-300 text-[10px]">Demo data:</span>
+      <div className="w-full bg-ground border-b border-line px-4 py-1.5 text-center text-[11px] font-medium text-ink flex items-center justify-center gap-2">
+        <span className="font-bold uppercase tracking-wider text-navy bg-white px-2 py-0.5 rounded border border-line text-[10px]">Demo data:</span>
         <span>Not real fares or availability. All indicative flight &amp; stay rates carry a Sample label per AGENTS.md §3b.</span>
       </div>
 
