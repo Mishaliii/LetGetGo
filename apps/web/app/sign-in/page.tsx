@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Header,
   Footer,
@@ -11,155 +11,273 @@ import {
   ValidationError
 } from "@letgetgo/ui";
 import { createSupabaseBrowserClient } from "@letgetgo/db";
+import {
+  normalizeEmail,
+  sanitizeRedirectUrl,
+  mapAuthError
+} from "../../lib/auth-utils";
+import { Eye, EyeOff, AlertCircle, CheckCircle2 } from "lucide-react";
 
-export default function SignInPage() {
+function SignInContent() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
+  const searchParams = useSearchParams();
+
+  const nextUrl = sanitizeRedirectUrl(searchParams?.get("next"));
+  const initialEmail = searchParams?.get("email") || "";
+  const verifiedParam = searchParams?.get("verified");
+  const errorParam = searchParams?.get("error");
+
+  const initialError =
+    errorParam === "auth_exchange_failed"
+      ? "Email verification could not be completed. The link may have expired or is invalid."
+      : "";
+
+  const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
-  const [errorMsg, setErrorMsg] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [errorMsg, setErrorMsg] = useState(initialError);
+  const [isUnconfirmed, setIsUnconfirmed] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [isOtpMode, setIsOtpMode] = useState(false);
-  const [otpSent, setOtpSent] = useState(false);
+
+  // Resend confirmation state & 60s cooldown timer
+  const [isResending, setIsResending] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [resendSuccess, setResendSuccess] = useState(false);
 
   const supabase = createSupabaseBrowserClient();
+
+  useEffect(() => {
+    let timer: NodeJS.Timeout;
+    if (resendCooldown > 0) {
+      timer = setTimeout(() => {
+        setResendCooldown((prev) => prev - 1);
+      }, 1000);
+    }
+    return () => clearTimeout(timer);
+  }, [resendCooldown]);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg("");
+    setIsUnconfirmed(false);
+    setResendSuccess(false);
+
+    const normalizedEmail = normalizeEmail(email);
+
+    if (!normalizedEmail) {
+      setErrorMsg("Please enter your email address.");
+      return;
+    }
+
+    if (!password) {
+      setErrorMsg("Please enter your password.");
+      return;
+    }
+
     setIsLoading(true);
 
     try {
-      if (isOtpMode) {
-        if (!otpSent) {
-          const { error } = await supabase.auth.signInWithOtp({
-            email,
-            options: { emailRedirectTo: `${window.location.origin}/auth/callback` }
-          });
-          if (error) throw error;
-          setOtpSent(true);
-        } else {
-          // Token OTP verification
-          const { error } = await supabase.auth.verifyOtp({
-            email,
-            token: password,
-            type: "email"
-          });
-          if (error) throw error;
-          router.push("/account");
-        }
-      } else {
-        const { error } = await supabase.auth.signInWithPassword({
-          email,
-          password
-        });
-        if (error) throw error;
-        router.push("/account");
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: normalizedEmail,
+        password
+      });
+
+      if (error) throw error;
+
+      if (data.session) {
+        router.push(nextUrl);
       }
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Authentication failed. Please verify credentials.";
-      setErrorMsg(message);
+      const mapped = mapAuthError(err);
+      setErrorMsg(mapped.message);
+      if (mapped.isUnconfirmed) {
+        setIsUnconfirmed(true);
+      }
     } finally {
       setIsLoading(false);
     }
   };
 
+  const handleResendConfirmation = async () => {
+    if (resendCooldown > 0 || isResending) return;
+    const normalizedEmail = normalizeEmail(email);
+    if (!normalizedEmail) {
+      setErrorMsg("Please enter your email address to resend confirmation.");
+      return;
+    }
+
+    setIsResending(true);
+    setErrorMsg("");
+    setResendSuccess(false);
+
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: normalizedEmail,
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback`
+        }
+      });
+
+      if (error) throw error;
+
+      setResendSuccess(true);
+      setResendCooldown(60);
+    } catch (err: unknown) {
+      const mapped = mapAuthError(err);
+      setErrorMsg(mapped.message);
+    } finally {
+      setIsResending(false);
+    }
+  };
+
+  return (
+    <div className="bg-white rounded-2xl border border-line p-8 sm:p-10 shadow-xs max-w-md w-full">
+      <div className="mb-6 text-center">
+        <span className="text-xs uppercase tracking-wider text-muted font-semibold block mb-2">
+          Member Sign In
+        </span>
+        <h1 className="text-2xl font-bold text-navy mb-2">
+          Welcome back to LetGetGo
+        </h1>
+        <p className="text-xs text-ink/75 leading-relaxed">
+          Access your confirmed Kerala transfers, private trip spaces, and itinerary quotes.
+        </p>
+      </div>
+
+      {verifiedParam === "true" && (
+        <div className="bg-ground border border-line p-3.5 rounded-xl mb-4 flex items-center gap-2.5 text-xs text-navy">
+          <CheckCircle2 className="w-4 h-4 text-navy shrink-0" />
+          <span>Your email has been confirmed! Please sign in with your password.</span>
+        </div>
+      )}
+
+      {isUnconfirmed && (
+        <div className="bg-ground border border-red/30 p-4 rounded-xl mb-4 space-y-3">
+          <div className="flex items-start gap-2.5">
+            <AlertCircle className="w-4 h-4 text-red shrink-0 mt-0.5" />
+            <div className="text-xs text-ink/90 leading-relaxed">
+              <span className="font-semibold text-navy block mb-0.5">Email not confirmed</span>
+              Please verify your email address to activate your account.
+            </div>
+          </div>
+          <div className="pt-1">
+            <PillButton
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={resendCooldown > 0 || isResending}
+              isLoading={isResending}
+              onClick={handleResendConfirmation}
+              className="w-full justify-center text-xs"
+            >
+              {resendCooldown > 0
+                ? `Resend in ${resendCooldown}s`
+                : "Resend confirmation email"}
+            </PillButton>
+          </div>
+          {resendSuccess && (
+            <p className="text-[11px] text-navy font-medium text-center">
+              Confirmation link resent. Please check your inbox.
+            </p>
+          )}
+        </div>
+      )}
+
+      <form onSubmit={handleSignIn} className="space-y-4" noValidate>
+        <div>
+          <label className="block text-xs font-semibold text-navy mb-1.5 uppercase tracking-wider">
+            Email Address
+          </label>
+          <Input
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            onBlur={() => setEmail((prev) => normalizeEmail(prev))}
+            placeholder="name@example.com"
+            hasError={Boolean(errorMsg && !isUnconfirmed)}
+          />
+        </div>
+
+        <div>
+          <div className="flex justify-between items-center mb-1.5">
+            <label className="block text-xs font-semibold text-navy uppercase tracking-wider">
+              Password
+            </label>
+            <Link
+              href={`/forgot-password${email ? `?email=${encodeURIComponent(normalizeEmail(email))}` : ""}`}
+              className="text-xs text-navy hover:underline font-medium"
+            >
+              Forgot password?
+            </Link>
+          </div>
+
+          <div className="relative">
+            <Input
+              type={showPassword ? "text" : "password"}
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              hasError={Boolean(errorMsg && !isUnconfirmed)}
+              className="pr-10"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded-sm p-1"
+            >
+              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
+          </div>
+
+          {errorMsg && !isUnconfirmed ? <ValidationError message={errorMsg} /> : null}
+        </div>
+
+        <div className="pt-2">
+          <PillButton
+            type="submit"
+            variant="primary"
+            size="md"
+            isLoading={isLoading}
+            className="w-full justify-center shadow-xs font-semibold"
+          >
+            Sign In with Password
+          </PillButton>
+        </div>
+
+        {/* TODO(C16): Google OAuth sign-in option will be placed here once enabled in C16 */}
+      </form>
+
+      <div className="my-6 border-t border-line text-center relative">
+        <span className="bg-white px-3 text-xs text-muted relative -top-2">
+          New to LetGetGo?
+        </span>
+      </div>
+
+      <div className="text-center">
+        <Link
+          href="/sign-up"
+          className="text-xs font-semibold text-navy hover:underline"
+        >
+          Create an account with minimal details &rarr;
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+export default function SignInPage() {
   return (
     <div className="min-h-screen bg-ground text-ink flex flex-col justify-between selection:bg-navy selection:text-white w-full overflow-x-hidden font-poppins">
       <Header variant="inner" />
 
       <main className="w-full flex-1 flex flex-col justify-center items-center px-4 sm:px-6 py-12">
-        <div className="bg-white rounded-2xl border border-line p-8 sm:p-10 shadow-xs max-w-md w-full">
-          <div className="mb-6 text-center">
-            <span className="text-xs uppercase tracking-wider text-muted font-semibold block mb-2">
-              Member Sign In
-            </span>
-            <h1 className="text-2xl font-bold text-navy mb-2">
-              Welcome back to LetGetGo
-            </h1>
-            <p className="text-xs text-ink/75 leading-relaxed">
-              Access your verified transfers, private trip spaces, and collaborative Kerala itineraries.
-            </p>
-          </div>
-
-          <form onSubmit={handleSignIn} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-navy mb-1.5 uppercase tracking-wider">
-                Email Address
-              </label>
-              <Input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@example.com"
-                hasError={Boolean(errorMsg)}
-              />
-            </div>
-
-            <div>
-              <div className="flex justify-between items-center mb-1.5">
-                <label className="block text-xs font-semibold text-navy uppercase tracking-wider">
-                  {isOtpMode ? (otpSent ? "Verification Code" : "Magic Link Flow") : "Password"}
-                </label>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsOtpMode(!isOtpMode);
-                    setOtpSent(false);
-                    setErrorMsg("");
-                  }}
-                  className="text-xs text-navy hover:underline font-medium"
-                >
-                  {isOtpMode ? "Use password" : "Magic code"}
-                </button>
-              </div>
-
-              {(!isOtpMode || otpSent) ? (
-                <Input
-                  type={isOtpMode ? "text" : "password"}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder={isOtpMode ? "Enter 6-digit code" : "••••••••"}
-                  hasError={Boolean(errorMsg)}
-                />
-              ) : (
-                <p className="text-xs text-muted py-2">
-                  We will send a one-time login link to your inbox. No password needed.
-                </p>
-              )}
-
-              {errorMsg ? <ValidationError message={errorMsg} /> : null}
-            </div>
-
-            <div className="pt-2">
-              <PillButton
-                type="submit"
-                variant="primary"
-                size="md"
-                isLoading={isLoading}
-                className="w-full justify-center shadow-sm font-semibold"
-              >
-                {isOtpMode && !otpSent ? "Send Magic Sign-In Link" : "Sign In to Account"}
-              </PillButton>
-            </div>
-          </form>
-
-          <div className="my-6 border-t border-line text-center relative">
-            <span className="bg-white px-3 text-xs text-muted relative -top-2">
-              New to LetGetGo?
-            </span>
-          </div>
-
-          <div className="text-center">
-            <Link
-              href="/sign-up"
-              className="text-xs font-semibold text-navy hover:underline"
-            >
-              Create an account with minimal details &rarr;
-            </Link>
-          </div>
-        </div>
+        <Suspense fallback={<div className="text-xs text-muted">Loading sign in...</div>}>
+          <SignInContent />
+        </Suspense>
       </main>
 
       <Footer />
