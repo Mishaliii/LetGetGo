@@ -126,11 +126,12 @@ All routes follow AGENTS.md §0, §0b, §0c, §3, §3b, and USER_FLOWS.md. Canon
 ### 3.0 Slice Execution Order
 The approved development and merge sequence for upcoming slices is:
 1. **Docs PR** (`docs/c14-audit-specs`): Planning documents, regression checklist, and slice prompts.
-2. **C15** (`feature/c15-auth-header`): Login that works (Google OAuth + email code) plus explicit `Home` link and header account menu.
+2. **C15** (`feature/c15-auth-header`): Login that works (email and password with verification, forgot password), explicit `Home` link and header account menu.
 3. **C14b** (`feature/c14b-navigation-structure`): Rest of navigation and section structure (mobile drawer, section surface alternation, above-the-fold value line, AI intent budget parsing). Starts after C15 is merged.
 4. **C14e** (`feature/c14e-photo-intake`): Photo intake pipeline and verified editorial media.
 5. **C14c** (`feature/c14c-result-shells`): Results shell (2-column flight results matching `04-flight-results-1.png`, sticky rails, transfer booking 3-step indicator matching `05-car-booking-payment-1.png`, live field-level phone validation).
 6. **C14d** (`feature/c14d-recovery-polish`): Remaining polish (sub-page Home links where C15 and C14b did not cover them, friendly 404 recovery).
+7. **C16** (`feature/c16-google-auth`): Google sign-in integration (following C14d).
 
 ### 3.1 Desktop & Mobile Header Specification (All Pages, Including Home)
 - **Header Presence:** Every route—including `/` (Home)—MUST render a persistent top header bar (`h-16` desktop, `h-14` mobile) with the LetGetGo logo linking directly to `/`.

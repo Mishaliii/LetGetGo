@@ -5,7 +5,7 @@ Read AGENTS.md sections 0, 0b, 0c, 3, 5, 6, and 8, and docs/page-specs.md (Secti
 
 > [!NOTE]
 > Slice C14a already verified footer link integrity (zero 404s, unbuilt routes hidden), token contrast compliance, WhatsApp clearance, card heights, and mobile swipe tracks.
-> Slice C15 replaces login with Google OAuth plus an email code and adds the primary header account menu and Home link. All auth items (auth copy alignment, unconfirmed email resend) belong to C15.
+> Slice C15 replaces login with email and password plus email verification and adds the primary header account menu and Home link. All auth items (email verification resend, password reset) belong to C15. Google sign-in is paused and becomes slice C16 after C14d.
 > Slice C14b covers the mobile navigation drawer, home section surface alternation, and AI search intent budget routing.
 > Slice C14c covers flight and transfer result shells and booking validation.
 > DO NOT repeat any of those tasks in C14d.
