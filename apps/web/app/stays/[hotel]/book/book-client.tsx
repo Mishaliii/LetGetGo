@@ -405,7 +405,7 @@ export function StayBookClient({
         </form>
       </main>
 
-      <ContextualWhatsApp destinationName={property.destination} />
+      <ContextualWhatsApp destinationName={property.destination} isBookingPage={true} />
       <Footer />
     </div>
   );

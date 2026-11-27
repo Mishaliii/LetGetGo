@@ -1,5 +1,6 @@
 import React from "react";
 import { getHeroDestinations, getPublishedDestinations } from "../lib/catalogue";
+import { SAMPLE_PACKAGE_CARDS } from "../lib/demo-adapter";
 import { LandingTopBar } from "../components/landing-top-bar";
 import { LandingHeroSearch } from "../components/landing-hero-search";
 import { LandingOffersCarousel } from "../components/landing-offers-carousel";
@@ -10,46 +11,6 @@ import { LandingCollage } from "../components/landing-collage";
 import { LandingPromoBanner } from "../components/landing-promo-banner";
 import { LandingFooter } from "../components/landing-footer";
 import { ContextualWhatsApp } from "../components/contextual-whatsapp";
-
-// Sample Kerala Package Cards (AGENTS.md §3b: Labelled Sample in Demo Mode)
-const PACKAGE_CARDS: DeckCardItem[] = [
-  {
-    id: "pkg-1",
-    title: "Munnar Misty Tea Trail",
-    priceText: "₹ 8,999 Sample",
-    description: "3 Nights / 4 Days covering tea plantations and waterfalls.",
-    category: "Munnar",
-    targetUrl: "/packages",
-    isDemo: true
-  },
-  {
-    id: "pkg-2",
-    title: "Vembanad Houseboat Voyage",
-    priceText: "₹ 11,499 Sample",
-    description: "2 Nights / 3 Days luxury backwater cruise with meals.",
-    category: "Alappuzha",
-    targetUrl: "/packages",
-    isDemo: true
-  },
-  {
-    id: "pkg-3",
-    title: "Fort Kochi Heritage & Spice",
-    priceText: "₹ 6,499 Sample",
-    description: "2 Nights / 3 Days colonial walking tour and harbour sunsets.",
-    category: "Kochi",
-    targetUrl: "/packages",
-    isDemo: true
-  },
-  {
-    id: "pkg-4",
-    title: "Wayanad Rainforest Explorer",
-    priceText: "₹ 9,800 Sample",
-    description: "3 Nights / 4 Days wildlife safaris and bamboo rafting.",
-    category: "Wayanad",
-    targetUrl: "/packages",
-    isDemo: true
-  }
-];
 
 // Sample Stay Cards (AGENTS.md §3b: Labelled Sample in Demo Mode)
 const HOTEL_CARDS: DeckCardItem[] = [
@@ -131,20 +92,34 @@ const CAR_CARDS: DeckCardItem[] = [
   }
 ];
 
-export default async function HomePage() {
+export default async function HomePage(props: {
+  searchParams?: Promise<{ loc?: string }>;
+}) {
+  const resolvedParams = props.searchParams ? await props.searchParams : undefined;
+  const initialLoc = resolvedParams?.loc;
   const heroDestinations = await getHeroDestinations();
   const allDestinations = await getPublishedDestinations();
 
-  // Dynamic chips from real DB destinations if available
-  const packageLocationChips = allDestinations.length > 0
-    ? allDestinations.slice(0, 4).map((d) => d.name)
-    : ["Kochi", "Munnar", "Alappuzha", "Wayanad"];
+  // Dynamic chips derived from published destinations that have available packages
+  const availablePackageCategories = new Set(
+    SAMPLE_PACKAGE_CARDS.map((p) => p.category.toLowerCase())
+  );
+  const packageLocationChips = allDestinations
+    .filter((d) =>
+      Array.from(availablePackageCategories).some(
+        (cat) =>
+          d.name.toLowerCase().includes(cat) ||
+          cat.includes(d.name.toLowerCase()) ||
+          d.slug.toLowerCase().includes(cat)
+      )
+    )
+    .map((d) => d.name);
 
   return (
     <div className="min-h-screen bg-white text-ink flex flex-col justify-between selection:bg-navy selection:text-white w-full overflow-x-hidden font-poppins">
       {/* Demo Mode Notice Banner (AGENTS.md §3b.1) */}
-      <div className="w-full bg-ground border-b border-line px-4 py-1.5 text-center text-[11px] font-medium text-navy flex items-center justify-center gap-2">
-        <span className="font-semibold uppercase tracking-wider text-red">Demo data:</span>
+      <div className="w-full bg-ground border-b border-line px-4 py-1.5 text-center text-[11px] font-medium text-ink flex items-center justify-center gap-2">
+        <span className="font-bold uppercase tracking-wider text-navy bg-white px-2 py-0.5 rounded border border-line text-[10px]">Demo data:</span>
         <span>Not real fares or availability. All indicative flight &amp; stay rates carry a Sample label per AGENTS.md §3b.</span>
       </div>
 
@@ -159,12 +134,13 @@ export default async function HomePage() {
         <LandingOffersCarousel offers={[]} />
 
         {/* 4. Categorized Sections (Order per Reference screens): */}
-        {/* a. Packages by location */}
+        {/* a. Packages by location (Shared data source with /packages) */}
         <LandingSectionDeck
           title="Explore Our Packages By Location"
           chips={packageLocationChips}
-          cards={PACKAGE_CARDS}
+          cards={SAMPLE_PACKAGE_CARDS}
           viewMoreUrl="/packages"
+          initialLoc={initialLoc}
         />
 
         {/* b. Hotels by category -> /stays */}

@@ -21,6 +21,15 @@ describe("Supabase SQL Migrations & RLS Policies Verification", () => {
     expect(files).toContain("0011_transfers_bookings_fk.sql");
     expect(files).toContain("0012_trip_space.sql");
     expect(files).toContain("0013_fix_trip_owner_role.sql");
+    expect(files).toContain("0014_cleanup_test_rows.sql");
+  });
+
+  it("verifies 0014_cleanup_test_rows migration deletes ops-dest- and ops-route test rows", () => {
+    const m14Sql = fs.readFileSync(path.join(migrationsDir, "0014_cleanup_test_rows.sql"), "utf-8");
+    expect(m14Sql).toContain("DELETE FROM destinations");
+    expect(m14Sql).toContain("slug LIKE 'ops-dest-%'");
+    expect(m14Sql).toContain("DELETE FROM transfer_routes");
+    expect(m14Sql).toContain("ops-route-1795589850692");
   });
 
   it("verifies 0013_fix_trip_owner_role migration sets owner role in trigger", () => {

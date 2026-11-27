@@ -90,7 +90,10 @@ export default async function TransferBookingPage({ searchParams }: BookingPageP
         />
       </main>
 
-      <ContextualWhatsApp destinationName={`${searchResult.route.originName} to ${searchResult.route.destinationName} Transfer`} />
+      <ContextualWhatsApp
+        destinationName={`${searchResult.route.originName} to ${searchResult.route.destinationName} Transfer`}
+        isBookingPage={true}
+      />
       <Footer />
     </div>
   );

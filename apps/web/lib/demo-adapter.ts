@@ -24,6 +24,11 @@ export interface DemoFlightResult {
   refundable: boolean;
 }
 
+export {
+  SAMPLE_PACKAGE_CARDS,
+  type SamplePackageItem
+} from "@letgetgo/db";
+
 export const FALLBACK_PILOT_DESTINATIONS: DestinationRow[] = [
   {
     id: "dest-kochi-pilot",

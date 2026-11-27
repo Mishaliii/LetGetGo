@@ -102,6 +102,26 @@ test.describe("Capture Responsive Realigned UI Screenshots for Slice C3", () => 
       await page.screenshot({ path: screenshotPath, fullPage: true });
     });
 
+    test(`capture Slice C14a home page at ${vp.width}px`, async ({ page }) => {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.goto("/");
+      await page.waitForTimeout(600);
+
+      const fileName = `c14a-home-${vp.width}px.png`;
+      const screenshotPath = path.join(targetDir, fileName);
+      await page.screenshot({ path: screenshotPath, fullPage: true });
+    });
+
+    test(`capture Slice C14a packages page at ${vp.width}px`, async ({ page }) => {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.goto("/packages");
+      await page.waitForTimeout(600);
+
+      const fileName = `c14a-packages-${vp.width}px.png`;
+      const screenshotPath = path.join(targetDir, fileName);
+      await page.screenshot({ path: screenshotPath, fullPage: true });
+    });
+
     test(`capture Trip Space New page at ${vp.width}px`, async ({ page }) => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto("/trip/new?title=Kerala%20Grand%20Group%20Tour&duration=5");
@@ -112,4 +132,39 @@ test.describe("Capture Responsive Realigned UI Screenshots for Slice C3", () => 
       await page.screenshot({ path: screenshotPath, fullPage: true });
     });
   }
+
+  test("capture /plan chips at rest, hover, focus, and selected", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/plan");
+    await page.waitForTimeout(600);
+
+    const formLocator = page.locator(".shadow-lg").first();
+
+    // 1. Rest state
+    await formLocator.screenshot({
+      path: path.join(targetDir, "c14a-plan-chips-rest.png")
+    });
+
+    // 2. Hover state
+    const wildlifeChip = page.locator('button[data-testid="interest-wildlife"]');
+    await wildlifeChip.hover();
+    await page.waitForTimeout(200);
+    await formLocator.screenshot({
+      path: path.join(targetDir, "c14a-plan-chips-hover.png")
+    });
+
+    // 3. Focus state
+    await wildlifeChip.focus();
+    await page.waitForTimeout(200);
+    await formLocator.screenshot({
+      path: path.join(targetDir, "c14a-plan-chips-focus.png")
+    });
+
+    // 4. Selected state
+    await wildlifeChip.click();
+    await page.waitForTimeout(200);
+    await formLocator.screenshot({
+      path: path.join(targetDir, "c14a-plan-chips-selected.png")
+    });
+  });
 });

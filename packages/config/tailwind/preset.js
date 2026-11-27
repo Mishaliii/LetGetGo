@@ -19,9 +19,9 @@ module.exports = {
         "mid-blue": "var(--color-mid-blue, #386c99)",
         ink: {
           DEFAULT: "var(--color-ink, #212529)",
-          muted: "var(--color-muted, #6c757d)"
+          muted: "var(--color-muted, #545f6c)"
         },
-        muted: "var(--color-muted, #6c757d)",
+        muted: "var(--color-muted, #545f6c)",
         line: "var(--color-line, #e6e6e6)",
         ground: "var(--color-ground, #e8edf3)",
 
