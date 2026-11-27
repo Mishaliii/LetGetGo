@@ -12,6 +12,8 @@ interface LabelledPlaceholderProps {
   className?: string;
   sizes?: string;
   priority?: boolean;
+  caption?: string | null;
+  alt?: string;
 }
 
 export function LabelledPlaceholder({
@@ -19,10 +21,12 @@ export function LabelledPlaceholder({
   category,
   isDemo = true,
   src,
-  aspect = "aspect-4/3",
+  aspect = "aspect-[4/3]",
   className = "",
   sizes = "(max-width: 640px) 100vw, 320px",
-  priority = false
+  priority = false,
+  caption,
+  alt
 }: LabelledPlaceholderProps) {
   const [imageError, setImageError] = useState(false);
 
@@ -34,12 +38,22 @@ export function LabelledPlaceholder({
     !src.includes("placeholder")
   );
 
+  const containerStyle: React.CSSProperties =
+    aspect === "aspect-[4/3]" || aspect === "aspect-4/3"
+      ? { aspectRatio: "4 / 3" }
+      : aspect === "aspect-video" || aspect === "aspect-[16/9]"
+      ? { aspectRatio: "16 / 9" }
+      : {};
+
   if (hasRealPhoto && src) {
     return (
-      <div className={`relative w-full overflow-hidden bg-ground ${aspect} ${className}`}>
+      <div
+        style={containerStyle}
+        className={`relative w-full overflow-hidden bg-ground ${aspect} ${className}`}
+      >
         <Image
           src={src}
-          alt={title}
+          alt={alt || title}
           fill
           priority={priority}
           sizes={sizes}
@@ -56,6 +70,11 @@ export function LabelledPlaceholder({
             Sample
           </span>
         )}
+        {(caption || (isDemo && !category)) && (
+          <span className="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded-sm text-[10px] font-medium bg-navy/85 text-white shadow-2xs">
+            {caption || "Illustrative photo"}
+          </span>
+        )}
       </div>
     );
   }
@@ -63,6 +82,7 @@ export function LabelledPlaceholder({
   // Consistent labelled placeholder component matching packages
   return (
     <div
+      style={containerStyle}
       className={`relative w-full overflow-hidden bg-ground flex flex-col items-center justify-center p-4 text-center border-b border-line select-none ${aspect} ${className}`}
     >
       {category && (

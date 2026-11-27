@@ -589,7 +589,7 @@ describe("Live Supabase Row Level Security (RLS) Verification", () => {
       .delete()
       .eq("id", opsDest!.id);
     expect(delDestErr).toBeNull();
-  });
+  }, 30000);
 
   it("Test 9: Verifies zero test rows with ops-dest- slug remain in destinations or public queries", async () => {
     if (!isConfigured) return;

@@ -20,6 +20,7 @@ const HOTEL_CARDS: DeckCardItem[] = [
     priceText: "₹ 3,850/night Sample",
     description: "Private hillside cottages with infinity valley views.",
     category: "Honeymoon",
+    imageUrl: "/photos/stay-twin-room.jpg",
     targetUrl: "/stays",
     isDemo: true
   },

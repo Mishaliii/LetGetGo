@@ -333,6 +333,8 @@ export function StaysClient({ initialResult, searchParams }: StaysClientProps) {
                             category={property.propertyType}
                             src={property.heroImage}
                             isDemo={property.isDemo}
+                            caption={property.heroImage?.includes("/photos/") ? "Illustrative photo" : undefined}
+                            alt={property.heroImage?.includes("/photos/") ? "Modern hotel room with twin beds, crisp white linens, and contemporary decor" : property.name}
                             aspect="h-full min-h-[140px]"
                             sizes="(max-width: 640px) 100vw, 176px"
                           />
@@ -420,6 +422,8 @@ export function StaysClient({ initialResult, searchParams }: StaysClientProps) {
                         category={selectedProperty.propertyType}
                         src={selectedProperty.heroImage}
                         isDemo={selectedProperty.isDemo}
+                        caption={selectedProperty.heroImage?.includes("/photos/") ? "Illustrative photo" : undefined}
+                        alt={selectedProperty.heroImage?.includes("/photos/") ? "Modern hotel room with twin beds, crisp white linens, and contemporary decor" : selectedProperty.name}
                         aspect="h-40"
                         sizes="260px"
                       />
