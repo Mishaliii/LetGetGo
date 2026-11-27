@@ -1,0 +1,65 @@
+import { describe, it, expect } from "vitest";
+import {
+  normalizeEmail,
+  validatePassword,
+  validateDisplayName,
+  sanitizeRedirectUrl,
+  mapAuthError
+} from "../lib/auth-utils";
+
+describe("auth-utils: normalization and validation", () => {
+  it("normalizes email addresses identically", () => {
+    expect(normalizeEmail("  Traveler@LetGetGo.Com ")).toBe("traveler@letgetgo.com");
+    expect(normalizeEmail("USER@EXAMPLE.COM")).toBe("user@example.com");
+    expect(normalizeEmail("")).toBe("");
+  });
+
+  it("validates password length (8-128) and confirmation match", () => {
+    expect(validatePassword("short").isValid).toBe(false);
+    expect(validatePassword("short").error).toContain("at least 8 characters");
+
+    expect(validatePassword("validPass123").isValid).toBe(true);
+
+    // Confirmation mismatch
+    const mismatch = validatePassword("validPass123", "differentPass");
+    expect(mismatch.isValid).toBe(false);
+    expect(mismatch.error).toContain("do not match");
+
+    // Confirmation match
+    const match = validatePassword("validPass123", "validPass123");
+    expect(match.isValid).toBe(true);
+    expect(match.error).toBeUndefined();
+  });
+
+  it("validates display name", () => {
+    expect(validateDisplayName("").isValid).toBe(false);
+    expect(validateDisplayName("A").isValid).toBe(false);
+    expect(validateDisplayName("Arun Kumar").isValid).toBe(true);
+  });
+
+  it("strictly sanitizes redirect URLs to prevent open redirects", () => {
+    expect(sanitizeRedirectUrl("/stays")).toBe("/stays");
+    expect(sanitizeRedirectUrl("/transfers/book?id=123")).toBe("/transfers/book?id=123");
+
+    // Open redirects blocked
+    expect(sanitizeRedirectUrl("https://evil.com")).toBe("/account");
+    expect(sanitizeRedirectUrl("//evil.com")).toBe("/account");
+    expect(sanitizeRedirectUrl("/\\evil.com")).toBe("/account");
+    expect(sanitizeRedirectUrl("javascript:alert(1)")).toBe("/account");
+    expect(sanitizeRedirectUrl(null)).toBe("/account");
+  });
+
+  it("maps Supabase GoTrue errors into plain words", () => {
+    const unconfirmed = mapAuthError(new Error("Email not confirmed"));
+    expect(unconfirmed.isUnconfirmed).toBe(true);
+    expect(unconfirmed.message).toContain("Email not confirmed");
+
+    const invalidCreds = mapAuthError(new Error("Invalid login credentials"));
+    expect(invalidCreds.isInvalidCredentials).toBe(true);
+    expect(invalidCreds.message).toContain("Invalid email or password");
+
+    const rateLimit = mapAuthError(new Error("over_email_send_rate_limit: 429"));
+    expect(rateLimit.isRateLimit).toBe(true);
+    expect(rateLimit.message).toContain("Too many attempts");
+  });
+});

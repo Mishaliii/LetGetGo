@@ -2,8 +2,10 @@ import { describe, it, expect } from "vitest";
 import SignInPage from "../app/sign-in/page";
 import SignUpPage from "../app/sign-up/page";
 import AccountPage from "../app/account/page";
+import ForgotPasswordPage from "../app/forgot-password/page";
+import ResetPasswordPage from "../app/reset-password/page";
 
-describe("Page 8 & 9: Auth and Account Component Sanity", () => {
+describe("Auth and Account Page Component Sanity", () => {
   it("exports SignInPage as a valid React component", () => {
     expect(SignInPage).toBeDefined();
     expect(typeof SignInPage).toBe("function");
@@ -17,5 +19,15 @@ describe("Page 8 & 9: Auth and Account Component Sanity", () => {
   it("exports AccountPage as a valid React component", () => {
     expect(AccountPage).toBeDefined();
     expect(typeof AccountPage).toBe("function");
+  });
+
+  it("exports ForgotPasswordPage as a valid React component", () => {
+    expect(ForgotPasswordPage).toBeDefined();
+    expect(typeof ForgotPasswordPage).toBe("function");
+  });
+
+  it("exports ResetPasswordPage as a valid React component", () => {
+    expect(ResetPasswordPage).toBeDefined();
+    expect(typeof ResetPasswordPage).toBe("function");
   });
 });

@@ -1,0 +1,242 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  Header,
+  Footer,
+  PillButton,
+  Input,
+  ValidationError
+} from "@letgetgo/ui";
+import { createSupabaseBrowserClient } from "@letgetgo/db";
+import { validatePassword, mapAuthError } from "../../lib/auth-utils";
+import { Eye, EyeOff, AlertCircle, CheckCircle2 } from "lucide-react";
+
+export default function ResetPasswordPage() {
+  const router = useRouter();
+  const supabase = createSupabaseBrowserClient();
+
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const [hasValidSession, setHasValidSession] = useState<boolean | null>(null);
+  const [errorMsg, setErrorMsg] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<{ password?: string }>({});
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
+
+  useEffect(() => {
+    let unsubscribe: (() => void) | undefined;
+
+    async function checkRecoverySession() {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) {
+        setHasValidSession(true);
+      } else {
+        // Also listen for auth state changes (e.g. PASSWORD_RECOVERY event)
+        const { data: { subscription } } = supabase.auth.onAuthStateChange(
+          (event, session) => {
+            if (event === "PASSWORD_RECOVERY" || session) {
+              setHasValidSession(true);
+            }
+          }
+        );
+        unsubscribe = () => subscription.unsubscribe();
+
+        // Give a short grace period for session establishment from hash/cookies
+        setTimeout(async () => {
+          const { data } = await supabase.auth.getSession();
+          if (!data.session) {
+            setHasValidSession(false);
+          }
+        }, 1200);
+      }
+    }
+
+    checkRecoverySession();
+
+    return () => {
+      unsubscribe?.();
+    };
+  }, [supabase]);
+
+  const handleReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg("");
+    setFieldErrors({});
+
+    const passCheck = validatePassword(password, confirmPassword);
+    if (!passCheck.isValid) {
+      setFieldErrors({ password: passCheck.error });
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      const { error } = await supabase.auth.updateUser({
+        password
+      });
+
+      if (error) throw error;
+
+      setIsSuccess(true);
+      setTimeout(() => {
+        router.push("/account");
+      }, 2500);
+    } catch (err: unknown) {
+      const mapped = mapAuthError(err);
+      setErrorMsg(mapped.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-ground text-ink flex flex-col justify-between selection:bg-navy selection:text-white w-full overflow-x-hidden font-poppins">
+      <Header variant="inner" />
+
+      <main className="w-full flex-1 flex flex-col justify-center items-center px-4 sm:px-6 py-12">
+        <div className="bg-white rounded-2xl border border-line p-8 sm:p-10 shadow-xs max-w-md w-full">
+          <div className="mb-6 text-center">
+            <span className="text-xs uppercase tracking-wider text-muted font-semibold block mb-2">
+              Security
+            </span>
+            <h1 className="text-2xl font-bold text-navy mb-2">
+              Set New Password
+            </h1>
+            <p className="text-xs text-ink/75 leading-relaxed">
+              Choose a strong password with at least 8 characters to secure your LetGetGo account.
+            </p>
+          </div>
+
+          {hasValidSession === null ? (
+            <div className="py-8 text-center text-xs text-muted">
+              Verifying your secure password reset session...
+            </div>
+          ) : hasValidSession === false ? (
+            <div className="bg-ground border border-red/30 p-6 rounded-xl my-4 text-center space-y-4">
+              <div className="flex justify-center text-red">
+                <AlertCircle className="w-8 h-8" />
+              </div>
+              <h2 className="text-base font-bold text-navy">Reset Link Expired or Invalid</h2>
+              <p className="text-xs text-ink/80 leading-relaxed">
+                This password reset link is invalid or has expired. For your security, password reset links can only be used once within a limited window.
+              </p>
+              <div className="pt-2">
+                <Link href="/forgot-password">
+                  <PillButton variant="primary" size="md" className="w-full justify-center">
+                    Request a New Reset Link
+                  </PillButton>
+                </Link>
+              </div>
+            </div>
+          ) : isSuccess ? (
+            <div className="bg-ground border border-line p-6 rounded-xl my-4 text-center space-y-4">
+              <div className="flex justify-center text-navy">
+                <CheckCircle2 className="w-8 h-8" />
+              </div>
+              <h2 className="text-base font-bold text-navy">Password Updated Successfully</h2>
+              <p className="text-xs text-ink/80 leading-relaxed">
+                Your password has been changed. You will now be redirected to your account dashboard...
+              </p>
+              <div className="pt-2">
+                <Link href="/account">
+                  <PillButton variant="primary" size="md" className="w-full justify-center">
+                    Continue to Account
+                  </PillButton>
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={handleReset} className="space-y-4" noValidate>
+              <div>
+                <label className="block text-xs font-semibold text-navy mb-1.5 uppercase tracking-wider">
+                  New Password (8+ characters)
+                </label>
+                <div className="relative">
+                  <Input
+                    type={showPassword ? "text" : "password"}
+                    required
+                    minLength={8}
+                    maxLength={128}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    hasError={Boolean(fieldErrors.password)}
+                    className="pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded-sm p-1"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-navy mb-1.5 uppercase tracking-wider">
+                  Confirm New Password
+                </label>
+                <div className="relative">
+                  <Input
+                    type={showConfirmPassword ? "text" : "password"}
+                    required
+                    minLength={8}
+                    maxLength={128}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="••••••••"
+                    hasError={Boolean(fieldErrors.password)}
+                    className="pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded-sm p-1"
+                  >
+                    {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+                {fieldErrors.password ? <ValidationError message={fieldErrors.password} /> : null}
+              </div>
+
+              {errorMsg ? <ValidationError message={errorMsg} /> : null}
+
+              <div className="pt-2">
+                <PillButton
+                  type="submit"
+                  variant="primary"
+                  size="md"
+                  isLoading={isLoading}
+                  className="w-full justify-center shadow-xs font-semibold"
+                >
+                  Update Password
+                </PillButton>
+              </div>
+            </form>
+          )}
+
+          <div className="mt-6 text-center">
+            <Link
+              href="/sign-in"
+              className="text-xs font-semibold text-navy hover:underline"
+            >
+              Back to Sign In
+            </Link>
+          </div>
+        </div>
+      </main>
+
+      <Footer />
+    </div>
+  );
+}
