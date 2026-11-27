@@ -113,10 +113,26 @@ function extractDates(queryLower: string): { depDate: string | null; retDate: st
 }
 
 function extractBudget(queryLower: string): number | null {
-  const match = queryLower.match(/(?:₹|rs\.?|inr|budget\s*of|under\s*₹?)\s*(\d+(?:,\d+)*(?:\.\d+)?)/);
+  // Support "under 15000", "under 15k", "budget 20000", "below 15k", "within 25000", "₹15,000", "15000 inr", "15000 rs"
+  const kMatch = queryLower.match(/(?:under|below|budget\s*(?:of)?|within|max(?:imum)?)\s*(?:₹|rs\.?|inr)?\s*(\d+(?:\.\d+)?)\s*k\b/i);
+  if (kMatch && kMatch[1]) {
+    return Math.round(parseFloat(kMatch[1]) * 1000);
+  }
+
+  const match = queryLower.match(/(?:under|below|budget\s*(?:of)?|within|max(?:imum)?|₹|rs\.?|inr)\s*(?:₹|rs\.?|inr)?\s*(\d+(?:,\d+)*(?:\.\d+)?)/i);
   if (match && match[1]) {
     return parseFloat(match[1].replace(/,/g, ""));
   }
+
+  const trailingCurrency = queryLower.match(/\b(\d+(?:,\d+)*)\s*(?:k\b|inr|rs\.?|rupees)/i);
+  if (trailingCurrency && trailingCurrency[1]) {
+    const val = parseFloat(trailingCurrency[1].replace(/,/g, ""));
+    if (trailingCurrency[0].toLowerCase().includes("k")) {
+      return Math.round(val * 1000);
+    }
+    return val;
+  }
+
   return null;
 }
 
@@ -241,9 +257,13 @@ export function classifyIntentLocally(query: string): IntentResponse {
   }
 
   // 5. Itinerary
-  if (/\b(\d+\s*day|itinerary|plan|route plan|schedule|day-wise|guide to visit|what to do)\b/.test(q)) {
+  if (
+    /\b(\d+\s*day|itinerary|plan|route plan|schedule|day-wise|guide to visit|what to do|trip to|travel to)\b/.test(q) ||
+    (budget !== null && destination !== null)
+  ) {
     const destSlug = destination && destination !== "Kerala" ? destination.toLowerCase() : (places[0] && places[0] !== "Kerala" ? places[0].toLowerCase() : "kerala");
     let target = `/plan?destination=${destSlug}`;
+    if (budget !== null) target += `&budget=${Math.round(budget)}`;
     if (depDate) target += `&start=${encodeURIComponent(depDate)}`;
     return {
       intent: "itinerary",
@@ -251,7 +271,7 @@ export function classifyIntentLocally(query: string): IntentResponse {
       extracted_fields: fields,
       suggested_pages: [],
       target_url: target,
-      reasoning: "Matched day-wise itinerary planning keywords."
+      reasoning: "Matched day-wise itinerary planning or budget travel query."
     };
   }
 

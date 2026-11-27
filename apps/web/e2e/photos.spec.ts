@@ -49,7 +49,7 @@ test.describe("Slice C14e: Photo Intake, Loading & Governance", () => {
       await expect(captionLocator).toBeVisible();
 
       // Verify that other cards without photos render labelled placeholders
-      const placeholderText = page.locator('text="TODO(content): Kerala photography"').first();
+      const placeholderText = page.locator('text="Photo coming soon"').first();
       await expect(placeholderText).toBeVisible();
 
       // Verify 0 console errors on Home

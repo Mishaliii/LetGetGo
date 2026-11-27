@@ -5,6 +5,7 @@ interface PlanPageProps {
   searchParams: Promise<{
     destination?: string;
     start?: string;
+    budget?: string;
   }>;
 }
 
@@ -21,6 +22,7 @@ export default async function PlanPage({ searchParams }: PlanPageProps) {
     <PlanClient
       initialDestination={params.destination}
       initialStart={params.start}
+      initialBudget={params.budget}
     />
   );
 }

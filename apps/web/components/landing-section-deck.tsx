@@ -24,6 +24,7 @@ interface LandingSectionDeckProps {
   viewMoreUrl: string;
   paramKey?: string;
   initialLoc?: string;
+  surface?: "white" | "ground";
 }
 
 interface DeckViewProps extends LandingSectionDeckProps {
@@ -38,7 +39,8 @@ function LandingSectionDeckView({
   viewMoreUrl,
   paramKey = "loc",
   activeChip,
-  onChipClick
+  onChipClick,
+  surface = "white"
 }: DeckViewProps) {
   // If zero rows in section, cleanly hide per AGENTS.md / requirements
   if (!cards || cards.length === 0) {
@@ -64,65 +66,70 @@ function LandingSectionDeckView({
   const showScrollArrows = displayCards.length > 4;
 
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10 w-full">
-      {/* Header Row: Title on Left, Chips + View More + Arrows on Right */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-4 mb-6">
-        <h2 className="text-xl sm:text-2xl font-bold text-navy shrink-0">
-          {title}
-        </h2>
+    <section className={`w-full ${surface === "ground" ? "bg-ground" : "bg-white"} border-b border-line py-12 md:py-16`}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        {/* Header Row: Title on Left, Chips + View More + Arrows on Right */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-4 mb-6">
+          <h2 className="text-xl sm:text-2xl font-bold text-navy shrink-0">
+            {title}
+          </h2>
 
-        <div className="flex flex-wrap items-center gap-2 sm:gap-4">
-          {/* Category Chips */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            {chips.map((chip) => {
-              const isActive = activeChip.toLowerCase() === chip.toLowerCase();
-              return (
-                <button
-                  key={chip}
-                  type="button"
-                  data-testid={`chip-${chip.toLowerCase()}`}
-                  onClick={() => onChipClick?.(chip)}
-                  className={`px-3 py-1 rounded-full text-xs font-medium transition-all cursor-pointer ${
-                    isActive
-                      ? "bg-navy text-white shadow-2xs"
-                      : "bg-white text-ink border border-line hover:border-navy"
-                  }`}
-                >
-                  {chip}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* View More Link */}
-          <Link
-            href={targetViewMoreUrl}
-            className="text-xs font-semibold text-navy hover:text-red transition-colors whitespace-nowrap ml-1"
-          >
-            View more &rarr;
-          </Link>
-
-          {/* Prev / Next Buttons (Hidden when nothing to scroll) */}
-          {showScrollArrows && (
-            <div className="hidden sm:flex items-center gap-1">
-              <button
-                type="button"
-                className="w-6 h-6 rounded-full border border-line bg-white flex items-center justify-center text-muted hover:text-navy hover:border-navy transition-colors"
-                aria-label="Previous items"
-              >
-                <ChevronLeft className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                className="w-6 h-6 rounded-full border border-line bg-white flex items-center justify-center text-muted hover:text-navy hover:border-navy transition-colors"
-                aria-label="Next items"
-              >
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
+          <div className="flex flex-wrap items-center gap-2 sm:gap-4">
+            {/* Category Chips */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              {chips.map((chip) => {
+                const isActive = activeChip.toLowerCase() === chip.toLowerCase();
+                const inactiveClass =
+                  surface === "ground"
+                    ? "bg-white text-ink border border-line hover:border-navy"
+                    : "bg-ground text-ink border border-line hover:border-navy";
+                return (
+                  <button
+                    key={chip}
+                    type="button"
+                    data-testid={`chip-${chip.toLowerCase()}`}
+                    onClick={() => onChipClick?.(chip)}
+                    className={`px-3 py-1 rounded-full text-xs font-medium transition-all cursor-pointer ${
+                      isActive
+                        ? "bg-navy text-white shadow-2xs"
+                        : inactiveClass
+                    }`}
+                  >
+                    {chip}
+                  </button>
+                );
+              })}
             </div>
-          )}
+
+            {/* View More Link */}
+            <Link
+              href={targetViewMoreUrl}
+              className="text-xs font-semibold text-navy hover:text-red transition-colors whitespace-nowrap ml-1"
+            >
+              View more &rarr;
+            </Link>
+
+            {/* Prev / Next Buttons (Hidden when nothing to scroll) */}
+            {showScrollArrows && (
+              <div className="hidden sm:flex items-center gap-1">
+                <button
+                  type="button"
+                  className="w-6 h-6 rounded-full border border-line bg-white flex items-center justify-center text-muted hover:text-navy hover:border-navy transition-colors"
+                  aria-label="Previous items"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  className="w-6 h-6 rounded-full border border-line bg-white flex items-center justify-center text-muted hover:text-navy hover:border-navy transition-colors"
+                  aria-label="Next items"
+                >
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
 
       {/* Cards: Single Horizontal Swipe Row with Scroll Snap on Mobile, 4-Col Grid on sm+ */}
       {displayCards.length > 0 ? (
@@ -203,6 +210,7 @@ function LandingSectionDeckView({
           </div>
         </div>
       )}
+      </div>
     </section>
   );
 }
