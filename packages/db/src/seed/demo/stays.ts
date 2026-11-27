@@ -50,8 +50,37 @@ export const DEMO_STAYS_CATALOG: HotelProperty[] = [
       "Free Parking",
       "Air Conditioning"
     ],
-    media: CREATE_PLACEHOLDER_MEDIA("sample-tea-mist-bungalow", "Sample Tea Mist Bungalow"),
-    heroImage: "/images/placeholders/stay-exterior.svg",
+    media: [
+      {
+        id: "sample-tea-mist-bungalow-media-1",
+        url: "/photos/stay-twin-room.jpg",
+        caption: "Illustrative photo",
+        category: "exterior",
+        isPlaceholder: false
+      },
+      {
+        id: "sample-tea-mist-bungalow-media-2",
+        url: "/images/placeholders/stay-room.svg",
+        caption: "Sample Tea Mist Bungalow - Deluxe bedroom TODO(content)",
+        category: "room",
+        isPlaceholder: true
+      },
+      {
+        id: "sample-tea-mist-bungalow-media-3",
+        url: "/images/placeholders/stay-dining.svg",
+        caption: "Sample Tea Mist Bungalow - Traditional dining area TODO(content)",
+        category: "dining",
+        isPlaceholder: true
+      },
+      {
+        id: "sample-tea-mist-bungalow-media-4",
+        url: "/images/placeholders/stay-grounds.svg",
+        caption: "Sample Tea Mist Bungalow - Plantation garden and courtyard TODO(content)",
+        category: "grounds",
+        isPlaceholder: true
+      }
+    ],
+    heroImage: "/photos/stay-twin-room.jpg",
     startingPricePaise: 480000,
     startingPriceInr: 4800,
     isDemo: true,

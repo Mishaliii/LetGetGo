@@ -53,6 +53,10 @@ module.exports = {
       borderRadius: {
         pill: "var(--radius-pill, 9999px)"
       },
+      aspectRatio: {
+        "4/3": "4 / 3",
+        "16/9": "16 / 9"
+      },
       fontSize: {
         "fluid-xs": "var(--text-xs)",
         "fluid-sm": "var(--text-sm)",

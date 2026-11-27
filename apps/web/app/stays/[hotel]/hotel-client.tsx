@@ -144,6 +144,8 @@ export function HotelDetailClient({
                 category="Exterior"
                 src={property.media[0]?.url || property.heroImage}
                 isDemo={property.isDemo}
+                caption={property.media[0]?.url?.includes("/photos/") || property.heroImage?.includes("/photos/") ? "Illustrative photo" : undefined}
+                alt={property.media[0]?.url?.includes("/photos/") || property.heroImage?.includes("/photos/") ? "Modern hotel room with twin beds, crisp white linens, and contemporary decor" : property.name}
                 aspect="h-full"
                 priority
                 sizes="(max-width: 768px) 100vw, 50vw"

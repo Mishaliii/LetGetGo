@@ -4,6 +4,7 @@ import React, { useState, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { LabelledPlaceholder } from "./labelled-placeholder";
 
 export interface DeckCardItem {
   id: string;
@@ -133,20 +134,17 @@ function LandingSectionDeckView({
               className="bg-white rounded-2xl border border-line overflow-hidden shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between snap-start shrink-0 w-[280px] sm:w-auto h-full"
             >
               {/* Image Thumbnail / Labelled Placeholder */}
-              <div className="w-full aspect-4/3 bg-ground relative flex items-center justify-center overflow-hidden border-b border-line shrink-0">
-                <div className="text-center p-4">
-                  <span className="text-[11px] font-bold text-navy uppercase tracking-widest block line-clamp-1">
-                    {card.title}
-                  </span>
-                  <span className="text-[10px] text-muted font-medium block mt-1">
-                    TODO(content): Kerala photography
-                  </span>
-                </div>
-                {card.isDemo && (
-                  <span className="absolute top-2.5 right-2.5 bg-navy text-white text-[9px] font-mono px-2 py-0.5 rounded-full uppercase tracking-wider shadow-xs">
-                    Sample
-                  </span>
-                )}
+              <div className="w-full shrink-0">
+                <LabelledPlaceholder
+                  title={card.title}
+                  category={card.category}
+                  src={card.imageUrl}
+                  isDemo={card.isDemo}
+                  caption={card.isDemo && card.imageUrl ? "Illustrative photo" : undefined}
+                  alt={card.imageUrl ? "Modern hotel room with twin beds, crisp white linens, and contemporary decor" : card.title}
+                  aspect="aspect-[4/3]"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 280px"
+                />
               </div>
 
               {/* Card Body: Title wraps to up to 2 lines, Price on its own line, Equal Card Heights */}
