@@ -58,7 +58,7 @@ export function LandingHeroSearch({ heroDestinations }: LandingHeroSearchProps) 
   };
 
   return (
-    <section className="bg-white py-10 md:py-16 px-4 sm:px-6 lg:px-8 w-full">
+    <section className="bg-white py-10 md:py-16 px-4 sm:px-6 lg:px-8 w-full border-b border-line">
       <h1 className="sr-only">LetGetGo - Kerala Travel Planning, Fixed-Price Transfers, Stays &amp; Holiday Packages</h1>
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Centered Logo + Search Bar on One Row */}
@@ -123,6 +123,12 @@ export function LandingHeroSearch({ heroDestinations }: LandingHeroSearchProps) 
             </button>
           </form>
         </div>
+
+        {/* Above-the-fold Value Proposition (QA-12 / Lead Screen Clarity) */}
+        {/* ASSUMPTION and TODO(content) awaiting lead approval */}
+        <p className="text-xs sm:text-sm font-medium text-muted text-center max-w-lg mx-auto">
+          Plan Kerala trips and book fixed-price transfers in one place.
+        </p>
 
         {errorMsg && (
           <p className="text-xs text-red text-center">{errorMsg}</p>

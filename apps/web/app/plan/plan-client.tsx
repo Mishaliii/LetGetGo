@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   Sparkles,
   MapPin,
@@ -38,6 +39,7 @@ import {
 interface PlanClientProps {
   initialDestination?: string;
   initialStart?: string;
+  initialBudget?: string;
 }
 
 const GATEWAY_OPTIONS = [
@@ -68,7 +70,10 @@ const INTEREST_TAGS = [
   "Heritage & Food"
 ];
 
-export function PlanClient({ initialDestination, initialStart }: PlanClientProps) {
+export function PlanClient({ initialDestination, initialStart, initialBudget }: PlanClientProps) {
+  const searchParams = useSearchParams();
+  const resolvedBudget = initialBudget || searchParams?.get("budget") || "";
+
   const [startLocation, setStartLocation] = useState(initialStart || "COK");
   const [durationDays, setDurationDays] = useState(5);
   const [groupType, setGroupType] = useState<"Solo" | "Couple" | "Family" | "Friends">("Couple");
@@ -77,7 +82,7 @@ export function PlanClient({ initialDestination, initialStart }: PlanClientProps
     "Backwaters",
     "Hills & Tea"
   ]);
-  const [budgetInput, setBudgetInput] = useState<string>("");
+  const [budgetInput, setBudgetInput] = useState<string>(resolvedBudget);
 
   const [isLoading, setIsLoading] = useState(false);
   const [planResult, setPlanResult] = useState<PlanResponse | null>(() => {

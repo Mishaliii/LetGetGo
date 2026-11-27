@@ -141,7 +141,16 @@ export function Header({
     };
   }, [accountMenuOpen]);
 
-  // Keyboard accessibility for mobile drawer & account menu (Escape to close)
+  // Keyboard accessibility for mobile drawer & account menu (Escape to close, focus trap, body scroll lock)
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileMenuOpen]);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -153,11 +162,46 @@ export function Header({
           setMobileMenuOpen(false);
           hamburgerRef.current?.focus();
         }
+        return;
+      }
+
+      if (mobileMenuOpen && e.key === "Tab") {
+        const container = drawerRef.current;
+        if (!container) return;
+        const focusables = container.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+
+        if (first && last) {
+          if (e.shiftKey) {
+            if (document.activeElement === first) {
+              e.preventDefault();
+              last.focus();
+            }
+          } else {
+            if (document.activeElement === last) {
+              e.preventDefault();
+              first.focus();
+            }
+          }
+        }
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     if (mobileMenuOpen) {
-      drawerRef.current?.focus();
+      const timer = setTimeout(() => {
+        const firstFocusable = drawerRef.current?.querySelector<HTMLElement>(
+          'button, [href], input'
+        );
+        firstFocusable?.focus();
+      }, 50);
+      return () => {
+        window.removeEventListener("keydown", handleKeyDown);
+        clearTimeout(timer);
+      };
     }
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
@@ -318,11 +362,11 @@ export function Header({
             <button
               ref={hamburgerRef}
               type="button"
-              aria-label="Open navigation menu"
+              aria-label="Open menu"
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-nav-drawer"
               onClick={() => setMobileMenuOpen(true)}
-              className="p-2 rounded-md text-navy hover:bg-ground md:hidden transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-navy hover:bg-ground md:hidden transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"
             >
               <Menu className="w-6 h-6" aria-hidden="true" />
             </button>
@@ -533,16 +577,20 @@ export function Header({
                 </a>
                 <button
                   type="button"
-                  aria-label="Close navigation menu"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="p-2 rounded-full text-ink hover:bg-ground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"
+                  aria-label="Close menu"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    hamburgerRef.current?.focus();
+                  }}
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-ink hover:bg-ground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              {/* Mobile Navigation Links */}
+              {/* Mobile Navigation Links (Exact 9 Links in Order) */}
               <nav className="flex flex-col space-y-1">
+                {/* 1. Home */}
                 <a
                   href="/"
                   onClick={() => setMobileMenuOpen(false)}
@@ -550,6 +598,7 @@ export function Header({
                 >
                   <span>Home</span>
                 </a>
+                {/* 2. Flights */}
                 <a
                   href="/flights"
                   onClick={() => setMobileMenuOpen(false)}
@@ -557,6 +606,7 @@ export function Header({
                 >
                   <span>Flights</span>
                 </a>
+                {/* 3. Stays */}
                 <a
                   href="/stays"
                   onClick={() => setMobileMenuOpen(false)}
@@ -564,6 +614,7 @@ export function Header({
                 >
                   <span>Stays</span>
                 </a>
+                {/* 4. Transfers */}
                 <a
                   href="/transfers"
                   onClick={() => setMobileMenuOpen(false)}
@@ -571,6 +622,7 @@ export function Header({
                 >
                   <span>Transfers</span>
                 </a>
+                {/* 5. Packages */}
                 <a
                   href="/packages"
                   onClick={() => setMobileMenuOpen(false)}
@@ -578,6 +630,7 @@ export function Header({
                 >
                   <span>Packages</span>
                 </a>
+                {/* 6. Destinations */}
                 <a
                   href="/kerala"
                   onClick={() => setMobileMenuOpen(false)}
@@ -585,6 +638,7 @@ export function Header({
                 >
                   <span>Destinations</span>
                 </a>
+                {/* 7. Plan a trip */}
                 <a
                   href="/plan"
                   onClick={() => setMobileMenuOpen(false)}
@@ -592,28 +646,33 @@ export function Header({
                 >
                   <span>Plan a trip</span>
                 </a>
-
-                {/* Authenticated Mobile Items */}
-                {isAuthenticated && (
-                  <>
-                    <div className="border-t border-line my-2" />
-                    <a
-                      href="/account"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-semibold text-navy hover:bg-ground transition-colors"
-                    >
-                      <User className="w-4 h-4 text-navy" />
-                      <span>My Profile</span>
-                    </a>
-                    <a
-                      href="/bookings"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-ink hover:bg-ground transition-colors"
-                    >
-                      <CalendarDays className="w-4 h-4 text-navy" />
-                      <span>Trips & Bookings</span>
-                    </a>
-                  </>
+                {/* 8. Trips */}
+                <a
+                  href="/bookings"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-ink hover:bg-ground transition-colors"
+                >
+                  <span>Trips</span>
+                </a>
+                {/* 9. Login (guest) or My Profile (authenticated) */}
+                {isAuthenticated ? (
+                  <a
+                    href="/account"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-semibold text-navy hover:bg-ground transition-colors"
+                  >
+                    <User className="w-4 h-4 text-navy" />
+                    <span>My Profile</span>
+                  </a>
+                ) : (
+                  <a
+                    href="/sign-in"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-semibold text-navy hover:bg-ground transition-colors"
+                  >
+                    <User className="w-4 h-4 text-navy" />
+                    <span>Login</span>
+                  </a>
                 )}
               </nav>
             </div>
@@ -630,17 +689,7 @@ export function Header({
                   <LogOut className="w-4 h-4 text-red" />
                   <span>{isSigningOut ? "Signing Out..." : "Sign Out"}</span>
                 </button>
-              ) : (
-                <a
-                  href="/sign-in"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block"
-                >
-                  <PillButton variant="gradient" size="md" className="w-full justify-center font-semibold">
-                    Login
-                  </PillButton>
-                </a>
-              )}
+              ) : null}
               <div className="flex justify-center items-center space-x-4 text-xs text-muted pt-1">
                 <span>{currency}</span>
                 <span>•</span>

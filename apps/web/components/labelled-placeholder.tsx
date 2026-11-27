@@ -99,8 +99,9 @@ export function LabelledPlaceholder({
         <span className="text-[11px] font-bold text-navy/70 uppercase tracking-widest block line-clamp-1">
           {title}
         </span>
+        {/* TODO(content): Kerala photography */}
         <span className="text-[10px] text-muted block">
-          TODO(content): Kerala photography
+          Photo coming soon
         </span>
       </div>
     </div>

@@ -1,14 +1,21 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { z } from "zod";
 import { classifyIntentLocally, type IntentResponse } from "../../../lib/intent-router";
+
+const IntentRequestSchema = z.object({
+  query: z.string().min(1, "Query is required")
+});
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const query = typeof body.query === "string" ? body.query.trim() : "";
+    const parseResult = IntentRequestSchema.safeParse(body);
 
-    if (!query) {
+    if (!parseResult.success) {
       return NextResponse.json({ error: "Query is required" }, { status: 400 });
     }
+
+    const query = parseResult.data.query.trim();
 
     // Attempt to call Python FastAPI AI Service if available, with a fast 2.5s timeout
     try {

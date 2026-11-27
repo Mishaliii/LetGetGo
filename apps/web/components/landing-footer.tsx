@@ -98,21 +98,21 @@ export function LandingFooter() {
           <div className="space-y-2">
             <h3 className="text-sm font-bold text-navy">Why letgetgo</h3>
             <p>
-              LetGetGo is a Kerala-first travel platform built for transparent road transfers, group trips, and AI itinerary routing. Every road route carries an upfront fixed fare in paise with tolls and parking included. TODO(content): Verified partner certifications.
+              LetGetGo is a Kerala-first travel platform built for transparent road transfers, group trips, and AI itinerary routing. Every road route carries an upfront fixed fare in integer paise with tolls and parking included.
             </p>
           </div>
 
           <div className="space-y-2">
             <h3 className="text-sm font-bold text-navy">Booking Flights with LetGetGo</h3>
             <p>
-              Compare domestic flights connecting Kerala&apos;s four international gateways—Cochin, Trivandrum, Calicut, and Kannur. Flight bookings connect to licensed partner feeds or operate on labelled demo data. TODO(content): Licensed airline schedules.
+              Compare domestic flights connecting Kerala&apos;s four international gateways—Cochin (COK), Trivandrum (TRV), Calicut (CCJ), and Kannur (CNN). Fares are shown transparently from licensed partner feeds or labelled demo schedules.
             </p>
           </div>
 
           <div className="space-y-2">
             <h3 className="text-sm font-bold text-navy">Domestic Travel with LetGetGo</h3>
             <p>
-              Explore Munnar high-range tea plantations, Alappuzha backwater houseboats, and Wayanad rainforest reserves with curated tour packages and instant WhatsApp driver coordination. TODO(content): Official Kerala tourism partner notes.
+              Explore Munnar high-range tea plantations, Alappuzha backwater houseboats, and Wayanad rainforest reserves with curated tour packages and instant WhatsApp driver coordination.
             </p>
           </div>
         </div>

@@ -78,7 +78,7 @@ const SAMPLE_FLIGHT_TRIPS: FlightTripItem[] = [
   }
 ];
 
-export function LandingFlightTrips() {
+export function LandingFlightTrips({ surface = "white" }: { surface?: "white" | "ground" } = {}) {
   if (SAMPLE_FLIGHT_TRIPS.length === 0) {
     return null;
   }
@@ -87,7 +87,8 @@ export function LandingFlightTrips() {
   const showScrollArrows = false;
 
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10 w-full">
+    <section className={`w-full ${surface === "ground" ? "bg-ground" : "bg-white"} border-b border-line py-12 md:py-16`}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
       <div className="flex items-center justify-between border-b border-line pb-4 mb-6">
         <h2 className="text-xl sm:text-2xl font-bold text-navy">
           Explore Our Flight Trips
@@ -152,6 +153,7 @@ export function LandingFlightTrips() {
             </div>
           </Link>
         ))}
+      </div>
       </div>
     </section>
   );

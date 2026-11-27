@@ -134,42 +134,45 @@ export default async function HomePage(props: {
         {/* 3. "Check Out Your Offers" Carousel (Cleanly hidden if 0 DB offers) */}
         <LandingOffersCarousel offers={[]} />
 
-        {/* 4. Categorized Sections (Order per Reference screens): */}
-        {/* a. Packages by location (Shared data source with /packages) */}
+        {/* 4. Categorized Sections (Strictly alternating surface bands with border-line dividers): */}
+        {/* a. Packages by location (surface: ground) */}
         <LandingSectionDeck
           title="Explore Our Packages By Location"
           chips={packageLocationChips}
           cards={SAMPLE_PACKAGE_CARDS}
           viewMoreUrl="/packages"
           initialLoc={initialLoc}
+          surface="ground"
         />
 
-        {/* b. Hotels by category -> /stays */}
+        {/* b. Hotels by category -> /stays (surface: white) */}
         <LandingSectionDeck
           title="Explore Our Hotel By Category"
           chips={["Honeymoon", "Group", "Pilgrim"]}
           cards={HOTEL_CARDS}
           viewMoreUrl="/stays"
+          surface="white"
         />
 
-        {/* c. Cars shown as Transfers (Rental, Hourly, Trip Booking) */}
+        {/* c. Cars shown as Transfers (surface: ground) */}
         <LandingSectionDeck
           title="Explore Our Car Services"
           chips={["Rental", "Hourly", "Trip Booking"]}
           cards={CAR_CARDS}
           viewMoreUrl="/transfers"
+          surface="ground"
         />
 
-        {/* d. Flight trips */}
-        <LandingFlightTrips />
+        {/* d. Flight trips (surface: white) */}
+        <LandingFlightTrips surface="white" />
 
         {/* Note: Trains and Cruise sections are completely HIDDEN per AGENTS.md §0b.3 */}
 
-        {/* 5. 3-Photo Collage */}
-        <LandingCollage />
+        {/* 5. 3-Photo Collage (surface: ground) */}
+        <LandingCollage surface="ground" />
 
-        {/* 6. Promo Band */}
-        <LandingPromoBanner />
+        {/* 6. Promo Band (surface: white) */}
+        <LandingPromoBanner surface="white" />
       </main>
 
       {/* 7. Footer Group: 5-Column Gradient + 3 SEO Blocks + Gradient CTA + About Tabs + Navy Bottom Bar */}
