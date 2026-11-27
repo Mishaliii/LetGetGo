@@ -121,5 +121,88 @@ All routes follow AGENTS.md §0, §0b, §0c, §3, §3b, and USER_FLOWS.md. Canon
   * **Validation:** Rating 1–5, review length 20–1500 chars, visited_on not in future, one review per user per place, rights_confirmed = true, media limits (jpg/png/webp ≤ 8 MB; mp4 ≤ 60 s and ≤ 50 MB).
   * **RLS & write guards:** Owners may update only body, rating, visited_on on their own reviews (and captions on their own media); user_id and booking_id cannot change after insert; owner edit resets status to 'pending' via trigger; status changes to published/rejected/taken_down happen only via an ops-role function, and media cannot publish while exif_stripped = false; verified_visit is set only by a server function from bookings. Tests must prove user A cannot read/edit user B's pending rows, and a user cannot publish their own review, set verified_visit, or alter user_id or booking_id.
 
-## 3. Motion
+## 3. Global App Shell, Navigation & Section Separation Rules
+
+### 3.1 Desktop & Mobile Header Specification (All Pages, Including Home)
+- **Header Presence:** Every route—including `/` (Home)—MUST render a persistent top header bar (`h-16` desktop, `h-14` mobile) with the LetGetGo logo linking directly to `/`.
+- **Desktop Sub-Page Header Links:** Keep `Post`, `Alert`, and `Trips` in the desktop sub-page header as shown in the lead's reference screens (`02-package-detail-1.png`, `03-train-results-1.png`, `04-flight-results-1.png`, `05-car-booking-payment-1.png`, `06-trip-with-ai-1.png`).
+  - *QUESTION FOR LEAD:* The reference screens display `Post`, `Alert`, and `Trips` in the desktop sub-page header for all visitors. Should `Post` and `Alert` be shown as disabled / "Coming soon" for logged-out visitors, or hidden until signed in?
+- **Mobile Navigation Drawer (`< 768px`):**
+  - Home (`/`) and all sub-pages MUST display a visible hamburger toggle button (`aria-label="Open menu"`, minimum `44px × 44px` tap target) in the top header.
+  - Opening the drawer lists these exact links in order:
+    1. `Home` (`/`)
+    2. `Flights` (`/flights`)
+    3. `Stays` (`/stays`)
+    4. `Transfers` (`/transfers`)
+    5. `Packages` (`/packages`)
+    6. `Destinations` (`/kerala`)
+    7. `Plan a trip` (`/plan`)
+    8. `Trips` (`/trip` or `/bookings`)
+    9. `Login` (`/login`, or `My Profile` when signed in)
+  - Every sub-page MUST also display an explicit `Home` link (in the header and breadcrumb trail) so a visitor can return to `/` in one tap.
+- **Mobile Floating WhatsApp CTA (`Ask Local Desk`):**
+  - Anchored at bottom-right above the mobile safe area (`bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] right-4 z-40`), NEVER at top-right where it covers the demo notice banner or header controls. *(Implemented and verified in C14a)*.
+  - Checkout and booking pages (`isBookingPage`) MUST apply elevated clearance (`bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))]`) so the button never overlaps primary `Book` or `Pay` CTAs. *(Implemented and verified in C14a)*.
+
+### 3.2 Home Section Separation & Horizontal Carousel Rule
+- **Section Separation:** Adjacent home sections MUST alternate surface tokens (`bg-white` and `bg-ground`), separated by a `border-t border-line` divider and vertical spacing (`py-10` mobile, `py-14` desktop). White-on-white stacking with hairline-only separation is prohibited.
+- **Card Carousels & Prev/Next Controls:**
+  - Horizontal card rows on mobile MUST use a horizontal swipe track (`overflow-x-auto snap-x snap-mandatory`) rather than stacking cards vertically when prev/next arrows are shown. *(Implemented and verified in C14a)*.
+  - Previous (`<`) and Next (`>`) arrow buttons MUST programmatically scroll the track by one card width (`scrollBy({ left: ±cardWidth, behavior: 'smooth' })`) and hide or disable cleanly when total items $\le 4$ or at track boundaries. *(Implemented and verified in C14a)*.
+- **Card Overflow & Truncation Guard:**
+  - Card titles wrap up to 2 lines (`line-clamp-2 min-h-[2.5rem]`) without cutting mid-word; price and `Book` / `View` CTAs sit in a dedicated bottom row (`flex justify-between items-center gap-2`) with `min-w-0` container guards so text and buttons never clip. *(Implemented and verified in C14a)*.
+
+### 3.3 Result Pages App Shell Rule (`/flights`, `/stays`, `/transfers`)
+- **/flights Desktop Layout Rule:**
+  - `/flights` stays two columns (sticky left filter rail and scrolling right results column) matching the lead's reference screen `04-flight-results-1.png`. It does NOT have a third summary rail.
+  - *QUESTION FOR LEAD:* The lead's screen `04-flight-results-1.png` shows a 2-column layout for flight results. For `/stays` and `/transfers`, should they follow the 2-column layout matching `04-flight-results-1.png` or a 3-column layout with a right-hand sticky trip summary rail?
+- **URL-Preserved Back Behaviour:**
+  - Selected home category chip (`?loc=...`), active filters, and list scroll state MUST be synced in URL query parameters (`replaceState` on chip click per C14a) so pressing browser `Back` restores the exact chip selection and scroll position. *(Implemented and verified in C14a)*.
+
+### 3.4 Four Mandatory States & Inline Form Error Placement
+- **Four States on Every Screen:**
+  1. **Loading:** Structural skeleton placeholders matching final card/form dimensions (zero layout shift).
+  2. **Empty:** Clear plain-word explanation + single recovery CTA (e.g., `"Reset filters"` or `"Back to Kerala destinations"`). Never render a blank void. *(Empty package chip fallback implemented in C14a)*.
+  3. **Error:** Non-destructive error banner or inline message with a `"Try again"` action and a direct `Home` link.
+  4. **Success:** Explicit confirmation banner/screen with next-step navigation (`View Booking`, `Back to Home`).
+- **Inline Field-Level Validation (Forms):**
+  - All form inputs (including phone/WhatsApp fields on `/transfers/book`, `/stays/[hotel]/book`, and `/flights/[offer]/book`) MUST validate on `onBlur` and `onChange` (after first touch) as well as `onSubmit`.
+  - Numeric phone/WhatsApp inputs MUST reject or flag non-digit characters immediately and render the validation error message directly beneath the offending input (`aria-describedby`), NEVER solely next to the `Pay` button at the bottom of the page.
+
+---
+
+## 4. Page-Specific Updates
+
+### 4.1 Home (`/`) — Reference: `docs/reference/lead-screens/01-home-1.png`, `01-home-2.png`, `01-home-3.png`
+- **Above-the-Fold Value Proposition:** Render a clear 1-line subtitle directly under the hero heading explaining what LetGetGo is for (exact copy pending Lead approval, marked `TODO(content)`).
+- **Shortcut Chips & "View More":** Every shortcut button and `"View more"` link MUST route to a populated route (`/kerala`, `/plan`, `/flights`, `/stays`, `/transfers`, `/packages`) with active filter params—never a near-empty stub page. *(Implemented and verified in C14a)*.
+- **"Popular in Kerala" Dropdown Card:** Labelled `"Popular in Kerala"` (zero geolocation code), matching search input width (`max-w-lg mx-auto`), rendering thumbnail placeholders and `"Sample"` / `"Editor estimate"` from-prices only when present in DB. *(Implemented and verified in C14a)*.
+- **AI Search Bar:** Query intent parser must extract destination, duration, and INR budget (e.g., `"trip to munnar under 15000"`) and pre-fill `/plan?destination=munnar&budget=15000` even when running in fallback mode without the external Python AI service.
+
+### 4.2 Flight Results (`/flights`) — Reference: `docs/reference/lead-screens/04-flight-results-1.png`
+- **Compact Search Header:** Replace the oversized gradient hero on `/flights` with a compact white search row (`bg-white border border-line`) containing origin, destination, date, travellers, and a round primary go button matching `04-flight-results-1.png`.
+- **App Shell:** Enforce 2-column desktop layout matching `04-flight-results-1.png` (sticky left filter rail and scrolling right results column).
+
+### 4.3 Stay Results & Detail (`/stays`, `/stays/[hotel]`)
+- **Image Placeholders:** Never print raw `alt` strings as visible text when an image URL is missing or fails `onError`. Render `LabelledPlaceholder` (`TODO(content): Kerala photography` + `Sample` badge). *(Implemented and verified in C14a)*.
+- **App Shell:** Sticky left filter rail, scrolling center results. *(Layout: see QUESTION FOR LEAD under Section 3.3)*.
+
+### 4.4 Transfer Booking (`/transfers/book`) — Reference: `docs/reference/lead-screens/05-car-booking-payment-1.png`
+- **Step Indicator:** Display a visible 3-step progress bar at the top of the flow: `1. Select Vehicle` $\rightarrow$ `2. Passenger & Pickup Details` $\rightarrow$ `3. Confirm & Pay`.
+- **WhatsApp / Phone Validation:** Restrict/validate E.164 or 10-digit Indian mobile input live on blur/change with an inline error directly beneath the WhatsApp input field.
+
+### 4.5 AI Itinerary Planner (`/plan`) — Reference: `docs/reference/lead-screens/06-trip-with-ai-1.png`
+- **Chip Contrast & Active State:** All selectable chips (including default-selected `Travel Pace: Balanced` and `Interests: Backwaters`, `Hills & Tea`) MUST use readable design tokens across all states: unselected (`bg-white text-ink border border-line hover:border-navy`) and selected (`bg-navy text-white border border-navy` or `bg-red text-white border border-red`). *(Implemented and verified in C14a)*.
+
+### 4.6 Login (`/login`), Sign Up (`/signup`), Footer Links & 404 Recovery
+- **Auth Header & Copy:** Keep `Post`, `Alert`, and `Trips` in the desktop sub-page header per lead reference screens. *(See QUESTION FOR LEAD under Section 3.1)*. Align OTP/Magic Link wording with the actual Supabase auth flow (`"Send sign-in link"` if sending an email link, or `"Send 6-digit code"` if sending OTP).
+- **Unconfirmed Email Recovery:** When Supabase returns `"Email not confirmed"`, display an inline `"Resend confirmation email"` button right below the error message with cooldown feedback.
+- **Footer & Dead-End Routes:**
+  - Keep `/journal`, `/privacy`, `/terms`, and `/cancellation` hidden from the footer until the Lead supplies approved text; never leave dead `href="#"` social links. *(Verified in C14a)*.
+  - Do not plan public legal pages (`/privacy`, `/terms`, `/cancellation`). They wait until the lead supplies text (AGENTS.md §0b.5).
+  - Replace `"Destination Not Found"` dead ends and dead `"Coming soon"` pills with a friendly recovery screen featuring a `Home` button and links to active Kerala destinations (`/kerala`).
+
+---
+
+## 5. Motion
 Motion rules live in AGENTS.md section 4; each public marketing page gets one signature interaction, to be chosen per page in slice C11 (TODO).

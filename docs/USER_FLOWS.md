@@ -142,3 +142,53 @@ The lead's layout stays. These ideas add life on top of it. All need a calm vers
 ## 8. Build order for these flows
 
 C2b landing layout, then C3 destination guide, C4 flights (demo), C5 stays, C6 transfers with the booking record, C7 driver, C8 AI planner, C9 Trip Space, C10 packages and journal, C11 motion layer. The shared `/bookings/[id]` page and the "Next step" panel are built in C6 and reused by C4, C5 and C10.
+
+---
+
+## 9. LetGetGo Core User Journeys — Entry, Orientation, Back & Home Navigation
+
+### Journey 1: Plan a Trip (`/plan`)
+- **Entry Points:**
+  1. Home (`/`) AI search bar (e.g., `"trip to munnar under 15000"`) $\rightarrow$ redirects to `/plan?destination=munnar&budget=15000`.
+  2. Header or mobile hamburger menu $\rightarrow$ `Plan a trip` (`/plan`).
+- **Step-by-Step Flow:**
+  1. **Configure Preferences:** Visitor selects gateway (`COK`, `TRV`, `CCJ`, `CNN`), days (`1–14`), group type, pace (`Relaxed`, `Balanced`, `Active`), and interests (`Backwaters`, `Hills & Tea`, etc.). All chips display legible token contrast at rest, hover, focus, and selected.
+  2. **Generate / Stream Itinerary:** Visitor submits form; skeleton days stream in with AI disclosure banner (`"AI-generated itinerary draft — verify opening hours and live availability before booking"`).
+  3. **Inspect Day Stops & Book Legs:** Visitor clicks a place card (`/kerala/[slug]/places/[place]`), `"View Stays"` (`/stays`), or `"Book Transfer"` (`/transfers/book`).
+  4. **Save or Share:** Visitor clicks `"Save to Trip Space"` (`/trip/new?...`) or `"Share Plan"`.
+- **Where the User Sees "Where Am I":** Persistent top header with `Plan a trip` active state + breadcrumb `Home > Plan a Trip`.
+- **How They Go Back:** Browser `Back` returns to `/` with prior chip selection (`loc=...`) and scroll position intact (or returns from `/kerala/[slug]/places/[place]` back to `/plan` via URL params).
+- **How They Reach Home:** Clicking the LetGetGo logo in the header, `Home` in the breadcrumb trail, or `Home` in the mobile hamburger menu.
+
+### Journey 2: Book a Transfer (`/transfers` $\rightarrow$ `/transfers/book` $\rightarrow$ `/bookings/[id]`)
+- **Entry Points:** Header/mobile menu `Transfers` (`/transfers`), Home transfer shortcut, or `"Book Transfer"` from `/plan`.
+- **Step-by-Step Flow:**
+  1. **Step 1 — Select Route & Vehicle (`/transfers`):** Visitor picks origin (e.g., `COK`), destination (e.g., `Munnar`), date/time, passengers, and selects a vehicle card (`Sedan`, `Innova`, `Tempo Traveller`).
+  2. **Step 2 — Passenger & Pickup Details (`/transfers/book`):** Visitor enters lead passenger name, email, WhatsApp/phone number (validated inline on blur/change with field-level error message directly under the input), pickup address, and checks mandatory cancellation terms.
+  3. **Step 3 — Confirm & Pay (`/transfers/book` $\rightarrow$ `/bookings/[id]`):** Visitor triggers Razorpay Checkout (or demo confirmation in demo mode; zero card/CVV inputs on LetGetGo).
+  4. **Track Booking (`/bookings/[id]`):** Visitor views booking status (`requested` $\rightarrow$ `confirmed` $\rightarrow$ `completed`) and `"Write a verified review"` CTA once completed.
+- **Where the User Sees "Where Am I":** Header + breadcrumb (`Home > Transfers > Book Transfer`) + 3-step progress bar (`1. Select Vehicle` $\rightarrow$ `2. Passenger & Pickup Details` $\rightarrow$ `3. Confirm & Pay`).
+- **How They Go Back:** Step 1 back link (`"Change vehicle or route"`) or browser `Back` to `/transfers` preserving selected route/date query params.
+- **How They Reach Home:** Header logo, breadcrumb `Home` link, mobile menu `Home`, or `"Back to Home"` CTA on `/bookings/[id]`.
+
+### Journey 3: Book a Stay (`/stays` $\rightarrow$ `/stays/[hotel]` $\rightarrow$ `/bookings/[id]`)
+- **Entry Points:** Header/mobile menu `Stays` (`/stays`), `/hotels` (permanent redirect to `/stays`), Home stay card, or `/plan` stay link.
+- **Step-by-Step Flow:**
+  1. **Search & Filter (`/stays`):** Visitor enters destination, dates, and guests; filters stay sticky on the left while center stay cards scroll. *(Layout note: see QUESTION FOR LEAD in docs/page-specs.md on 2-column vs 3-column)*. Missing photos render `LabelledPlaceholder` (never raw alt text).
+  2. **Inspect Stay (`/stays/[hotel]`):** Visitor reviews room options, `"Sample"` / `"Demo data"` notices, and amenities.
+  3. **Guest Details & Checkout (`/stays/[hotel]/book`):** Visitor fills guest contact info (with inline field validation) and confirms reservation.
+  4. **Confirmation (`/bookings/[id]`):** Visitor views booking reference and status.
+- **Where the User Sees "Where Am I":** Header + breadcrumb (`Home > Stays > [Property Name] > Checkout`) + 3-step booking indicator.
+- **How They Go Back:** `"Back to search results"` / browser `Back` restores `/stays` with filter query params and scroll position preserved.
+- **How They Reach Home:** Header logo, breadcrumb `Home`, or mobile drawer `Home`.
+
+### Journey 4: Search a Flight (`/flights`)
+- **Entry Points:** Header/mobile menu `Flights` (`/flights`) or Home `"Explore Our Flight Trips"` card.
+- **Step-by-Step Flow:**
+  1. **Compact Search Row (`/flights`):** Visitor enters origin, destination, departure date, and passengers in the compact white top search bar (`bg-white border-line`) matching `docs/reference/lead-screens/04-flight-results-1.png` and clicks the round go button.
+  2. **Filter & Compare Results (`/flights`):** Left filter panel remains sticky (`stops`, `airlines`, `price`, `time`); right flight cards scroll independently in a 2-column layout matching `docs/reference/lead-screens/04-flight-results-1.png`.
+  3. **Select & Proceed (`/flights/[offer]/book` or demo flow):** Visitor selects fare option and reviews passenger details with inline validation.
+- **Where the User Sees "Where Am I":** Header (`Flights` active) + compact search summary bar + breadcrumb (`Home > Flights`).
+- **How They Go Back:** Browser `Back` returns to `/` with selected home chip and scroll position restored.
+- **How They Reach Home:** Header logo, breadcrumb `Home`, or mobile drawer `Home`.
+
