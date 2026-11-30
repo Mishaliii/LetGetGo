@@ -45,21 +45,13 @@ function LandingSectionDeckView({
     return null;
   }
 
-  // Filter cards by category if matches chip, else show all
-  const matchingCards = cards.filter((card) => {
+  // Filter cards by category if matches chip, else show all (strictly of its own location, no cross-location filler)
+  const displayCards = cards.filter((card) => {
     if (!activeChip) return true;
     const chipNorm = activeChip.toLowerCase();
     const catNorm = card.category.toLowerCase();
     return catNorm.includes(chipNorm) || chipNorm.includes(catNorm);
   });
-
-  // Ensure every section displays >= 4 cards using sample demo cards (AGENTS.md §3b)
-  let displayCards = [...matchingCards];
-  if (displayCards.length < 4) {
-    const existingIds = new Set(displayCards.map((c) => c.id));
-    const supplementCards = cards.filter((c) => !existingIds.has(c.id));
-    displayCards = [...displayCards, ...supplementCards];
-  }
 
   // "View more" links open full unfiltered section lists per lead requirements
   const targetViewMoreUrl = viewMoreUrl;

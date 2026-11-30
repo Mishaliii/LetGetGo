@@ -86,6 +86,42 @@ const HOTEL_CARDS: DeckCardItem[] = [
     category: "Group",
     targetUrl: "/stays",
     isDemo: true
+  },
+  {
+    id: "stay-9",
+    title: "Munnar Misty Valley Cottage",
+    priceText: "₹ 4,100/night Sample",
+    description: "Romantic tea-plantation retreat with private balcony.",
+    category: "Honeymoon",
+    targetUrl: "/stays",
+    isDemo: true
+  },
+  {
+    id: "stay-10",
+    title: "Alappuzha Palm Grove Villa",
+    priceText: "₹ 6,500/night Sample",
+    description: "Spacious 4-bedroom estate with private garden.",
+    category: "Group",
+    targetUrl: "/stays",
+    isDemo: true
+  },
+  {
+    id: "stay-11",
+    title: "Padmanabhaswamy Heritage Haveli",
+    priceText: "₹ 2,100/night Sample",
+    description: "Traditional accommodation near the East Fort gate.",
+    category: "Pilgrim",
+    targetUrl: "/stays",
+    isDemo: true
+  },
+  {
+    id: "stay-12",
+    title: "Chottanikkara Peaceful Stay",
+    priceText: "₹ 1,750/night Sample",
+    description: "Budget-friendly family lodge near the temple road.",
+    category: "Pilgrim",
+    targetUrl: "/stays",
+    isDemo: true
   }
 ];
 
@@ -162,6 +198,42 @@ const CAR_CARDS: DeckCardItem[] = [
     category: "Trip Booking",
     targetUrl: "/transfers?origin=calicut&destination=wayanad",
     isDemo: false
+  },
+  {
+    id: "car-9",
+    title: "Wayanad 4x4 Mountain Jeep",
+    priceText: "₹ 4,000/day Sample",
+    description: "All-terrain vehicle for high-altitude forest routes.",
+    category: "Rental",
+    targetUrl: "/transfers",
+    isDemo: true
+  },
+  {
+    id: "car-10",
+    title: "Kochi Self-Drive Hatchback",
+    priceText: "₹ 2,500/day Sample",
+    description: "Compact 5-seater for coastal scenic road drives.",
+    category: "Rental",
+    targetUrl: "/transfers",
+    isDemo: true
+  },
+  {
+    id: "car-11",
+    title: "Kochi 4-Hour Shopping Sedan",
+    priceText: "₹ 1,200 Sample",
+    description: "40 km / 4 hours chauffeured sedan for Fort Kochi visits.",
+    category: "Hourly",
+    targetUrl: "/transfers",
+    isDemo: true
+  },
+  {
+    id: "car-12",
+    title: "Calicut Airport 6-Hour City Cab",
+    priceText: "₹ 1,900 Sample",
+    description: "60 km / 6 hours city transfer and sightseeing car.",
+    category: "Hourly",
+    targetUrl: "/transfers",
+    isDemo: true
   }
 ];
 

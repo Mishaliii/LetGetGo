@@ -81,7 +81,7 @@ export default async function PackagesPage({ searchParams }: PackagesPageProps) 
           priceText: pkg.priceText,
           description: pkg.description,
           isDemo: true,
-          heroImageUrl: null,
+          heroImageUrl: pkg.imageUrl || null,
           targetUrl: `/plan?destination=${encodeURIComponent(pkg.category)}`
         }));
 

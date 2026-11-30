@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Search, Compass, X, ArrowRight, Loader2 } from "lucide-react";
+import { Search, Compass, X, ArrowRight, Loader2, MapPin } from "lucide-react";
 import type { HeroDestinationItem } from "../lib/catalogue";
 import type { IntentResponse } from "../lib/intent-router";
+import { getApprovedPhoto } from "../lib/photo-manifest";
 
 interface LandingHeroSearchProps {
   heroDestinations: HeroDestinationItem[];
@@ -184,36 +186,42 @@ export function LandingHeroSearch({ heroDestinations }: LandingHeroSearchProps) 
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {heroDestinations.slice(0, 4).map((item) => (
-                  <Link
-                    key={item.id}
-                    href={`/kerala/${item.slug}`}
-                    className="flex items-center gap-3 p-2 rounded-xl hover:bg-ground transition-colors group border border-transparent hover:border-line"
-                  >
-                    <div className="w-12 h-12 rounded-lg bg-ground text-navy flex items-center justify-center shrink-0 font-bold text-[10px] overflow-hidden border border-line">
-                      {item.heroImageUrl && item.heroImageUrl.startsWith("http") ? (
-                        /* eslint-disable-next-line @next/next/no-img-element */
-                        <img
-                          src={item.heroImageUrl}
-                          alt={item.name}
-                          className="w-full h-full object-cover"
-                        />
+                {heroDestinations.slice(0, 4).map((item) => {
+                  const approvedPhoto = getApprovedPhoto(`${item.slug}-card`);
+                  return (
+                    <Link
+                      key={item.id}
+                      href={`/kerala/${item.slug}`}
+                      className="flex items-center gap-3 p-2 rounded-xl hover:bg-ground transition-colors group border border-transparent hover:border-line"
+                    >
+                      {approvedPhoto?.path ? (
+                        <div className="w-12 h-12 rounded-lg relative overflow-hidden border border-line shrink-0">
+                          <Image
+                            src={approvedPhoto.path}
+                            alt={approvedPhoto.alt || item.name}
+                            fill
+                            sizes="48px"
+                            className="object-cover group-hover:scale-105 transition-transform"
+                          />
+                        </div>
                       ) : (
-                        <span className="text-ink/80 text-[10px] font-semibold">Photo</span>
+                        <div className="w-9 h-9 rounded-lg bg-navy/5 text-navy flex items-center justify-center shrink-0">
+                          <MapPin className="w-4 h-4 text-red shrink-0" />
+                        </div>
                       )}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs font-bold text-navy group-hover:text-red transition-colors truncate">
-                        {item.name}
-                      </p>
-                      {item.fromPricePaise ? (
-                        <p className="text-[11px] font-mono text-muted">
-                          from ₹ {(item.fromPricePaise / 100).toLocaleString("en-IN")}
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-bold text-navy group-hover:text-red transition-colors truncate">
+                          {item.name}
                         </p>
-                      ) : null}
-                    </div>
-                  </Link>
-                ))}
+                        {item.fromPricePaise ? (
+                          <p className="text-[11px] font-poppins text-muted">
+                            from ₹ {(item.fromPricePaise / 100).toLocaleString("en-IN")}
+                          </p>
+                        ) : null}
+                      </div>
+                    </Link>
+                  );
+                })}
               </div>
             </div>
           </div>

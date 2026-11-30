@@ -200,10 +200,10 @@ export default async function FlightsLandingPage({ searchParams }: FlightsPagePr
               </div>
               <div>
                 <h4 className="text-sm font-bold text-navy">
-                  Verified Gateways
+                  Kerala Gateways
                 </h4>
                 <p className="text-xs text-ink/75 leading-relaxed mt-1">
-                  Direct connection to verified inter-city transfer routes right from airport exit gates with zero surge pricing.
+                  Direct connection to inter-city fixed-fare transfer routes right from airport exit gates with zero surge pricing.
                 </p>
               </div>
             </div>

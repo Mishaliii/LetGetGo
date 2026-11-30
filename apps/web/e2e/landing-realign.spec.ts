@@ -17,7 +17,7 @@ test.describe("Slice C2c — Landing Page Realignment to 01-home reference", () 
     await expect(createTripPill).toBeVisible();
     await expect(createTripPill).toHaveAttribute("href", "/plan");
 
-    await expect(page.getByText("My Profile")).toBeVisible();
+    await expect(page.getByRole("link", { name: /Login|My Profile/i }).first()).toBeVisible();
 
     // 2. White hero with single search field "Where to?" and round "go" button
     const searchInput = page.getByRole("textbox", { name: "Search destination or service" });
@@ -28,8 +28,8 @@ test.describe("Slice C2c — Landing Page Realignment to 01-home reference", () 
     await expect(goButton).toBeVisible();
     await expect(goButton).toContainText("go");
 
-    // "Near By" card in hero
-    await expect(page.getByText("Near By")).toBeVisible();
+    // "Popular in Kerala" dropdown card in hero (formerly Near By, updated in C14a for privacy)
+    await expect(page.getByText("Popular in Kerala")).toBeVisible();
 
     // Verify NO second search field exists
     const allTextboxes = page.getByRole("textbox");
@@ -51,7 +51,7 @@ test.describe("Slice C2c — Landing Page Realignment to 01-home reference", () 
 
     // 6. 5-Column gradient footer & SEO blocks
     await expect(page.getByRole("heading", { name: "Product Offering" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Why letgetgo" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Why LetGetGo" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Booking Flights with LetGetGo" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Domestic Travel with LetGetGo" })).toBeVisible();
 
@@ -87,8 +87,8 @@ test.describe("Slice C2c — Landing Page Realignment to 01-home reference", () 
 
     // Suggestions panel appears
     await expect(page.getByText(/Suggested places & options/)).toBeVisible({ timeout: 10000 });
-    await expect(page.getByRole("link", { name: "Transfers", exact: true })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Stays", exact: true })).toBeVisible();
+    await expect(page.getByRole("main").getByRole("link", { name: "Transfers", exact: true })).toBeVisible();
+    await expect(page.getByRole("main").getByRole("link", { name: "Stays", exact: true })).toBeVisible();
   });
 
   test("renders responsive layout cleanly at mobile width without horizontal overflow", async ({ page }) => {
