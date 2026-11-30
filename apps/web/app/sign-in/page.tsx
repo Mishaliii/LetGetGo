@@ -160,7 +160,7 @@ function SignInContent() {
             <AlertCircle className="w-4 h-4 text-red shrink-0 mt-0.5" />
             <div className="text-xs text-ink/90 leading-relaxed">
               <span className="font-semibold text-navy block mb-0.5">Email not confirmed</span>
-              Please verify your email address to activate your account.
+              This email is not confirmed yet. Resend the confirmation email.
             </div>
           </div>
           <div className="pt-1">

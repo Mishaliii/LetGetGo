@@ -16,7 +16,7 @@ export function LandingCollage({ surface = "ground" }: { surface?: "white" | "gr
               className="object-cover group-hover:scale-105 transition-transform duration-500"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-navy/80 via-navy/20 to-transparent pointer-events-none" />
-            <div className="relative z-10 bg-white/95 backdrop-blur-xs rounded-xl p-4 border border-line shadow-xs">
+            <div className="relative z-10 bg-white rounded-xl p-4 border border-line shadow-xs">
               <span className="text-[10px] uppercase font-bold text-navy tracking-wider block">
                 Kerala Backwaters
               </span>
@@ -41,7 +41,7 @@ export function LandingCollage({ surface = "ground" }: { surface?: "white" | "gr
                 className="object-cover group-hover:scale-105 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-navy/80 via-navy/20 to-transparent pointer-events-none" />
-              <div className="relative z-10 bg-white/95 backdrop-blur-xs rounded-xl p-3 border border-line shadow-xs max-w-md">
+              <div className="relative z-10 bg-white rounded-xl p-3 border border-line shadow-xs max-w-md">
                 <span className="text-[10px] uppercase font-bold text-navy tracking-wider block">
                   High-Range Highlands
                 </span>
@@ -64,7 +64,7 @@ export function LandingCollage({ surface = "ground" }: { surface?: "white" | "gr
                 className="object-cover group-hover:scale-105 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-navy/80 via-navy/20 to-transparent pointer-events-none" />
-              <div className="relative z-10 bg-white/95 backdrop-blur-xs rounded-xl p-3 border border-line shadow-xs max-w-md">
+              <div className="relative z-10 bg-white rounded-xl p-3 border border-line shadow-xs max-w-md">
                 <span className="text-[10px] uppercase font-bold text-navy tracking-wider block">
                   Coastal Shorelines
                 </span>

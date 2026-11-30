@@ -152,7 +152,7 @@ test.describe("Slice C15: Email/Password Authentication, Verification & Header A
     await page.click('button:has-text("Sign In with Password")');
 
     // Verify plain error message
-    const errorNotice = page.locator("text=Invalid email or password").or(page.locator("text=Email not confirmed"));
+    const errorNotice = page.locator("text=Wrong email or password").or(page.locator("text=This email is not confirmed yet"));
     await expect(errorNotice.first()).toBeVisible({ timeout: 8000 });
 
     // Verify "Forgot password?" link exists

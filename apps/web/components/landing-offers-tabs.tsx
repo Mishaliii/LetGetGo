@@ -35,7 +35,7 @@ const OFFERS_DATA: OfferCardItem[] = [
     category: "transfers",
     badge: "Verified Transfer",
     title: "Munnar to Alleppey Finishing Point",
-    description: "Connect high-range tea estates to tranquil backwater canals. Zero surge, AC vehicle, professional local driver.",
+    description: "Connect high-range tea estates to tranquil backwater canals. Zero surge, AC vehicle, driver included.",
     priceNote: "Fixed Upfront Price",
     priceValue: "From ₹ 4,200",
     linkHref: "/transfers?origin=munnar&destination=alappuzha",

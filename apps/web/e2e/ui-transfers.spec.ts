@@ -51,6 +51,10 @@ test.describe("Slice C6: Transfers, Unified Bookings & Verified Review Linkage",
     // Verify Tolls Included badge
     await expect(page.getByText(/Tolls.*Included/i).first()).toBeVisible();
 
+    // Verify honest driver & pricing signals per C14f follow-up 2
+    await expect(page.getByText(/Driver included/i).first()).toBeVisible();
+    await expect(page.getByText(/Total price shown before you pay/i).first()).toBeVisible();
+
     // Verify Book Button links to /transfers/book
     const bookBtn = page.locator('a[href*="/transfers/book?route="]').first();
     await expect(bookBtn).toBeVisible();

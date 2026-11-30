@@ -73,15 +73,15 @@ export function TransfersClient({
             </p>
           </div>
 
-          <div className="flex items-center gap-3 self-start md:self-auto text-xs font-mono text-muted">
+          <div className="flex items-center gap-3 self-start md:self-auto text-xs text-muted">
             <span className="flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              Professional Drivers
+              Driver included
             </span>
             <span>•</span>
             <span className="flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              Zero Hidden Charges
+              Total price shown before you pay
             </span>
           </div>
         </div>

@@ -52,14 +52,25 @@ describe("auth-utils: normalization and validation", () => {
   });
 
   it("maps Supabase GoTrue errors into plain words", () => {
-    const unconfirmed = mapAuthError(new Error("Email not confirmed"));
-    expect(unconfirmed.isUnconfirmed).toBe(true);
-    expect(unconfirmed.message).toContain("Email not confirmed");
+    // 1. email_not_confirmed error code & message
+    const unconfirmedCode = mapAuthError(new Error("email_not_confirmed"));
+    expect(unconfirmedCode.isUnconfirmed).toBe(true);
+    expect(unconfirmedCode.message).toBe("This email is not confirmed yet. Resend the confirmation email.");
 
-    const invalidCreds = mapAuthError(new Error("Invalid login credentials"));
-    expect(invalidCreds.isInvalidCredentials).toBe(true);
-    expect(invalidCreds.message).toContain("Invalid email or password");
+    const unconfirmedText = mapAuthError(new Error("Email not confirmed"));
+    expect(unconfirmedText.isUnconfirmed).toBe(true);
+    expect(unconfirmedText.message).toBe("This email is not confirmed yet. Resend the confirmation email.");
 
+    // 2. invalid_credentials error code & message
+    const invalidCredsCode = mapAuthError(new Error("invalid_credentials"));
+    expect(invalidCredsCode.isInvalidCredentials).toBe(true);
+    expect(invalidCredsCode.message).toBe("Wrong email or password. Reset your password if you forgot it.");
+
+    const invalidCredsText = mapAuthError(new Error("Invalid login credentials"));
+    expect(invalidCredsText.isInvalidCredentials).toBe(true);
+    expect(invalidCredsText.message).toBe("Wrong email or password. Reset your password if you forgot it.");
+
+    // 3. Rate limiting
     const rateLimit = mapAuthError(new Error("over_email_send_rate_limit: 429"));
     expect(rateLimit.isRateLimit).toBe(true);
     expect(rateLimit.message).toContain("Too many attempts");

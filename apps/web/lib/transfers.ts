@@ -219,7 +219,7 @@ export async function buildSyntheticDemoBooking(
     price_snapshot: null,
     status: isSampleCompleted ? "completed" : "confirmed",
     payment_status: paymentParam === "success" ? "captured" : "pending",
-    notes: "Demo reservation with professional driver",
+    notes: "Demo reservation with driver included",
     customer_name: "Demo Passenger",
     customer_email: "traveller@letgetgo.demo",
     customer_phone: "+91 98765 43210",

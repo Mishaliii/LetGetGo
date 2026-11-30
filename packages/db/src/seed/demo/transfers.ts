@@ -41,7 +41,7 @@ export const DEMO_TRANSFER_VEHICLE_TYPES: DemoTransferVehicleType[] = [
     passengerCapacity: 4,
     luggageCapacity: 2,
     badge: "Sample Vehicle",
-    features: ["Air Conditioned", "Professional driver", "Clean bottled water", "Toll & parking included"]
+    features: ["Air Conditioned", "Driver included", "Clean bottled water", "Toll & parking included"]
   },
   {
     id: "veh-innova-demo",
