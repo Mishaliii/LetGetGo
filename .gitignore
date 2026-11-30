@@ -69,3 +69,6 @@ Thumbs.db
 test-results/
 playwright-report/
 blob-report/
+
+# Incoming raw photos (unprocessed intake)
+incoming-photos/

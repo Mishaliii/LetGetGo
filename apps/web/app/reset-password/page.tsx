@@ -25,7 +25,8 @@ export default function ResetPasswordPage() {
 
   const [hasValidSession, setHasValidSession] = useState<boolean | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
-  const [fieldErrors, setFieldErrors] = useState<{ password?: string }>({});
+  const [fieldErrors, setFieldErrors] = useState<{ password?: string; confirmPassword?: string }>({});
+  const [confirmTouched, setConfirmTouched] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
 
@@ -69,9 +70,15 @@ export default function ResetPasswordPage() {
     setErrorMsg("");
     setFieldErrors({});
 
-    const passCheck = validatePassword(password, confirmPassword);
+    const passCheck = validatePassword(password);
     if (!passCheck.isValid) {
       setFieldErrors({ password: passCheck.error });
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setConfirmTouched(true);
+      setFieldErrors({ confirmPassword: "Passwords do not match. Please re-enter both passwords." });
       return;
     }
 
@@ -155,19 +162,33 @@ export default function ResetPasswordPage() {
           ) : (
             <form onSubmit={handleReset} className="space-y-4" noValidate>
               <div>
-                <label className="block text-xs font-semibold text-navy mb-1.5 uppercase tracking-wider">
+                <label htmlFor="reset-new-password" className="block text-xs font-semibold text-navy mb-1.5 uppercase tracking-wider">
                   New Password (8+ characters)
                 </label>
                 <div className="relative">
                   <Input
+                    id="reset-new-password"
                     type={showPassword ? "text" : "password"}
-                    required
-                    minLength={8}
-                    maxLength={128}
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      if (fieldErrors.password) {
+                        setFieldErrors((prev) => {
+                          const updated = { ...prev };
+                          delete updated.password;
+                          return updated;
+                        });
+                      }
+                    }}
+                    onBlur={() => {
+                      const check = validatePassword(password);
+                      if (!check.isValid) {
+                        setFieldErrors((prev) => ({ ...prev, password: check.error }));
+                      }
+                    }}
                     placeholder="••••••••"
                     hasError={Boolean(fieldErrors.password)}
+                    aria-describedby={fieldErrors.password ? "reset-password-error" : undefined}
                     className="pr-10"
                   />
                   <button
@@ -179,22 +200,50 @@ export default function ResetPasswordPage() {
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
+                {fieldErrors.password ? (
+                  <div id="reset-password-error">
+                    <ValidationError message={fieldErrors.password} />
+                  </div>
+                ) : null}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-navy mb-1.5 uppercase tracking-wider">
+                <label htmlFor="reset-confirm-password" className="block text-xs font-semibold text-navy mb-1.5 uppercase tracking-wider">
                   Confirm New Password
                 </label>
                 <div className="relative">
                   <Input
+                    id="reset-confirm-password"
                     type={showConfirmPassword ? "text" : "password"}
-                    required
-                    minLength={8}
-                    maxLength={128}
                     value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    onChange={(e) => {
+                      setConfirmPassword(e.target.value);
+                      if (fieldErrors.confirmPassword && e.target.value === password) {
+                        setFieldErrors((prev) => {
+                          const updated = { ...prev };
+                          delete updated.confirmPassword;
+                          return updated;
+                        });
+                      }
+                    }}
+                    onBlur={() => {
+                      setConfirmTouched(true);
+                      if (confirmPassword && password !== confirmPassword) {
+                        setFieldErrors((prev) => ({
+                          ...prev,
+                          confirmPassword: "Passwords do not match. Please re-enter both passwords."
+                        }));
+                      } else {
+                        setFieldErrors((prev) => {
+                          const updated = { ...prev };
+                          delete updated.confirmPassword;
+                          return updated;
+                        });
+                      }
+                    }}
                     placeholder="••••••••"
-                    hasError={Boolean(fieldErrors.password)}
+                    hasError={Boolean(fieldErrors.confirmPassword)}
+                    aria-describedby={fieldErrors.confirmPassword ? "reset-confirm-error" : undefined}
                     className="pr-10"
                   />
                   <button
@@ -206,10 +255,18 @@ export default function ResetPasswordPage() {
                     {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
-                {fieldErrors.password ? <ValidationError message={fieldErrors.password} /> : null}
+                {confirmTouched && fieldErrors.confirmPassword ? (
+                  <div id="reset-confirm-error">
+                    <ValidationError message={fieldErrors.confirmPassword} />
+                  </div>
+                ) : null}
               </div>
 
-              {errorMsg ? <ValidationError message={errorMsg} /> : null}
+              {errorMsg ? (
+                <div id="reset-form-error">
+                  <ValidationError message={errorMsg} />
+                </div>
+              ) : null}
 
               <div className="pt-2">
                 <PillButton

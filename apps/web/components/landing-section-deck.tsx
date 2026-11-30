@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useState, Suspense } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { LabelledPlaceholder } from "./labelled-placeholder";
 
@@ -37,7 +36,6 @@ function LandingSectionDeckView({
   chips,
   cards,
   viewMoreUrl,
-  paramKey = "loc",
   activeChip,
   onChipClick,
   surface = "white"
@@ -48,19 +46,23 @@ function LandingSectionDeckView({
   }
 
   // Filter cards by category if matches chip, else show all
-  const filteredCards = cards.filter((card) => {
+  const matchingCards = cards.filter((card) => {
     if (!activeChip) return true;
     const chipNorm = activeChip.toLowerCase();
     const catNorm = card.category.toLowerCase();
     return catNorm.includes(chipNorm) || chipNorm.includes(catNorm);
   });
 
-  const displayCards = filteredCards;
+  // Ensure every section displays >= 4 cards using sample demo cards (AGENTS.md §3b)
+  let displayCards = [...matchingCards];
+  if (displayCards.length < 4) {
+    const existingIds = new Set(displayCards.map((c) => c.id));
+    const supplementCards = cards.filter((c) => !existingIds.has(c.id));
+    displayCards = [...displayCards, ...supplementCards];
+  }
 
-  // Calculate matching viewMoreUrl including the active filter
-  const targetViewMoreUrl = activeChip
-    ? `${viewMoreUrl}${viewMoreUrl.includes("?") ? "&" : "?"}${paramKey}=${encodeURIComponent(activeChip.toLowerCase())}`
-    : viewMoreUrl;
+  // "View more" links open full unfiltered section lists per lead requirements
+  const targetViewMoreUrl = viewMoreUrl;
 
   // Hide arrows when there is nothing to scroll (e.g. displayCards <= 4)
   const showScrollArrows = displayCards.length > 4;
@@ -161,7 +163,7 @@ function LandingSectionDeckView({
                     {card.title}
                   </h3>
                   <div className="pt-0.5">
-                    <span className="text-xs sm:text-sm font-bold text-navy font-mono block">
+                    <span className="text-xs sm:text-sm font-bold text-navy font-poppins block">
                       {card.priceText}
                     </span>
                   </div>
@@ -215,63 +217,20 @@ function LandingSectionDeckView({
   );
 }
 
-function LandingSectionDeckInner(props: LandingSectionDeckProps) {
-  const { chips, paramKey = "loc", initialLoc } = props;
-  const searchParams = useSearchParams();
-  const queryChip = searchParams?.get(paramKey) || initialLoc;
-
-  const matchedQueryChip = queryChip
-    ? chips.find((c) => c.toLowerCase() === queryChip.toLowerCase()) || queryChip
-    : null;
-
+export function LandingSectionDeck(props: LandingSectionDeckProps) {
+  const { chips, initialLoc } = props;
   const [selectedChip, setSelectedChip] = useState<string>(initialLoc || chips[0] || "");
-  const activeChip = matchedQueryChip || selectedChip || chips[0] || "";
-
-  React.useEffect(() => {
-    const handlePopState = () => {
-      const params = new URLSearchParams(window.location.search);
-      const curQuery = params.get(paramKey);
-      if (curQuery) {
-        const found = chips.find((c) => c.toLowerCase() === curQuery.toLowerCase());
-        if (found) setSelectedChip(found);
-      }
-    };
-    window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
-  }, [chips, paramKey]);
 
   const handleChipClick = (chip: string) => {
     setSelectedChip(chip);
-    if (typeof window !== "undefined") {
-      const url = new URL(window.location.href);
-      url.searchParams.set(paramKey, chip.toLowerCase());
-      window.history.replaceState(null, "", url.toString());
-    }
   };
 
   return (
     <LandingSectionDeckView
       {...props}
-      activeChip={activeChip}
+      activeChip={selectedChip}
       onChipClick={handleChipClick}
     />
-  );
-}
-
-function LandingSectionDeckFallback(props: LandingSectionDeckProps) {
-  return (
-    <LandingSectionDeckView
-      {...props}
-      activeChip={props.initialLoc || props.chips[0] || ""}
-    />
-  );
-}
-
-export function LandingSectionDeck(props: LandingSectionDeckProps) {
-  return (
-    <Suspense fallback={<LandingSectionDeckFallback {...props} />}>
-      <LandingSectionDeckInner {...props} />
-    </Suspense>
   );
 }
 

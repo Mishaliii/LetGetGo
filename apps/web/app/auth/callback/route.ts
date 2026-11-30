@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createSupabaseServerClient } from "@letgetgo/db";
-import { sanitizeRedirectUrl } from "../../../lib/auth-utils";
+import { sanitizeRedirectUrl, getSiteUrl } from "../../../lib/auth-utils";
 
 type EmailOtpType = "signup" | "invite" | "magiclink" | "recovery" | "email_change" | "email";
 
@@ -10,6 +10,9 @@ export async function GET(request: NextRequest) {
   const tokenHash = requestUrl.searchParams.get("token_hash");
   const type = requestUrl.searchParams.get("type") as EmailOtpType | null;
   const rawNext = requestUrl.searchParams.get("next");
+
+  // Resolve canonical base URL using NEXT_PUBLIC_SITE_URL or request origin fallback
+  const baseUrl = getSiteUrl() || requestUrl.origin;
 
   // Determine default destination based on flow type
   const defaultNext = type === "recovery" ? "/reset-password" : "/account";
@@ -29,12 +32,13 @@ export async function GET(request: NextRequest) {
   if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      const response = NextResponse.redirect(new URL(next, requestUrl.origin));
+      const response = NextResponse.redirect(new URL(next, baseUrl));
       cookiesToSet.forEach(({ name, value, options }) => {
         response.cookies.set(name, value, options);
       });
       return response;
     }
+    console.error("[Auth Callback PKCE Exchange Error]:", error.message, error);
   }
 
   // 2. Token Hash flow (e.g. {{ .SiteURL }}/auth/callback?token_hash=...&type=signup|recovery|email)
@@ -49,14 +53,15 @@ export async function GET(request: NextRequest) {
       const targetDestination = type === "recovery" ? "/reset-password" : "/sign-in?verified=true";
       const finalUrl = type === "recovery" ? next : targetDestination;
 
-      const response = NextResponse.redirect(new URL(finalUrl, requestUrl.origin));
+      const response = NextResponse.redirect(new URL(finalUrl, baseUrl));
       cookiesToSet.forEach(({ name, value, options }) => {
         response.cookies.set(name, value, options);
       });
       return response;
     }
+    console.error("[Auth Callback Verify OTP Error]:", error.message, error);
   }
 
   // Verification failed or parameters missing
-  return NextResponse.redirect(new URL("/sign-in?error=auth_exchange_failed", requestUrl.origin));
+  return NextResponse.redirect(new URL("/sign-in?error=auth_exchange_failed", baseUrl));
 }

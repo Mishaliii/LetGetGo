@@ -11,7 +11,7 @@ import {
   ValidationError
 } from "@letgetgo/ui";
 import { createSupabaseBrowserClient } from "@letgetgo/db";
-import { normalizeEmail, mapAuthError } from "../../lib/auth-utils";
+import { normalizeEmail, mapAuthError, getSiteUrl } from "../../lib/auth-utils";
 import { CheckCircle2, ArrowLeft } from "lucide-react";
 
 function ForgotPasswordContent() {
@@ -49,7 +49,7 @@ function ForgotPasswordContent() {
     setIsLoading(true);
 
     try {
-      const redirectUrl = `${window.location.origin}/auth/callback?type=recovery&next=/reset-password`;
+      const redirectUrl = `${getSiteUrl()}/auth/callback?type=recovery&next=/reset-password`;
       const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
         redirectTo: redirectUrl
       });
@@ -123,19 +123,24 @@ function ForgotPasswordContent() {
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <div>
-            <label className="block text-xs font-semibold text-navy mb-1.5 uppercase tracking-wider">
+            <label htmlFor="forgot-email" className="block text-xs font-semibold text-navy mb-1.5 uppercase tracking-wider">
               Email Address
             </label>
             <Input
+              id="forgot-email"
               type="email"
-              required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               onBlur={() => setEmail((prev) => normalizeEmail(prev))}
               placeholder="name@example.com"
               hasError={Boolean(errorMsg)}
+              aria-describedby={errorMsg ? "forgot-email-error" : undefined}
             />
-            {errorMsg ? <ValidationError message={errorMsg} /> : null}
+            {errorMsg ? (
+              <div id="forgot-email-error">
+                <ValidationError message={errorMsg} />
+              </div>
+            ) : null}
           </div>
 
           <div className="pt-2">

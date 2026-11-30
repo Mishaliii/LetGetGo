@@ -50,6 +50,42 @@ const HOTEL_CARDS: DeckCardItem[] = [
     category: "Honeymoon",
     targetUrl: "/stays",
     isDemo: true
+  },
+  {
+    id: "stay-5",
+    title: "Varkala Cliffside Breeze Retreat",
+    priceText: "₹ 3,600/night Sample",
+    description: "Oceanfront sunset cottages perched on the red laterite cliff.",
+    category: "Honeymoon",
+    targetUrl: "/stays",
+    isDemo: true
+  },
+  {
+    id: "stay-6",
+    title: "Kumarakom Lagoon Heritage Villa",
+    priceText: "₹ 5,200/night Sample",
+    description: "Lakeside family suite with private veranda and canoe access.",
+    category: "Group",
+    targetUrl: "/stays",
+    isDemo: true
+  },
+  {
+    id: "stay-7",
+    title: "Sabarimala Pilgrim Base Lodge",
+    priceText: "₹ 1,600/night Sample",
+    description: "Convenient transit lodge with 24/7 hot water and vegetarian mess.",
+    category: "Pilgrim",
+    targetUrl: "/stays",
+    isDemo: true
+  },
+  {
+    id: "stay-8",
+    title: "Fort Kochi Colonial Courtyard",
+    priceText: "₹ 4,100/night Sample",
+    description: "Restored Dutch quarter heritage manor for travel groups.",
+    category: "Group",
+    targetUrl: "/stays",
+    isDemo: true
   }
 ];
 
@@ -86,10 +122,46 @@ const CAR_CARDS: DeckCardItem[] = [
     id: "car-4",
     title: "Inter-District SUV Rental",
     priceText: "₹ 4,500/day Sample",
-    description: "7-seater SUV with vetted ghat-certified driver.",
+    description: "7-seater SUV with experienced hill-route driver.",
     category: "Rental",
     targetUrl: "/transfers",
     isDemo: true
+  },
+  {
+    id: "car-5",
+    title: "Munnar Tea Plantation 4x4",
+    priceText: "₹ 3,800/day Sample",
+    description: "Rugged terrain vehicle for high-range off-road viewpoints.",
+    category: "Rental",
+    targetUrl: "/transfers",
+    isDemo: true
+  },
+  {
+    id: "car-6",
+    title: "Trivandrum 4-Hour Executive Car",
+    priceText: "₹ 1,400 Sample",
+    description: "Chauffeured sedan for city meetings and temple visits.",
+    category: "Hourly",
+    targetUrl: "/transfers",
+    isDemo: true
+  },
+  {
+    id: "car-7",
+    title: "Cochin Airport to Kovalam Beach",
+    priceText: "₹ 4,200",
+    description: "Direct highway transfer via NH 66 bypass with tolls included.",
+    category: "Trip Booking",
+    targetUrl: "/transfers?origin=kochi&destination=kovalam",
+    isDemo: false
+  },
+  {
+    id: "car-8",
+    title: "Calicut to Wayanad Ghat Sedan",
+    priceText: "₹ 2,600",
+    description: "Comfortable air-conditioned sedan via Thamarassery Churam.",
+    category: "Trip Booking",
+    targetUrl: "/transfers?origin=calicut&destination=wayanad",
+    isDemo: false
   }
 ];
 
@@ -118,10 +190,10 @@ export default async function HomePage(props: {
 
   return (
     <div className="min-h-screen bg-white text-ink flex flex-col justify-between selection:bg-navy selection:text-white w-full overflow-x-hidden font-poppins">
-      {/* Demo Mode Notice Banner (AGENTS.md §3b.1) */}
+      {/* Demo Mode Notice Banner */}
       <div className="w-full bg-ground border-b border-line px-4 py-1.5 text-center text-[11px] font-medium text-ink flex items-center justify-center gap-2">
         <span className="font-bold uppercase tracking-wider text-navy bg-white px-2 py-0.5 rounded border border-line text-[10px]">Demo data:</span>
-        <span>Not real fares or availability. All indicative flight &amp; stay rates carry a Sample label per AGENTS.md §3b.</span>
+        <span>Demo data: not real fares or availability.</span>
       </div>
 
       {/* 1. Thin Corner Bar (Reference 01-home-1) */}

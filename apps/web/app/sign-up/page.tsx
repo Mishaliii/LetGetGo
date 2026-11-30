@@ -15,7 +15,9 @@ import {
   normalizeEmail,
   validatePassword,
   validateDisplayName,
-  mapAuthError
+  mapAuthError,
+  getSiteUrl,
+  NEUTRAL_SIGNUP_NOTICE
 } from "../../lib/auth-utils";
 import { Eye, EyeOff } from "lucide-react";
 
@@ -25,6 +27,7 @@ export default function SignUpPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [confirmPasswordTouched, setConfirmPasswordTouched] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -32,6 +35,7 @@ export default function SignUpPage() {
     name?: string;
     email?: string;
     password?: string;
+    confirmPassword?: string;
   }>({});
   const [errorMsg, setErrorMsg] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -46,8 +50,8 @@ export default function SignUpPage() {
 
     const normalizedEmail = normalizeEmail(email);
 
-    // Validate inputs together so all invalid fields show their error
-    const newErrors: { name?: string; email?: string; password?: string } = {};
+    // Validate inputs together so all invalid fields show their inline error
+    const newErrors: { name?: string; email?: string; password?: string; confirmPassword?: string } = {};
     const nameCheck = validateDisplayName(displayName);
     if (!nameCheck.isValid) {
       newErrors.name = nameCheck.error;
@@ -57,9 +61,12 @@ export default function SignUpPage() {
       newErrors.email = "Please enter a valid email address.";
     }
 
-    const passCheck = validatePassword(password, confirmPassword);
+    const passCheck = validatePassword(password);
     if (!passCheck.isValid) {
       newErrors.password = passCheck.error;
+    } else if (password !== confirmPassword) {
+      setConfirmPasswordTouched(true);
+      newErrors.confirmPassword = "Passwords do not match. Please re-enter both passwords.";
     }
 
     if (Object.keys(newErrors).length > 0) {
@@ -70,7 +77,7 @@ export default function SignUpPage() {
     setIsLoading(true);
 
     try {
-      const redirectUrl = `${window.location.origin}/auth/callback`;
+      const redirectUrl = `${getSiteUrl()}/auth/callback`;
       const { data, error } = await supabase.auth.signUp({
         email: normalizedEmail,
         password,
@@ -82,18 +89,31 @@ export default function SignUpPage() {
         }
       });
 
-      if (error) throw error;
+      if (error) {
+        // If Supabase flags user already registered, do not reveal user presence
+        const msg = error.message.toLowerCase();
+        if (msg.includes("already registered") || msg.includes("already in use")) {
+          setIsSuccess(true);
+          return;
+        }
+        throw error;
+      }
 
       // If Supabase has email confirmation disabled, a session is returned immediately
       if (data.session) {
         router.push("/account");
       } else {
-        // Confirmation email sent
+        // Confirmation email sent or non-enumerated identity
         setIsSuccess(true);
       }
     } catch (err: unknown) {
       const mapped = mapAuthError(err);
-      setErrorMsg(mapped.message);
+      if (mapped.message.toLowerCase().includes("already exists")) {
+        // Enforce anti-enumeration
+        setIsSuccess(true);
+      } else {
+        setErrorMsg(mapped.message);
+      }
     } finally {
       setIsLoading(false);
     }
@@ -120,9 +140,8 @@ export default function SignUpPage() {
           {isSuccess ? (
             <div className="bg-ground border border-line p-6 rounded-xl my-4 text-center space-y-4">
               <h2 className="text-lg font-bold text-navy">Check your email</h2>
-              <p className="text-xs text-ink/80 leading-relaxed">
-                We sent a confirmation link to <span className="font-semibold text-navy">{normalizeEmail(email)}</span>.
-                Please check your inbox and click the verification link to activate your account.
+              <p className="text-xs text-ink/80 leading-relaxed font-medium">
+                {NEUTRAL_SIGNUP_NOTICE}
               </p>
               <p className="text-xs text-muted leading-relaxed">
                 After confirming, you can sign in directly with your email and password.
@@ -138,50 +157,104 @@ export default function SignUpPage() {
           ) : (
             <form onSubmit={handleSignUp} className="space-y-4" noValidate>
               <div>
-                <label className="block text-xs font-semibold text-navy mb-1.5 uppercase tracking-wider">
+                <label htmlFor="signup-name" className="block text-xs font-semibold text-navy mb-1.5 uppercase tracking-wider">
                   Full Name
                 </label>
                 <Input
+                  id="signup-name"
                   type="text"
-                  required
                   value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
+                  onChange={(e) => {
+                    setDisplayName(e.target.value);
+                    if (fieldErrors.name) {
+                      setFieldErrors((prev) => {
+                        const updated = { ...prev };
+                        delete updated.name;
+                        return updated;
+                      });
+                    }
+                  }}
+                  onBlur={() => {
+                    const check = validateDisplayName(displayName);
+                    if (!check.isValid) {
+                      setFieldErrors((prev) => ({ ...prev, name: check.error }));
+                    }
+                  }}
                   placeholder="e.g. Arun Kumar"
                   hasError={Boolean(fieldErrors.name)}
+                  aria-describedby={fieldErrors.name ? "signup-name-error" : undefined}
                 />
-                {fieldErrors.name ? <ValidationError message={fieldErrors.name} /> : null}
+                {fieldErrors.name ? (
+                  <div id="signup-name-error">
+                    <ValidationError message={fieldErrors.name} />
+                  </div>
+                ) : null}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-navy mb-1.5 uppercase tracking-wider">
+                <label htmlFor="signup-email" className="block text-xs font-semibold text-navy mb-1.5 uppercase tracking-wider">
                   Email Address
                 </label>
                 <Input
+                  id="signup-email"
                   type="email"
-                  required
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  onBlur={() => setEmail((prev) => normalizeEmail(prev))}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (fieldErrors.email) {
+                      setFieldErrors((prev) => {
+                        const updated = { ...prev };
+                        delete updated.email;
+                        return updated;
+                      });
+                    }
+                  }}
+                  onBlur={() => {
+                    const norm = normalizeEmail(email);
+                    setEmail(norm);
+                    if (!norm || !norm.includes("@")) {
+                      setFieldErrors((prev) => ({ ...prev, email: "Please enter a valid email address." }));
+                    }
+                  }}
                   placeholder="name@example.com"
                   hasError={Boolean(fieldErrors.email)}
+                  aria-describedby={fieldErrors.email ? "signup-email-error" : undefined}
                 />
-                {fieldErrors.email ? <ValidationError message={fieldErrors.email} /> : null}
+                {fieldErrors.email ? (
+                  <div id="signup-email-error">
+                    <ValidationError message={fieldErrors.email} />
+                  </div>
+                ) : null}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-navy mb-1.5 uppercase tracking-wider">
+                <label htmlFor="signup-password" className="block text-xs font-semibold text-navy mb-1.5 uppercase tracking-wider">
                   Password (8+ characters)
                 </label>
                 <div className="relative">
                   <Input
+                    id="signup-password"
                     type={showPassword ? "text" : "password"}
-                    required
-                    minLength={8}
-                    maxLength={128}
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      if (fieldErrors.password) {
+                        setFieldErrors((prev) => {
+                          const updated = { ...prev };
+                          delete updated.password;
+                          return updated;
+                        });
+                      }
+                    }}
+                    onBlur={() => {
+                      const check = validatePassword(password);
+                      if (!check.isValid) {
+                        setFieldErrors((prev) => ({ ...prev, password: check.error }));
+                      }
+                    }}
                     placeholder="••••••••"
                     hasError={Boolean(fieldErrors.password)}
+                    aria-describedby={fieldErrors.password ? "signup-password-error" : undefined}
                     className="pr-10"
                   />
                   <button
@@ -193,22 +266,50 @@ export default function SignUpPage() {
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
+                {fieldErrors.password ? (
+                  <div id="signup-password-error">
+                    <ValidationError message={fieldErrors.password} />
+                  </div>
+                ) : null}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-navy mb-1.5 uppercase tracking-wider">
+                <label htmlFor="signup-confirm-password" className="block text-xs font-semibold text-navy mb-1.5 uppercase tracking-wider">
                   Confirm Password
                 </label>
                 <div className="relative">
                   <Input
+                    id="signup-confirm-password"
                     type={showConfirmPassword ? "text" : "password"}
-                    required
-                    minLength={8}
-                    maxLength={128}
                     value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    onChange={(e) => {
+                      setConfirmPassword(e.target.value);
+                      if (fieldErrors.confirmPassword && e.target.value === password) {
+                        setFieldErrors((prev) => {
+                          const updated = { ...prev };
+                          delete updated.confirmPassword;
+                          return updated;
+                        });
+                      }
+                    }}
+                    onBlur={() => {
+                      setConfirmPasswordTouched(true);
+                      if (confirmPassword && password !== confirmPassword) {
+                        setFieldErrors((prev) => ({
+                          ...prev,
+                          confirmPassword: "Passwords do not match. Please re-enter both passwords."
+                        }));
+                      } else {
+                        setFieldErrors((prev) => {
+                          const updated = { ...prev };
+                          delete updated.confirmPassword;
+                          return updated;
+                        });
+                      }
+                    }}
                     placeholder="••••••••"
-                    hasError={Boolean(fieldErrors.password)}
+                    hasError={Boolean(fieldErrors.confirmPassword)}
+                    aria-describedby={fieldErrors.confirmPassword ? "signup-confirm-error" : undefined}
                     className="pr-10"
                   />
                   <button
@@ -220,10 +321,18 @@ export default function SignUpPage() {
                     {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
-                {fieldErrors.password ? <ValidationError message={fieldErrors.password} /> : null}
+                {confirmPasswordTouched && fieldErrors.confirmPassword ? (
+                  <div id="signup-confirm-error">
+                    <ValidationError message={fieldErrors.confirmPassword} />
+                  </div>
+                ) : null}
               </div>
 
-              {errorMsg ? <ValidationError message={errorMsg} /> : null}
+              {errorMsg ? (
+                <div id="signup-form-error">
+                  <ValidationError message={errorMsg} />
+                </div>
+              ) : null}
 
               <p className="text-[11px] text-muted leading-relaxed pt-1">
                 By creating an account, you consent to essential travel notifications in compliance with the Digital Personal Data Protection (DPDP) Act.

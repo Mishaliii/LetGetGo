@@ -14,7 +14,8 @@ import { createSupabaseBrowserClient } from "@letgetgo/db";
 import {
   normalizeEmail,
   sanitizeRedirectUrl,
-  mapAuthError
+  mapAuthError,
+  getSiteUrl
 } from "../../lib/auth-utils";
 import { Eye, EyeOff, AlertCircle, CheckCircle2 } from "lucide-react";
 
@@ -88,6 +89,7 @@ function SignInContent() {
         router.push(nextUrl);
       }
     } catch (err: unknown) {
+      console.error("[Auth Sign-In Error]:", err);
       const mapped = mapAuthError(err);
       setErrorMsg(mapped.message);
       if (mapped.isUnconfirmed) {
@@ -115,7 +117,7 @@ function SignInContent() {
         type: "signup",
         email: normalizedEmail,
         options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback`
+          emailRedirectTo: `${getSiteUrl()}/auth/callback`
         }
       });
 
@@ -186,23 +188,24 @@ function SignInContent() {
 
       <form onSubmit={handleSignIn} className="space-y-4" noValidate>
         <div>
-          <label className="block text-xs font-semibold text-navy mb-1.5 uppercase tracking-wider">
+          <label htmlFor="signin-email" className="block text-xs font-semibold text-navy mb-1.5 uppercase tracking-wider">
             Email Address
           </label>
           <Input
+            id="signin-email"
             type="email"
-            required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             onBlur={() => setEmail((prev) => normalizeEmail(prev))}
             placeholder="name@example.com"
             hasError={Boolean(errorMsg && !isUnconfirmed)}
+            aria-describedby={errorMsg && !isUnconfirmed ? "signin-form-error" : undefined}
           />
         </div>
 
         <div>
           <div className="flex justify-between items-center mb-1.5">
-            <label className="block text-xs font-semibold text-navy uppercase tracking-wider">
+            <label htmlFor="signin-password" className="block text-xs font-semibold text-navy uppercase tracking-wider">
               Password
             </label>
             <Link
@@ -215,12 +218,13 @@ function SignInContent() {
 
           <div className="relative">
             <Input
+              id="signin-password"
               type={showPassword ? "text" : "password"}
-              required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
               hasError={Boolean(errorMsg && !isUnconfirmed)}
+              aria-describedby={errorMsg && !isUnconfirmed ? "signin-form-error" : undefined}
               className="pr-10"
             />
             <button
@@ -233,7 +237,11 @@ function SignInContent() {
             </button>
           </div>
 
-          {errorMsg && !isUnconfirmed ? <ValidationError message={errorMsg} /> : null}
+          {errorMsg && !isUnconfirmed ? (
+            <div id="signin-form-error" className="mt-2">
+              <ValidationError message={errorMsg} />
+            </div>
+          ) : null}
         </div>
 
         <div className="pt-2">

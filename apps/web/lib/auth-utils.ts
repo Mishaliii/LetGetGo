@@ -4,6 +4,25 @@
  * and maps Supabase GoTrue errors to plain-word user messages.
  */
 
+export const NEUTRAL_SIGNUP_NOTICE =
+  "If this email is new, check your inbox. If you already have an account, sign in or reset your password.";
+
+/**
+ * Resolves the base site URL for auth redirects, email confirmation, and password reset.
+ * Strictly respects NEXT_PUBLIC_SITE_URL if configured, falling back to window.location.origin
+ * in browser environments, or the canonical production domain.
+ */
+export function getSiteUrl(): string {
+  const envUrl = process.env.NEXT_PUBLIC_SITE_URL;
+  if (envUrl && typeof envUrl === "string" && envUrl.trim() !== "") {
+    return envUrl.trim().replace(/\/+$/, "");
+  }
+  if (typeof window !== "undefined" && window.location.origin) {
+    return window.location.origin.replace(/\/+$/, "");
+  }
+  return "https://let-get-go.vercel.app";
+}
+
 /**
  * Normalizes email address identically across sign-up, sign-in, resend confirmation, and forgot-password.
  */
