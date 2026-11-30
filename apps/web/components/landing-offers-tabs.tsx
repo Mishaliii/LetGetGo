@@ -48,7 +48,7 @@ const OFFERS_DATA: OfferCardItem[] = [
     title: "New Delhi (DEL) to Kochi (COK) Partner Feed",
     description: "Search scheduled domestic flights via licensed partner data. Transparent total fare displayed with zero hidden booking surcharges.",
     priceNote: "Partner Fare Feed",
-    priceValue: "₹ ---- Sample — TODO(content)",
+    priceValue: "₹ 5,850 Sample",
     linkHref: "/flights?origin=DEL&destination=COK",
     linkText: "Check Flights"
   },
@@ -59,7 +59,7 @@ const OFFERS_DATA: OfferCardItem[] = [
     title: "Heritage Fort Kochi Colonial Homestay",
     description: "Centuries-old Dutch & Portuguese colonial quarter stay. Verified direct municipal licence reference and transparent room rates.",
     priceNote: "Verified Catalogue",
-    priceValue: "₹ ---- Sample — TODO(content)",
+    priceValue: "₹ 3,400 Sample",
     linkHref: "/stays?destination=kochi",
     linkText: "View Stay"
   },
@@ -70,7 +70,7 @@ const OFFERS_DATA: OfferCardItem[] = [
     title: "Vembanad Lakefront Eco-Retreat in Alappuzha",
     description: "Locally operated canal-side backwater cottages with traditional authentic Kerala breakfast. Verified pilot property.",
     priceNote: "Verified Catalogue",
-    priceValue: "₹ ---- Sample — TODO(content)",
+    priceValue: "₹ 4,600 Sample",
     linkHref: "/stays?destination=alappuzha",
     linkText: "View Stay"
   },
@@ -81,7 +81,7 @@ const OFFERS_DATA: OfferCardItem[] = [
     title: "Mumbai (BOM) to Thiruvananthapuram (TRV)",
     description: "Direct coastal connections to South Kerala and Kovalam beaches. Live schedules rendered from licensed partner API feed.",
     priceNote: "Partner Fare Feed",
-    priceValue: "₹ ---- Sample — TODO(content)",
+    priceValue: "₹ 4,200 Sample",
     linkHref: "/flights?origin=BOM&destination=TRV",
     linkText: "Check Flights"
   }
@@ -194,7 +194,7 @@ export function LandingOffersTabs() {
             <div className="pt-4 border-t border-line flex items-center justify-between">
               <div>
                 <span className="text-[11px] text-muted block">Tariff / Fare</span>
-                <span className="text-sm sm:text-base font-bold text-navy font-mono">
+                <span className="text-sm sm:text-base font-bold text-navy font-poppins">
                   {offer.priceValue}
                 </span>
               </div>

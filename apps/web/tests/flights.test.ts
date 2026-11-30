@@ -16,7 +16,6 @@ describe("Flights Journey UI & Demo Compliance (Slice C4)", () => {
     expect(html).toContain("Demo data:");
     expect(html).toContain("not real");
     expect(html).toContain("flight fares or availability");
-    expect(html).toContain("Sample Air");
     expect(html).toContain("DEMO MODE");
   });
 

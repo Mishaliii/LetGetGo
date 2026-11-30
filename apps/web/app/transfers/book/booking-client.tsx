@@ -7,10 +7,6 @@ import {
   ShieldCheck,
   AlertCircle,
   MapPin,
-  CreditCard,
-  QrCode,
-  Building2,
-  Wallet,
   Info
 } from "lucide-react";
 import type { TransferOffer, DemoTransferRoute } from "@letgetgo/db";
@@ -64,9 +60,6 @@ export function BookingClient({
   // Checkbox states
   const [termsAccepted, setTermsAccepted] = useState<boolean>(false);
   const [marketingConsent, setMarketingConsent] = useState<boolean>(false);
-
-  // Payment method selection (UI only - card data never collected here per AGENTS.md §0b.6)
-  const [paymentMethod, setPaymentMethod] = useState<"razorpay_upi" | "razorpay_card" | "razorpay_netbanking" | "razorpay_wallet">("razorpay_upi");
 
   // Submission state
   const [submitting, setSubmitting] = useState<boolean>(false);
@@ -215,11 +208,11 @@ export function BookingClient({
               <span className="text-[11px] text-muted font-mono">{route.destinationCode}</span>
             </div>
             <div className="sm:text-right border-t sm:border-t-0 pt-2 sm:pt-0 border-line">
-              <span className="text-[10px] uppercase font-mono text-muted block mb-0.5">Total Fixed Price</span>
-              <span className="font-extrabold text-navy font-mono text-xl sm:text-2xl text-navy">
+              <span className="text-[10px] uppercase font-poppins text-muted block mb-0.5">Total Fixed Fare</span>
+              <span className="font-extrabold text-navy font-poppins text-xl sm:text-2xl">
                 ₹{totalFareInr.toLocaleString("en-IN")}
               </span>
-              <span className="text-[10px] text-emerald-700 block font-mono">Tolls &amp; Parking Included</span>
+              <span className="text-[10px] text-emerald-700 block font-poppins">Tolls &amp; Parking Included</span>
             </div>
           </div>
 
@@ -459,116 +452,25 @@ export function BookingClient({
           </div>
         </div>
 
-        {/* Right Column: Choose Payment Method Card (matching 05-car-booking-payment-1.png) */}
+        {/* Right Column: Choose Payment Method Card (matching AGENTS.md §0b.6) */}
         <div className="lg:col-span-5 bg-white rounded-3xl border border-line p-6 sm:p-8 shadow-xs space-y-6 lg:sticky lg:top-24">
           <div className="border-b border-line pb-4">
             <h3 className="text-xl font-extrabold text-navy tracking-tight">
-              Choose Payment Method
+              Payment &amp; Fare Summary
             </h3>
             <p className="text-xs text-muted mt-1">
-              Protected by Razorpay Checkout. No card or CVV details are ever collected on this page.
+              Protected by Razorpay Checkout. No card, CVV, or bank credentials are ever collected on this page.
             </p>
           </div>
 
-          {/* Payment Method Selector Options */}
-          <div className="space-y-3">
-            {/* UPI Option */}
-            <label
-              className={`flex items-center justify-between p-3.5 rounded-2xl border transition-all cursor-pointer ${
-                paymentMethod === "razorpay_upi"
-                  ? "border-navy bg-navy/5 text-navy font-semibold"
-                  : "border-line bg-white hover:border-navy/50 text-ink/80"
-              }`}
-            >
-              <div className="flex items-center gap-3">
-                <input
-                  type="radio"
-                  name="payment_method"
-                  value="razorpay_upi"
-                  checked={paymentMethod === "razorpay_upi"}
-                  onChange={() => setPaymentMethod("razorpay_upi")}
-                  className="text-navy focus:ring-navy h-4 w-4"
-                />
-                <span className="text-xs sm:text-sm">UPI (Google Pay, PhonePe, Paytm, QR)</span>
-              </div>
-              <QrCode className="w-5 h-5 text-muted shrink-0" />
-            </label>
-
-            {/* Credit/Debit Card Option */}
-            <label
-              className={`flex items-center justify-between p-3.5 rounded-2xl border transition-all cursor-pointer ${
-                paymentMethod === "razorpay_card"
-                  ? "border-navy bg-navy/5 text-navy font-semibold"
-                  : "border-line bg-white hover:border-navy/50 text-ink/80"
-              }`}
-            >
-              <div className="flex items-center gap-3">
-                <input
-                  type="radio"
-                  name="payment_method"
-                  value="razorpay_card"
-                  checked={paymentMethod === "razorpay_card"}
-                  onChange={() => setPaymentMethod("razorpay_card")}
-                  className="text-navy focus:ring-navy h-4 w-4"
-                />
-                <span className="text-xs sm:text-sm">Credit / Debit Card (via Razorpay)</span>
-              </div>
-              <CreditCard className="w-5 h-5 text-muted shrink-0" />
-            </label>
-
-            {/* Net Banking Option */}
-            <label
-              className={`flex items-center justify-between p-3.5 rounded-2xl border transition-all cursor-pointer ${
-                paymentMethod === "razorpay_netbanking"
-                  ? "border-navy bg-navy/5 text-navy font-semibold"
-                  : "border-line bg-white hover:border-navy/50 text-ink/80"
-              }`}
-            >
-              <div className="flex items-center gap-3">
-                <input
-                  type="radio"
-                  name="payment_method"
-                  value="razorpay_netbanking"
-                  checked={paymentMethod === "razorpay_netbanking"}
-                  onChange={() => setPaymentMethod("razorpay_netbanking")}
-                  className="text-navy focus:ring-navy h-4 w-4"
-                />
-                <span className="text-xs sm:text-sm">Net Banking (50+ Indian Banks)</span>
-              </div>
-              <Building2 className="w-5 h-5 text-muted shrink-0" />
-            </label>
-
-            {/* Wallet Option */}
-            <label
-              className={`flex items-center justify-between p-3.5 rounded-2xl border transition-all cursor-pointer ${
-                paymentMethod === "razorpay_wallet"
-                  ? "border-navy bg-navy/5 text-navy font-semibold"
-                  : "border-line bg-white hover:border-navy/50 text-ink/80"
-              }`}
-            >
-              <div className="flex items-center gap-3">
-                <input
-                  type="radio"
-                  name="payment_method"
-                  value="razorpay_wallet"
-                  checked={paymentMethod === "razorpay_wallet"}
-                  onChange={() => setPaymentMethod("razorpay_wallet")}
-                  className="text-navy focus:ring-navy h-4 w-4"
-                />
-                <span className="text-xs sm:text-sm">Wallets (Paytm, Mobikwik, etc.)</span>
-              </div>
-              <Wallet className="w-5 h-5 text-muted shrink-0" />
-            </label>
-          </div>
-
-          {/* Secure Checkout Overlay Notice */}
-          <div className="bg-ground p-4 rounded-2xl border border-line text-xs space-y-1.5 text-ink/70">
+          {/* Secure Checkout Overlay Notice - No payment method selector on our page per AGENTS.md §0b.6 */}
+          <div className="bg-ground p-4 rounded-2xl border border-line text-xs space-y-2 text-ink/80">
             <div className="flex items-center gap-2 font-semibold text-navy">
               <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              <span>Razorpay 256-bit Secure Gateway</span>
+              <span>Razorpay Certified Checkout Overlay</span>
             </div>
-            <p className="text-[11px] leading-relaxed">
-              When you click Pay Now, Razorpay&apos;s certified payment overlay opens to handle authentication directly. Our platform stores zero card, CVV, or bank credentials.
+            <p className="text-[11px] leading-relaxed text-muted">
+              Payment methods (UPI, Cards, Netbanking, Wallets) are presented securely via the Razorpay Checkout overlay upon confirmation. Our site never collects or stores card numbers or CVVs.
             </p>
           </div>
 
@@ -576,19 +478,19 @@ export function BookingClient({
           <div className="pt-2 border-t border-line space-y-2 text-xs">
             <div className="flex justify-between text-ink/70">
               <span>Transfer Base Fare</span>
-              <span className="font-mono">₹{offer.pricing.baseFareInr.toLocaleString("en-IN")}</span>
+              <span className="font-poppins font-medium">₹{offer.pricing.baseFareInr.toLocaleString("en-IN")}</span>
             </div>
             <div className="flex justify-between text-ink/70">
               <span>Highway Tolls &amp; Parking</span>
-              <span className="font-mono text-emerald-700 font-semibold">Included</span>
+              <span className="font-poppins text-emerald-700 font-semibold">Included</span>
             </div>
             <div className="flex justify-between text-ink/70">
               <span>Driver Allowance &amp; Fuel</span>
-              <span className="font-mono text-emerald-700 font-semibold">Included</span>
+              <span className="font-poppins text-emerald-700 font-semibold">Included</span>
             </div>
             <div className="flex justify-between text-base font-bold text-navy pt-2 border-t border-line">
               <span>Total Payable</span>
-              <span className="font-mono text-xl font-extrabold text-navy">
+              <span className="font-poppins text-xl font-extrabold text-navy">
                 ₹{totalFareInr.toLocaleString("en-IN")}
               </span>
             </div>

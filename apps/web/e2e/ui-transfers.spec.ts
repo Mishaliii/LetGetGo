@@ -53,26 +53,24 @@ test.describe("Slice C6: Transfers, Unified Bookings & Verified Review Linkage",
     await expect(bookBtn).toBeVisible();
   });
 
-  test("T2: /transfers/book matches layout of 05-car-booking-payment-1.png with zero card/CVV inputs", async ({ page }) => {
+  test("T2: /transfers/book matches layout of 05-car-booking-payment-1.png with zero card/CVV inputs and no on-page payment selector", async ({ page }) => {
     await page.goto("/transfers/book?route=cok-munnar&vehicle=sedan");
 
-    // Verify Two-Column Section Headings matching screenshot
+    // Verify Two-Column Section Headings matching AGENTS.md §0b.6
     await expect(page.getByRole("heading", { name: "Booking Details" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Choose Payment Method" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Payment & Fare Summary" })).toBeVisible();
 
     // Verify Departure, Arrival, Fixed Price
     await expect(page.getByText("Departure")).toBeVisible();
     await expect(page.getByText("Arrival")).toBeVisible();
-    await expect(page.getByText(/Total Fixed Price/i)).toBeVisible();
+    await expect(page.getByText(/Total Fixed Fare/i)).toBeVisible();
 
     // Verify Summary Description
     await expect(page.getByText(/Summary :/i)).toBeVisible();
 
-    // Verify Payment Method Options
-    await expect(page.getByText(/UPI \(Google Pay, PhonePe, Paytm, QR\)/i)).toBeVisible();
-    await expect(page.getByText(/Credit \/ Debit Card \(via Razorpay\)/i)).toBeVisible();
-    await expect(page.getByText(/Net Banking/i)).toBeVisible();
-    await expect(page.getByText(/Wallets/i)).toBeVisible();
+    // STRICT AGENTS.md §0b.6 & C14f: No payment-method selector on our page (handled via Razorpay overlay)
+    await expect(page.locator('input[name="payment_method"]')).toHaveCount(0);
+    await expect(page.getByText("Razorpay Certified Checkout Overlay")).toBeVisible();
 
     // STRICT AGENTS.md §0b.6 RULE: Zero card, CVV, expiry, or bank fields on our page
     const cardInput = page.locator('input[name*="card"], input[name*="cvv"], input[name*="expiry"]');

@@ -6,6 +6,7 @@ export interface SamplePackageItem {
   category: string;
   targetUrl: string;
   isDemo: boolean;
+  imageUrl?: string;
   duration?: string;
   included?: string;
 }
@@ -17,6 +18,7 @@ export const SAMPLE_PACKAGE_CARDS: SamplePackageItem[] = [
     priceText: "₹ 8,999 Sample",
     description: "3 Nights / 4 Days covering tea plantations and waterfalls.",
     category: "Munnar",
+    imageUrl: "/photos/munnar-tea-stream.jpg",
     targetUrl: "/packages?loc=munnar",
     isDemo: true,
     duration: "4 Days / 3 Nights",
@@ -28,6 +30,7 @@ export const SAMPLE_PACKAGE_CARDS: SamplePackageItem[] = [
     priceText: "₹ 11,499 Sample",
     description: "2 Nights / 3 Days luxury backwater cruise with meals.",
     category: "Alappuzha",
+    imageUrl: "/photos/houseboat-sunset-silhouette.jpg",
     targetUrl: "/packages?loc=alappuzha",
     isDemo: true,
     duration: "3 Days / 2 Nights",
@@ -54,5 +57,51 @@ export const SAMPLE_PACKAGE_CARDS: SamplePackageItem[] = [
     isDemo: true,
     duration: "4 Days / 3 Nights",
     included: "4x4 ghat transfers + Rainforest treehouse stay"
+  },
+  {
+    id: "pkg-5",
+    title: "Kovalam Lighthouse & Coastal Escape",
+    priceText: "₹ 7,500 Sample",
+    description: "2 Nights / 3 Days beach promenade walks and catamaran sunset ride.",
+    category: "Kovalam",
+    imageUrl: "/photos/kovalam-lighthouse-bay.jpg",
+    targetUrl: "/packages?loc=kovalam",
+    isDemo: true,
+    duration: "3 Days / 2 Nights",
+    included: "Airport transfer + Beachfront resort stay"
+  },
+  {
+    id: "pkg-6",
+    title: "Kumarakom Bird Haven & Lagoon Voyage",
+    priceText: "₹ 10,200 Sample",
+    description: "3 Nights / 4 Days tranquil canoe trails and Vembanad lake sunset cruise.",
+    category: "Kumarakom",
+    imageUrl: "/photos/houseboat-palms-canal.jpg",
+    targetUrl: "/packages?loc=kumarakom",
+    isDemo: true,
+    duration: "4 Days / 3 Nights",
+    included: "Private canoe guide + Heritage lakeside villa"
+  },
+  {
+    id: "pkg-7",
+    title: "Varkala Cliffside & Mineral Spring Trail",
+    priceText: "₹ 6,800 Sample",
+    description: "2 Nights / 3 Days cliff walks, yoga meditation and Papanasam beach dip.",
+    category: "Varkala",
+    targetUrl: "/packages?loc=varkala",
+    isDemo: true,
+    duration: "3 Days / 2 Nights",
+    included: "Station transfer + Cliff-edge boutique stay"
+  },
+  {
+    id: "pkg-8",
+    title: "Eravikulam & Anamudi Tea Trek",
+    priceText: "₹ 8,400 Sample",
+    description: "3 Nights / 4 Days guided high-altitude grassland treks in Munnar.",
+    category: "Munnar",
+    targetUrl: "/packages?loc=munnar",
+    isDemo: true,
+    duration: "4 Days / 3 Nights",
+    included: "4x4 transfers + Hill cottage accommodation"
   }
 ];

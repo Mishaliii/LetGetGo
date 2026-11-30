@@ -127,24 +127,24 @@ export function LandingFlightTrips({ surface = "white" }: { surface?: "white" | 
           <Link
             key={flight.id}
             href={flight.targetUrl}
-            className="bg-white rounded-xl border border-line p-3.5 hover:shadow-md transition-shadow flex items-center justify-between gap-3 group min-w-0 snap-start shrink-0 w-[260px] sm:w-auto"
+            className="bg-white rounded-xl border border-line p-3.5 hover:shadow-md transition-shadow flex items-center justify-between gap-3 group min-w-0 snap-start shrink-0 w-[280px] sm:w-auto"
           >
             <div className="flex items-center gap-3 min-w-0 flex-1">
               <div className="w-9 h-9 rounded-lg bg-navy/10 text-navy flex items-center justify-center shrink-0">
                 <Plane className="w-4 h-4 text-navy" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-navy group-hover:text-red transition-colors truncate">
+                <p className="text-xs font-bold text-navy group-hover:text-red transition-colors line-clamp-2 leading-snug">
                   {flight.origin} &rarr; {flight.destination}
                 </p>
-                <p className="text-[11px] text-muted truncate">
+                <p className="text-[11px] text-muted line-clamp-1">
                   {flight.airlineLabel}
                 </p>
               </div>
             </div>
 
-            <div className="text-right shrink-0">
-              <span className="text-xs font-bold text-navy font-mono block">
+            <div className="text-right shrink-0 min-w-[76px]">
+              <span className="text-xs font-bold text-navy font-poppins block whitespace-nowrap">
                 {flight.sampleFareText}
               </span>
               <span className="text-[10px] text-navy font-semibold underline block group-hover:text-red">

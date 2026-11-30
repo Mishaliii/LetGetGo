@@ -4,7 +4,9 @@ import {
   validatePassword,
   validateDisplayName,
   sanitizeRedirectUrl,
-  mapAuthError
+  mapAuthError,
+  getSiteUrl,
+  NEUTRAL_SIGNUP_NOTICE
 } from "../lib/auth-utils";
 
 describe("auth-utils: normalization and validation", () => {
@@ -61,5 +63,22 @@ describe("auth-utils: normalization and validation", () => {
     const rateLimit = mapAuthError(new Error("over_email_send_rate_limit: 429"));
     expect(rateLimit.isRateLimit).toBe(true);
     expect(rateLimit.message).toContain("Too many attempts");
+  });
+
+  it("resolves getSiteUrl using NEXT_PUBLIC_SITE_URL or canonical default", () => {
+    const origEnv = process.env.NEXT_PUBLIC_SITE_URL;
+    process.env.NEXT_PUBLIC_SITE_URL = "https://custom-domain.com/";
+    expect(getSiteUrl()).toBe("https://custom-domain.com");
+
+    delete process.env.NEXT_PUBLIC_SITE_URL;
+    expect(getSiteUrl()).toBe("https://let-get-go.vercel.app");
+
+    process.env.NEXT_PUBLIC_SITE_URL = origEnv;
+  });
+
+  it("defines NEUTRAL_SIGNUP_NOTICE to prevent account enumeration", () => {
+    expect(NEUTRAL_SIGNUP_NOTICE).toBe(
+      "If this email is new, check your inbox. If you already have an account, sign in or reset your password."
+    );
   });
 });

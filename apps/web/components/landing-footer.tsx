@@ -27,7 +27,7 @@ export function LandingFooter() {
         <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-5 gap-8 text-xs">
           {/* Column 1: Product Offering */}
           <div className="space-y-3">
-            <h3 className="font-bold uppercase tracking-wider text-white text-[11px]">
+            <h3 className="font-bold text-white text-xs">
               Product Offering
             </h3>
             <ul className="space-y-2 text-white/80">
@@ -41,7 +41,7 @@ export function LandingFooter() {
 
           {/* Column 2: Company */}
           <div className="space-y-3">
-            <h3 className="font-bold uppercase tracking-wider text-white text-[11px]">
+            <h3 className="font-bold text-white text-xs">
               Company
             </h3>
             <ul className="space-y-2 text-white/80">
@@ -53,7 +53,7 @@ export function LandingFooter() {
 
           {/* Column 3: Travel Resources */}
           <div className="space-y-3">
-            <h3 className="font-bold uppercase tracking-wider text-white text-[11px]">
+            <h3 className="font-bold text-white text-xs">
               Travel Resources
             </h3>
             <ul className="space-y-2 text-white/80">
@@ -66,7 +66,7 @@ export function LandingFooter() {
 
           {/* Column 4: Platform Information */}
           <div className="space-y-3">
-            <h3 className="font-bold uppercase tracking-wider text-white text-[11px]">
+            <h3 className="font-bold text-white text-xs">
               Trust &amp; Verification
             </h3>
             <ul className="space-y-2 text-white/80">
@@ -78,7 +78,7 @@ export function LandingFooter() {
 
           {/* Column 5: Our Products */}
           <div className="space-y-3">
-            <h3 className="font-bold uppercase tracking-wider text-white text-[11px]">
+            <h3 className="font-bold text-white text-xs">
               Our Products
             </h3>
             <ul className="space-y-2 text-white/80">

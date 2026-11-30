@@ -123,7 +123,9 @@ test.describe("Slice C15: Email/Password Authentication, Verification & Header A
 
     // Shows check email confirmation card
     await expect(page.locator("text=Check your email")).toBeVisible({ timeout: 8000 });
-    await expect(page.locator("text=traveler.arun@gmail.com")).toBeVisible();
+    await expect(
+      page.locator("text=If this email is new, check your inbox. If you already have an account, sign in or reset your password.")
+    ).toBeVisible();
     await expect(page.locator("text=Proceed to Sign In")).toBeVisible();
   });
 

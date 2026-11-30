@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("Slice C14a: Content Cards, Navigation & Footer Link Integrity", () => {
-  test("1. URL chip state, replaceState and Back button scroll restoration", async ({
+test.describe("Slice C14a / C14f: Content Cards, Navigation & Footer Link Integrity", () => {
+  test("1. Independent section chip state (no shared ?loc= URL query) and >= 4 cards per section", async ({
     page
   }) => {
     const consoleErrors: string[] = [];
@@ -13,60 +13,46 @@ test.describe("Slice C14a: Content Cards, Navigation & Footer Link Integrity", (
     await page.goto("/", { waitUntil: "networkidle" });
     expect(consoleErrors).toHaveLength(0);
 
-    // 2. Scroll to the packages deck
-    await page.evaluate(() => window.scrollTo(0, 500));
-    await page.waitForFunction(() => window.scrollY >= 300);
-    const initialScrollY = await page.evaluate(() => window.scrollY);
-    expect(initialScrollY).toBeGreaterThan(150);
+    // 2. Locate chips dynamically from the database-driven rendered DOM
+    const packagesDeck = page.locator('section:has-text("Explore Our Packages By Location")');
+    await expect(packagesDeck).toBeVisible();
 
-    // 3. Locate chips dynamically from the database-driven rendered DOM
-    const chips = page.locator('section:has-text("Explore Our Packages By Location") button[data-testid^="chip-"]');
+    const chips = packagesDeck.locator('button[data-testid^="chip-"]');
     const chipCount = await chips.count();
     expect(chipCount).toBeGreaterThan(1);
 
-    // Select second chip dynamically
-    const targetChip = chips.nth(1);
-    const rawChipText = (await targetChip.textContent())?.trim() || "";
-    const chipSlug = rawChipText.toLowerCase();
+    // 3. Verify every section displays >= 4 cards at rest
+    const initialPackageCards = packagesDeck.locator('[data-testid="deck-card"]');
+    expect(await initialPackageCards.count()).toBeGreaterThanOrEqual(4);
 
-    // 4. Click target chip (triggers replaceState)
+    const hotelsDeck = page.locator('section:has-text("Explore Our Hotel By Category")');
+    const initialHotelCards = hotelsDeck.locator('[data-testid="deck-card"]');
+    expect(await initialHotelCards.count()).toBeGreaterThanOrEqual(4);
+
+    const carsDeck = page.locator('section:has-text("Explore Our Car Services")');
+    const initialCarCards = carsDeck.locator('[data-testid="deck-card"]');
+    expect(await initialCarCards.count()).toBeGreaterThanOrEqual(4);
+
+    // 4. Click second chip in Packages
+    const targetChip = chips.nth(1);
     await targetChip.click();
 
-    // 5. Verify URL search param updated without page reload/jump
-    await page.waitForFunction(
-      (slug) => new URLSearchParams(window.location.search).get("loc")?.toLowerCase() === slug,
-      chipSlug
-    );
-    expect(new URLSearchParams(new URL(page.url()).search).get("loc")?.toLowerCase()).toBe(chipSlug);
+    // 5. Verify URL has NO ?loc= query (independent in-memory state per C14f)
+    const currentUrl = new URL(page.url());
+    expect(currentUrl.searchParams.get("loc")).toBeNull();
 
-    const postClickScrollY = await page.evaluate(() => window.scrollY);
-    expect(Math.abs(postClickScrollY - initialScrollY)).toBeLessThan(120);
+    // 6. Verify packages section still renders >= 4 cards (supplemented with sample cards)
+    const postFilterPackageCards = packagesDeck.locator('[data-testid="deck-card"]');
+    expect(await postFilterPackageCards.count()).toBeGreaterThanOrEqual(4);
 
-    // 6. Click the first card's link to navigate away
-    const firstCard = page.locator('[data-testid="deck-card"]').first();
-    await expect(firstCard).toBeVisible();
-    const bookNowBtn = firstCard.locator("a").first();
-    await bookNowBtn.click();
+    // 7. Verify hotels and cars sections were NOT affected by clicking package chip
+    expect(await hotelsDeck.locator('[data-testid="deck-card"]').count()).toBeGreaterThanOrEqual(4);
+    expect(await carsDeck.locator('[data-testid="deck-card"]').count()).toBeGreaterThanOrEqual(4);
 
-    // 7. Wait for route transition
-    await page.waitForURL((url) => !url.pathname.endsWith("/") || url.pathname.includes("/packages"));
+    // 8. Verify "View more" link on packages points to clean /packages (unfiltered)
+    const viewMoreLink = packagesDeck.locator('a:has-text("View more")');
+    expect(await viewMoreLink.getAttribute("href")).toBe("/packages");
 
-    // 8. Click browser Back button
-    await page.goBack({ waitUntil: "networkidle" });
-
-    // 9. Expect URL param and active chip restored
-    await page.waitForFunction(
-      (slug) => new URLSearchParams(window.location.search).get("loc")?.toLowerCase() === slug,
-      chipSlug
-    );
-    expect(new URLSearchParams(new URL(page.url()).search).get("loc")?.toLowerCase()).toBe(chipSlug);
-
-    const activeChipAfterBack = page.locator(`button[data-testid="chip-${chipSlug}"]`).first();
-    await expect(activeChipAfterBack).toHaveClass(/bg-navy/);
-
-    // 10. Check scroll position after Back is restored (within range of package deck)
-    const scrollAfterBack = await page.evaluate(() => window.scrollY);
-    expect(scrollAfterBack).toBeGreaterThan(150);
     expect(consoleErrors).toHaveLength(0);
   });
 
@@ -275,7 +261,7 @@ test.describe("Slice C14a: Content Cards, Navigation & Footer Link Integrity", (
     await expect(waBooking).toHaveClass(/bottom-\[calc\(5\.5rem\+env\(safe-area-inset-bottom,0px\)\)\]/);
   });
 
-  test("9. Package chips only show locations with packages, and tapping an empty location chip displays a clear message without breaking or showing a blank section", async ({
+  test("9. Package chips show locations, each chip displays at least 4 cards with sample supplementation, and section state is independent without ?loc= URL sync", async ({
     page
   }) => {
     await page.goto("/", { waitUntil: "networkidle" });
@@ -288,23 +274,23 @@ test.describe("Slice C14a: Content Cards, Navigation & Footer Link Integrity", (
     const chipCount = await chips.count();
     expect(chipCount).toBeGreaterThan(0);
 
-    // Each rendered chip must have at least one card when tapped
+    // Each rendered chip must have at least 4 cards when tapped (guaranteed >= 4 cards rule)
     for (let i = 0; i < chipCount; i++) {
       const chip = chips.nth(i);
       await chip.click();
       const cards = pkgSection.locator('[data-testid="deck-card"]');
       await expect(cards.first()).toBeVisible();
-      expect(await cards.count()).toBeGreaterThan(0);
+      const count = await cards.count();
+      expect(count).toBeGreaterThanOrEqual(4);
     }
 
-    // 2. Direct navigation to an empty location (e.g. ?loc=kovalam) must never show a blank or broken section
-    await page.goto("/?loc=kovalam", { waitUntil: "networkidle" });
-    const pkgSectionEmptyLoc = page.locator('section:has-text("Explore Our Packages By Location")');
-    await expect(pkgSectionEmptyLoc).toBeVisible();
+    // 2. Tapping chips must NOT write ?loc= into the URL query
+    expect(page.url()).not.toContain("?loc=");
 
-    const emptyState = pkgSectionEmptyLoc.locator('[data-testid="deck-empty-state"]');
-    await expect(emptyState).toBeVisible();
-    await expect(emptyState).toContainText('No published items for "kovalam" yet');
-    await expect(emptyState.locator("text=Plan kovalam trip with AI")).toBeVisible();
+    // 3. Stays section remains independent
+    const staysSection = page.locator('section:has-text("Explore Our Hotel By Category")');
+    await expect(staysSection).toBeVisible();
+    const stayCards = staysSection.locator('[data-testid="deck-card"]');
+    expect(await stayCards.count()).toBeGreaterThanOrEqual(4);
   });
 });
