@@ -15,7 +15,9 @@ test.describe("Slice C4: Flights Journey in Demo Mode", () => {
     await expect(page.getByText("not real flight fares or seat availability")).toBeVisible();
 
     // Category pills has active Flights pill
-    await expect(page.getByRole("link", { name: "Flights", exact: true })).toBeVisible();
+    await expect(
+      page.locator('nav[aria-label="Travel Categories"]').getByRole("link", { name: "Flights", exact: true })
+    ).toBeVisible();
 
     // Flight search band elements
     await expect(page.getByText("One Way")).toBeVisible();
@@ -44,8 +46,8 @@ test.describe("Slice C4: Flights Journey in Demo Mode", () => {
     // Results header
     await expect(page.getByRole("heading", { name: /DEL.*COK/i })).toBeVisible();
 
-    // Flight offer cards present
-    const offerCards = page.locator("text=Sample Air");
+    // Flight offer cards present (use exact text to avoid hidden sidebar option "Sample Air (SA)")
+    const offerCards = page.getByText("Sample Air", { exact: true });
     await expect(offerCards.first()).toBeVisible();
 
     // Date fare strip present with "Sample" labels

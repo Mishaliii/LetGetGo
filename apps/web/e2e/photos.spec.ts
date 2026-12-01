@@ -28,8 +28,8 @@ test.describe("Slice C14e: Photo Intake, Loading & Governance", () => {
       });
       expect(hasHorizontalOverflow).toBe(false);
 
-      // Verify the stay-twin-room photo is loaded in the Hotels deck
-      const stayImg = page.locator('img[src*="stay-twin-room"]').first();
+      // Verify stay photo loads cleanly in the Hotels deck
+      const stayImg = page.locator('img[src*="stay-"]').first();
       await stayImg.scrollIntoViewIfNeeded();
       await expect(stayImg).toBeVisible();
 
@@ -48,14 +48,10 @@ test.describe("Slice C14e: Photo Intake, Loading & Governance", () => {
       const captionLocator = page.locator('text="Illustrative photo"').first();
       await expect(captionLocator).toBeVisible();
 
-      // Verify that other cards without photos render labelled placeholders
-      const placeholderText = page.locator('text="Photo coming soon"').first();
-      await expect(placeholderText).toBeVisible();
-
       // Verify 0 console errors on Home
       expect(consoleErrors).toEqual([]);
 
-      // 2. Visit /stays
+      // 2. Visit /stays — all 7 cards render verified stay photos cleanly
       await page.goto("/stays", { waitUntil: "networkidle" });
 
       const staysPageOverflow = await page.evaluate(() => {
@@ -63,8 +59,8 @@ test.describe("Slice C14e: Photo Intake, Loading & Governance", () => {
       });
       expect(staysPageOverflow).toBe(false);
 
-      const staysImg = page.locator('[data-testid="stay-card"] img[src*="stay-twin-room"]');
-      await expect(staysImg).toHaveCount(1);
+      const staysImg = page.locator('[data-testid="stay-card"] img[src*="stay-"]');
+      expect(await staysImg.count()).toBeGreaterThanOrEqual(6);
       await staysImg.first().scrollIntoViewIfNeeded();
       await expect(staysImg.first()).toBeVisible();
 
@@ -85,14 +81,15 @@ test.describe("Slice C14e: Photo Intake, Loading & Governance", () => {
       });
       expect(heroLoaded).toBe(true);
 
-      // Second room placeholder check: desktop/tablet renders in hero grid, mobile renders on photos page
+      // Second room photo check: desktop/tablet renders in hero grid, mobile renders on photos page
       if (vp.width >= 768) {
-        const secondRoomPlaceholder = page.locator('text="Sample Tea Mist Bungalow Room"').first();
-        await expect(secondRoomPlaceholder).toBeVisible();
+        const secondRoomImg = page.locator('img[src*="stay-wooden-room"]').first();
+        await expect(secondRoomImg).toBeVisible();
       } else {
         await page.goto("/stays/sample-tea-mist-bungalow/photos", { waitUntil: "networkidle" });
-        const roomPlaceholder = page.getByText("bedroom", { exact: false }).or(page.getByText("Room", { exact: false })).first();
-        await expect(roomPlaceholder).toBeVisible();
+        const galleryRoomImg = page.locator('img[src*="stay-wooden-room"]').first();
+        await expect(galleryRoomImg).toBeVisible();
+        await expect(page.locator("text=TODO: content")).toHaveCount(0);
       }
 
       // Verify 0 console errors

@@ -1,7 +1,9 @@
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Header, CategoryPills, Footer, PillButton } from "@letgetgo/ui";
 import { getPublishedDestinationsWithSource } from "../../lib/catalogue";
+import { getApprovedPhoto } from "../../lib/photo-manifest";
 import { KeralaMapSection, KeralaIndexClient } from "./kerala-client";
 import { ContextualWhatsApp } from "../../components/contextual-whatsapp";
 
@@ -90,48 +92,74 @@ export default async function KeralaDestinationsPage() {
             <KeralaIndexClient destinations={[]} />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {destinations.map((d) => (
-                <div
-                  key={d.id}
-                  className="p-6 bg-white rounded-2xl border border-line hover:border-navy transition-all shadow-xs flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex justify-between items-baseline mb-2">
-                      <span className="text-[11px] uppercase tracking-widest text-navy/80 font-semibold font-mono">
-                        {d.district} District
-                      </span>
-                      <span className="text-[10px] font-mono text-navy font-semibold bg-ground px-2 py-0.5 rounded-full border border-line">
-                        Pilot
-                      </span>
+              {destinations.map((d) => {
+                const photo =
+                  getApprovedPhoto(`${d.slug}-card`) || getApprovedPhoto(`${d.slug}-hero`);
+                return (
+                  <div
+                    key={d.id}
+                    className="bg-white rounded-2xl border border-line hover:border-navy transition-all shadow-xs flex flex-col justify-between overflow-hidden"
+                  >
+                    {photo?.path && (
+                      <Link
+                        href={`/kerala/${d.slug}`}
+                        className="relative w-full h-44 bg-ground block overflow-hidden group"
+                      >
+                        <Image
+                          src={photo.path}
+                          alt={photo.alt || `${d.name}, Kerala`}
+                          fill
+                          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                          className="object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                        {photo.credit && (
+                          <span className="absolute bottom-2 right-2 bg-navy text-white text-[10px] px-2 py-0.5 rounded-full">
+                            Photo &bull; {photo.credit}
+                          </span>
+                        )}
+                      </Link>
+                    )}
+
+                    <div className="p-6 flex-1 flex flex-col justify-between">
+                      <div>
+                        <div className="flex justify-between items-baseline mb-2">
+                          <span className="text-[11px] uppercase tracking-widest text-navy/80 font-semibold font-mono">
+                            {d.district} District
+                          </span>
+                          <span className="text-[10px] font-mono text-navy font-semibold bg-ground px-2 py-0.5 rounded-full border border-line">
+                            Pilot
+                          </span>
+                        </div>
+
+                        <h3 className="text-xl font-bold text-navy mb-2">
+                          {d.name}
+                        </h3>
+
+                        <p className="text-xs text-ink/80 leading-relaxed line-clamp-3 mb-6">
+                          {d.description ?? "Curated highland tea plantations, colonial harbor heritage, and backwaters."}
+                        </p>
+                      </div>
+
+                      <div className="pt-4 border-t border-line flex items-center justify-between">
+                        <Link
+                          href={`/kerala/${d.slug}`}
+                          className="text-xs font-semibold text-red hover:underline"
+                          aria-label={`View destination guide for ${d.name}`}
+                        >
+                          View Destination Guide &rarr;
+                        </Link>
+                        <Link
+                          href={`/kerala/${d.slug}`}
+                          className="text-xs font-mono text-ink/80 hover:text-navy"
+                          aria-label={`Read guide dossier for ${d.name}`}
+                        >
+                          Guide Dossier
+                        </Link>
+                      </div>
                     </div>
-
-                    <h3 className="text-xl font-bold text-navy mb-2">
-                      {d.name}
-                    </h3>
-
-                    <p className="text-xs text-ink/80 leading-relaxed line-clamp-3 mb-6">
-                      {d.description ?? "Curated highland tea plantations, colonial harbor heritage, and backwaters."}
-                    </p>
                   </div>
-
-                  <div className="pt-4 border-t border-line flex items-center justify-between">
-                    <Link
-                      href={`/kerala/${d.slug}`}
-                      className="text-xs font-semibold text-red hover:underline"
-                      aria-label={`View destination guide for ${d.name}`}
-                    >
-                      View Destination Guide &rarr;
-                    </Link>
-                    <Link
-                      href={`/kerala/${d.slug}`}
-                      className="text-xs font-mono text-ink/80 hover:text-navy"
-                      aria-label={`Read guide dossier for ${d.name}`}
-                    >
-                      Guide Dossier
-                    </Link>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </section>

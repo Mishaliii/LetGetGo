@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { LabelledPlaceholder } from "./labelled-placeholder";
+import { getApprovedPhotoByPath } from "../lib/photo-manifest";
 
 export interface DeckCardItem {
   id: string;
@@ -141,8 +142,11 @@ function LandingSectionDeckView({
                   category={card.category}
                   src={card.imageUrl}
                   isDemo={card.isDemo}
-                  caption={card.isDemo && card.imageUrl ? "Illustrative photo" : undefined}
-                  alt={card.imageUrl ? "Modern hotel room with twin beds, crisp white linens, and contemporary decor" : card.title}
+                  caption={
+                    getApprovedPhotoByPath(card.imageUrl)?.caption ||
+                    (card.isDemo && card.imageUrl ? "Illustrative photo" : undefined)
+                  }
+                  alt={getApprovedPhotoByPath(card.imageUrl)?.alt || card.title}
                   aspect="aspect-[4/3]"
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 280px"
                 />

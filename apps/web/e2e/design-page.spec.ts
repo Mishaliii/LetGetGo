@@ -32,11 +32,11 @@ test.describe("Design System & UI Foundation Showcase", () => {
     const placeholderFares = page.locator("text=₹ ----");
     await expect(placeholderFares.first()).toBeVisible();
 
-    // 2. Mobile drawer open and close with keyboard (if mobile viewport)
-    const isMobile = (viewport?.width || 1440) <= 768;
+    // 2. Mobile drawer open and close with keyboard (if viewport < 768px where md:hidden hamburger renders)
+    const isMobile = (viewport?.width || 1440) < 768;
 
     if (isMobile) {
-      const hamburger = page.locator('button[aria-label="Open navigation menu"]').first();
+      const hamburger = page.locator('button[aria-label="Open menu"]').first();
       await expect(hamburger).toBeVisible();
 
       // Open drawer using click
@@ -53,7 +53,7 @@ test.describe("Design System & UI Foundation Showcase", () => {
     expect(consoleErrors).toEqual([]);
   });
 
-  test("loads / with legacy header, category pills, search row, and zero console errors", async ({ page }) => {
+  test("loads / with realigned hero, Kerala search bar, section decks, and zero console errors", async ({ page }) => {
     const consoleErrors: string[] = [];
 
     page.on("console", (msg) => {
@@ -72,8 +72,9 @@ test.describe("Design System & UI Foundation Showcase", () => {
     const response = await page.goto("/");
     expect(response?.status()).toBe(200);
 
-    await expect(page.locator("text=Domestic & International Flights")).toBeVisible();
-    await expect(page.locator("text=Featured Kerala Transfers & Partner Flights")).toBeVisible();
+    await expect(page.getByText("Popular in Kerala")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Explore Our Packages By Location" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Explore Our Flight Trips" })).toBeVisible();
 
     expect(consoleErrors).toEqual([]);
   });

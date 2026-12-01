@@ -192,6 +192,95 @@ test.describe("Slice C15: Email/Password Authentication, Verification & Header A
     await expect(invalidNotice.first()).toBeVisible({ timeout: 8000 });
   });
 
+  test("Reset password recovery links: supports ?code=, ?token_hash=&type=recovery, and URL hash tokens", async ({
+    page
+  }) => {
+    const headerB64 = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url");
+    const payloadB64 = Buffer.from(
+      JSON.stringify({
+        sub: "user-recovery-1",
+        email: "recovery@letgetgo.com",
+        exp: Math.floor(Date.now() / 1000) + 3600
+      })
+    ).toString("base64url");
+    const mockJwt = `${headerB64}.${payloadB64}.mock-signature`;
+
+    const mockSessionPayload = {
+      access_token: mockJwt,
+      token_type: "bearer",
+      expires_in: 3600,
+      refresh_token: "mock-refresh-token",
+      user: {
+        id: "user-recovery-1",
+        aud: "authenticated",
+        email: "recovery@letgetgo.com"
+      }
+    };
+
+    let capturedRecoverRedirectTo = "";
+    await page.route("**/auth/v1/**", async (route) => {
+      const req = route.request();
+      const url = req.url();
+      if (url.includes("/recover")) {
+        capturedRecoverRedirectTo = new URL(url).searchParams.get("redirect_to") || "";
+        return route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: "{}"
+        });
+      }
+      if (url.includes("/token") || url.includes("/verify")) {
+        return route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify(mockSessionPayload)
+        });
+      }
+      if (url.includes("/user")) {
+        return route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify(mockSessionPayload.user)
+        });
+      }
+      return route.continue();
+    });
+
+    // 1. Verify forgot-password requests redirect_to ending in /reset-password
+    await page.goto("/forgot-password", { waitUntil: "networkidle" });
+    await page.locator('input[type="email"]').fill("recovery@letgetgo.com");
+    await page.click('button:has-text("Send Reset Instructions")');
+    await expect(page.locator("text=Instructions Sent")).toBeVisible({ timeout: 8000 });
+    expect(capturedRecoverRedirectTo).toContain("/reset-password");
+    expect(capturedRecoverRedirectTo).not.toContain("/auth/callback");
+
+    // 2. PKCE ?code= recovery flow
+    await page.goto("/reset-password?code=pkce-recovery-code", { waitUntil: "networkidle" });
+    await expect(page.locator('button:has-text("Update Password")')).toBeVisible({ timeout: 8000 });
+
+    // Clear auth session storage between cases
+    await page.evaluate(() => {
+      localStorage.clear();
+    });
+
+    // 3. Token hash ?token_hash=&type=recovery flow
+    await page.goto("/reset-password?token_hash=otp-recovery-hash&type=recovery", {
+      waitUntil: "networkidle"
+    });
+    await expect(page.locator('button:has-text("Update Password")')).toBeVisible({ timeout: 8000 });
+
+    await page.evaluate(() => {
+      localStorage.clear();
+    });
+
+    // 4. URL hash #access_token=...&refresh_token=...&type=recovery flow
+    await page.goto(
+      `/reset-password#access_token=${mockJwt}&refresh_token=mock-refresh-token&type=recovery`,
+      { waitUntil: "networkidle" }
+    );
+    await expect(page.locator('button:has-text("Update Password")')).toBeVisible({ timeout: 8000 });
+  });
+
   test("Header authenticated state: account menu toggle and sign out", async ({
     page
   }) => {

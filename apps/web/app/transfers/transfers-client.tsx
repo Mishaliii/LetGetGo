@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { PillButton, Badge } from "@letgetgo/ui";
 import {
   Users,
@@ -15,6 +16,7 @@ import {
 } from "lucide-react";
 import type { TransferOffer, DemoTransferRoute } from "@letgetgo/db";
 import { MapLibreSingle } from "../../components/maplibre-single";
+import { getApprovedPhoto } from "../../lib/photo-manifest";
 
 interface TransfersClientProps {
   route: DemoTransferRoute | null;
@@ -276,13 +278,35 @@ export function TransfersClient({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {offers.map((offer) => (
+          {offers.map((offer) => {
+            const vehicleSlot =
+              offer.vehicle.code === "sedan"
+                ? "car-sedan"
+                : offer.vehicle.code === "innova"
+                ? "car-mpv"
+                : "car-traveller";
+            const vehiclePhoto = getApprovedPhoto(vehicleSlot);
+            return (
             <div
               key={offer.id}
               data-testid={`vehicle-card-${offer.vehicle.code}`}
               className="bg-white rounded-3xl border border-line p-6 shadow-xs flex flex-col justify-between hover:shadow-md transition-all space-y-6"
             >
               <div className="space-y-4">
+                {vehiclePhoto?.path && (
+                  <div className="relative w-full h-40 rounded-2xl overflow-hidden bg-ground border border-line">
+                    <Image
+                      src={vehiclePhoto.path}
+                      alt={vehiclePhoto.alt || `${offer.vehicle.name} illustrative transfer photo`}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className="object-cover"
+                    />
+                    <span className="absolute bottom-2 left-2 bg-navy text-white text-[10px] font-medium px-2 py-0.5 rounded-full">
+                      Illustrative photo
+                    </span>
+                  </div>
+                )}
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <span className="text-[10px] font-mono uppercase tracking-wider text-muted font-bold block mb-1">
@@ -354,7 +378,8 @@ export function TransfersClient({
                 </Link>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       </section>
     </div>
