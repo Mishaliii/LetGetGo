@@ -140,7 +140,7 @@ export function mapAuthError(err: unknown): MappedAuthError {
     rawMessage.includes("not confirmed")
   ) {
     return {
-      message: "Email not confirmed. Please check your inbox or resend the verification email.",
+      message: "This email is not confirmed yet. Resend the confirmation email.",
       isUnconfirmed: true,
       isRateLimit: false,
       isInvalidCredentials: false
@@ -171,7 +171,7 @@ export function mapAuthError(err: unknown): MappedAuthError {
     rawMessage.includes("invalid password")
   ) {
     return {
-      message: "Invalid email or password. Please check your credentials.",
+      message: "Wrong email or password. Reset your password if you forgot it.",
       isUnconfirmed: false,
       isRateLimit: false,
       isInvalidCredentials: true

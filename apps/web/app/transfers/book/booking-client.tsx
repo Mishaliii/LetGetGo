@@ -178,7 +178,7 @@ export function BookingClient({
           <div className="space-y-0.5">
             <span className="font-bold">Demo mode active: Not real fares or availability.</span>
             <p className="text-amber-800">
-              Per AGENTS.md §3b, this journey runs on sample data. A demo booking never takes real payment and ends on a verified demo receipt.
+              This journey runs on sample data. A demo booking never takes real payment and ends on a demo receipt.
             </p>
           </div>
         </div>
@@ -220,8 +220,8 @@ export function BookingClient({
           <div className="space-y-1.5 text-xs text-ink/80 leading-relaxed bg-white border border-line p-4 rounded-2xl">
             <span className="font-bold text-navy block text-xs">Summary :</span>
             <p>
-              Verified point-to-point transfer covering approximately {route.distanceKm} km along {route.highwayName}. 
-              Typical travel time is {Math.round(route.typicalDurationMinutes / 60)} hours with dedicated AC {offer.vehicle.name}, Ghat-road certified driver, and 
+              Point-to-point transfer covering approximately {route.distanceKm} km along {route.highwayName}. 
+              Typical travel time is {Math.round(route.typicalDurationMinutes / 60)} hours with dedicated {offer.vehicle.name}, experienced driver, and 
               guaranteed baggage assistance. All highway toll charges, entry permits, and airport parking fees are completely included.
             </p>
           </div>
@@ -432,11 +432,11 @@ export function BookingClient({
                 className="mt-0.5 rounded border-line text-navy focus:ring-navy h-4 w-4"
               />
               <label htmlFor="terms-checkbox" className="text-xs text-ink/80 leading-normal select-none">
-                I agree to the Terms and Conditions, cancellation policy, and verified transfer carrier guidelines.
+                I agree to the Terms and Conditions, cancellation policy, and transfer guidelines.
               </label>
             </div>
 
-            {/* DPDP Act Marketing Consent (Unchecked by default per AGENTS.md §8) */}
+            {/* Optional Marketing Consent (Unchecked by default) */}
             <div className="flex items-start gap-2.5">
               <input
                 id="marketing-consent"
@@ -446,7 +446,7 @@ export function BookingClient({
                 className="mt-0.5 rounded border-line text-navy focus:ring-navy h-4 w-4"
               />
               <label htmlFor="marketing-consent" className="text-[11px] text-muted leading-normal select-none">
-                I consent to receive travel updates and WhatsApp journey updates from LetGetGo (DPDP compliant; optional).
+                I consent to receive travel updates and WhatsApp journey updates from LetGetGo (optional).
               </label>
             </div>
           </div>

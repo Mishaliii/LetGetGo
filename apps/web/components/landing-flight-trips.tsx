@@ -134,10 +134,10 @@ export function LandingFlightTrips({ surface = "white" }: { surface?: "white" | 
                 <Plane className="w-4 h-4 text-navy" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-navy group-hover:text-red transition-colors line-clamp-2 leading-snug">
+                <p className="text-xs font-bold text-navy group-hover:text-red transition-colors leading-snug break-words line-clamp-2">
                   {flight.origin} &rarr; {flight.destination}
                 </p>
-                <p className="text-[11px] text-muted line-clamp-1">
+                <p className="text-[11px] text-muted line-clamp-1 mt-0.5">
                   {flight.airlineLabel}
                 </p>
               </div>

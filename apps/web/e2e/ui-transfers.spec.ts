@@ -34,10 +34,13 @@ test.describe("Slice C6: Transfers, Unified Bookings & Verified Review Linkage",
     await expect(page.getByText(/Cochin International Airport/i).first()).toBeVisible();
     await expect(page.getByText(/Munnar Tea Hills/i).first()).toBeVisible();
 
-    // Verify Vehicle Categories
-    await expect(page.getByRole("heading", { name: /Verified AC Sedan/i })).toBeVisible();
-    await expect(page.getByRole("heading", { name: /Verified AC MPV/i })).toBeVisible();
-    await expect(page.getByRole("heading", { name: /Verified AC Tempo/i })).toBeVisible();
+    // Verify Vehicle Categories (Neutral naming per AGENTS.md §0c / C14f)
+    await expect(page.getByRole("heading", { name: /^AC Sedan/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^AC MPV/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^AC Tempo/i })).toBeVisible();
+
+    // Verify Book this car button
+    await expect(page.getByRole("button", { name: /Book this car/i }).first()).toBeVisible();
 
     // Verify Pricing is in INR (never USD per AGENTS.md §0b.4)
     const inrPrices = page.locator('text=/₹[0-9,]+/').first();
@@ -47,6 +50,10 @@ test.describe("Slice C6: Transfers, Unified Bookings & Verified Review Linkage",
 
     // Verify Tolls Included badge
     await expect(page.getByText(/Tolls.*Included/i).first()).toBeVisible();
+
+    // Verify honest driver & pricing signals per C14f follow-up 2
+    await expect(page.getByText(/Driver included/i).first()).toBeVisible();
+    await expect(page.getByText(/Total price shown before you pay/i).first()).toBeVisible();
 
     // Verify Book Button links to /transfers/book
     const bookBtn = page.locator('a[href*="/transfers/book?route="]').first();

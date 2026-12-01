@@ -38,7 +38,7 @@ export default async function TransfersPage({ searchParams }: TransfersPageProps
           className="bg-amber-50 text-amber-950 border-b border-amber-200 px-4 py-2 text-xs font-mono font-medium flex items-center justify-between"
         >
           <span>Demo data: not real fares or availability. All prices carry Sample label.</span>
-          <span className="text-amber-800 hidden sm:inline">Transfers Demo Adapter Active</span>
+          <span className="text-amber-800 hidden sm:inline">Demo mode</span>
         </div>
       )}
 

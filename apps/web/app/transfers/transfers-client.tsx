@@ -69,19 +69,19 @@ export function TransfersClient({
               Point-to-Point &amp; Airport Transfers
             </h1>
             <p className="text-xs sm:text-sm text-ink/70 mt-1">
-              Guaranteed fixed rates across Kerala. All tolls, parking, and Ghat-road certified drivers included.
+              Guaranteed fixed rates across Kerala. All tolls, parking, and driver allowances included.
             </p>
           </div>
 
-          <div className="flex items-center gap-3 self-start md:self-auto text-xs font-mono text-muted">
+          <div className="flex items-center gap-3 self-start md:self-auto text-xs text-muted">
             <span className="flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              Verified Drivers
+              Driver included
             </span>
             <span>•</span>
             <span className="flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              Zero Hidden Charges
+              Total price shown before you pay
             </span>
           </div>
         </div>
@@ -223,7 +223,7 @@ export function TransfersClient({
           <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between space-y-6">
             <div className="space-y-3">
               <div className="flex items-center gap-2">
-                <Badge variant="navy">Verified Route</Badge>
+                <Badge variant="navy">Fixed-Fare Route</Badge>
                 <span className="text-xs font-mono text-muted">{activeRoute.highwayName}</span>
               </div>
               <h2 className="text-xl sm:text-2xl font-bold text-navy flex items-center gap-2 flex-wrap">
@@ -271,7 +271,7 @@ export function TransfersClient({
             <p className="text-xs text-muted">Fixed total fare in INR. Guaranteed price with no surge or meter surprises.</p>
           </div>
           <span className="text-xs font-mono text-muted hidden sm:inline">
-            Showing {offers.length} verified categories
+            Showing {offers.length} vehicle categories
           </span>
         </div>
 
@@ -330,7 +330,7 @@ export function TransfersClient({
                 <div className="flex items-baseline justify-between">
                   <div>
                     <span className="text-[10px] uppercase font-mono text-muted block">Fixed Total Fare</span>
-                    <span className="text-2xl font-extrabold text-navy font-mono">
+                    <span className="text-2xl font-extrabold text-navy font-poppins">
                       ₹{offer.pricing.totalAmountInr.toLocaleString("en-IN")}
                     </span>
                   </div>
@@ -348,7 +348,7 @@ export function TransfersClient({
                     size="md"
                     className="w-full font-semibold shadow-xs justify-center"
                   >
-                    <span>Book {offer.vehicle.name.split(" ")[1] || "Transfer"}</span>
+                    <span>Book this car</span>
                     <ArrowRight className="w-4 h-4 ml-1.5" />
                   </PillButton>
                 </Link>

@@ -92,7 +92,7 @@ export function BookingTrackerClient({
           <div>
             <span className="font-bold">Sample Booking Confirmation (Demo Mode)</span>
             <p className="text-amber-800 text-[11px] mt-0.5">
-              Per AGENTS.md §3b, this is a simulated reservation tracker. No live charge was debited and no live supplier dispatch occurred.
+              This is a simulated reservation tracker. No live charge was debited and no live supplier dispatch occurred.
             </p>
           </div>
         </div>
@@ -305,7 +305,7 @@ export function BookingTrackerClient({
               <div>
                 <span className="text-muted block text-[11px]">Vehicle Category</span>
                 <span className="font-bold text-navy">
-                  {(currentBooking.vehicle as any)?.name || "Verified AC Vehicle"}
+                  {(currentBooking.vehicle as any)?.name || "AC Vehicle"}
                 </span>
               </div>
             </div>

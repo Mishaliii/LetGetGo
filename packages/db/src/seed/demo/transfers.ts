@@ -36,17 +36,17 @@ export const DEMO_TRANSFER_VEHICLE_TYPES: DemoTransferVehicleType[] = [
   {
     id: "veh-sedan-demo",
     code: "sedan",
-    name: "Verified AC Sedan",
-    description: "Ideal for solo travellers, couples, or small families. AC compact sedan with experienced Ghat-road certified driver.",
+    name: "AC Sedan",
+    description: "Ideal for solo travellers, couples, or small families. AC compact sedan with experienced chauffeur.",
     passengerCapacity: 4,
     luggageCapacity: 2,
     badge: "Sample Vehicle",
-    features: ["Air Conditioned", "Ghat-road certified driver", "Clean bottled water", "Toll & parking included"]
+    features: ["Air Conditioned", "Driver included", "Clean bottled water", "Toll & parking included"]
   },
   {
     id: "veh-innova-demo",
     code: "innova",
-    name: "Verified AC MPV (Innova)",
+    name: "AC MPV (Innova)",
     description: "Premium comfort for hill climbs and family trips. High ground clearance, ample luggage room and dual-zone climate control.",
     passengerCapacity: 6,
     luggageCapacity: 4,
@@ -56,7 +56,7 @@ export const DEMO_TRANSFER_VEHICLE_TYPES: DemoTransferVehicleType[] = [
   {
     id: "veh-tempo-demo",
     code: "tempo",
-    name: "Verified AC Tempo Traveller",
+    name: "AC Tempo Traveller",
     description: "Designed for group expeditions, destination weddings, and extended backwater tours across Kerala.",
     passengerCapacity: 12,
     luggageCapacity: 10,

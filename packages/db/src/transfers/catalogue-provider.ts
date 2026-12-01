@@ -97,7 +97,7 @@ export class CatalogueTransferProvider implements TransferProvider {
             passengerCapacity: v.passenger_capacity,
             luggageCapacity: v.luggage_capacity,
             badge: 'Verified Vehicle',
-            features: ['AC Comfort', 'Ghat-road certified driver', 'Tolls Included']
+            features: ['AC Comfort', 'Driver included', 'Tolls Included']
           },
           pricing: {
             baseFarePaise: Number(item.base_fare_paise),
