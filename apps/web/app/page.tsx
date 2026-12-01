@@ -246,19 +246,29 @@ export default async function HomePage(props: {
   const allDestinations = await getPublishedDestinations();
 
   // Dynamic chips derived from published destinations that have available packages
-  const availablePackageCategories = new Set(
-    SAMPLE_PACKAGE_CARDS.map((p) => p.category.toLowerCase())
+  // Normalize "&" -> "and" so DB "Kochi & Fort Kochi" (slug "kochi") matches "Kochi and Fort Kochi"
+  const normalizeLoc = (val: string) =>
+    val.toLowerCase().replace(/&/g, " and ").replace(/\s+/g, " ").trim();
+
+  const packageCategories = Array.from(
+    new Set(SAMPLE_PACKAGE_CARDS.map((p) => p.category))
   );
   const packageLocationChips = allDestinations
-    .filter((d) =>
-      Array.from(availablePackageCategories).some(
-        (cat) =>
-          d.name.toLowerCase().includes(cat) ||
-          cat.includes(d.name.toLowerCase()) ||
-          d.slug.toLowerCase().includes(cat)
-      )
-    )
-    .map((d) => d.name);
+    .filter((d) => !d.name.toLowerCase().includes("test"))
+    .map((d) => {
+      const normName = normalizeLoc(d.name);
+      const normSlug = d.slug.toLowerCase().trim();
+      return packageCategories.find((cat) => {
+        const normCat = normalizeLoc(cat);
+        return (
+          normName === normCat ||
+          normName.includes(normCat) ||
+          normCat.includes(normName) ||
+          normCat.includes(normSlug)
+        );
+      });
+    })
+    .filter((chip, idx, arr): chip is string => Boolean(chip) && arr.indexOf(chip) === idx);
 
   return (
     <div className="min-h-screen bg-white text-ink flex flex-col justify-between selection:bg-navy selection:text-white w-full overflow-x-hidden font-poppins">

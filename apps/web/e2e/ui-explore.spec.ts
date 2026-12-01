@@ -37,7 +37,7 @@ test.describe("Slice C3: UI Explore (/kerala & /kerala/[slug])", () => {
     await page.goto("/kerala/munnar");
 
     // Verify Breadcrumb and Hero
-    await expect(page.getByText("Home")).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Home" })).toBeVisible();
     await expect(page.getByText("Idukki District", { exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Munnar", exact: true })).toBeVisible();
 
@@ -49,8 +49,20 @@ test.describe("Slice C3: UI Explore (/kerala & /kerala/[slug])", () => {
     await expect(page.getByRole("heading", { name: "Location & Coordinates" })).toBeVisible();
   });
 
-  test("U2: renders TODO(content) empty states and strictly 'No reviews yet' with 0 stars", async ({ page }) => {
+  test("U2: renders Details coming soon empty states, Kovalam hero photo, and strictly 'No reviews yet' with 0 stars", async ({ page }) => {
     await page.goto("/kerala/munnar");
+
+    // Zero visible TODO(content) or unbacked Verified claims on destination page
+    await expect(page.getByText(/TODO\(content\)/i)).toHaveCount(0);
+    await expect(page.getByText(/Verified Ground Coverage/i)).toHaveCount(0);
+    await expect(page.getByText(/Verified ground drivers/i)).toHaveCount(0);
+    await expect(page.getByText(/Verified attractions/i)).toHaveCount(0);
+
+    // No "Test" rows in Explore Other Kerala Regions
+    const otherRegionsSection = page.locator("section", { hasText: "Explore Other Kerala Regions" });
+    if ((await otherRegionsSection.count()) > 0) {
+      await expect(otherRegionsSection.getByRole("link", { name: /Test/i })).toHaveCount(0);
+    }
 
     // Switch to Reviews tab
     const reviewsTab = page.getByRole("tab", { name: "Reviews" });
@@ -67,8 +79,16 @@ test.describe("Slice C3: UI Explore (/kerala & /kerala/[slug])", () => {
     const videosTab = page.getByRole("tab", { name: "Videos" });
     await videosTab.click();
     await expect(page).toHaveURL(/tab=videos/);
-    await expect(page.getByRole("heading", { name: "Verified video footage coming soon" })).toBeVisible();
-    await expect(page.getByText("TODO(content): Add verified video clips")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Video footage coming soon" })).toBeVisible();
+    await expect(page.getByText("Details coming soon").first()).toBeVisible();
+
+    // Check /kerala/kovalam uses licensed kovalam-lighthouse-bay.jpg hero photo cleanly
+    await page.goto("/kerala/kovalam");
+    await expect(page.getByText(/TODO\(content\)/i)).toHaveCount(0);
+    const kovalamHeroImg = page.locator('img[src*="kovalam-lighthouse-bay"]').first();
+    await expect(kovalamHeroImg).toBeVisible();
+    const isLoaded = await kovalamHeroImg.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0);
+    expect(isLoaded).toBe(true);
   });
 
   test("U3: handles missing/invalid destination slug cleanly with 404 recovery card", async ({ page }) => {

@@ -462,7 +462,7 @@ export function PlanClient({ initialDestination, initialStart, initialBudget }: 
               <div className="text-xs text-muted flex items-center gap-1.5">
                 <Info className="w-3.5 h-3.5 text-mid-blue" />
                 <span>
-                  Pricing uses verified transfer rates and sample stay estimates.
+                  Pricing uses sample transfer rates and sample stay estimates.
                 </span>
               </div>
               <button
@@ -578,26 +578,48 @@ export function PlanClient({ initialDestination, initialStart, initialBudget }: 
               </div>
 
               {/* Budget Strip */}
-              {planResult && (
-                <div className="bg-ground rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-line">
-                  <div className="space-y-0.5">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs text-navy font-semibold">
-                        Total Estimated Cost:
-                      </span>
-                      <span className="text-xs font-semibold bg-white border border-line px-2 py-0.5 rounded-full text-navy">
-                        {planResult.budget_label}
-                      </span>
+              {planResult && (() => {
+                const parsedBudget = budgetInput.trim() ? Number(budgetInput) : NaN;
+                const isAboveBudget =
+                  Number.isFinite(parsedBudget) &&
+                  parsedBudget > 0 &&
+                  planResult.total_estimated_budget_inr > parsedBudget;
+
+                return (
+                  <div className="bg-ground rounded-xl p-4 flex flex-col gap-3 border border-line">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="space-y-0.5">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs text-navy font-semibold">
+                            Total Estimated Cost:
+                          </span>
+                          <span className="text-xs font-semibold bg-white border border-line px-2 py-0.5 rounded-full text-navy">
+                            {planResult.budget_label}
+                          </span>
+                        </div>
+                        <p className="text-xl font-extrabold text-navy">
+                          ₹ {planResult.total_estimated_budget_inr.toLocaleString("en-IN")}
+                        </p>
+                      </div>
+                      <p className="text-xs text-navy/80 max-w-md font-medium">
+                        Includes sample accommodation estimates, daily meal approximations, and sample transfer rates.
+                      </p>
                     </div>
-                    <p className="text-xl font-extrabold text-navy">
-                      ₹ {planResult.total_estimated_budget_inr.toLocaleString("en-IN")}
-                    </p>
+                    {isAboveBudget && (
+                      <div
+                        role="status"
+                        data-testid="budget-warning"
+                        className="inline-flex items-center gap-2 self-start bg-white border border-red text-red text-xs font-semibold px-3 py-1.5 rounded-lg"
+                      >
+                        <Info className="w-3.5 h-3.5 text-red shrink-0" />
+                        <span>
+                          This plan is above your budget (your budget: ₹ {parsedBudget.toLocaleString("en-IN")})
+                        </span>
+                      </div>
+                    )}
                   </div>
-                  <p className="text-xs text-navy/80 max-w-md font-medium">
-                    Includes sample accommodation estimates, daily meal approximations, and fixed-price transfers.
-                  </p>
-                </div>
-              )}
+                );
+              })()}
             </div>
 
             {/* Day-by-Day Itinerary Cards */}
