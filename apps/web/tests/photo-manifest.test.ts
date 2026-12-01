@@ -1,81 +1,79 @@
 import { describe, it, expect } from "vitest";
 import fs from "fs";
 import path from "path";
-import { PHOTO_MANIFEST, getApprovedPhoto } from "../lib/photo-manifest";
+import { PHOTO_MANIFEST, getApprovedPhoto, getApprovedPhotoByPath } from "../lib/photo-manifest";
 
-describe("Slice C14e / C14f: Photo Intake & Governance Manifest", () => {
-  it("docs/photo-log.csv exists and contains 19 photo entries", () => {
+describe("Slice C14e / C14f / C14h: Photo Intake & Governance Manifest", () => {
+  it("docs/photo-log.csv exists and logs every public photo with verified Unsplash provenance", () => {
     const csvPath = path.resolve(__dirname, "../../../docs/photo-log.csv");
     expect(fs.existsSync(csvPath)).toBe(true);
-    const content = fs.readFileSync(csvPath, "utf-8").trim().split("\n");
-    expect(content.length).toBe(20); // Header + 19 files
+    const lines = fs.readFileSync(csvPath, "utf-8").trim().split(/\r?\n/);
+    expect(lines.length).toBeGreaterThanOrEqual(26);
+
+    const photosDir = path.resolve(__dirname, "../public/photos");
+    const jpgFiles = fs.readdirSync(photosDir).filter((f) => f.endsWith(".jpg") || f.endsWith(".jpeg"));
+
+    for (const file of jpgFiles) {
+      const matchingRow = lines.find((line) => line.startsWith(`${file},`));
+      expect(matchingRow, `Missing photo-log.csv row for ${file}`).toBeDefined();
+      expect(matchingRow).toContain("https://unsplash.com/photos/");
+      expect(matchingRow).toContain("Unsplash License");
+      expect(matchingRow?.toLowerCase()).not.toContain(",unknown,");
+    }
   });
 
-  it("only approved photos exist in public/photos/ (zero unknown-provenance JPEGs)", () => {
+  it("only approved verified photos exist in public/photos/ (zero unknown-provenance JPEGs)", () => {
     const photosDir = path.resolve(__dirname, "../public/photos");
     expect(fs.existsSync(photosDir)).toBe(true);
     const files = fs.readdirSync(photosDir);
 
-    expect(files).toContain("stay-twin-room.jpg");
-    expect(files).toContain("munnar-tea-stream.jpg");
-    expect(files).toContain("kovalam-lighthouse-bay.jpg");
-    expect(files).toContain("houseboat-sunset-silhouette.jpg");
-    expect(files).toContain("houseboat-palms-canal.jpg");
     expect(files).toContain("manifest.json");
-
-    // Strictly forbidden: non-Kerala unverified place
     expect(files).not.toContain("coast-viewpoint-unverified-place.jpg");
+    expect(files).not.toContain("alappuzha-houseboat-canoe.jpg");
+    expect(files).not.toContain("wayanad-misty-ghat-road.jpg");
 
     const jpgFiles = files.filter((f) => f.endsWith(".jpg") || f.endsWith(".jpeg")).sort();
-    expect(jpgFiles).toEqual([
-      "houseboat-palms-canal.jpg",
-      "houseboat-sunset-silhouette.jpg",
-      "kovalam-lighthouse-bay.jpg",
-      "munnar-tea-stream.jpg",
-      "stay-twin-room.jpg"
-    ].sort());
+    expect(jpgFiles.length).toBe(25);
+
+    const manifestFiles = PHOTO_MANIFEST.map((p) => p.file).sort();
+    expect(jpgFiles).toEqual(manifestFiles);
   });
 
-  it("manifest.json is valid JSON and matches PHOTO_MANIFEST", () => {
+  it("manifest.json contains zero unknown or unapproved placeholder entries and meets category minimums", () => {
     const manifestPath = path.resolve(__dirname, "../public/photos/manifest.json");
     expect(fs.existsSync(manifestPath)).toBe(true);
     const json = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
     expect(json.photos.length).toBe(PHOTO_MANIFEST.length);
+    expect(PHOTO_MANIFEST.every((p) => p.is_approved && Boolean(p.file) && Boolean(p.path))).toBe(true);
+
+    // Verify category quotas
+    const files = PHOTO_MANIFEST.map((p) => p.file || "");
+    expect(files.filter((f) => f.startsWith("alappuzha-")).length).toBeGreaterThanOrEqual(2);
+    expect(files.filter((f) => f.startsWith("kumarakom-")).length).toBeGreaterThanOrEqual(2);
+    expect(files.filter((f) => f.includes("kochi")).length).toBeGreaterThanOrEqual(2);
+    expect(files.filter((f) => f.startsWith("varkala-")).length).toBeGreaterThanOrEqual(2);
+    expect(files.filter((f) => f.startsWith("wayanad-")).length).toBeGreaterThanOrEqual(2);
+    expect(files.filter((f) => f.startsWith("munnar-")).length).toBeGreaterThanOrEqual(2);
+    expect(files.filter((f) => f.startsWith("kovalam-")).length).toBeGreaterThanOrEqual(2);
+    expect(files.filter((f) => f.startsWith("stay-")).length).toBeGreaterThanOrEqual(6);
+    expect(files.filter((f) => f.startsWith("car-")).length).toBeGreaterThanOrEqual(3);
+    expect(files.filter((f) => f.startsWith("houseboat-")).length).toBeGreaterThanOrEqual(2);
   });
 
-  it("getApprovedPhoto returns valid record for approved slots and null for unknown/rejected", () => {
-    const stayPhoto = getApprovedPhoto("sample-stay-image");
-    expect(stayPhoto).not.toBeNull();
-    expect(stayPhoto?.file).toBe("stay-twin-room.jpg");
-    expect(stayPhoto?.credit).toBe("Morgan Lane");
+  it("getApprovedPhoto and getApprovedPhotoByPath resolve verified records cleanly", () => {
+    expect(getApprovedPhoto("sample-stay-image")?.file).toBe("stay-twin-room.jpg");
+    expect(getApprovedPhoto("munnar-card")?.file).toBe("munnar-tea-stream.jpg");
+    expect(getApprovedPhoto("kovalam-card")?.file).toBe("kovalam-lighthouse-bay.jpg");
+    expect(getApprovedPhoto("alappuzha-card")?.file).toBe("alappuzha-palm-canal.jpg");
+    expect(getApprovedPhoto("kumarakom-card")?.file).toBe("kumarakom-lake-houseboat.jpg");
+    expect(getApprovedPhoto("kochi-card")?.file).toBe("kochi-fishing-nets.jpg");
+    expect(getApprovedPhoto("fort-kochi-card")?.file).toBe("fort-kochi-church.jpg");
+    expect(getApprovedPhoto("varkala-card")?.file).toBe("varkala-beach-waves.jpg");
+    expect(getApprovedPhoto("wayanad-card")?.file).toBe("wayanad-mist-forest.jpg");
+    expect(getApprovedPhoto("car-sedan")?.file).toBe("car-winding-road.jpg");
+    expect(getApprovedPhoto("houseboat-package")?.file).toBe("houseboat-sunset-silhouette.jpg");
 
-    const munnarPhoto = getApprovedPhoto("munnar-card");
-    expect(munnarPhoto).not.toBeNull();
-    expect(munnarPhoto?.file).toBe("munnar-tea-stream.jpg");
-    expect(munnarPhoto?.credit).toBe("Gigin Krishnan");
-
-    const kovalamPhoto = getApprovedPhoto("kovalam-card");
-    expect(kovalamPhoto).not.toBeNull();
-    expect(kovalamPhoto?.file).toBe("kovalam-lighthouse-bay.jpg");
-    expect(kovalamPhoto?.credit).toBe("Dream Holidays");
-
-    const houseboatPkg = getApprovedPhoto("houseboat-package");
-    expect(houseboatPkg).not.toBeNull();
-    expect(houseboatPkg?.file).toBe("houseboat-sunset-silhouette.jpg");
-    expect(houseboatPkg?.credit).toBe("Anil Jose Xavier");
-
-    const kumarakomPhoto = getApprovedPhoto("kumarakom-card");
-    expect(kumarakomPhoto).not.toBeNull();
-    expect(kumarakomPhoto?.file).toBe("houseboat-palms-canal.jpg");
-    expect(kumarakomPhoto?.credit).toBe("Abhishek Prasad");
-
-    // Rejected / forbidden and unknown slots must return null
+    expect(getApprovedPhotoByPath("/photos/stay-villa-pool.jpg")?.credit).toBe("Pepita Martasya");
     expect(getApprovedPhoto("coast-viewpoint-unverified")).toBeNull();
-    expect(getApprovedPhoto("munnar-hero")).toBeNull();
-    expect(getApprovedPhoto("alappuzha-card")).toBeNull();
-    expect(getApprovedPhoto("varkala-card")).toBeNull();
-    expect(getApprovedPhoto("fort-kochi-card")).toBeNull();
-    expect(getApprovedPhoto("wayanad-card")).toBeNull();
-    expect(getApprovedPhoto("plain-vehicle")).toBeNull();
   });
 });

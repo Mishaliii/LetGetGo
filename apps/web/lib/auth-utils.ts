@@ -24,6 +24,63 @@ export function getSiteUrl(): string {
 }
 
 /**
+ * Returns the canonical URL for password reset emails so PKCE ?code=,
+ * OTP ?token_hash=&type=recovery, and URL hash #access_token=... links
+ * always land directly on /reset-password.
+ */
+export function getRecoveryRedirectUrl(siteUrl?: string): string {
+  const base = (siteUrl || getSiteUrl()).trim().replace(/\/+$/, "");
+  return `${base}/reset-password`;
+}
+
+export type RecoveryParams =
+  | { kind: "code"; code: string }
+  | { kind: "token_hash"; tokenHash: string; type: "recovery" }
+  | { kind: "hash_tokens"; accessToken: string; refreshToken: string }
+  | { kind: "error"; message: string }
+  | { kind: "none" };
+
+/**
+ * Extracts Supabase password recovery credentials or error parameters from query string and URL hash.
+ */
+export function parseRecoveryParams(search: string, hash: string): RecoveryParams {
+  const cleanSearch = search.startsWith("?") ? search.slice(1) : search;
+  const cleanHash = hash.startsWith("#") ? hash.slice(1) : hash;
+
+  const queryParams = new URLSearchParams(cleanSearch);
+  const hashParams = new URLSearchParams(cleanHash);
+
+  const errorDesc =
+    queryParams.get("error_description") ||
+    hashParams.get("error_description") ||
+    queryParams.get("error") ||
+    hashParams.get("error");
+  if (errorDesc) {
+    return { kind: "error", message: errorDesc };
+  }
+
+  const code = queryParams.get("code");
+  if (code) {
+    return { kind: "code", code };
+  }
+
+  const tokenHash = queryParams.get("token_hash");
+  const queryType = queryParams.get("type");
+  if (tokenHash && (!queryType || queryType === "recovery")) {
+    return { kind: "token_hash", tokenHash, type: "recovery" };
+  }
+
+  const accessToken = hashParams.get("access_token");
+  const refreshToken = hashParams.get("refresh_token") || "";
+  const hashType = hashParams.get("type");
+  if (accessToken && (!hashType || hashType === "recovery")) {
+    return { kind: "hash_tokens", accessToken, refreshToken };
+  }
+
+  return { kind: "none" };
+}
+
+/**
  * Normalizes email address identically across sign-up, sign-in, resend confirmation, and forgot-password.
  */
 export function normalizeEmail(email: string): string {

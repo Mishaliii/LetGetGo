@@ -11,7 +11,11 @@ import {
   ValidationError
 } from "@letgetgo/ui";
 import { createSupabaseBrowserClient } from "@letgetgo/db";
-import { validatePassword, mapAuthError } from "../../lib/auth-utils";
+import {
+  validatePassword,
+  mapAuthError,
+  parseRecoveryParams
+} from "../../lib/auth-utils";
 import { Eye, EyeOff, AlertCircle, CheckCircle2 } from "lucide-react";
 
 export default function ResetPasswordPage() {
@@ -31,36 +35,102 @@ export default function ResetPasswordPage() {
   const [isSuccess, setIsSuccess] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
     let unsubscribe: (() => void) | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
 
     async function checkRecoverySession() {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session) {
-        setHasValidSession(true);
-      } else {
-        // Also listen for auth state changes (e.g. PASSWORD_RECOVERY event)
-        const { data: { subscription } } = supabase.auth.onAuthStateChange(
-          (event, session) => {
-            if (event === "PASSWORD_RECOVERY" || session) {
-              setHasValidSession(true);
-            }
-          }
-        );
-        unsubscribe = () => subscription.unsubscribe();
+      const parsed =
+        typeof window !== "undefined"
+          ? parseRecoveryParams(window.location.search, window.location.hash)
+          : ({ kind: "none" } as const);
 
-        // Give a short grace period for session establishment from hash/cookies
-        setTimeout(async () => {
-          const { data } = await supabase.auth.getSession();
-          if (!data.session) {
-            setHasValidSession(false);
-          }
-        }, 1200);
+      if (parsed.kind === "error") {
+        if (!cancelled) {
+          setErrorMsg(mapAuthError(new Error(parsed.message)).message);
+          setHasValidSession(false);
+        }
+        return;
       }
+
+      if (parsed.kind === "code") {
+        const { data, error } = await supabase.auth.exchangeCodeForSession(parsed.code);
+        if (!error && data.session) {
+          if (typeof window !== "undefined") {
+            window.history.replaceState({}, "", "/reset-password");
+          }
+          if (!cancelled) setHasValidSession(true);
+          return;
+        }
+        if (error && !cancelled) {
+          setErrorMsg(mapAuthError(error).message);
+        }
+      } else if (parsed.kind === "token_hash") {
+        const { data, error } = await supabase.auth.verifyOtp({
+          token_hash: parsed.tokenHash,
+          type: parsed.type
+        });
+        if (!error && data.session) {
+          if (typeof window !== "undefined") {
+            window.history.replaceState({}, "", "/reset-password");
+          }
+          if (!cancelled) setHasValidSession(true);
+          return;
+        }
+        if (error && !cancelled) {
+          setErrorMsg(mapAuthError(error).message);
+        }
+      } else if (parsed.kind === "hash_tokens" && parsed.refreshToken) {
+        const { data, error } = await supabase.auth.setSession({
+          access_token: parsed.accessToken,
+          refresh_token: parsed.refreshToken
+        });
+        if (!error && data.session) {
+          if (typeof window !== "undefined") {
+            window.history.replaceState({}, "", "/reset-password");
+          }
+          if (!cancelled) setHasValidSession(true);
+          return;
+        }
+        if (error && !cancelled) {
+          setErrorMsg(mapAuthError(error).message);
+        }
+      }
+
+      const {
+        data: { session }
+      } = await supabase.auth.getSession();
+
+      if (session) {
+        if (!cancelled) setHasValidSession(true);
+        return;
+      }
+
+      const {
+        data: { subscription }
+      } = supabase.auth.onAuthStateChange((event, nextSession) => {
+        if (event === "PASSWORD_RECOVERY" || nextSession) {
+          if (typeof window !== "undefined") {
+            window.history.replaceState({}, "", "/reset-password");
+          }
+          if (!cancelled) setHasValidSession(true);
+        }
+      });
+      unsubscribe = () => subscription.unsubscribe();
+
+      timer = setTimeout(async () => {
+        const { data } = await supabase.auth.getSession();
+        if (!cancelled && !data.session) {
+          setHasValidSession(false);
+        }
+      }, 1200);
     }
 
     checkRecoverySession();
 
     return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
       unsubscribe?.();
     };
   }, [supabase]);
@@ -132,7 +202,8 @@ export default function ResetPasswordPage() {
               </div>
               <h2 className="text-base font-bold text-navy">Reset Link Expired or Invalid</h2>
               <p className="text-xs text-ink/80 leading-relaxed">
-                This password reset link is invalid or has expired. For your security, password reset links can only be used once within a limited window.
+                {errorMsg ||
+                  "This password reset link is invalid or has expired. For your security, password reset links can only be used once within a limited window."}
               </p>
               <div className="pt-2">
                 <Link href="/forgot-password">

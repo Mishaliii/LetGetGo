@@ -11,7 +11,7 @@ import {
   ValidationError
 } from "@letgetgo/ui";
 import { createSupabaseBrowserClient } from "@letgetgo/db";
-import { normalizeEmail, mapAuthError, getSiteUrl } from "../../lib/auth-utils";
+import { normalizeEmail, mapAuthError, getRecoveryRedirectUrl } from "../../lib/auth-utils";
 import { CheckCircle2, ArrowLeft } from "lucide-react";
 
 function ForgotPasswordContent() {
@@ -49,7 +49,7 @@ function ForgotPasswordContent() {
     setIsLoading(true);
 
     try {
-      const redirectUrl = `${getSiteUrl()}/auth/callback?type=recovery&next=/reset-password`;
+      const redirectUrl = getRecoveryRedirectUrl();
       const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
         redirectTo: redirectUrl
       });

@@ -10,6 +10,7 @@ import {
 import { DemoBanner } from "../../../components/demo-banner";
 import { ContextualWhatsApp } from "../../../components/contextual-whatsapp";
 import { LabelledPlaceholder } from "../../../components/labelled-placeholder";
+import { getApprovedPhotoByPath } from "../../../lib/photo-manifest";
 import { MapLibreSingle } from "../../../components/maplibre-single";
 import type { HotelProperty, RoomOption } from "@letgetgo/db";
 import { calculateStayPrice } from "@letgetgo/db";
@@ -141,11 +142,18 @@ export function HotelDetailClient({
             <div className="relative md:col-span-2 h-full">
               <LabelledPlaceholder
                 title={property.name}
-                category="Exterior"
+                category="Room"
                 src={property.media[0]?.url || property.heroImage}
                 isDemo={property.isDemo}
-                caption={property.media[0]?.url?.includes("/photos/") || property.heroImage?.includes("/photos/") ? "Illustrative photo" : undefined}
-                alt={property.media[0]?.url?.includes("/photos/") || property.heroImage?.includes("/photos/") ? "Modern hotel room with twin beds, crisp white linens, and contemporary decor" : property.name}
+                caption={
+                  (property.media[0]?.url || property.heroImage)?.includes("/photos/")
+                    ? "Illustrative photo"
+                    : undefined
+                }
+                alt={
+                  getApprovedPhotoByPath(property.media[0]?.url || property.heroImage)?.alt ||
+                  property.name
+                }
                 aspect="h-full"
                 priority
                 sizes="(max-width: 768px) 100vw, 50vw"
@@ -157,6 +165,8 @@ export function HotelDetailClient({
                 category="Room"
                 src={property.media[1]?.url}
                 isDemo={property.isDemo}
+                caption={property.media[1]?.url?.includes("/photos/") ? "Illustrative photo" : undefined}
+                alt={getApprovedPhotoByPath(property.media[1]?.url)?.alt || `${property.name} Room`}
                 aspect="h-full"
                 sizes="25vw"
               />
@@ -168,6 +178,8 @@ export function HotelDetailClient({
                   category="Dining"
                   src={property.media[2]?.url}
                   isDemo={property.isDemo}
+                  caption={property.media[2]?.url?.includes("/photos/") ? "Illustrative photo" : undefined}
+                  alt={getApprovedPhotoByPath(property.media[2]?.url)?.alt || `${property.name} Dining`}
                   aspect="h-full"
                   sizes="25vw"
                 />
@@ -179,6 +191,8 @@ export function HotelDetailClient({
                     category="Grounds"
                     src={property.media[3]?.url}
                     isDemo={property.isDemo}
+                    caption={property.media[3]?.url?.includes("/photos/") ? "Illustrative photo" : undefined}
+                    alt={getApprovedPhotoByPath(property.media[3]?.url)?.alt || `${property.name} Grounds`}
                     aspect="h-full"
                     sizes="25vw"
                   />

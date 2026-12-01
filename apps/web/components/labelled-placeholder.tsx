@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import { getApprovedPhotoByPath } from "../lib/photo-manifest";
 
 interface LabelledPlaceholderProps {
   title: string;
@@ -45,6 +46,13 @@ export function LabelledPlaceholder({
       ? { aspectRatio: "16 / 9" }
       : {};
 
+  const manifestMeta = getApprovedPhotoByPath(src);
+  const resolvedAlt = alt || manifestMeta?.alt || title;
+  const resolvedCaption =
+    caption !== undefined
+      ? caption
+      : manifestMeta?.caption || (isDemo && !category ? "Illustrative photo" : null);
+
   if (hasRealPhoto && src) {
     return (
       <div
@@ -54,7 +62,7 @@ export function LabelledPlaceholder({
         <div className="relative flex-1 min-h-[108px] w-full">
           <Image
             src={src}
-            alt={alt || title}
+            alt={resolvedAlt}
             fill
             priority={priority}
             sizes={sizes}
@@ -78,9 +86,9 @@ export function LabelledPlaceholder({
             </div>
           )}
         </div>
-        {(caption || (isDemo && !category)) && (
+        {resolvedCaption && (
           <div className="bg-navy text-white px-2.5 py-1 text-[10px] font-medium shrink-0 leading-tight truncate">
-            {caption || "Illustrative photo"}
+            {resolvedCaption}
           </div>
         )}
       </div>

@@ -1,31 +1,36 @@
 import type { HotelProperty, StayMedia, RoomOption } from "../../stays/types";
 
-const CREATE_PLACEHOLDER_MEDIA = (slug: string, propertyName: string): StayMedia[] => [
+const CREATE_STAY_MEDIA = (
+  slug: string,
+  propertyName: string,
+  primaryPhoto: string,
+  secondaryPhoto: string
+): StayMedia[] => [
   {
     id: `${slug}-media-1`,
-    url: "/images/placeholders/stay-exterior.svg",
-    caption: `${propertyName} - Exterior view TODO(content)`,
-    category: "exterior",
-    isPlaceholder: true
+    url: primaryPhoto,
+    caption: "Illustrative photo",
+    category: "room",
+    isPlaceholder: false
   },
   {
     id: `${slug}-media-2`,
-    url: "/images/placeholders/stay-room.svg",
-    caption: `${propertyName} - Deluxe bedroom TODO(content)`,
+    url: secondaryPhoto,
+    caption: "Illustrative photo",
     category: "room",
-    isPlaceholder: true
+    isPlaceholder: false
   },
   {
     id: `${slug}-media-3`,
     url: "/images/placeholders/stay-dining.svg",
-    caption: `${propertyName} - Traditional dining area TODO(content)`,
+    caption: `${propertyName} - Dining area (photo coming soon)`,
     category: "dining",
     isPlaceholder: true
   },
   {
     id: `${slug}-media-4`,
     url: "/images/placeholders/stay-grounds.svg",
-    caption: `${propertyName} - Plantation garden and courtyard TODO(content)`,
+    caption: `${propertyName} - Courtyard and grounds (photo coming soon)`,
     category: "grounds",
     isPlaceholder: true
   }
@@ -50,36 +55,12 @@ export const DEMO_STAYS_CATALOG: HotelProperty[] = [
       "Free Parking",
       "Air Conditioning"
     ],
-    media: [
-      {
-        id: "sample-tea-mist-bungalow-media-1",
-        url: "/photos/stay-twin-room.jpg",
-        caption: "Illustrative photo",
-        category: "exterior",
-        isPlaceholder: false
-      },
-      {
-        id: "sample-tea-mist-bungalow-media-2",
-        url: "/images/placeholders/stay-room.svg",
-        caption: "Sample Tea Mist Bungalow - Deluxe bedroom TODO(content)",
-        category: "room",
-        isPlaceholder: true
-      },
-      {
-        id: "sample-tea-mist-bungalow-media-3",
-        url: "/images/placeholders/stay-dining.svg",
-        caption: "Sample Tea Mist Bungalow - Traditional dining area TODO(content)",
-        category: "dining",
-        isPlaceholder: true
-      },
-      {
-        id: "sample-tea-mist-bungalow-media-4",
-        url: "/images/placeholders/stay-grounds.svg",
-        caption: "Sample Tea Mist Bungalow - Plantation garden and courtyard TODO(content)",
-        category: "grounds",
-        isPlaceholder: true
-      }
-    ],
+    media: CREATE_STAY_MEDIA(
+      "sample-tea-mist-bungalow",
+      "Sample Tea Mist Bungalow",
+      "/photos/stay-twin-room.jpg",
+      "/photos/stay-wooden-room.jpg"
+    ),
     heroImage: "/photos/stay-twin-room.jpg",
     startingPricePaise: 480000,
     startingPriceInr: 4800,
@@ -141,8 +122,13 @@ export const DEMO_STAYS_CATALOG: HotelProperty[] = [
       "Complimentary Breakfast",
       "Air Conditioning"
     ],
-    media: CREATE_PLACEHOLDER_MEDIA("sample-fort-heritage-villa", "Sample Fort Heritage Villa"),
-    heroImage: "/images/placeholders/stay-exterior.svg",
+    media: CREATE_STAY_MEDIA(
+      "sample-fort-heritage-villa",
+      "Sample Fort Heritage Villa",
+      "/photos/stay-suite-bedroom.jpg",
+      "/photos/stay-cozy-bed.jpg"
+    ),
+    heroImage: "/photos/stay-suite-bedroom.jpg",
     startingPricePaise: 550000,
     startingPriceInr: 5500,
     isDemo: true,
@@ -205,8 +191,13 @@ export const DEMO_STAYS_CATALOG: HotelProperty[] = [
       "Free Parking",
       "Ayurvedic Spa"
     ],
-    media: CREATE_PLACEHOLDER_MEDIA("sample-backwater-heritage-retreat", "Sample Backwater Heritage Retreat"),
-    heroImage: "/images/placeholders/stay-exterior.svg",
+    media: CREATE_STAY_MEDIA(
+      "sample-backwater-heritage-retreat",
+      "Sample Backwater Heritage Retreat",
+      "/photos/stay-resort-room.jpg",
+      "/photos/stay-villa-pool.jpg"
+    ),
+    heroImage: "/photos/stay-resort-room.jpg",
     startingPricePaise: 620000,
     startingPriceInr: 6200,
     isDemo: true,
@@ -266,8 +257,13 @@ export const DEMO_STAYS_CATALOG: HotelProperty[] = [
       "Complimentary Breakfast",
       "Free Parking"
     ],
-    media: CREATE_PLACEHOLDER_MEDIA("sample-misty-peaks-homestay", "Sample Misty Peaks Homestay"),
-    heroImage: "/images/placeholders/stay-exterior.svg",
+    media: CREATE_STAY_MEDIA(
+      "sample-misty-peaks-homestay",
+      "Sample Misty Peaks Homestay",
+      "/photos/stay-wooden-room.jpg",
+      "/photos/stay-twin-room.jpg"
+    ),
+    heroImage: "/photos/stay-wooden-room.jpg",
     startingPricePaise: 320000,
     startingPriceInr: 3200,
     isDemo: true,
@@ -317,8 +313,13 @@ export const DEMO_STAYS_CATALOG: HotelProperty[] = [
       "Air Conditioning",
       "Ayurvedic Spa"
     ],
-    media: CREATE_PLACEHOLDER_MEDIA("sample-cliff-sanctuary", "Sample Cliff Sanctuary"),
-    heroImage: "/images/placeholders/stay-exterior.svg",
+    media: CREATE_STAY_MEDIA(
+      "sample-cliff-sanctuary",
+      "Sample Cliff Sanctuary",
+      "/photos/stay-villa-pool.jpg",
+      "/photos/stay-resort-room.jpg"
+    ),
+    heroImage: "/photos/stay-villa-pool.jpg",
     startingPricePaise: 420000,
     startingPriceInr: 4200,
     isDemo: true,
@@ -381,8 +382,13 @@ export const DEMO_STAYS_CATALOG: HotelProperty[] = [
       "Free Parking",
       "Ayurvedic Spa"
     ],
-    media: CREATE_PLACEHOLDER_MEDIA("sample-lakeview-manor", "Sample Lakeview Manor"),
-    heroImage: "/images/placeholders/stay-exterior.svg",
+    media: CREATE_STAY_MEDIA(
+      "sample-lakeview-manor",
+      "Sample Lakeview Manor",
+      "/photos/stay-cozy-bed.jpg",
+      "/photos/stay-suite-bedroom.jpg"
+    ),
+    heroImage: "/photos/stay-cozy-bed.jpg",
     startingPricePaise: 720000,
     startingPriceInr: 7200,
     isDemo: true,
@@ -434,8 +440,13 @@ export const DEMO_STAYS_CATALOG: HotelProperty[] = [
       "Free Parking",
       "Ayurvedic Spa"
     ],
-    media: CREATE_PLACEHOLDER_MEDIA("sample-palms-eco-resort", "Sample Palms Eco Resort"),
-    heroImage: "/images/placeholders/stay-exterior.svg",
+    media: CREATE_STAY_MEDIA(
+      "sample-palms-eco-resort",
+      "Sample Palms Eco Resort",
+      "/photos/stay-villa-pool.jpg",
+      "/photos/stay-wooden-room.jpg"
+    ),
+    heroImage: "/photos/stay-villa-pool.jpg",
     startingPricePaise: 580000,
     startingPriceInr: 5800,
     isDemo: true,

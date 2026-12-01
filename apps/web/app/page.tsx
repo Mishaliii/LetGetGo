@@ -30,6 +30,7 @@ const HOTEL_CARDS: DeckCardItem[] = [
     priceText: "₹ 4,200/night Sample",
     description: "Spacious group estate with authentic Kerala dining.",
     category: "Group",
+    imageUrl: "/photos/stay-resort-room.jpg",
     targetUrl: "/stays",
     isDemo: true
   },
@@ -39,6 +40,7 @@ const HOTEL_CARDS: DeckCardItem[] = [
     priceText: "₹ 1,800/night Sample",
     description: "Clean spiritual stay within 400m of the temple complex.",
     category: "Pilgrim",
+    imageUrl: "/photos/stay-cozy-bed.jpg",
     targetUrl: "/stays",
     isDemo: true
   },
@@ -48,6 +50,7 @@ const HOTEL_CARDS: DeckCardItem[] = [
     priceText: "₹ 5,500/night Sample",
     description: "Secluded rainforest retreat amidst coffee plantations.",
     category: "Honeymoon",
+    imageUrl: "/photos/stay-wooden-room.jpg",
     targetUrl: "/stays",
     isDemo: true
   },
@@ -57,6 +60,7 @@ const HOTEL_CARDS: DeckCardItem[] = [
     priceText: "₹ 3,600/night Sample",
     description: "Oceanfront sunset cottages perched on the red laterite cliff.",
     category: "Honeymoon",
+    imageUrl: "/photos/stay-villa-pool.jpg",
     targetUrl: "/stays",
     isDemo: true
   },
@@ -66,6 +70,7 @@ const HOTEL_CARDS: DeckCardItem[] = [
     priceText: "₹ 5,200/night Sample",
     description: "Lakeside family suite with private veranda and canoe access.",
     category: "Group",
+    imageUrl: "/photos/stay-suite-bedroom.jpg",
     targetUrl: "/stays",
     isDemo: true
   },
@@ -75,6 +80,7 @@ const HOTEL_CARDS: DeckCardItem[] = [
     priceText: "₹ 1,600/night Sample",
     description: "Convenient transit lodge with 24/7 hot water and vegetarian mess.",
     category: "Pilgrim",
+    imageUrl: "/photos/stay-cozy-bed.jpg",
     targetUrl: "/stays",
     isDemo: true
   },
@@ -84,6 +90,7 @@ const HOTEL_CARDS: DeckCardItem[] = [
     priceText: "₹ 4,100/night Sample",
     description: "Restored Dutch quarter heritage manor for travel groups.",
     category: "Group",
+    imageUrl: "/photos/stay-suite-bedroom.jpg",
     targetUrl: "/stays",
     isDemo: true
   },
@@ -93,6 +100,7 @@ const HOTEL_CARDS: DeckCardItem[] = [
     priceText: "₹ 4,100/night Sample",
     description: "Romantic tea-plantation retreat with private balcony.",
     category: "Honeymoon",
+    imageUrl: "/photos/stay-wooden-room.jpg",
     targetUrl: "/stays",
     isDemo: true
   },
@@ -102,6 +110,7 @@ const HOTEL_CARDS: DeckCardItem[] = [
     priceText: "₹ 6,500/night Sample",
     description: "Spacious 4-bedroom estate with private garden.",
     category: "Group",
+    imageUrl: "/photos/stay-villa-pool.jpg",
     targetUrl: "/stays",
     isDemo: true
   },
@@ -111,6 +120,7 @@ const HOTEL_CARDS: DeckCardItem[] = [
     priceText: "₹ 2,100/night Sample",
     description: "Traditional accommodation near the East Fort gate.",
     category: "Pilgrim",
+    imageUrl: "/photos/stay-resort-room.jpg",
     targetUrl: "/stays",
     isDemo: true
   },
@@ -120,6 +130,7 @@ const HOTEL_CARDS: DeckCardItem[] = [
     priceText: "₹ 1,750/night Sample",
     description: "Budget-friendly family lodge near the temple road.",
     category: "Pilgrim",
+    imageUrl: "/photos/stay-twin-room.jpg",
     targetUrl: "/stays",
     isDemo: true
   }
@@ -133,6 +144,7 @@ const CAR_CARDS: DeckCardItem[] = [
     priceText: "₹ 2,800",
     description: "Cochin Airport to Munnar with all tolls and ghat parking included.",
     category: "Trip Booking",
+    imageUrl: "/photos/car-winding-road.jpg",
     targetUrl: "/transfers?origin=kochi&destination=munnar",
     isDemo: false
   },
@@ -142,6 +154,7 @@ const CAR_CARDS: DeckCardItem[] = [
     priceText: "₹ 2,400",
     description: "Direct airport transfer to houseboat boarding points.",
     category: "Trip Booking",
+    imageUrl: "/photos/car-winding-road.jpg",
     targetUrl: "/transfers?origin=kochi&destination=alappuzha",
     isDemo: false
   },
@@ -151,6 +164,7 @@ const CAR_CARDS: DeckCardItem[] = [
     priceText: "₹ 2,200 Sample",
     description: "80 km / 8 hours chauffeured hatchback for city errands.",
     category: "Hourly",
+    imageUrl: "/photos/car-woods-road.jpg",
     targetUrl: "/transfers",
     isDemo: true
   },
@@ -160,6 +174,7 @@ const CAR_CARDS: DeckCardItem[] = [
     priceText: "₹ 4,500/day Sample",
     description: "7-seater SUV with experienced hill-route driver.",
     category: "Rental",
+    imageUrl: "/photos/car-grey-suv.jpg",
     targetUrl: "/transfers",
     isDemo: true
   },
@@ -169,6 +184,7 @@ const CAR_CARDS: DeckCardItem[] = [
     priceText: "₹ 3,800/day Sample",
     description: "Rugged terrain vehicle for high-range off-road viewpoints.",
     category: "Rental",
+    imageUrl: "/photos/car-grey-suv.jpg",
     targetUrl: "/transfers",
     isDemo: true
   },
@@ -178,6 +194,7 @@ const CAR_CARDS: DeckCardItem[] = [
     priceText: "₹ 1,400 Sample",
     description: "Chauffeured sedan for city meetings and temple visits.",
     category: "Hourly",
+    imageUrl: "/photos/car-winding-road.jpg",
     targetUrl: "/transfers",
     isDemo: true
   },
@@ -187,6 +204,7 @@ const CAR_CARDS: DeckCardItem[] = [
     priceText: "₹ 4,200",
     description: "Direct highway transfer via NH 66 bypass with tolls included.",
     category: "Trip Booking",
+    imageUrl: "/photos/car-winding-road.jpg",
     targetUrl: "/transfers?origin=kochi&destination=kovalam",
     isDemo: false
   },
@@ -196,6 +214,7 @@ const CAR_CARDS: DeckCardItem[] = [
     priceText: "₹ 2,600",
     description: "Comfortable air-conditioned sedan via Thamarassery Churam.",
     category: "Trip Booking",
+    imageUrl: "/photos/car-winding-road.jpg",
     targetUrl: "/transfers?origin=calicut&destination=wayanad",
     isDemo: false
   },
@@ -205,6 +224,7 @@ const CAR_CARDS: DeckCardItem[] = [
     priceText: "₹ 4,000/day Sample",
     description: "All-terrain vehicle for high-altitude forest routes.",
     category: "Rental",
+    imageUrl: "/photos/car-grey-suv.jpg",
     targetUrl: "/transfers",
     isDemo: true
   },
@@ -214,6 +234,7 @@ const CAR_CARDS: DeckCardItem[] = [
     priceText: "₹ 2,500/day Sample",
     description: "Compact 5-seater for coastal scenic road drives.",
     category: "Rental",
+    imageUrl: "/photos/car-woods-road.jpg",
     targetUrl: "/transfers",
     isDemo: true
   },
@@ -223,6 +244,7 @@ const CAR_CARDS: DeckCardItem[] = [
     priceText: "₹ 1,200 Sample",
     description: "40 km / 4 hours chauffeured sedan for Fort Kochi visits.",
     category: "Hourly",
+    imageUrl: "/photos/car-winding-road.jpg",
     targetUrl: "/transfers",
     isDemo: true
   },
@@ -232,6 +254,7 @@ const CAR_CARDS: DeckCardItem[] = [
     priceText: "₹ 1,900 Sample",
     description: "60 km / 6 hours city transfer and sightseeing car.",
     category: "Hourly",
+    imageUrl: "/photos/car-winding-road.jpg",
     targetUrl: "/transfers",
     isDemo: true
   }

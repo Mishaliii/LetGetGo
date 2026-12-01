@@ -6,6 +6,7 @@ import Image from "next/image";
 import { Header, Breadcrumb, Footer } from "@letgetgo/ui";
 import { DemoBanner } from "../../../../components/demo-banner";
 import { ContextualWhatsApp } from "../../../../components/contextual-whatsapp";
+import { getApprovedPhotoByPath } from "../../../../lib/photo-manifest";
 import type { HotelProperty } from "@letgetgo/db";
 import {
   ArrowLeft,
@@ -86,7 +87,7 @@ export function PhotosClient({ property }: PhotosClientProps) {
               {property.name} &bull; Photo Gallery
             </h1>
             <p className="text-xs text-muted mt-1">
-              {filteredMedia.length} placeholder photos &bull; Labelled editorial artwork (TODO: content)
+              {filteredMedia.length} photos &bull; Illustrative sample photos and placeholders
             </p>
           </div>
 
@@ -128,13 +129,13 @@ export function PhotosClient({ property }: PhotosClientProps) {
             >
               <Image
                 src={media.url}
-                alt={media.caption}
+                alt={getApprovedPhotoByPath(media.url)?.alt || media.caption}
                 fill
                 className="object-cover group-hover:scale-105 transition-transform duration-300"
                 sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 25vw"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-navy/80 via-transparent to-transparent opacity-90 group-hover:opacity-100 transition-opacity p-4 flex flex-col justify-end">
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-white/20 text-white w-max mb-1 uppercase tracking-wider backdrop-blur-sm">
+                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-navy border border-white/30 text-white w-max mb-1 uppercase tracking-wider">
                   {media.category}
                 </span>
                 <p className="text-xs text-white font-medium line-clamp-2">
@@ -167,7 +168,7 @@ export function PhotosClient({ property }: PhotosClientProps) {
           role="dialog"
           aria-modal="true"
           onClick={() => setActiveMediaIndex(null)}
-          className="fixed inset-0 z-[100] bg-navy/95 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
+          className="fixed inset-0 z-[100] bg-navy/95 flex items-center justify-center p-4 sm:p-8"
         >
           {/* Close button */}
           <button

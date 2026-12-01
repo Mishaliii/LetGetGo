@@ -12,6 +12,7 @@ import { DemoBanner } from "../../components/demo-banner";
 import { StaysSearchBand } from "../../components/stays-search-band";
 import { ContextualWhatsApp } from "../../components/contextual-whatsapp";
 import { LabelledPlaceholder } from "../../components/labelled-placeholder";
+import { getApprovedPhotoByPath } from "../../lib/photo-manifest";
 import type { HotelSearchResult, HotelProperty } from "@letgetgo/db";
 import {
   Building2,
@@ -334,7 +335,7 @@ export function StaysClient({ initialResult, searchParams }: StaysClientProps) {
                             src={property.heroImage}
                             isDemo={property.isDemo}
                             caption={property.heroImage?.includes("/photos/") ? "Illustrative photo" : undefined}
-                            alt={property.heroImage?.includes("/photos/") ? "Modern hotel room with twin beds, crisp white linens, and contemporary decor" : property.name}
+                            alt={getApprovedPhotoByPath(property.heroImage)?.alt || property.name}
                             aspect="h-full min-h-[156px]"
                             sizes="(max-width: 640px) 100vw, 192px"
                           />
@@ -423,7 +424,7 @@ export function StaysClient({ initialResult, searchParams }: StaysClientProps) {
                         src={selectedProperty.heroImage}
                         isDemo={selectedProperty.isDemo}
                         caption={selectedProperty.heroImage?.includes("/photos/") ? "Illustrative photo" : undefined}
-                        alt={selectedProperty.heroImage?.includes("/photos/") ? "Modern hotel room with twin beds, crisp white linens, and contemporary decor" : selectedProperty.name}
+                        alt={getApprovedPhotoByPath(selectedProperty.heroImage)?.alt || selectedProperty.name}
                         aspect="h-40"
                         sizes="260px"
                       />

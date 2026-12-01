@@ -97,11 +97,25 @@ export function DestinationDetailClient({
     destination.media[0] ||
     null;
 
-  // Only resolve manifest photo where source provenance in photo-log.csv explicitly matches the destination
-  const VERIFIED_DESTINATION_HERO_SLUGS = new Set(["kovalam", "munnar"]);
-  const approvedManifestPhoto = VERIFIED_DESTINATION_HERO_SLUGS.has(destination.slug)
-    ? getApprovedPhoto(`${destination.slug}-card`)
-    : null;
+  const DESTINATION_MANIFEST_SLOTS: Record<string, string[]> = {
+    alappuzha: ["alappuzha-hero", "alappuzha-card", "houseboat-canal"],
+    kumarakom: ["kumarakom-hero", "kumarakom-card", "houseboat-package"],
+    kochi: ["kochi-card", "fort-kochi-card"],
+    "fort-kochi": ["fort-kochi-card", "kochi-card"],
+    varkala: ["varkala-hero", "varkala-card"],
+    wayanad: ["wayanad-hero", "wayanad-card"],
+    munnar: ["munnar-hero", "munnar-card"],
+    kovalam: ["kovalam-card", "kovalam-hero"]
+  };
+
+  const manifestSlots = DESTINATION_MANIFEST_SLOTS[destination.slug] || [
+    `${destination.slug}-hero`,
+    `${destination.slug}-card`
+  ];
+  const approvedManifestPhotos = manifestSlots
+    .map((slot) => getApprovedPhoto(slot))
+    .filter((p): p is NonNullable<typeof p> & { path: string } => Boolean(p?.path));
+  const approvedManifestPhoto = approvedManifestPhotos[0] || null;
 
   const resolvedHeroImage = heroMedia?.storage_path
     ? {
@@ -648,27 +662,32 @@ export function DestinationDetailClient({
                     </div>
                   ))}
                 </div>
-              ) : approvedManifestPhoto?.path ? (
+              ) : approvedManifestPhotos.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  <div className="relative h-56 rounded-2xl overflow-hidden bg-ground border border-line flex flex-col">
-                    <div className="relative flex-1 w-full">
-                      <Image
-                        src={approvedManifestPhoto.path}
-                        alt={approvedManifestPhoto.alt || `${destination.name}, Kerala`}
-                        fill
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        className="object-cover"
-                      />
+                  {approvedManifestPhotos.map((photo) => (
+                    <div
+                      key={photo.path}
+                      className="relative h-56 rounded-2xl overflow-hidden bg-ground border border-line flex flex-col"
+                    >
+                      <div className="relative flex-1 w-full">
+                        <Image
+                          src={photo.path}
+                          alt={photo.alt || `${destination.name}, Kerala`}
+                          fill
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                          className="object-cover"
+                        />
+                      </div>
+                      <div className="bg-navy text-white px-3 py-2 text-xs flex items-center justify-between gap-2 shrink-0">
+                        <span className="font-medium truncate">
+                          {photo.caption || "Illustrative photo"}
+                        </span>
+                        <span className="text-[10px] text-white/85 shrink-0">
+                          Photo &bull; {photo.credit}
+                        </span>
+                      </div>
                     </div>
-                    <div className="bg-navy text-white px-3 py-2 text-xs flex items-center justify-between gap-2 shrink-0">
-                      <span className="font-medium truncate">
-                        {approvedManifestPhoto.caption || "Illustrative photo"}
-                      </span>
-                      <span className="text-[10px] text-white/85 shrink-0">
-                        Photo &bull; {approvedManifestPhoto.credit}
-                      </span>
-                    </div>
-                  </div>
+                  ))}
                 </div>
               ) : (
                 <div className="bg-white rounded-2xl border border-line p-10 text-center max-w-xl mx-auto space-y-3">

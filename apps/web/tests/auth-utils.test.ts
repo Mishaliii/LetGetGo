@@ -6,6 +6,8 @@ import {
   sanitizeRedirectUrl,
   mapAuthError,
   getSiteUrl,
+  getRecoveryRedirectUrl,
+  parseRecoveryParams,
   NEUTRAL_SIGNUP_NOTICE
 } from "../lib/auth-utils";
 
@@ -91,5 +93,48 @@ describe("auth-utils: normalization and validation", () => {
     expect(NEUTRAL_SIGNUP_NOTICE).toBe(
       "If this email is new, check your inbox. If you already have an account, sign in or reset your password."
     );
+  });
+
+  it("builds recovery redirect URL directly to /reset-password using NEXT_PUBLIC_SITE_URL", () => {
+    const origEnv = process.env.NEXT_PUBLIC_SITE_URL;
+    process.env.NEXT_PUBLIC_SITE_URL = "https://letgetgo.com/";
+    expect(getRecoveryRedirectUrl()).toBe("https://letgetgo.com/reset-password");
+    expect(getRecoveryRedirectUrl("https://staging.letgetgo.com/")).toBe(
+      "https://staging.letgetgo.com/reset-password"
+    );
+    process.env.NEXT_PUBLIC_SITE_URL = origEnv;
+  });
+
+  it("parses PKCE ?code=, ?token_hash=&type=recovery, URL hash tokens, and recovery errors", () => {
+    expect(parseRecoveryParams("?code=abc-123", "")).toEqual({
+      kind: "code",
+      code: "abc-123"
+    });
+
+    expect(parseRecoveryParams("?token_hash=th-xyz&type=recovery", "")).toEqual({
+      kind: "token_hash",
+      tokenHash: "th-xyz",
+      type: "recovery"
+    });
+
+    expect(
+      parseRecoveryParams(
+        "",
+        "#access_token=jwt-access&refresh_token=jwt-refresh&type=recovery"
+      )
+    ).toEqual({
+      kind: "hash_tokens",
+      accessToken: "jwt-access",
+      refreshToken: "jwt-refresh"
+    });
+
+    expect(
+      parseRecoveryParams("", "#error=access_denied&error_description=Email+link+is+invalid")
+    ).toEqual({
+      kind: "error",
+      message: "Email link is invalid"
+    });
+
+    expect(parseRecoveryParams("", "")).toEqual({ kind: "none" });
   });
 });

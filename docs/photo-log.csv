@@ -1,20 +1,40 @@
-file,page_url,author,licence,date_downloaded
-alappuzha-houseboat-canoe.jpg,unknown,unknown,unknown,unknown
-alappuzha-shikara-boat.jpg,unknown,unknown,unknown,unknown
-kovalam-palms-beach.jpg,unknown,unknown,unknown,unknown
-varkala-cliff-aerial.jpg,unknown,unknown,unknown,unknown
-kumarakom-houseboat-reflection.jpg,unknown,unknown,unknown,unknown
-fort-kochi-fishing-nets.jpg,unknown,unknown,unknown,unknown
-munnar-sunrise-valley.jpg,unknown,unknown,unknown,unknown
-munnar-tea-hairpin-bus.jpg,unknown,unknown,unknown,unknown
-houseboat-blue-sky.jpg,unknown,unknown,unknown,unknown
-backwater-sunset-boat.jpg,unknown,unknown,unknown,unknown
-backwater-kayak-aerial.jpg,unknown,unknown,unknown,unknown
-stay-twin-room.jpg,https://unsplash.com/photos/iMnSqmT2RGE,Morgan Lane,Unsplash License,unknown
-kerala-ghat-road-fog.jpg,unknown,unknown,unknown,unknown
-wayanad-misty-ghat-road.jpg,unknown (user named it wayanad_1),unknown,unknown,unknown
-munnar-tea-stream.jpg,https://unsplash.com/photos/qHj0sGMZJF0,Gigin Krishnan (from file name; confirm on page),Unsplash License (confirm on page),2026-11-30
-coast-viewpoint-unverified-place.jpg,https://unsplash.com/photos/4UeDRhp2CWk,Eshwar (from file name; confirm on page),Unsplash License (confirm on page),2026-11-30
-kovalam-lighthouse-bay.jpg,https://unsplash.com/photos/C8Mz8FP_Zvc,Dream Holidays (from file name; confirm on page),Unsplash License (confirm on page),2026-11-30
-houseboat-sunset-silhouette.jpg,https://unsplash.com/photos/Tp-kViKErbw,Anil Jose Xavier (from file name; confirm on page),Unsplash License (confirm on page),2026-11-30
-houseboat-palms-canal.jpg,https://unsplash.com/photos/ayFW56Rz5Cs,Abhishek Prasad (from file name; confirm on page),Unsplash License (confirm on page),2026-11-30
+file,page_url,author,licence,date_downloaded,verified_place
+alappuzha-houseboat-canoe.jpg,unknown,unknown,unknown,unknown,unknown
+alappuzha-shikara-boat.jpg,unknown,unknown,unknown,unknown,unknown
+kovalam-palms-beach.jpg,unknown,unknown,unknown,unknown,unknown
+varkala-cliff-aerial.jpg,unknown,unknown,unknown,unknown,unknown
+kumarakom-houseboat-reflection.jpg,unknown,unknown,unknown,unknown,unknown
+fort-kochi-fishing-nets.jpg,unknown,unknown,unknown,unknown,unknown
+munnar-sunrise-valley.jpg,unknown,unknown,unknown,unknown,unknown
+munnar-tea-hairpin-bus.jpg,unknown,unknown,unknown,unknown,unknown
+houseboat-blue-sky.jpg,unknown,unknown,unknown,unknown,unknown
+backwater-sunset-boat.jpg,unknown,unknown,unknown,unknown,unknown
+backwater-kayak-aerial.jpg,unknown,unknown,unknown,unknown,unknown
+kerala-ghat-road-fog.jpg,unknown,unknown,unknown,unknown,unknown
+wayanad-misty-ghat-road.jpg,unknown (user named it wayanad_1),unknown,unknown,unknown,unknown
+coast-viewpoint-unverified-place.jpg,https://unsplash.com/photos/4UeDRhp2CWk,Eshwar,Unsplash License,2026-11-30,unverified (not Kerala - unused)
+stay-twin-room.jpg,https://unsplash.com/photos/iMnSqmT2RGE,Morgan Lane,Unsplash License,2026-11-27,none (illustrative hotel room)
+munnar-tea-stream.jpg,https://unsplash.com/photos/qHj0sGMZJF0,Gigin Krishnan,Unsplash License,2026-11-30,"Munnar, Kerala"
+kovalam-lighthouse-bay.jpg,https://unsplash.com/photos/C8Mz8FP_Zvc,Dream Holidays,Unsplash License,2026-11-30,"Kovalam, Kerala"
+houseboat-sunset-silhouette.jpg,https://unsplash.com/photos/Tp-kViKErbw,Anil Jose Xavier,Unsplash License,2026-11-30,"Kumarakom, Kerala"
+houseboat-palms-canal.jpg,https://unsplash.com/photos/ayFW56Rz5Cs,Abhishek Prasad,Unsplash License,2026-11-30,"Alappuzha, Kerala"
+alappuzha-palm-canal.jpg,https://unsplash.com/photos/YwiMfbiKFmY,Sarthak Veggalam,Unsplash License,2026-12-01,"Alappuzha, Kerala"
+alappuzha-backwater-boats.jpg,https://unsplash.com/photos/4JPav-oj83s,Anuranj MP,Unsplash License,2026-12-01,"Alappuzha, Kerala"
+kumarakom-lake-houseboat.jpg,https://unsplash.com/photos/x7Td4T4pTG4,Azhar P,Unsplash License,2026-12-01,"Kumarakom, Kerala"
+kumarakom-bird-field.jpg,https://unsplash.com/photos/9H_IlVB2LzY,Anil Jose Xavier,Unsplash License,2026-12-01,"Kumarakom, Kerala"
+kochi-fishing-nets.jpg,https://unsplash.com/photos/YEYVu0d5yA0,Avin CP,Unsplash License,2026-12-01,"Kochi, Kerala"
+fort-kochi-church.jpg,https://unsplash.com/photos/d6ar7QaEDTs,Sathyaraj Natarajan,Unsplash License,2026-12-01,"Fort Kochi, Kochi, Kerala"
+varkala-beach-waves.jpg,https://unsplash.com/photos/BZU_25MWpHM,Nakkeeran Raveendran,Unsplash License,2026-12-01,"Varkala, Kerala"
+varkala-cliff-shore.jpg,https://unsplash.com/photos/41AgvKjujtQ,Mohamed Adil,Unsplash License,2026-12-01,"Varkala Cliff, Kerala"
+wayanad-mist-forest.jpg,https://unsplash.com/photos/ONy6TFSW4y4,Nakkeeran Raveendran,Unsplash License,2026-12-01,"Wayanad, Kerala"
+wayanad-green-hills.jpg,https://unsplash.com/photos/rTiBFR2c99c,Niranjan V S,Unsplash License,2026-12-01,"Wayanad, Kerala"
+munnar-tea-hills.jpg,https://unsplash.com/photos/NFUGSv3SZV4,Rohit Dey,Unsplash License,2026-12-01,"Munnar, Kerala"
+kovalam-ocean-cliff.jpg,https://unsplash.com/photos/Z53dNF1BLK4,SAHAL FIDHU SAJEEB,Unsplash License,2026-12-01,"Kovalam, Kerala"
+stay-suite-bedroom.jpg,https://unsplash.com/photos/Yrxr3bsPdS0,Vojtech Bruzek,Unsplash License,2026-12-01,none (illustrative stay room)
+stay-resort-room.jpg,https://unsplash.com/photos/p3UWyaujtQo,Linus Mimietz,Unsplash License,2026-12-01,none (illustrative stay room)
+stay-wooden-room.jpg,https://unsplash.com/photos/5P7uJOTy_b8,Erick Chévez,Unsplash License,2026-12-01,none (illustrative stay room)
+stay-villa-pool.jpg,https://unsplash.com/photos/OaQ-p0lCmRs,Pepita Martasya,Unsplash License,2026-12-01,none (illustrative villa pool)
+stay-cozy-bed.jpg,https://unsplash.com/photos/qifUgNsrWmU,Lisha Riabinina,Unsplash License,2026-12-01,none (illustrative stay room)
+car-winding-road.jpg,https://unsplash.com/photos/pHjN2Z0rVxw,Gidon Wessner,Unsplash License,2026-12-01,none (illustrative plain car)
+car-grey-suv.jpg,https://unsplash.com/photos/CH48HIaiT88,Thomas Despeyroux,Unsplash License,2026-12-01,none (illustrative plain car)
+car-woods-road.jpg,https://unsplash.com/photos/jm5BnZ5BFds,Alex Kotomanov,Unsplash License,2026-12-01,none (illustrative plain car)
