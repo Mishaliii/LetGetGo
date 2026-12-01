@@ -49,53 +49,65 @@ export function LabelledPlaceholder({
     return (
       <div
         style={containerStyle}
-        className={`relative w-full overflow-hidden bg-ground ${aspect} ${className}`}
+        className={`relative w-full overflow-hidden bg-ground flex flex-col ${aspect} ${className}`}
       >
-        <Image
-          src={src}
-          alt={alt || title}
-          fill
-          priority={priority}
-          sizes={sizes}
-          className="object-cover"
-          onError={() => setImageError(true)}
-        />
-        {category && (
-          <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-navy/90 text-white shadow-xs">
-            {category}
-          </span>
-        )}
-        {isDemo && (
-          <span className="absolute top-2.5 right-2.5 bg-navy/80 text-white text-[9px] font-mono px-2 py-0.5 rounded-full uppercase tracking-wider">
-            Sample
-          </span>
-        )}
+        <div className="relative flex-1 min-h-[108px] w-full">
+          <Image
+            src={src}
+            alt={alt || title}
+            fill
+            priority={priority}
+            sizes={sizes}
+            className="object-cover"
+            onError={() => setImageError(true)}
+          />
+          {(category || isDemo) && (
+            <div className="absolute top-2 inset-x-2 z-10 flex items-start justify-between gap-1.5 pointer-events-none">
+              {category ? (
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-navy text-white shadow-xs min-w-0 truncate max-w-[68%]">
+                  {category}
+                </span>
+              ) : (
+                <span />
+              )}
+              {isDemo && (
+                <span className="bg-navy text-white text-[9px] font-mono px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0">
+                  Sample
+                </span>
+              )}
+            </div>
+          )}
+        </div>
         {(caption || (isDemo && !category)) && (
-          <span className="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded-sm text-[10px] font-medium bg-navy/85 text-white shadow-2xs">
+          <div className="bg-navy text-white px-2.5 py-1 text-[10px] font-medium shrink-0 leading-tight truncate">
             {caption || "Illustrative photo"}
-          </span>
+          </div>
         )}
       </div>
     );
   }
 
-  // Consistent labelled placeholder component matching packages
+  // Consistent labelled placeholder component matching packages with zero badge overlap
   return (
     <div
       style={containerStyle}
-      className={`relative w-full overflow-hidden bg-ground flex flex-col items-center justify-center p-4 text-center border-b border-line select-none ${aspect} ${className}`}
+      className={`relative w-full overflow-hidden bg-ground flex flex-col justify-between p-2.5 text-center border-b border-line select-none ${aspect} ${className}`}
     >
-      {category && (
-        <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-navy/90 text-white shadow-xs">
-          {category}
-        </span>
-      )}
-      {isDemo && (
-        <span className="absolute top-2.5 right-2.5 bg-navy/80 text-white text-[9px] font-mono px-2 py-0.5 rounded-full uppercase tracking-wider">
-          Sample
-        </span>
-      )}
-      <div className="space-y-1">
+      <div className="flex items-start justify-between gap-1.5 w-full shrink-0">
+        {category ? (
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-navy text-white shadow-xs min-w-0 truncate max-w-[68%]">
+            {category}
+          </span>
+        ) : (
+          <span />
+        )}
+        {isDemo && (
+          <span className="bg-navy text-white text-[9px] font-mono px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0">
+            Sample
+          </span>
+        )}
+      </div>
+      <div className="space-y-1 my-auto py-1 px-1">
         <span className="text-[11px] font-bold text-navy/70 uppercase tracking-widest block line-clamp-1">
           {title}
         </span>
@@ -104,6 +116,7 @@ export function LabelledPlaceholder({
           Photo coming soon
         </span>
       </div>
+      <div className="h-2 shrink-0" aria-hidden="true" />
     </div>
   );
 }

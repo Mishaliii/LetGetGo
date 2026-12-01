@@ -39,9 +39,46 @@ interface DisplayPackage {
   targetUrl: string;
 }
 
+const LOCATION_SLUG_LABELS: Record<string, string> = {
+  alappuzha: "Alappuzha",
+  kochi: "Kochi and Fort Kochi",
+  "fort-kochi": "Kochi and Fort Kochi",
+  "kochi-fort-kochi": "Kochi and Fort Kochi",
+  "kochi-and-fort-kochi": "Kochi and Fort Kochi",
+  kovalam: "Kovalam",
+  kumarakom: "Kumarakom",
+  munnar: "Munnar",
+  varkala: "Varkala",
+  wayanad: "Wayanad"
+};
+
+function formatLocationTitle(raw: string): string {
+  const normalizedKey = raw
+    .toLowerCase()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+  if (LOCATION_SLUG_LABELS[normalizedKey]) {
+    return LOCATION_SLUG_LABELS[normalizedKey];
+  }
+
+  return raw
+    .replace(/[-_]+/g, " ")
+    .trim()
+    .split(/\s+/)
+    .map((word, index) => {
+      const lower = word.toLowerCase();
+      if (index > 0 && lower === "and") return "and";
+      return lower.charAt(0).toUpperCase() + lower.slice(1);
+    })
+    .join(" ");
+}
+
 export default async function PackagesPage({ searchParams }: PackagesPageProps) {
   const params = await searchParams;
-  const activeLoc = (params.loc || params.destination || params.category || "").trim();
+  const rawLoc = (params.loc || params.destination || params.category || "").trim();
+  const displayLoc = rawLoc ? formatLocationTitle(rawLoc) : "";
 
   // Read-only query for real published database rows
   let dbPackages: DbPackageRow[] = [];
@@ -85,13 +122,20 @@ export default async function PackagesPage({ searchParams }: PackagesPageProps) 
           targetUrl: `/plan?destination=${encodeURIComponent(pkg.category)}`
         }));
 
-  // Filter by location query if provided
-  const filteredPackages = activeLoc
-    ? packagesList.filter(
-        (p) =>
-          p.destination.toLowerCase().includes(activeLoc.toLowerCase()) ||
-          p.title.toLowerCase().includes(activeLoc.toLowerCase())
-      )
+  // Filter by location query if provided (using both raw query and canonical Title Case match)
+  const filteredPackages = rawLoc
+    ? packagesList.filter((p) => {
+        const destLower = p.destination.toLowerCase();
+        const titleLower = p.title.toLowerCase();
+        const rawLower = rawLoc.replace(/[-_]+/g, " ").toLowerCase();
+        const displayLower = displayLoc.toLowerCase();
+        return (
+          destLower.includes(displayLower) ||
+          destLower.includes(rawLower) ||
+          titleLower.includes(displayLower) ||
+          titleLower.includes(rawLower)
+        );
+      })
     : packagesList;
 
   return (
@@ -104,14 +148,14 @@ export default async function PackagesPage({ searchParams }: PackagesPageProps) 
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="navy">Holiday Packages</Badge>
-            <span className="text-xs text-muted font-medium">Fixed-price transfers + vetted stays</span>
+            <span className="text-xs text-muted font-medium">Fixed-price transfers + sample stays</span>
           </div>
 
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-navy">
-            {activeLoc ? `Kerala Packages: ${activeLoc}` : "Kerala Holiday Packages"}
+            {displayLoc ? `Kerala Packages: ${displayLoc}` : "Kerala Holiday Packages"}
           </h1>
           <p className="text-xs sm:text-sm text-muted max-w-2xl leading-relaxed">
-            Curated travel packages combining verified point-to-point road transfers, authentic stays, and guided experiences across Kerala.
+            Sample travel packages combining fixed-price road transfers, stays, and local experiences across Kerala.
           </p>
         </div>
 
@@ -176,7 +220,7 @@ export default async function PackagesPage({ searchParams }: PackagesPageProps) 
                 More packages coming. Ask Local Desk.
               </h2>
               <p className="text-xs sm:text-sm text-muted max-w-md mx-auto leading-relaxed">
-                We only publish verified packages with confirmed local pricing and vetted transport. For customized private itineraries, our Kerala desk coordinates drivers and stays directly on WhatsApp.
+                For customized private itineraries, our Kerala desk coordinates drivers and stays directly on WhatsApp.
               </p>
             </div>
 
@@ -184,8 +228,8 @@ export default async function PackagesPage({ searchParams }: PackagesPageProps) 
               <WhatsAppButton
                 options={{
                   phoneNumber: "+919400000000",
-                  message: activeLoc
-                    ? `Hello LetGetGo team, I am inquiring about available tour packages for ${activeLoc}.`
+                  message: displayLoc
+                    ? `Hello LetGetGo team, I am inquiring about available tour packages for ${displayLoc}.`
                     : "Hello LetGetGo team, I am inquiring about available Kerala tour packages."
                 }}
                 variant="primary"

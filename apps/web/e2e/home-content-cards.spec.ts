@@ -121,6 +121,13 @@ test.describe("Slice C14a / C14f: Content Cards, Navigation & Footer Link Integr
 
     const emptyBoxWhenEmpty = page.locator("text=More packages coming. Ask Local Desk.");
     await expect(emptyBoxWhenEmpty).toBeVisible();
+
+    // 3. Visit /packages?loc=munnar and /packages?loc=fort-kochi -> Title Case headings (never lowercase slugs)
+    await page.goto("/packages?loc=munnar", { waitUntil: "networkidle" });
+    await expect(page.getByRole("heading", { name: "Kerala Packages: Munnar", exact: true })).toBeVisible();
+
+    await page.goto("/packages?loc=fort-kochi", { waitUntil: "networkidle" });
+    await expect(page.getByRole("heading", { name: "Kerala Packages: Kochi and Fort Kochi", exact: true })).toBeVisible();
   });
 
   test("4. Console error audit across core routes at 390px and 1440px", async ({
@@ -272,7 +279,20 @@ test.describe("Slice C14a / C14f: Content Cards, Navigation & Footer Link Integr
 
     const chips = pkgSection.locator('button[data-testid^="chip-"]');
     const chipCount = await chips.count();
-    expect(chipCount).toBeGreaterThan(0);
+    expect(chipCount).toBe(7);
+
+    // Verify all 7 expected chips including "Kochi and Fort Kochi"
+    for (const expectedChip of [
+      "Alappuzha",
+      "Kochi and Fort Kochi",
+      "Kovalam",
+      "Kumarakom",
+      "Munnar",
+      "Varkala",
+      "Wayanad"
+    ]) {
+      await expect(pkgSection.getByRole("button", { name: expectedChip, exact: true })).toBeVisible();
+    }
 
     // Each rendered chip must have at least 4 cards when tapped (guaranteed >= 4 cards rule)
     for (let i = 0; i < chipCount; i++) {
@@ -292,5 +312,53 @@ test.describe("Slice C14a / C14f: Content Cards, Navigation & Footer Link Integr
     await expect(staysSection).toBeVisible();
     const stayCards = staysSection.locator('[data-testid="deck-card"]');
     expect(await stayCards.count()).toBeGreaterThanOrEqual(4);
+  });
+
+  test("10. Flight trip cards wrap cleanly without ellipsis and stays card badges do not overlap at 360, 768, and 1440px", async ({
+    page
+  }) => {
+    const viewports = [
+      { width: 360, height: 740 },
+      { width: 768, height: 1024 },
+      { width: 1440, height: 900 }
+    ];
+
+    for (const vp of viewports) {
+      await page.setViewportSize(vp);
+      await page.goto("/", { waitUntil: "networkidle" });
+
+      const flightSection = page.locator('section:has-text("Explore Our Flight Trips")');
+      await expect(flightSection).toBeVisible();
+      const firstAirlineLabel = flightSection.getByText("Sample Air • Non-stop").first();
+      await expect(firstAirlineLabel).toBeVisible();
+
+      const hasEllipsisTruncation = await firstAirlineLabel.evaluate((el) => {
+        const style = window.getComputedStyle(el);
+        return (
+          style.textOverflow === "ellipsis" ||
+          style.webkitLineClamp === "1" ||
+          el.scrollWidth > el.clientWidth + 1
+        );
+      });
+      expect(hasEllipsisTruncation, `Flight airline label truncated at ${vp.width}px`).toBe(false);
+
+      // Verify /stays badges do not overlap
+      await page.goto("/stays", { waitUntil: "networkidle" });
+      const firstStayCard = page.locator('[data-testid="stay-card"]').first();
+      await expect(firstStayCard).toBeVisible();
+
+      const categoryBadge = firstStayCard.getByText("Heritage Bungalow");
+      const sampleBadge = firstStayCard.getByText("Sample", { exact: true }).first();
+      const catBox = await categoryBadge.boundingBox();
+      const sampleBox = await sampleBadge.boundingBox();
+      expect(catBox).not.toBeNull();
+      expect(sampleBox).not.toBeNull();
+      if (catBox && sampleBox) {
+        expect(
+          catBox.x + catBox.width <= sampleBox.x + 1,
+          `Badges overlap on /stays at ${vp.width}px`
+        ).toBe(true);
+      }
+    }
   });
 });

@@ -172,20 +172,22 @@ export function HotelDetailClient({
                   sizes="25vw"
                 />
               </div>
-              <div className="relative flex-1 rounded-xl overflow-hidden">
-                <LabelledPlaceholder
-                  title={`${property.name} Grounds`}
-                  category="Grounds"
-                  src={property.media[3]?.url}
-                  isDemo={property.isDemo}
-                  aspect="h-full"
-                  sizes="25vw"
-                />
+              <div className="relative flex-1 rounded-xl overflow-hidden flex flex-col">
+                <div className="flex-1 min-h-0">
+                  <LabelledPlaceholder
+                    title={`${property.name} Grounds`}
+                    category="Grounds"
+                    src={property.media[3]?.url}
+                    isDemo={property.isDemo}
+                    aspect="h-full"
+                    sizes="25vw"
+                  />
+                </div>
                 <Link
                   href={`/stays/${property.slug}/photos`}
-                  className="absolute inset-0 bg-navy/60 hover:bg-navy/70 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all"
+                  className="bg-navy hover:bg-navy/90 text-white font-bold text-xs py-2 px-3 flex items-center justify-center gap-1.5 transition-all shrink-0"
                 >
-                  <ImageIcon className="w-4 h-4" />
+                  <ImageIcon className="w-3.5 h-3.5" />
                   <span>+ See all {property.media.length} photos</span>
                 </Link>
               </div>

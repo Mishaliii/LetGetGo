@@ -327,7 +327,7 @@ export function StaysClient({ initialResult, searchParams }: StaysClientProps) {
                         }`}
                       >
                         {/* Property Thumbnail */}
-                        <div className="relative w-full sm:w-44 h-36 sm:h-auto rounded-xl overflow-hidden shrink-0">
+                        <div className="relative w-full sm:w-48 h-44 sm:h-auto rounded-xl overflow-hidden shrink-0">
                           <LabelledPlaceholder
                             title={property.name}
                             category={property.propertyType}
@@ -335,8 +335,8 @@ export function StaysClient({ initialResult, searchParams }: StaysClientProps) {
                             isDemo={property.isDemo}
                             caption={property.heroImage?.includes("/photos/") ? "Illustrative photo" : undefined}
                             alt={property.heroImage?.includes("/photos/") ? "Modern hotel room with twin beds, crisp white linens, and contemporary decor" : property.name}
-                            aspect="h-full min-h-[140px]"
-                            sizes="(max-width: 640px) 100vw, 176px"
+                            aspect="h-full min-h-[156px]"
+                            sizes="(max-width: 640px) 100vw, 192px"
                           />
                         </div>
 

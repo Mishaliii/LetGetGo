@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { PillButton } from "@letgetgo/ui";
 import {
@@ -22,6 +23,7 @@ import {
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import type { DestinationWithPlaces } from "../../../lib/catalogue";
+import { getApprovedPhoto } from "../../../lib/photo-manifest";
 
 const MapLibreSingle = dynamic(
   () => import("../../../components/maplibre-single").then((m) => m.MapLibreSingle),
@@ -43,6 +45,11 @@ interface DestinationDetailClientProps {
 type TabKey = "attractions" | "food" | "photos" | "videos" | "reviews";
 
 const VALID_TABS: TabKey[] = ["attractions", "food", "photos", "videos", "reviews"];
+
+function stripTodoContent(text: string | null | undefined): string {
+  if (!text) return "";
+  return text.replace(/\s*TODO\(content\):[^.]*\.?/gi, "").trim();
+}
 
 const TAB_CONFIG: Array<{ id: TabKey; label: string; icon: React.ReactNode }> = [
   { id: "attractions", label: "Attractions", icon: <Compass className="w-4 h-4" /> },
@@ -90,6 +97,32 @@ export function DestinationDetailClient({
     destination.media[0] ||
     null;
 
+  // Only resolve manifest photo where source provenance in photo-log.csv explicitly matches the destination
+  const VERIFIED_DESTINATION_HERO_SLUGS = new Set(["kovalam", "munnar"]);
+  const approvedManifestPhoto = VERIFIED_DESTINATION_HERO_SLUGS.has(destination.slug)
+    ? getApprovedPhoto(`${destination.slug}-card`)
+    : null;
+
+  const resolvedHeroImage = heroMedia?.storage_path
+    ? {
+        src: heroMedia.storage_path,
+        alt: heroMedia.caption || `${destination.name}, Kerala`,
+        caption: heroMedia.caption || destination.name,
+        credit: heroMedia.photographer_credit
+          ? `Photo • ${heroMedia.photographer_credit}`
+          : "Editorial photo"
+      }
+    : approvedManifestPhoto?.path
+    ? {
+        src: approvedManifestPhoto.path,
+        alt: approvedManifestPhoto.alt || `${destination.name}, Kerala`,
+        caption: approvedManifestPhoto.caption || destination.name,
+        credit: approvedManifestPhoto.credit
+          ? `Photo • ${approvedManifestPhoto.credit} (${approvedManifestPhoto.licence || "Unsplash"})`
+          : "Illustrative photo"
+      }
+    : null;
+
   const attractions = destination.places.filter(
     (p) => p.place_type === "attraction" || (p.place_type !== "food_spot" && p.category?.toLowerCase() !== "food" && p.category?.toLowerCase() !== "restaurant")
   );
@@ -123,9 +156,6 @@ export function DestinationDetailClient({
               <span className="text-xs uppercase tracking-widest text-navy font-semibold font-mono bg-ground px-2.5 py-1 rounded-md border border-line">
                 {destination.district} District
               </span>
-              <span className="text-xs text-muted font-mono">
-                Verified Ground Coverage
-              </span>
             </div>
 
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-navy leading-tight">
@@ -133,7 +163,9 @@ export function DestinationDetailClient({
             </h1>
 
             <p className="text-sm sm:text-base text-ink/80 leading-relaxed">
-              {destination.tagline || destination.description || "High-trust Kerala destination mapped with verified road transfers."}
+              {stripTodoContent(destination.tagline) ||
+                stripTodoContent(destination.description) ||
+                "Kerala destination guide with local places and fixed-price road transfer options."}
             </p>
 
             <div className="pt-2 flex flex-wrap items-center gap-4">
@@ -144,7 +176,7 @@ export function DestinationDetailClient({
               </Link>
               {destination.routes[0]?.lowestPriceInr ? (
                 <div className="text-xs font-mono text-ink/80 bg-ground px-3.5 py-2 rounded-full border border-line flex items-center gap-1.5">
-                  <span className="text-muted">Verified road transfer from</span>
+                  <span className="text-muted">Fixed-price transfer from</span>
                   <strong className="text-navy font-bold">
                     ₹{destination.routes[0].lowestPriceInr.toLocaleString("en-IN")}
                   </strong>
@@ -160,32 +192,38 @@ export function DestinationDetailClient({
 
           {/* Hero Media Container */}
           <div className="lg:col-span-5 w-full">
-            <div className="relative w-full h-64 sm:h-72 rounded-2xl overflow-hidden bg-ground border border-line shadow-xs">
-              {heroMedia ? (
-                <div
-                  className="w-full h-full bg-cover bg-center"
-                  style={{ backgroundImage: `url('${heroMedia.storage_path}')` }}
-                >
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
-                  <div className="absolute bottom-3 left-3 right-3 text-white text-xs space-y-1">
-                    <span className="font-semibold block text-sm drop-shadow-xs">
-                      {heroMedia.caption || destination.name}
+            <div className="relative w-full h-64 sm:h-72 rounded-2xl overflow-hidden bg-ground border border-line shadow-xs flex flex-col">
+              {resolvedHeroImage ? (
+                <>
+                  <div className="relative flex-1 w-full">
+                    <Image
+                      src={resolvedHeroImage.src}
+                      alt={resolvedHeroImage.alt}
+                      fill
+                      priority
+                      sizes="(max-width: 1024px) 100vw, 42vw"
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="bg-navy text-white px-4 py-2.5 text-xs flex items-center justify-between gap-2 shrink-0">
+                    <span className="font-semibold truncate">
+                      {resolvedHeroImage.caption}
                     </span>
-                    <span className="text-[10px] text-white/80 font-mono block">
-                      Photo &bull; {heroMedia.photographer_credit || "TODO(content): Verified photographer"}
+                    <span className="text-[10px] text-white/85 shrink-0">
+                      {resolvedHeroImage.credit}
                     </span>
                   </div>
-                </div>
+                </>
               ) : (
                 <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center space-y-2 bg-ground">
                   <span className="text-[10px] uppercase tracking-widest text-muted font-mono font-semibold">
-                    Editorial Photography &bull; Sample
+                    Editorial Photography
                   </span>
                   <p className="text-xs text-ink/70 max-w-xs">
-                    Licensed landscape photography for {destination.name} is currently being catalogued.
+                    Licensed landscape photography for {destination.name} is being catalogued.
                   </p>
-                  <span className="text-[10px] font-mono text-muted block">
-                    TODO(content): Add verified license photo for {destination.slug}
+                  <span className="text-[11px] font-medium text-muted block">
+                    Details coming soon
                   </span>
                 </div>
               )}
@@ -213,11 +251,11 @@ export function DestinationDetailClient({
               <h3 className="text-base font-bold text-navy">Explore</h3>
             </div>
             <p className="text-xs sm:text-sm text-ink/80 leading-relaxed">
-              {destination.description ||
-                `Explore ${destination.name}'s geographic character, indigenous flora, and historic settlement patterns. Field surveyed by LetGetGo ground teams.`}
+              {stripTodoContent(destination.description) ||
+                `Explore ${destination.name}'s local geography, natural landscapes, and regional character. Details coming soon.`}
             </p>
-            <div className="text-[11px] font-mono text-muted pt-2 border-t border-line">
-              TODO(content): Detailed municipal terrain survey
+            <div className="text-[11px] text-muted pt-2 border-t border-line">
+              Details coming soon
             </div>
           </div>
 
@@ -230,8 +268,8 @@ export function DestinationDetailClient({
             <p className="text-xs sm:text-sm text-ink/80 leading-relaxed">
               <strong>Best Window:</strong> September to March offers optimal visibility and pleasant highland/coastal temperatures. The South-West monsoon (June–August) transforms the terrain into lush greenery with active waterfalls.
             </p>
-            <div className="text-[11px] font-mono text-muted pt-2 border-t border-line">
-              TODO(content): Seasonal road condition updates
+            <div className="text-[11px] text-muted pt-2 border-t border-line">
+              Details coming soon
             </div>
           </div>
 
@@ -242,12 +280,12 @@ export function DestinationDetailClient({
               <h3 className="text-base font-bold text-navy">Essential</h3>
             </div>
             <ul className="text-xs sm:text-sm text-ink/80 space-y-1.5 list-disc list-inside">
-              <li>Verified ground drivers adhere to ghat safety limits.</li>
+              <li>Follow posted local speed limits on ghat and coastal roads.</li>
               <li>Plastics banned in ecologically sensitive forest zones.</li>
               <li>Dress modestly at traditional coastal and heritage sites.</li>
             </ul>
-            <div className="text-[11px] font-mono text-muted pt-2 border-t border-line">
-              TODO(content): Municipal safety hotline citations
+            <div className="text-[11px] text-muted pt-2 border-t border-line">
+              Details coming soon
             </div>
           </div>
         </div>
@@ -384,7 +422,7 @@ export function DestinationDetailClient({
                                 </span>
                               )}
                               <span className="text-[10px] font-mono text-navy font-semibold bg-ground px-2 py-0.5 rounded-full border border-line">
-                                Verified Spot
+                                Attraction
                               </span>
                             </div>
                           </div>
@@ -401,7 +439,7 @@ export function DestinationDetailClient({
                           </div>
 
                           <p className="text-xs text-ink/75 leading-relaxed line-clamp-3">
-                            {place.description || "Curated Kerala spot with verified access notes."}
+                            {stripTodoContent(place.description) || "Details coming soon."}
                           </p>
 
                           {/* Ratings Presentation: strictly Zero fake reviews rule */}
@@ -448,10 +486,10 @@ export function DestinationDetailClient({
                     Attractions being catalogued
                   </h4>
                   <p className="text-xs text-ink/70 leading-relaxed">
-                    Verified attractions and viewpoint access notes for {destination.name} are currently undergoing editorial survey.
+                    Attractions and viewpoint notes for {destination.name} are being catalogued.
                   </p>
-                  <span className="text-[11px] font-mono text-muted block">
-                    TODO(content): Add verified attractions for {destination.slug}
+                  <span className="text-[11px] text-muted block">
+                    Details coming soon
                   </span>
                 </div>
               )}
@@ -491,7 +529,7 @@ export function DestinationDetailClient({
                                 </span>
                               )}
                               <span className="text-[10px] font-mono text-navy font-semibold bg-ground px-2 py-0.5 rounded-full border border-line">
-                                Verified
+                                Local spot
                               </span>
                             </div>
                           </div>
@@ -508,7 +546,7 @@ export function DestinationDetailClient({
                           </div>
 
                           <p className="text-xs text-ink/75 leading-relaxed line-clamp-3">
-                            {place.description || "Curated Kerala food spot with verified culinary traditions."}
+                            {stripTodoContent(place.description) || "Details coming soon."}
                           </p>
 
                           {/* Food Spot Details: Price Band & Cuisine */}
@@ -570,10 +608,10 @@ export function DestinationDetailClient({
                     Culinary spots being catalogued
                   </h4>
                   <p className="text-xs text-ink/70 leading-relaxed">
-                    Local dining establishments and traditional tea houses in {destination.name} are being catalogued with signature dishes and verified timings.
+                    Local dining establishments and traditional tea houses in {destination.name} are being catalogued with signature dishes.
                   </p>
-                  <span className="text-[11px] font-mono text-muted block">
-                    TODO(content): Add verified food spots for {destination.slug}
+                  <span className="text-[11px] text-muted block">
+                    Details coming soon
                   </span>
                 </div>
               )}
@@ -593,19 +631,44 @@ export function DestinationDetailClient({
                   {destination.media.map((m) => (
                     <div
                       key={m.id}
-                      className="relative h-56 rounded-2xl overflow-hidden bg-ground border border-line group"
+                      className="relative h-56 rounded-2xl overflow-hidden bg-ground border border-line group flex flex-col"
                     >
-                      <div
-                        className="w-full h-full bg-cover bg-center"
-                        style={{ backgroundImage: `url('${m.storage_path}')` }}
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex items-end p-3">
-                        <span className="text-xs text-white font-medium">
-                          {m.caption || destination.name}
-                        </span>
+                      <div className="relative flex-1 w-full">
+                        <Image
+                          src={m.storage_path}
+                          alt={m.caption || `${destination.name}, Kerala`}
+                          fill
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                          className="object-cover"
+                        />
+                      </div>
+                      <div className="bg-navy text-white px-3 py-2 text-xs font-medium shrink-0">
+                        {m.caption || destination.name}
                       </div>
                     </div>
                   ))}
+                </div>
+              ) : approvedManifestPhoto?.path ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div className="relative h-56 rounded-2xl overflow-hidden bg-ground border border-line flex flex-col">
+                    <div className="relative flex-1 w-full">
+                      <Image
+                        src={approvedManifestPhoto.path}
+                        alt={approvedManifestPhoto.alt || `${destination.name}, Kerala`}
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        className="object-cover"
+                      />
+                    </div>
+                    <div className="bg-navy text-white px-3 py-2 text-xs flex items-center justify-between gap-2 shrink-0">
+                      <span className="font-medium truncate">
+                        {approvedManifestPhoto.caption || "Illustrative photo"}
+                      </span>
+                      <span className="text-[10px] text-white/85 shrink-0">
+                        Photo &bull; {approvedManifestPhoto.credit}
+                      </span>
+                    </div>
+                  </div>
                 </div>
               ) : (
                 <div className="bg-white rounded-2xl border border-line p-10 text-center max-w-xl mx-auto space-y-3">
@@ -614,10 +677,10 @@ export function DestinationDetailClient({
                     Editorial photography being curated
                   </h4>
                   <p className="text-xs text-ink/70 leading-relaxed">
-                    High-resolution editorial photography for {destination.name} is undergoing licensing and rights verification.
+                    Licensed editorial photography for {destination.name} is being curated.
                   </p>
-                  <span className="text-[11px] font-mono text-muted block">
-                    TODO(content): Upload licensed photos for {destination.slug}
+                  <span className="text-[11px] text-muted block">
+                    Details coming soon
                   </span>
                 </div>
               )}
@@ -635,13 +698,13 @@ export function DestinationDetailClient({
               <div className="bg-white rounded-2xl border border-line p-10 text-center max-w-xl mx-auto space-y-3">
                 <Video className="w-8 h-8 text-muted mx-auto" />
                 <h4 className="text-base font-bold text-navy">
-                  Verified video footage coming soon
+                  Video footage coming soon
                 </h4>
                 <p className="text-xs text-ink/70 leading-relaxed">
-                  Traveller videos and short documentary footage for {destination.name} are curated under editorial moderation tools.
+                  Short editorial and moderated traveller video clips for {destination.name} will be added here.
                 </p>
-                <span className="text-[11px] font-mono text-muted block">
-                  TODO(content): Add verified video clips under 60 seconds
+                <span className="text-[11px] text-muted block">
+                  Details coming soon
                 </span>
               </div>
             </div>
@@ -659,11 +722,11 @@ export function DestinationDetailClient({
                 <MessageSquare className="w-8 h-8 text-muted mx-auto" />
                 <h4 className="text-xl font-bold text-navy">No reviews yet</h4>
                 <p className="text-xs text-ink/70 leading-relaxed max-w-md mx-auto">
-                  Ratings and reviews on LetGetGo are published only after verification against confirmed booking records. A rating is never typed in by hand or invented.
+                  Ratings and reviews on LetGetGo are published only from real traveller submissions. A rating is never typed in by hand or invented.
                 </p>
                 <div className="inline-flex items-center gap-1.5 text-xs text-muted font-mono bg-ground px-3 py-1.5 rounded-full border border-line">
                   <ShieldCheck className="w-4 h-4 text-navy" />
-                  <span>Verified traveller review programme</span>
+                  <span>Confirmed booking reviews only</span>
                 </div>
               </div>
             </div>

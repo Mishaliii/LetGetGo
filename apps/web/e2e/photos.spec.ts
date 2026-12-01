@@ -63,11 +63,12 @@ test.describe("Slice C14e: Photo Intake, Loading & Governance", () => {
       });
       expect(staysPageOverflow).toBe(false);
 
-      const staysImg = page.locator('img[src*="stay-twin-room"]').first();
-      await staysImg.scrollIntoViewIfNeeded();
-      await expect(staysImg).toBeVisible();
+      const staysImg = page.locator('[data-testid="stay-card"] img[src*="stay-twin-room"]');
+      await expect(staysImg).toHaveCount(1);
+      await staysImg.first().scrollIntoViewIfNeeded();
+      await expect(staysImg.first()).toBeVisible();
 
-      const staysImgLoaded = await staysImg.evaluate((img: HTMLImageElement) => {
+      const staysImgLoaded = await staysImg.first().evaluate((img: HTMLImageElement) => {
         return img.complete && img.naturalWidth > 0;
       });
       expect(staysImgLoaded).toBe(true);

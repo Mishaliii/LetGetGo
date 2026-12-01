@@ -127,29 +127,29 @@ export function LandingFlightTrips({ surface = "white" }: { surface?: "white" | 
           <Link
             key={flight.id}
             href={flight.targetUrl}
-            className="bg-white rounded-xl border border-line p-3.5 hover:shadow-md transition-shadow flex items-center justify-between gap-3 group min-w-0 snap-start shrink-0 w-[280px] sm:w-auto"
+            className="bg-white rounded-xl border border-line p-3.5 hover:shadow-md transition-shadow flex flex-col justify-between gap-3 group min-w-0 snap-start shrink-0 w-[280px] sm:w-auto"
           >
-            <div className="flex items-center gap-3 min-w-0 flex-1">
-              <div className="w-9 h-9 rounded-lg bg-navy/10 text-navy flex items-center justify-center shrink-0">
+            <div className="flex items-start gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-lg bg-navy/10 text-navy flex items-center justify-center shrink-0 mt-0.5">
                 <Plane className="w-4 h-4 text-navy" />
               </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-navy group-hover:text-red transition-colors leading-snug break-words line-clamp-2">
-                  {flight.origin} &rarr; {flight.destination}
-                </p>
-                <p className="text-[11px] text-muted line-clamp-1 mt-0.5">
-                  {flight.airlineLabel}
-                </p>
-              </div>
+              <p className="text-xs font-bold text-navy group-hover:text-red transition-colors leading-snug break-words">
+                {flight.origin} &rarr; {flight.destination}
+              </p>
             </div>
 
-            <div className="text-right shrink-0 min-w-[76px]">
-              <span className="text-xs font-bold text-navy font-poppins block whitespace-nowrap">
-                {flight.sampleFareText}
-              </span>
-              <span className="text-[10px] text-navy font-semibold underline block group-hover:text-red">
-                Book
-              </span>
+            <div className="pt-2 border-t border-line flex items-end justify-between gap-2 min-w-0">
+              <p className="text-[11px] text-muted leading-snug break-words">
+                {flight.airlineLabel}
+              </p>
+              <div className="text-right shrink-0">
+                <span className="text-xs font-bold text-navy font-poppins block whitespace-nowrap">
+                  {flight.sampleFareText}
+                </span>
+                <span className="text-[10px] text-navy font-semibold underline block group-hover:text-red">
+                  Book
+                </span>
+              </div>
             </div>
           </Link>
         ))}

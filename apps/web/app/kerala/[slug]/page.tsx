@@ -21,7 +21,7 @@ export default async function DestinationDetailPage({ params }: DestinationPageP
 
   const allDestinations = await getPublishedDestinations();
   const otherDestinations = allDestinations
-    .filter((d) => d.slug !== destination.slug)
+    .filter((d) => d.slug !== destination.slug && !d.name.toLowerCase().includes("test"))
     .map((d) => ({ id: d.id, slug: d.slug, name: d.name }));
 
   return (

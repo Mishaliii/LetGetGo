@@ -8,7 +8,10 @@ import { ContextualWhatsApp } from "../../components/contextual-whatsapp";
 export const revalidate = 60;
 
 export default async function KeralaDestinationsPage() {
-  const { data: destinations, source } = await getPublishedDestinationsWithSource();
+  const { data: rawDestinations, source } = await getPublishedDestinationsWithSource();
+  const destinations = rawDestinations.filter(
+    (d) => !d.name.toLowerCase().includes("test")
+  );
 
   return (
     <div className="min-h-screen bg-ground text-ink flex flex-col justify-between selection:bg-navy selection:text-white w-full overflow-x-hidden font-poppins">
@@ -52,7 +55,7 @@ export default async function KeralaDestinationsPage() {
                 Where in Kerala next?
               </h1>
               <p className="text-sm md:text-base text-ink/80 leading-relaxed max-w-[55ch]">
-                From cloud-forested high ranges to tranquil coastal backwaters — explore destinations with verified ground transfers and curated local places.
+                From cloud-forested high ranges to tranquil coastal backwaters — explore Kerala destinations with fixed-price road transfers and local place guides.
               </p>
             </div>
 
