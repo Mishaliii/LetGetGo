@@ -42,6 +42,7 @@ interface BookClientProps {
   checkin: string;
   checkout: string;
   guests: number;
+  savedProfile?: { name: string; email: string; phone: string };
 }
 
 export function StayBookClient({
@@ -49,7 +50,8 @@ export function StayBookClient({
   room,
   checkin,
   checkout,
-  guests
+  guests,
+  savedProfile
 }: BookClientProps) {
   const router = useRouter();
 
@@ -64,9 +66,9 @@ export function StayBookClient({
   const priceBreakdown = calculateStayPrice(room, nights, 1);
 
   const [formData, setFormData] = useState({
-    guestName: "",
-    email: "",
-    phone: "",
+    guestName: savedProfile?.name || "",
+    email: savedProfile?.email || "",
+    phone: savedProfile?.phone || "",
     specialRequests: "",
     acceptTerms: false,
     marketingConsent: false
@@ -161,13 +163,16 @@ export function StayBookClient({
 
               <div className="space-y-4">
                 <div>
-                  <label className="text-xs font-semibold text-navy uppercase tracking-wider block mb-1">
+                  <label htmlFor="stay-guest-name" className="text-xs font-semibold text-navy uppercase tracking-wider block mb-1">
                     Primary Guest Full Name *
                   </label>
                   <input
+                    id="stay-guest-name"
+                    name="guestName"
                     type="text"
+                    autoComplete="name"
                     value={formData.guestName}
-                    placeholder="e.g. Rahul Sharma"
+                    placeholder="Full name"
                     onChange={(e) => setFormData({ ...formData, guestName: e.target.value })}
                     className={`w-full h-11 px-3.5 text-sm rounded-xl border bg-ground/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy transition-all ${
                       errors.guestName ? "border-red ring-1 ring-red" : "border-line"
@@ -182,13 +187,16 @@ export function StayBookClient({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-xs font-semibold text-navy uppercase tracking-wider block mb-1">
+                    <label htmlFor="stay-guest-email" className="text-xs font-semibold text-navy uppercase tracking-wider block mb-1">
                       Email Address *
                     </label>
                     <input
+                      id="stay-guest-email"
+                      name="email"
                       type="email"
+                      autoComplete="email"
                       value={formData.email}
-                      placeholder="rahul@example.com"
+                      placeholder="name@example.com"
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       className={`w-full h-11 px-3.5 text-sm rounded-xl border bg-ground/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy transition-all ${
                         errors.email ? "border-red ring-1 ring-red" : "border-line"
@@ -202,13 +210,16 @@ export function StayBookClient({
                   </div>
 
                   <div>
-                    <label className="text-xs font-semibold text-navy uppercase tracking-wider block mb-1">
+                    <label htmlFor="stay-guest-phone" className="text-xs font-semibold text-navy uppercase tracking-wider block mb-1">
                       Phone Number (E.164) *
                     </label>
                     <input
+                      id="stay-guest-phone"
+                      name="phone"
                       type="tel"
+                      autoComplete="tel"
                       value={formData.phone}
-                      placeholder="+919400000000"
+                      placeholder="+91XXXXXXXXXX"
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                       className={`w-full h-11 px-3.5 text-sm rounded-xl border bg-ground/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy transition-all ${
                         errors.phone ? "border-red ring-1 ring-red" : "border-line"

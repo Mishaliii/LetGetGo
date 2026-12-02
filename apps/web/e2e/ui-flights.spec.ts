@@ -34,8 +34,7 @@ test.describe("Slice C4: Flights Journey in Demo Mode", () => {
   });
 
   test("F2: submitting search on /flights navigates to /flights/results with URL query state", async ({ page }) => {
-    await page.goto("/flights");
-    await page.waitForLoadState("domcontentloaded");
+    await page.goto("/flights", { waitUntil: "networkidle" });
 
     await page.getByRole("button", { name: "Search Flights" }).click();
     await page.waitForURL(/\/flights\/results/);
@@ -114,10 +113,13 @@ test.describe("Slice C4: Flights Journey in Demo Mode", () => {
     await page.goto(`/flights/${offerId}/book`);
     await page.waitForLoadState("domcontentloaded");
 
-    // Card data restriction check (AGENTS.md §0b.6)
+    // Card data restriction check (AGENTS.md §0b.6) & no prefilled contact/phone defaults
     await expect(page.locator("input[name='cardNumber']")).toHaveCount(0);
     await expect(page.locator("input[name='cvv']")).toHaveCount(0);
     await expect(page.getByText("Zero Card Data Collection")).toBeVisible();
+    await expect(page.locator("input[name='contactName']")).toHaveValue("");
+    await expect(page.locator("input[name='email']")).toHaveValue("");
+    await expect(page.locator("input[name='phone']")).toHaveValue("");
 
     // Try submitting empty form to trigger validation errors
     const submitBtn = page.getByRole("button", { name: "Complete Demo Booking" });

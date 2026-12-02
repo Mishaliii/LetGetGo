@@ -17,6 +17,7 @@ import {
   parseRecoveryParams
 } from "../../lib/auth-utils";
 import { Eye, EyeOff, AlertCircle, CheckCircle2 } from "lucide-react";
+import { PasswordChecklist } from "../../components/password-checklist";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
@@ -155,6 +156,18 @@ export default function ResetPasswordPage() {
     setIsLoading(true);
 
     try {
+      const serverCheck = await fetch("/api/auth/validate-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password })
+      });
+      if (!serverCheck.ok) {
+        const body = (await serverCheck.json().catch(() => ({}))) as { error?: string };
+        setFieldErrors({ password: body.error || "Password does not meet security rules." });
+        setIsLoading(false);
+        return;
+      }
+
       const { error } = await supabase.auth.updateUser({
         password
       });
@@ -240,6 +253,7 @@ export default function ResetPasswordPage() {
                   <Input
                     id="reset-new-password"
                     type={showPassword ? "text" : "password"}
+                    autoComplete="new-password"
                     value={password}
                     onChange={(e) => {
                       setPassword(e.target.value);
@@ -259,7 +273,11 @@ export default function ResetPasswordPage() {
                     }}
                     placeholder="••••••••"
                     hasError={Boolean(fieldErrors.password)}
-                    aria-describedby={fieldErrors.password ? "reset-password-error" : undefined}
+                    aria-describedby={
+                      fieldErrors.password
+                        ? "reset-password-checklist reset-password-error"
+                        : "reset-password-checklist"
+                    }
                     className="pr-10"
                   />
                   <button
@@ -271,6 +289,7 @@ export default function ResetPasswordPage() {
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
+                <PasswordChecklist id="reset-password-checklist" password={password} />
                 {fieldErrors.password ? (
                   <div id="reset-password-error">
                     <ValidationError message={fieldErrors.password} />
@@ -286,10 +305,11 @@ export default function ResetPasswordPage() {
                   <Input
                     id="reset-confirm-password"
                     type={showConfirmPassword ? "text" : "password"}
+                    autoComplete="new-password"
                     value={confirmPassword}
                     onChange={(e) => {
                       setConfirmPassword(e.target.value);
-                      if (fieldErrors.confirmPassword && e.target.value === password) {
+                      if (fieldErrors.confirmPassword) {
                         setFieldErrors((prev) => {
                           const updated = { ...prev };
                           delete updated.confirmPassword;
@@ -313,8 +333,8 @@ export default function ResetPasswordPage() {
                       }
                     }}
                     placeholder="••••••••"
-                    hasError={Boolean(fieldErrors.confirmPassword)}
-                    aria-describedby={fieldErrors.confirmPassword ? "reset-confirm-error" : undefined}
+                    hasError={Boolean(confirmTouched && fieldErrors.confirmPassword)}
+                    aria-describedby={confirmTouched && fieldErrors.confirmPassword ? "reset-confirm-error" : undefined}
                     className="pr-10"
                   />
                   <button

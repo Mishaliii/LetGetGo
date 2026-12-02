@@ -1,0 +1,9 @@
+Confirm your LetGetGo email address
+
+Click the link below to confirm your LetGetGo account:
+
+{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=signup
+
+If you did not create a LetGetGo account, you can safely ignore this message.
+
+LetGetGo - Kerala Travel Platform

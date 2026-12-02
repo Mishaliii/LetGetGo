@@ -151,6 +151,11 @@ test.describe("Slice C5: Stays Journey in Demo Mode", () => {
     await expect(page.getByText("Payment Method (Demo Mode)")).toBeVisible();
     await expect(page.getByText(/No Card Required/i)).toBeVisible();
 
+    // Confirm form fields start empty when unauthenticated (no sample defaults)
+    await expect(page.locator("#stay-guest-name")).toHaveValue("");
+    await expect(page.locator("#stay-guest-email")).toHaveValue("");
+    await expect(page.locator("#stay-guest-phone")).toHaveValue("");
+
     // Attempt to submit empty form
     await page.getByRole("button", { name: "Confirm Demo Booking" }).click();
 
@@ -161,9 +166,9 @@ test.describe("Slice C5: Stays Journey in Demo Mode", () => {
     await expect(page.getByText(/You must accept the plain cancellation & refund terms/i)).toBeVisible();
 
     // Fill valid data
-    await page.getByPlaceholder("e.g. Rahul Sharma").fill("Priya Varma");
-    await page.getByPlaceholder("rahul@example.com").fill("priya.varma@example.com");
-    await page.getByPlaceholder("+919400000000").fill("+919846012345");
+    await page.locator("#stay-guest-name").fill("Priya Varma");
+    await page.locator("#stay-guest-email").fill("priya.varma@example.com");
+    await page.locator("#stay-guest-phone").fill("+919846012345");
     await page.locator('input[type="checkbox"]').first().check();
 
     // Submit valid booking

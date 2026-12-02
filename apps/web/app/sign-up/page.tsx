@@ -20,6 +20,7 @@ import {
   NEUTRAL_SIGNUP_NOTICE
 } from "../../lib/auth-utils";
 import { Eye, EyeOff } from "lucide-react";
+import { PasswordChecklist } from "../../components/password-checklist";
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -77,6 +78,18 @@ export default function SignUpPage() {
     setIsLoading(true);
 
     try {
+      const serverCheck = await fetch("/api/auth/validate-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password })
+      });
+      if (!serverCheck.ok) {
+        const body = (await serverCheck.json().catch(() => ({}))) as { error?: string };
+        setFieldErrors({ password: body.error || "Password does not meet security rules." });
+        setIsLoading(false);
+        return;
+      }
+
       const redirectUrl = `${getSiteUrl()}/auth/callback`;
       const { data, error } = await supabase.auth.signUp({
         email: normalizedEmail,
@@ -163,6 +176,7 @@ export default function SignUpPage() {
                 <Input
                   id="signup-name"
                   type="text"
+                  autoComplete="off"
                   value={displayName}
                   onChange={(e) => {
                     setDisplayName(e.target.value);
@@ -180,7 +194,7 @@ export default function SignUpPage() {
                       setFieldErrors((prev) => ({ ...prev, name: check.error }));
                     }
                   }}
-                  placeholder="e.g. Arun Kumar"
+                  placeholder="Full name"
                   hasError={Boolean(fieldErrors.name)}
                   aria-describedby={fieldErrors.name ? "signup-name-error" : undefined}
                 />
@@ -198,6 +212,7 @@ export default function SignUpPage() {
                 <Input
                   id="signup-email"
                   type="email"
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => {
                     setEmail(e.target.value);
@@ -235,6 +250,7 @@ export default function SignUpPage() {
                   <Input
                     id="signup-password"
                     type={showPassword ? "text" : "password"}
+                    autoComplete="new-password"
                     value={password}
                     onChange={(e) => {
                       setPassword(e.target.value);
@@ -254,7 +270,11 @@ export default function SignUpPage() {
                     }}
                     placeholder="••••••••"
                     hasError={Boolean(fieldErrors.password)}
-                    aria-describedby={fieldErrors.password ? "signup-password-error" : undefined}
+                    aria-describedby={
+                      fieldErrors.password
+                        ? "signup-password-checklist signup-password-error"
+                        : "signup-password-checklist"
+                    }
                     className="pr-10"
                   />
                   <button
@@ -266,6 +286,7 @@ export default function SignUpPage() {
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
+                <PasswordChecklist id="signup-password-checklist" password={password} />
                 {fieldErrors.password ? (
                   <div id="signup-password-error">
                     <ValidationError message={fieldErrors.password} />
@@ -281,10 +302,11 @@ export default function SignUpPage() {
                   <Input
                     id="signup-confirm-password"
                     type={showConfirmPassword ? "text" : "password"}
+                    autoComplete="new-password"
                     value={confirmPassword}
                     onChange={(e) => {
                       setConfirmPassword(e.target.value);
-                      if (fieldErrors.confirmPassword && e.target.value === password) {
+                      if (fieldErrors.confirmPassword) {
                         setFieldErrors((prev) => {
                           const updated = { ...prev };
                           delete updated.confirmPassword;
@@ -308,8 +330,8 @@ export default function SignUpPage() {
                       }
                     }}
                     placeholder="••••••••"
-                    hasError={Boolean(fieldErrors.confirmPassword)}
-                    aria-describedby={fieldErrors.confirmPassword ? "signup-confirm-error" : undefined}
+                    hasError={Boolean(confirmPasswordTouched && fieldErrors.confirmPassword)}
+                    aria-describedby={confirmPasswordTouched && fieldErrors.confirmPassword ? "signup-confirm-error" : undefined}
                     className="pr-10"
                   />
                   <button

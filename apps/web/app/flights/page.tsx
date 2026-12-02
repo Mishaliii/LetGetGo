@@ -53,11 +53,17 @@ const KERALA_GATEWAYS = [
   }
 ];
 
+function getTomorrowIsoDate(): string {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  return d.toISOString().split("T")[0]!;
+}
+
 export default async function FlightsLandingPage({ searchParams }: FlightsPageProps) {
   const params = await searchParams;
   const initialOrigin = params.origin ? params.origin.toUpperCase() : "DEL";
   const initialDestination = params.destination ? params.destination.toUpperCase() : "COK";
-  const initialDate = params.date || "2026-12-01";
+  const initialDate = params.date || getTomorrowIsoDate();
   const initialPax = params.passengers ? parseInt(params.passengers, 10) : 1;
   const initialTripType = params.trip === "roundtrip" ? "roundtrip" : "oneway";
   const targetDate = initialDate;

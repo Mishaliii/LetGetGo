@@ -129,6 +129,7 @@ function ForgotPasswordContent() {
             <Input
               id="forgot-email"
               type="email"
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               onBlur={() => setEmail((prev) => normalizeEmail(prev))}

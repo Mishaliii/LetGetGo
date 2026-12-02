@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Header, CategoryPills, Footer, Breadcrumb } from "@letgetgo/ui";
 import { getTransfersSearch } from "../../../lib/transfers";
 import { getWebSupabaseClient } from "../../../lib/catalogue";
+import { getSignedInBookingPrefill } from "../../../lib/account";
 import { BookingClient } from "./booking-client";
 import { ContextualWhatsApp } from "../../../components/contextual-whatsapp";
 
@@ -44,6 +45,7 @@ export default async function TransferBookingPage({ searchParams }: BookingPageP
   }
 
   let currentUser: { id: string; email?: string } | null = null;
+  let savedProfile = { name: "", email: "", phone: "" };
   try {
     const supabase = await getWebSupabaseClient();
     const { data: authData } = await supabase.auth.getUser();
@@ -52,6 +54,7 @@ export default async function TransferBookingPage({ searchParams }: BookingPageP
         id: authData.user.id,
         email: authData.user.email
       };
+      savedProfile = await getSignedInBookingPrefill();
     }
   } catch {
     // Unauthenticated
@@ -85,6 +88,7 @@ export default async function TransferBookingPage({ searchParams }: BookingPageP
           initialDate={date}
           initialPassengers={passengers}
           currentUser={currentUser}
+          savedProfile={savedProfile}
           isDemo={isDemo}
           razorpayKeyId={razorpayKeyId}
         />
