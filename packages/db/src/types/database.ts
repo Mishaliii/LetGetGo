@@ -6,7 +6,7 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[];
 
-export type AppRole = 'customer' | 'driver' | 'supplier' | 'admin' | 'super_admin' | 'ops_admin';
+export type AppRole = 'customer' | 'driver' | 'supplier' | 'editor' | 'admin' | 'super_admin' | 'ops_admin';
 export type ContentStatus = 'draft' | 'published' | 'archived';
 export type BookingStatus =
   | 'requested'
@@ -34,6 +34,10 @@ export interface Database {
           phone_e164: string | null;
           locale: string;
           avatar_url: string | null;
+          is_disabled: boolean;
+          disabled_at: string | null;
+          disabled_by: string | null;
+          disabled_reason: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -43,6 +47,10 @@ export interface Database {
           phone_e164?: string | null;
           locale?: string;
           avatar_url?: string | null;
+          is_disabled?: boolean;
+          disabled_at?: string | null;
+          disabled_by?: string | null;
+          disabled_reason?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -52,6 +60,10 @@ export interface Database {
           phone_e164?: string | null;
           locale?: string;
           avatar_url?: string | null;
+          is_disabled?: boolean;
+          disabled_at?: string | null;
+          disabled_by?: string | null;
+          disabled_reason?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -1284,6 +1296,66 @@ export interface Database {
         };
         Relationships: [];
       };
+      admin_audit_logs: {
+        Row: {
+          id: string;
+          actor_user_id: string;
+          action: 'role_changed' | 'user_disabled' | 'user_enabled';
+          target_user_id: string;
+          details: Json;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          actor_user_id: string;
+          action: 'role_changed' | 'user_disabled' | 'user_enabled';
+          target_user_id: string;
+          details?: Json;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          actor_user_id?: string;
+          action?: 'role_changed' | 'user_disabled' | 'user_enabled';
+          target_user_id?: string;
+          details?: Json;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      supplier_listings: {
+        Row: {
+          id: string;
+          supplier_user_id: string;
+          listing_type: 'stay' | 'transfer' | 'package' | 'activity';
+          title: string;
+          status: ContentStatus;
+          destination_id: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          supplier_user_id: string;
+          listing_type: 'stay' | 'transfer' | 'package' | 'activity';
+          title: string;
+          status?: ContentStatus;
+          destination_id?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          supplier_user_id?: string;
+          listing_type?: 'stay' | 'transfer' | 'package' | 'activity';
+          title?: string;
+          status?: ContentStatus;
+          destination_id?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       place_ratings: {
@@ -1299,7 +1371,10 @@ export interface Database {
       };
     };
     Functions: {
-      [_ in never]: never;
+      get_my_admin_role: {
+        Args: Record<string, never>;
+        Returns: string | null;
+      };
     };
     Enums: {
       [_ in never]: never;

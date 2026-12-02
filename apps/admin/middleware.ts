@@ -37,7 +37,10 @@ export async function middleware(request: NextRequest) {
 
   // Protect /admin and root dashboard routes
   const isProtectedPath = pathname === "/" || pathname.startsWith("/admin");
-  const isPublicAuthPath = pathname.startsWith("/login") || pathname.startsWith("/unauthorized");
+  const isPublicAuthPath =
+    pathname.startsWith("/login") ||
+    pathname.startsWith("/unauthorized") ||
+    pathname.startsWith("/logout");
 
   if (!user && isProtectedPath && !isPublicAuthPath) {
     const redirectUrl = request.nextUrl.clone();

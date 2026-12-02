@@ -8,8 +8,8 @@ export {
 } from "./client";
 export type { SupabaseConfig } from "./client";
 
-export { createSupabaseServerClient } from "./server";
-export type { CookieAdapter } from "./server";
+export { createSupabaseServerClient, createSupabaseServiceClient } from "./server";
+export type { CookieAdapter, ServiceClientConfig, SupabaseClient } from "./server";
 
 export { createSupabaseMiddlewareClient } from "./middleware";
 export type {
