@@ -12,6 +12,8 @@ import {
 } from "@letgetgo/ui";
 import { createSupabaseBrowserClient } from "@letgetgo/db";
 import { normalizeEmail, mapAuthError, getRecoveryRedirectUrl } from "../../lib/auth-utils";
+import { useAuthSubmitState } from "../../lib/use-auth-submit-state";
+import { AuthSubmitFeedback } from "../../components/auth-submit-feedback";
 import { CheckCircle2, ArrowLeft } from "lucide-react";
 
 function ForgotPasswordContent() {
@@ -20,9 +22,18 @@ function ForgotPasswordContent() {
 
   const [email, setEmail] = useState(initialEmail);
   const [errorMsg, setErrorMsg] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [cooldown, setCooldown] = useState(0);
+
+  const {
+    isBusy,
+    isSlow,
+    liveAnnouncement,
+    errorRef,
+    beginSubmit,
+    markSuccess,
+    markError
+  } = useAuthSubmitState({ slowThresholdMs: 4000 });
 
   const supabase = createSupabaseBrowserClient();
 
@@ -38,15 +49,18 @@ function ForgotPasswordContent() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isBusy) return;
+
     setErrorMsg("");
 
     const normalizedEmail = normalizeEmail(email);
     if (!normalizedEmail || !normalizedEmail.includes("@")) {
       setErrorMsg("Please enter a valid email address.");
+      markError("Please enter a valid email address.");
       return;
     }
 
-    setIsLoading(true);
+    beginSubmit("Sending reset instructions");
 
     try {
       const redirectUrl = getRecoveryRedirectUrl();
@@ -59,17 +73,18 @@ function ForgotPasswordContent() {
       // Neutral non-enumerating confirmation
       setIsSubmitted(true);
       setCooldown(60);
+      markSuccess("Reset instructions sent.");
     } catch (err: unknown) {
       const mapped = mapAuthError(err);
       if (mapped.isRateLimit) {
         setErrorMsg(mapped.message);
+        markError(mapped.message);
       } else {
         // Maintain non-enumerating security for unknown errors
         setIsSubmitted(true);
         setCooldown(60);
+        markSuccess("Reset instructions sent.");
       }
-    } finally {
-      setIsLoading(false);
     }
   };
 
@@ -104,7 +119,7 @@ function ForgotPasswordContent() {
           <div className="pt-2 flex flex-col gap-2">
             <button
               type="button"
-              disabled={cooldown > 0 || isLoading}
+              disabled={cooldown > 0 || isBusy}
               onClick={handleSubmit}
               className="text-xs text-navy hover:underline font-semibold disabled:text-muted disabled:no-underline"
             >
@@ -121,7 +136,7 @@ function ForgotPasswordContent() {
           </div>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <form onSubmit={handleSubmit} aria-busy={isBusy} className="space-y-4" noValidate>
           <div>
             <label htmlFor="forgot-email" className="block text-xs font-semibold text-navy mb-1.5 uppercase tracking-wider">
               Email Address
@@ -130,6 +145,7 @@ function ForgotPasswordContent() {
               id="forgot-email"
               type="email"
               autoComplete="email"
+              disabled={isBusy}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               onBlur={() => setEmail((prev) => normalizeEmail(prev))}
@@ -138,7 +154,12 @@ function ForgotPasswordContent() {
               aria-describedby={errorMsg ? "forgot-email-error" : undefined}
             />
             {errorMsg ? (
-              <div id="forgot-email-error">
+              <div
+                id="forgot-email-error"
+                ref={errorRef}
+                tabIndex={-1}
+                className="outline-none focus-visible:ring-2 focus-visible:ring-red rounded-md"
+              >
                 <ValidationError message={errorMsg} />
               </div>
             ) : null}
@@ -149,11 +170,17 @@ function ForgotPasswordContent() {
               type="submit"
               variant="primary"
               size="md"
-              isLoading={isLoading}
+              disabled={isBusy}
+              isLoading={isBusy}
               className="w-full justify-center shadow-xs font-semibold"
             >
-              Send Reset Instructions
+              {isBusy ? "Sending instructions..." : "Send Reset Instructions"}
             </PillButton>
+
+            <AuthSubmitFeedback
+              liveAnnouncement={liveAnnouncement}
+              isSlow={isSlow}
+            />
           </div>
 
           <div className="pt-4 text-center">

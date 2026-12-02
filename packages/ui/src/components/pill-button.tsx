@@ -43,7 +43,12 @@ export function PillButton({
       className={`inline-flex items-center justify-center gap-2 rounded-full transition-all duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed select-none ${sizeStyles} ${variantStyles} ${className}`}
       {...props}
     >
-      {isLoading && <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />}
+      {isLoading && (
+        <Loader2
+          className="w-4 h-4 animate-spin motion-reduce:hidden shrink-0"
+          aria-hidden="true"
+        />
+      )}
       <span>{children}</span>
     </button>
   );
