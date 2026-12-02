@@ -4,6 +4,7 @@ import SignUpPage from "../app/sign-up/page";
 import AccountPage from "../app/account/page";
 import ForgotPasswordPage from "../app/forgot-password/page";
 import ResetPasswordPage from "../app/reset-password/page";
+import AuthConfirmedPage from "../app/auth/confirmed/page";
 
 describe("Auth and Account Page Component Sanity", () => {
   it("exports SignInPage as a valid React component", () => {
@@ -29,5 +30,10 @@ describe("Auth and Account Page Component Sanity", () => {
   it("exports ResetPasswordPage as a valid React component", () => {
     expect(ResetPasswordPage).toBeDefined();
     expect(typeof ResetPasswordPage).toBe("function");
+  });
+
+  it("exports AuthConfirmedPage as a valid React component", () => {
+    expect(AuthConfirmedPage).toBeDefined();
+    expect(typeof AuthConfirmedPage).toBe("function");
   });
 });

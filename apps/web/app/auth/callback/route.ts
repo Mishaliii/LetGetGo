@@ -10,11 +10,13 @@ export async function GET(request: NextRequest) {
   const tokenHash = requestUrl.searchParams.get("token_hash");
   const type = requestUrl.searchParams.get("type") as EmailOtpType | null;
   const rawNext = requestUrl.searchParams.get("next");
+  const emailHint = requestUrl.searchParams.get("email") || "";
+  const urlError =
+    requestUrl.searchParams.get("error_description") ||
+    requestUrl.searchParams.get("error") ||
+    "";
 
-  // Resolve canonical base URL using NEXT_PUBLIC_SITE_URL or request origin fallback
   const baseUrl = getSiteUrl() || requestUrl.origin;
-
-  // Determine default destination based on flow type
   const defaultNext = type === "recovery" ? "/reset-password" : "/account";
   const next = sanitizeRedirectUrl(rawNext, defaultNext);
 
@@ -28,11 +30,38 @@ export async function GET(request: NextRequest) {
     }
   });
 
-  // 1. PKCE Code flow (e.g. OAuth or standard PKCE email confirm)
+  if (urlError) {
+    if (type === "recovery" || next === "/reset-password") {
+      return NextResponse.redirect(
+        new URL(`/reset-password?error=access_denied&error_description=${encodeURIComponent(urlError)}`, baseUrl)
+      );
+    }
+    const failUrl = new URL("/auth/confirmed", baseUrl);
+    failUrl.searchParams.set("status", "error");
+    failUrl.searchParams.set("reason", urlError);
+    if (emailHint) failUrl.searchParams.set("email", emailHint);
+    return NextResponse.redirect(failUrl);
+  }
+
+  // 1. PKCE Code flow
   if (code) {
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      const response = NextResponse.redirect(new URL(next, baseUrl));
+      if (type === "recovery" || next === "/reset-password") {
+        const response = NextResponse.redirect(new URL("/reset-password", baseUrl));
+        cookiesToSet.forEach(({ name, value, options }) => {
+          response.cookies.set(name, value, options);
+        });
+        return response;
+      }
+
+      const confirmedUrl = new URL("/auth/confirmed", baseUrl);
+      confirmedUrl.searchParams.set("status", "verified");
+      const userEmail = data?.user?.email || emailHint;
+      if (userEmail) confirmedUrl.searchParams.set("email", userEmail);
+      if (next !== "/account") confirmedUrl.searchParams.set("next", next);
+
+      const response = NextResponse.redirect(confirmedUrl);
       cookiesToSet.forEach(({ name, value, options }) => {
         response.cookies.set(name, value, options);
       });
@@ -43,17 +72,26 @@ export async function GET(request: NextRequest) {
 
   // 2. Token Hash flow (e.g. {{ .SiteURL }}/auth/callback?token_hash=...&type=signup|recovery|email)
   if (tokenHash && type) {
-    const { error } = await supabase.auth.verifyOtp({
+    const { data, error } = await supabase.auth.verifyOtp({
       token_hash: tokenHash,
       type
     });
 
     if (!error) {
-      // If verifying registration, direct to sign-in with verified confirmation
-      const targetDestination = type === "recovery" ? "/reset-password" : "/sign-in?verified=true";
-      const finalUrl = type === "recovery" ? next : targetDestination;
+      if (type === "recovery") {
+        const response = NextResponse.redirect(new URL(next, baseUrl));
+        cookiesToSet.forEach(({ name, value, options }) => {
+          response.cookies.set(name, value, options);
+        });
+        return response;
+      }
 
-      const response = NextResponse.redirect(new URL(finalUrl, baseUrl));
+      const confirmedUrl = new URL("/auth/confirmed", baseUrl);
+      confirmedUrl.searchParams.set("status", "verified");
+      const userEmail = data?.user?.email || emailHint;
+      if (userEmail) confirmedUrl.searchParams.set("email", userEmail);
+
+      const response = NextResponse.redirect(confirmedUrl);
       cookiesToSet.forEach(({ name, value, options }) => {
         response.cookies.set(name, value, options);
       });
@@ -63,5 +101,21 @@ export async function GET(request: NextRequest) {
   }
 
   // Verification failed or parameters missing
-  return NextResponse.redirect(new URL("/sign-in?error=auth_exchange_failed", baseUrl));
+  if (type === "recovery") {
+    return NextResponse.redirect(
+      new URL(
+        `/reset-password?error=access_denied&error_description=${encodeURIComponent("Reset link is invalid or has expired.")}`,
+        baseUrl
+      )
+    );
+  }
+
+  const errorLanding = new URL("/auth/confirmed", baseUrl);
+  errorLanding.searchParams.set("status", "error");
+  errorLanding.searchParams.set(
+    "reason",
+    "This email confirmation link is invalid, has expired, or has already been used."
+  );
+  if (emailHint) errorLanding.searchParams.set("email", emailHint);
+  return NextResponse.redirect(errorLanding);
 }

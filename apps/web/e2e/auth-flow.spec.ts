@@ -1,4 +1,26 @@
 import { test, expect } from "@playwright/test";
+import fs from "fs";
+import path from "path";
+
+function loadWebEnv(): Record<string, string> {
+  const result: Record<string, string> = {};
+  const candidates = [
+    path.resolve(process.cwd(), ".env.local"),
+    path.resolve(process.cwd(), "../../.env.local")
+  ];
+  for (const p of candidates) {
+    if (!fs.existsSync(p)) continue;
+    for (const rawLine of fs.readFileSync(p, "utf8").split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line || line.startsWith("#") || !line.includes("=")) continue;
+      const idx = line.indexOf("=");
+      const k = line.slice(0, idx).trim();
+      const v = line.slice(idx + 1).trim().replace(/^['"]|['"]$/g, "");
+      if (!result[k]) result[k] = v;
+    }
+  }
+  return result;
+}
 
 test.describe("Slice C15: Email/Password Authentication, Verification & Header Account Menu", () => {
   const viewports = [
@@ -80,16 +102,33 @@ test.describe("Slice C15: Email/Password Authentication, Verification & Header A
 
     await page.goto("/sign-up", { waitUntil: "networkidle" });
 
-    const nameInput = page.locator('input[placeholder="e.g. Arun Kumar"]');
-    const emailInput = page.locator('input[type="email"]');
-    const passwordInputs = page.locator('input[placeholder="••••••••"]');
-    const passwordInput = passwordInputs.nth(0);
-    const confirmPasswordInput = passwordInputs.nth(1);
+    const nameInput = page.locator("#signup-name");
+    const emailInput = page.locator("#signup-email");
+    const passwordInput = page.locator("#signup-password");
+    const confirmPasswordInput = page.locator("#signup-confirm-password");
 
     await expect(nameInput).toBeVisible();
     await expect(emailInput).toBeVisible();
     await expect(passwordInput).toBeVisible();
     await expect(confirmPasswordInput).toBeVisible();
+
+    // Verify autofill / autocomplete rules on Sign-up
+    expect(await nameInput.getAttribute("autocomplete")).toBe("off");
+    expect(await emailInput.getAttribute("autocomplete")).toBe("email");
+    expect(await passwordInput.getAttribute("autocomplete")).toBe("new-password");
+    expect(await confirmPasswordInput.getAttribute("autocomplete")).toBe("new-password");
+
+    // Verify live password rule checklist updates dynamically
+    const checklist = page.locator("#signup-password-checklist");
+    await expect(checklist).toBeVisible();
+    await expect(checklist.getByText("At least 8 characters")).toBeVisible();
+    await expect(checklist.getByText("At most 72 characters")).toBeVisible();
+    await expect(checklist.getByText("Not a common password")).toBeVisible();
+
+    // Reject common password via client/checklist rules
+    await passwordInput.fill("password1");
+    await passwordInput.blur();
+    await expect(page.getByText("Please choose a less common password.")).toBeVisible();
 
     // Test show/hide password toggle
     const toggleButtons = page.locator('button[aria-label="Show password"], button[aria-label="Hide password"]');
@@ -103,20 +142,27 @@ test.describe("Slice C15: Email/Password Authentication, Verification & Header A
     await firstToggle.click();
     expect(await passwordInput.getAttribute("type")).toBe("password");
 
-    // Test client-side validation errors
+    // Typing mismatched confirm password must NOT show mismatch error before blur
+    await confirmPasswordInput.fill("Mismatch1");
+    await expect(page.locator("text=Passwords do not match")).toHaveCount(0);
+
+    // Mismatch error appears only after confirm password loses focus
+    await confirmPasswordInput.blur();
+    await expect(page.locator("text=Passwords do not match")).toBeVisible();
+
+    // Test client-side validation errors on name & email
     await nameInput.fill("A"); // too short
     await emailInput.fill("invalid-email");
-    await confirmPasswordInput.fill("Mismatch1234");
     await page.click('button:has-text("Create Account")');
 
     await expect(page.locator("text=Please enter your name (at least 2 characters)")).toBeVisible();
     await expect(page.locator("text=Please enter a valid email address")).toBeVisible();
-    await expect(page.locator("text=Passwords do not match")).toBeVisible();
 
     // Fill valid details
-    await nameInput.fill("Traveler Arun");
-    await emailInput.fill("  Traveler.Arun@Gmail.COM  ");
+    await nameInput.fill("Meera Nair");
+    await emailInput.fill("  Traveler.Meera@Gmail.COM  ");
     await confirmPasswordInput.fill("Secret1234");
+    await confirmPasswordInput.blur();
 
     // Submit valid registration
     await page.click('button:has-text("Create Account")');
@@ -135,7 +181,11 @@ test.describe("Slice C15: Email/Password Authentication, Verification & Header A
     await page.goto("/sign-in", { waitUntil: "networkidle" });
 
     const emailInput = page.locator('input[type="email"]');
-    const passwordInput = page.locator('input[placeholder="••••••••"]');
+    const passwordInput = page.locator('#signin-password');
+
+    // Verify Sign-In autocomplete rules
+    expect(await emailInput.getAttribute("autocomplete")).toBe("email");
+    expect(await passwordInput.getAttribute("autocomplete")).toBe("current-password");
 
     // Show/hide password
     const toggleButton = page.locator('button[aria-label="Show password"]');
@@ -321,5 +371,173 @@ test.describe("Slice C15: Email/Password Authentication, Verification & Header A
     // Close on Escape
     await page.keyboard.press("Escape");
     await expect(dropdown).not.toBeVisible();
+  });
+
+  test("Email confirmation landing (/auth/confirmed): confirmed session, no-session sign-in redirect, expired resend, and reduced motion", async ({
+    page
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+
+    // 1. Verified without browser session -> countdown + "Go now" -> /sign-in?verified=true&email=...
+    await page.goto("/auth/confirmed?status=verified&email=verified.user%40example.com", {
+      waitUntil: "networkidle"
+    });
+    await expect(page.getByRole("heading", { name: "Email confirmed" })).toBeVisible();
+    await expect(page.getByText(/Taking you to your account in \d+ second/)).toBeVisible();
+    const goNowBtn = page.getByRole("button", { name: "Go now" });
+    await expect(goNowBtn).toBeVisible();
+    await goNowBtn.click();
+
+    await page.waitForURL(/\/sign-in/, { timeout: 8000 });
+    await expect(page.locator("#signin-email")).toHaveValue("verified.user@example.com");
+    await expect(page.getByText("Email confirmed. Enter your password to continue.")).toBeVisible();
+
+    // 2. Verified WITH active PKCE exchange -> routes to /account via "Go now"
+    const headerB64 = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url");
+    const payloadB64 = Buffer.from(
+      JSON.stringify({
+        sub: "user-confirmed-1",
+        email: "verified.user@example.com",
+        exp: Math.floor(Date.now() / 1000) + 3600
+      })
+    ).toString("base64url");
+    const mockJwt = `${headerB64}.${payloadB64}.mock-signature`;
+
+    await page.route("**/auth/v1/**", async (route) => {
+      const url = route.request().url();
+      if (url.includes("/token") || url.includes("/verify")) {
+        return route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            access_token: mockJwt,
+            token_type: "bearer",
+            expires_in: 3600,
+            refresh_token: "mock-refresh",
+            user: {
+              id: "user-confirmed-1",
+              aud: "authenticated",
+              email: "verified.user@example.com"
+            }
+          })
+        });
+      }
+      if (url.includes("/resend")) {
+        return route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: "{}"
+        });
+      }
+      return route.continue();
+    });
+
+    let navigatedToAccount = false;
+    page.on("request", (req) => {
+      if (new URL(req.url()).pathname === "/account") {
+        navigatedToAccount = true;
+      }
+    });
+
+    await page.goto("/auth/confirmed?token_hash=otp-confirm-hash&type=signup", {
+      waitUntil: "networkidle"
+    });
+    await expect(page.getByRole("heading", { name: "Email confirmed" })).toBeVisible();
+    await expect(page.getByText(/Taking you to your account in \d+ second/)).toBeVisible();
+    await page.getByRole("button", { name: "Go now" }).click();
+    await expect.poll(() => navigatedToAccount, { timeout: 5000 }).toBe(true);
+
+    // Clear mock session storage before checking expired state
+    await page.evaluate(() => localStorage.clear());
+
+    // 3. Expired / used confirmation link -> shows clear message and Resend confirmation email button
+    await page.goto("/auth/confirmed?status=error&email=expired.user%40example.com", {
+      waitUntil: "networkidle"
+    });
+    await expect(page.getByRole("heading", { name: "Link Expired or Already Used" })).toBeVisible();
+    const resendBtn = page.getByRole("button", { name: "Resend confirmation email" });
+    await expect(resendBtn).toBeVisible();
+    await resendBtn.click();
+    await expect(page.getByText(/If this email awaits confirmation, a new link has been sent/)).toBeVisible({
+      timeout: 8000
+    });
+  });
+
+  test("Account page (/account): real Supabase user sees real email, zero hardcoded Arun Kumar bookings, and empty states", async ({
+    page
+  }) => {
+    const env = loadWebEnv();
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || env.NEXT_PUBLIC_SUPABASE_URL;
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_SERVICE_ROLE_KEY;
+
+    test.skip(!supabaseUrl || !serviceRoleKey, "Supabase env keys required for live /account RLS check");
+
+    const testEmail = `c14i.account.${Date.now()}.${Math.floor(Math.random() * 10000)}@example.com`;
+    const testPassword = "KeralaTest2026";
+    let createdUserId: string | null = null;
+
+    const createRes = await fetch(`${supabaseUrl}/auth/v1/admin/users`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${serviceRoleKey}`,
+        apikey: serviceRoleKey!,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        email: testEmail,
+        password: testPassword,
+        email_confirm: true,
+        user_metadata: {}
+      })
+    });
+    expect(createRes.ok).toBe(true);
+    const createdUser = (await createRes.json()) as { id: string };
+    createdUserId = createdUser.id;
+
+    try {
+      await page.goto("/sign-in", { waitUntil: "networkidle" });
+      await page.locator("#signin-email").fill(testEmail);
+      await page.locator("#signin-password").fill(testPassword);
+      await page.click('button:has-text("Sign In with Password")');
+
+      await page.waitForURL((u) => u.pathname === "/account", { timeout: 15000 });
+
+      // Must show real email when no name is saved, NEVER Arun Kumar or traveler@letgetgo.com
+      await expect(page.getByRole("heading", { name: `Hello, ${testEmail}.` })).toBeVisible();
+      await expect(page.getByText("Arun Kumar")).toHaveCount(0);
+      await expect(page.getByText("traveler@letgetgo.com")).toHaveCount(0);
+      await expect(page.getByText("LGG-2611-COK")).toHaveCount(0);
+
+      // Zero bookings empty state + CTA button to /transfers
+      await expect(page.getByText("No bookings yet")).toBeVisible();
+      const transfersCta = page.locator('a[href="/transfers"]').filter({ hasText: /Browse Fixed-Price Transfers/i });
+      await expect(transfersCta).toBeVisible();
+
+      // Group Trips empty state
+      await page.getByRole("tab", { name: "Group Trips" }).click();
+      await expect(page.getByText("No group trips yet")).toBeVisible();
+      await expect(page.getByText("Family Monsoon Retreat")).toHaveCount(0);
+
+      // Saved Plans empty state
+      await page.getByRole("tab", { name: "Saved Plans" }).click();
+      await expect(page.getByText("No saved plans yet")).toBeVisible();
+      await expect(page.getByText("4-Day Munnar High Ranges Circuit")).toHaveCount(0);
+
+      // Profile tab: real email, empty phone (no +919847012345 default)
+      await page.getByRole("tab", { name: "Profile & Locale" }).click();
+      await expect(page.locator("#account-email")).toHaveValue(testEmail);
+      await expect(page.locator("#account-display-name")).toHaveValue("");
+      await expect(page.locator("#account-phone")).toHaveValue("");
+    } finally {
+      if (createdUserId) {
+        await fetch(`${supabaseUrl}/auth/v1/admin/users/${createdUserId}`, {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${serviceRoleKey}`,
+            apikey: serviceRoleKey!
+          }
+        });
+      }
+    }
   });
 });

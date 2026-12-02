@@ -1,6 +1,7 @@
 import React from "react";
 import { notFound } from "next/navigation";
 import { getHotelProvider } from "@letgetgo/db";
+import { getSignedInBookingPrefill } from "../../../../lib/account";
 import { StayBookClient } from "./book-client";
 
 interface BookPageProps {
@@ -39,6 +40,7 @@ export default async function StayBookPage({
   const defaultCheckin = checkin || "2026-12-01";
   const defaultCheckout = checkout || "2026-12-03";
   const parsedGuests = guests ? parseInt(guests, 10) : 2;
+  const savedProfile = await getSignedInBookingPrefill();
 
   return (
     <>
@@ -61,6 +63,7 @@ export default async function StayBookPage({
         checkin={defaultCheckin}
         checkout={defaultCheckout}
         guests={parsedGuests}
+        savedProfile={savedProfile}
       />
     </>
   );

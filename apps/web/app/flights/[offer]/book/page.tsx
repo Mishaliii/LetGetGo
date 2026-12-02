@@ -1,6 +1,7 @@
 import React from "react";
 import { notFound } from "next/navigation";
 import { getFlightProvider } from "@letgetgo/db";
+import { getSignedInBookingPrefill } from "../../../../lib/account";
 import { FlightBookClient } from "./book-client";
 
 interface FlightBookPageProps {
@@ -31,5 +32,7 @@ export default async function FlightBookPage({ params }: FlightBookPageProps) {
     notFound();
   }
 
-  return <FlightBookClient offer={offer} />;
+  const savedProfile = await getSignedInBookingPrefill();
+
+  return <FlightBookClient offer={offer} savedProfile={savedProfile} />;
 }

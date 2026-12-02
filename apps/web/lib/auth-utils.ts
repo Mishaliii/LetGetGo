@@ -1,11 +1,132 @@
+import { z } from "zod";
+
 /**
  * Shared authentication and validation utilities for LetGetGo.
- * Normalizes user credentials, validates passwords, prevents open redirects,
- * and maps Supabase GoTrue errors to plain-word user messages.
+ * Normalizes user credentials, validates passwords (shared Zod rules for client & server),
+ * prevents open redirects, and maps Supabase GoTrue errors to plain-word user messages.
  */
 
 export const NEUTRAL_SIGNUP_NOTICE =
   "If this email is new, check your inbox. If you already have an account, sign in or reset your password.";
+
+export const COMMON_PASSWORDS = new Set([
+  "12345678",
+  "123456789",
+  "1234567890",
+  "password",
+  "password1",
+  "password12",
+  "password123",
+  "qwerty123",
+  "qwerty1234",
+  "qwertyui1",
+  "admin123",
+  "admin1234",
+  "welcome1",
+  "welcome123",
+  "letmein1",
+  "letmein123",
+  "iloveyou1",
+  "abc12345",
+  "passw0rd",
+  "passw0rd1",
+  "letgetgo1",
+  "letgetgo123",
+  "test1234",
+  "india123"
+]);
+
+export interface PasswordRuleStatus {
+  id:
+    | "minLength"
+    | "maxLength"
+    | "hasLetter"
+    | "hasNumber"
+    | "noEdgeSpaces"
+    | "notCommon";
+  label: string;
+  met: boolean;
+}
+
+export function getPasswordChecklist(password: string): PasswordRuleStatus[] {
+  const value = password || "";
+  return [
+    {
+      id: "minLength",
+      label: "At least 8 characters",
+      met: value.length >= 8
+    },
+    {
+      id: "maxLength",
+      label: "At most 72 characters",
+      met: value.length <= 72
+    },
+    {
+      id: "hasLetter",
+      label: "At least one letter (A-Z or a-z)",
+      met: /[A-Za-z]/.test(value)
+    },
+    {
+      id: "hasNumber",
+      label: "At least one number (0-9)",
+      met: /[0-9]/.test(value)
+    },
+    {
+      id: "noEdgeSpaces",
+      label: "No leading or trailing spaces",
+      met: value.length > 0 && value === value.trim()
+    },
+    {
+      id: "notCommon",
+      label: "Not a common password",
+      met: value.length > 0 && !COMMON_PASSWORDS.has(value.trim().toLowerCase())
+    }
+  ];
+}
+
+export const passwordSchema = z.string().superRefine((val, ctx) => {
+  if (val.length < 8) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Password must be at least 8 characters long."
+    });
+    return;
+  }
+  if (val.length > 72) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Password must not exceed 72 characters."
+    });
+    return;
+  }
+  if (val !== val.trim()) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Password must not start or end with spaces."
+    });
+    return;
+  }
+  if (COMMON_PASSWORDS.has(val.toLowerCase())) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Please choose a less common password."
+    });
+    return;
+  }
+  if (!/[A-Za-z]/.test(val)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Password must include at least one letter."
+    });
+    return;
+  }
+  if (!/[0-9]/.test(val)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Password must include at least one number."
+    });
+  }
+});
 
 /**
  * Resolves the base site URL for auth redirects, email confirmation, and password reset.
@@ -93,23 +214,17 @@ export interface PasswordValidationResult {
 }
 
 /**
- * Validates password length (8-128 chars) and optionally checks password confirmation match.
+ * Validates password against shared C14i Zod rules and optionally checks confirmation match.
  */
 export function validatePassword(
   password: string,
   confirmPassword?: string
 ): PasswordValidationResult {
-  if (!password || password.length < 8) {
+  const parsed = passwordSchema.safeParse(password);
+  if (!parsed.success) {
     return {
       isValid: false,
-      error: "Password must be at least 8 characters long."
-    };
-  }
-
-  if (password.length > 128) {
-    return {
-      isValid: false,
-      error: "Password must not exceed 128 characters."
+      error: parsed.error.issues[0]?.message || "Password does not meet security rules."
     };
   }
 
@@ -157,17 +272,14 @@ export function sanitizeRedirectUrl(
 
   const trimmed = target.trim();
 
-  // Reject empty string or non-relative paths
   if (!trimmed.startsWith("/")) {
     return fallback;
   }
 
-  // Reject protocol-relative '//' or Windows path separator '/\'
   if (trimmed.startsWith("//") || trimmed.startsWith("/\\")) {
     return fallback;
   }
 
-  // Reject javascript: or data: URIs embedded in path
   if (/^\/[^/]*:/.test(trimmed)) {
     return fallback;
   }
@@ -190,7 +302,6 @@ export function mapAuthError(err: unknown): MappedAuthError {
     err instanceof Error ? err.message : typeof err === "string" ? err : ""
   ).toLowerCase();
 
-  // 1. Email not confirmed
   if (
     rawMessage.includes("email not confirmed") ||
     rawMessage.includes("email_not_confirmed") ||
@@ -204,7 +315,6 @@ export function mapAuthError(err: unknown): MappedAuthError {
     };
   }
 
-  // 2. Rate limit / Too many requests
   if (
     rawMessage.includes("rate limit") ||
     rawMessage.includes("over_email_send_rate_limit") ||
@@ -219,7 +329,6 @@ export function mapAuthError(err: unknown): MappedAuthError {
     };
   }
 
-  // 3. Invalid credentials
   if (
     rawMessage.includes("invalid login credentials") ||
     rawMessage.includes("invalid_credentials") ||
@@ -235,7 +344,6 @@ export function mapAuthError(err: unknown): MappedAuthError {
     };
   }
 
-  // 4. User already registered
   if (
     rawMessage.includes("user already registered") ||
     rawMessage.includes("already registered")
@@ -248,7 +356,6 @@ export function mapAuthError(err: unknown): MappedAuthError {
     };
   }
 
-  // 5. Token expired or invalid
   if (
     rawMessage.includes("token has expired") ||
     rawMessage.includes("token is expired") ||
@@ -263,7 +370,6 @@ export function mapAuthError(err: unknown): MappedAuthError {
     };
   }
 
-  // Fallback
   return {
     message: err instanceof Error ? err.message : "Authentication failed. Please verify your details.",
     isUnconfirmed: false,

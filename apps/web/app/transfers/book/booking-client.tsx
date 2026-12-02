@@ -25,6 +25,7 @@ interface BookingClientProps {
   initialDate: string;
   initialPassengers: number;
   currentUser?: { id: string; email?: string } | null;
+  savedProfile?: { name: string; email: string; phone: string };
   isDemo: boolean;
   razorpayKeyId?: string;
 }
@@ -35,15 +36,18 @@ export function BookingClient({
   initialDate,
   initialPassengers,
   currentUser = null,
+  savedProfile,
   isDemo,
   razorpayKeyId
 }: BookingClientProps) {
   const router = useRouter();
 
-  // Form State
-  const [customerName, setCustomerName] = useState<string>("");
-  const [customerEmail, setCustomerEmail] = useState<string>(currentUser?.email || "");
-  const [customerPhone, setCustomerPhone] = useState<string>("");
+  // Form State (prefill only from signed-in user's saved profile)
+  const [customerName, setCustomerName] = useState<string>(savedProfile?.name || "");
+  const [customerEmail, setCustomerEmail] = useState<string>(
+    savedProfile?.email || currentUser?.email || ""
+  );
+  const [customerPhone, setCustomerPhone] = useState<string>(savedProfile?.phone || "");
   const [pickupDate, setPickupDate] = useState<string>(initialDate);
   const [pickupTime, setPickupTime] = useState<string>("10:00");
   const [pickupAddress, setPickupAddress] = useState<string>(
@@ -241,9 +245,10 @@ export function BookingClient({
                   id="customer-name"
                   type="text"
                   required
+                  autoComplete="name"
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  placeholder="e.g. Anand Varma"
+                  placeholder="Full name"
                   className="w-full px-3.5 py-2 text-xs rounded-xl border border-line bg-ground focus:bg-white focus:outline-none focus:border-navy text-ink"
                 />
               </div>
@@ -256,9 +261,10 @@ export function BookingClient({
                   id="customer-phone"
                   type="tel"
                   required
+                  autoComplete="tel"
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
-                  placeholder="+91 98765 43210"
+                  placeholder="+91XXXXXXXXXX"
                   className="w-full px-3.5 py-2 text-xs rounded-xl border border-line bg-ground focus:bg-white focus:outline-none focus:border-navy text-ink font-mono"
                 />
               </div>
@@ -271,9 +277,10 @@ export function BookingClient({
                   id="customer-email"
                   type="email"
                   required
+                  autoComplete="email"
                   value={customerEmail}
                   onChange={(e) => setCustomerEmail(e.target.value)}
-                  placeholder="anand@example.com"
+                  placeholder="name@example.com"
                   className="w-full px-3.5 py-2 text-xs rounded-xl border border-line bg-ground focus:bg-white focus:outline-none focus:border-navy text-ink font-mono"
                 />
               </div>

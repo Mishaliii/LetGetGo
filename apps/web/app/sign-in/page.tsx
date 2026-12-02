@@ -150,7 +150,7 @@ function SignInContent() {
       {verifiedParam === "true" && (
         <div className="bg-ground border border-line p-3.5 rounded-xl mb-4 flex items-center gap-2.5 text-xs text-navy">
           <CheckCircle2 className="w-4 h-4 text-navy shrink-0" />
-          <span>Your email has been confirmed! Please sign in with your password.</span>
+          <span>Email confirmed. Enter your password to continue.</span>
         </div>
       )}
 
@@ -194,6 +194,7 @@ function SignInContent() {
           <Input
             id="signin-email"
             type="email"
+            autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             onBlur={() => setEmail((prev) => normalizeEmail(prev))}
@@ -220,6 +221,7 @@ function SignInContent() {
             <Input
               id="signin-password"
               type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"

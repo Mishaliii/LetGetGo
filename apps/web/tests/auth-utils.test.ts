@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { NextRequest } from "next/server";
 import {
   normalizeEmail,
   validatePassword,
@@ -8,8 +9,11 @@ import {
   getSiteUrl,
   getRecoveryRedirectUrl,
   parseRecoveryParams,
+  passwordSchema,
+  getPasswordChecklist,
   NEUTRAL_SIGNUP_NOTICE
 } from "../lib/auth-utils";
+import { POST as validatePasswordPost } from "../app/api/auth/validate-password/route";
 
 describe("auth-utils: normalization and validation", () => {
   it("normalizes email addresses identically", () => {
@@ -18,14 +22,56 @@ describe("auth-utils: normalization and validation", () => {
     expect(normalizeEmail("")).toBe("");
   });
 
-  it("validates password length (8-128) and confirmation match", () => {
-    expect(validatePassword("short").isValid).toBe(false);
-    expect(validatePassword("short").error).toContain("at least 8 characters");
+  it("validates password length (8-72), letter, number, no edge spaces, not common, and confirmation match", () => {
+    // Too short (< 8)
+    const tooShort = validatePassword("Abc1234");
+    expect(tooShort.isValid).toBe(false);
+    expect(tooShort.error).toContain("at least 8 characters");
 
+    // Too long (> 72)
+    const tooLong = validatePassword(`A1${"x".repeat(71)}`);
+    expect(tooLong.isValid).toBe(false);
+    expect(tooLong.error).toContain("not exceed 72 characters");
+
+    // No number
+    const noNumber = validatePassword("Abcdefgh");
+    expect(noNumber.isValid).toBe(false);
+    expect(noNumber.error).toContain("number");
+
+    // No letter
+    const noLetter = validatePassword("2468135790");
+    expect(noLetter.isValid).toBe(false);
+    expect(noLetter.error).toContain("letter");
+
+    // Leading / trailing spaces
+    const leadingSpace = validatePassword(" Secret1234");
+    expect(leadingSpace.isValid).toBe(false);
+    expect(leadingSpace.error).toContain("spaces");
+
+    const trailingSpace = validatePassword("Secret1234 ");
+    expect(trailingSpace.isValid).toBe(false);
+    expect(trailingSpace.error).toContain("spaces");
+
+    // Common passwords
+    for (const weak of ["123456789", "password1", "qwerty123", "Password1"]) {
+      const common = validatePassword(weak);
+      expect(common.isValid).toBe(false);
+      expect(common.error).toContain("common password");
+    }
+
+    // Valid passwords (up to 72 chars)
     expect(validatePassword("validPass123").isValid).toBe(true);
+    expect(validatePassword(`A1${"x".repeat(70)}`).isValid).toBe(true);
+    expect(passwordSchema.safeParse("KeralaTrip2026").success).toBe(true);
+
+    // Checklist evaluates each rule individually
+    const partialChecklist = getPasswordChecklist("abcdefg");
+    expect(partialChecklist.find((r) => r.id === "minLength")?.met).toBe(false);
+    expect(partialChecklist.find((r) => r.id === "hasLetter")?.met).toBe(true);
+    expect(partialChecklist.find((r) => r.id === "hasNumber")?.met).toBe(false);
 
     // Confirmation mismatch
-    const mismatch = validatePassword("validPass123", "differentPass");
+    const mismatch = validatePassword("validPass123", "differentPass1");
     expect(mismatch.isValid).toBe(false);
     expect(mismatch.error).toContain("do not match");
 
@@ -33,6 +79,28 @@ describe("auth-utils: normalization and validation", () => {
     const match = validatePassword("validPass123", "validPass123");
     expect(match.isValid).toBe(true);
     expect(match.error).toBeUndefined();
+  });
+
+  it("enforces identical Zod password rules in server POST /api/auth/validate-password", async () => {
+    const weakReq = new NextRequest("http://localhost:3000/api/auth/validate-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: "password1" })
+    });
+    const weakRes = await validatePasswordPost(weakReq);
+    expect(weakRes.status).toBe(400);
+    const weakJson = await weakRes.json();
+    expect(weakJson.valid).toBe(false);
+
+    const strongReq = new NextRequest("http://localhost:3000/api/auth/validate-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: "KeralaTrip2026" })
+    });
+    const strongRes = await validatePasswordPost(strongReq);
+    expect(strongRes.status).toBe(200);
+    const strongJson = await strongRes.json();
+    expect(strongJson.valid).toBe(true);
   });
 
   it("validates display name", () => {

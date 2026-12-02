@@ -39,15 +39,16 @@ type FlightBookingFormData = z.infer<typeof flightBookingSchema>;
 
 interface BookClientProps {
   offer: FlightOffer;
+  savedProfile?: { name: string; email: string; phone: string };
 }
 
-export function FlightBookClient({ offer }: BookClientProps) {
+export function FlightBookClient({ offer, savedProfile }: BookClientProps) {
   const router = useRouter();
 
   const [formData, setFormData] = useState<FlightBookingFormData>({
-    contactName: "",
-    email: "",
-    phone: "+91",
+    contactName: savedProfile?.name || "",
+    email: savedProfile?.email || "",
+    phone: savedProfile?.phone || "",
     passengerFirstName: "",
     passengerLastName: "",
     dateOfBirth: "",
@@ -174,9 +175,10 @@ export function FlightBookClient({ offer }: BookClientProps) {
                       id="contactName"
                       type="text"
                       name="contactName"
+                      autoComplete="name"
                       value={formData.contactName}
                       onChange={handleChange}
-                      placeholder="e.g. Rahul Sharma"
+                      placeholder="Full name"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-white text-ink text-xs focus:ring-2 focus:ring-navy focus:outline-hidden"
                     />
                     {errors.contactName && (
@@ -195,9 +197,10 @@ export function FlightBookClient({ offer }: BookClientProps) {
                       id="email"
                       type="email"
                       name="email"
+                      autoComplete="email"
                       value={formData.email}
                       onChange={handleChange}
-                      placeholder="rahul@example.com"
+                      placeholder="name@example.com"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-white text-ink text-xs focus:ring-2 focus:ring-navy focus:outline-hidden"
                     />
                     {errors.email && (
@@ -216,9 +219,10 @@ export function FlightBookClient({ offer }: BookClientProps) {
                       id="phone"
                       type="tel"
                       name="phone"
+                      autoComplete="tel"
                       value={formData.phone}
                       onChange={handleChange}
-                      placeholder="+919400000000"
+                      placeholder="+91XXXXXXXXXX"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-white text-ink text-xs font-mono focus:ring-2 focus:ring-navy focus:outline-hidden"
                     />
                     {errors.phone && (
