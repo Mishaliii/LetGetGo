@@ -184,10 +184,10 @@ test.describe("Slice C12a: Admin Shell, Roles & Users Management", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
 
     // Keyboard accessibility check on sidebar link
-    await page.getByRole("link", { name: "Destinations and places" }).focus();
-    await expect(page.getByRole("link", { name: "Destinations and places" })).toBeFocused();
+    await page.getByRole("link", { name: "Packages" }).focus();
+    await expect(page.getByRole("link", { name: "Packages" })).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/admin\/section\/destinations/);
+    await expect(page).toHaveURL(/\/admin\/section\/packages/);
     await expect(page.getByRole("heading", { name: "Coming in the next slice" })).toBeVisible();
 
     // Navigate to Users page

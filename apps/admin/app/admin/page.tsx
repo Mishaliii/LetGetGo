@@ -115,7 +115,7 @@ export default async function AdminDashboardPage() {
             : (destinationsRes.count ?? 0) === 0
               ? "No destinations in database"
               : "Active & draft destinations",
-        href: "/admin/section/destinations",
+        href: "/admin/destinations",
         icon: "destinations",
         error: destinationsRes.error?.message
       },

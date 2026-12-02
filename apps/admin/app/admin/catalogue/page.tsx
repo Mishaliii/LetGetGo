@@ -40,7 +40,9 @@ export default async function CataloguePage() {
       <CatalogueClient
         destinations={destinationsRes.data || []}
         places={placesRes.data || []}
-        media={mediaRes.data || []}
+        media={(mediaRes.data || []).filter(
+          (m): m is typeof m & { place_id: string } => m.place_id !== null
+        )}
       />
     </div>
   );

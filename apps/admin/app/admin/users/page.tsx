@@ -85,6 +85,7 @@ async function loadUsersDirectoryData(query: string, requestedPage: number) {
     service
       .from("admin_audit_logs")
       .select("id, actor_user_id, action, target_user_id, details, created_at")
+      .in("action", ["role_changed", "user_disabled", "user_enabled"])
       .order("created_at", { ascending: false })
       .limit(15)
   ]);
@@ -147,14 +148,26 @@ async function loadUsersDirectoryData(query: string, requestedPage: number) {
   const safePage = Math.min(Math.max(1, requestedPage), totalPages);
   const startIdx = (safePage - 1) * PAGE_SIZE;
 
-  const auditEntries: AuditLogViewRow[] = (auditRes.data ?? []).map((row) => ({
-    id: row.id,
-    actorEmail: emailById.get(row.actor_user_id) ?? row.actor_user_id,
-    action: row.action,
-    targetEmail: emailById.get(row.target_user_id) ?? row.target_user_id,
-    summary: summarizeAuditDetails(row.action, row.details),
-    createdAt: row.created_at
-  }));
+  const auditEntries: AuditLogViewRow[] = (auditRes.data ?? []).flatMap((row) => {
+    if (
+      row.action !== "role_changed" &&
+      row.action !== "user_disabled" &&
+      row.action !== "user_enabled"
+    ) {
+      return [];
+    }
+    const targetId = row.target_user_id;
+    return [
+      {
+        id: row.id,
+        actorEmail: emailById.get(row.actor_user_id) ?? row.actor_user_id,
+        action: row.action,
+        targetEmail: targetId ? (emailById.get(targetId) ?? targetId) : "—",
+        summary: summarizeAuditDetails(row.action, row.details),
+        createdAt: row.created_at
+      }
+    ];
+  });
 
   return {
     pagedUsers: filtered.slice(startIdx, startIdx + PAGE_SIZE),

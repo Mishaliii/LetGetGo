@@ -1,14 +1,6 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import {
-  MapPin,
-  Package,
-  Building2,
-  CarFront,
-  CalendarCheck2,
-  Camera,
-  ArrowLeft
-} from "lucide-react";
+import { notFound, redirect } from "next/navigation";
+import { Package, Building2, CarFront, CalendarCheck2, ArrowLeft } from "lucide-react";
 import { requireAdminPortalUser } from "../../../../lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -21,11 +13,6 @@ const SECTION_META: Record<
     icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
   }
 > = {
-  destinations: {
-    title: "Destinations and places",
-    description: "Manage Kerala destinations, attractions, and food spots.",
-    icon: MapPin
-  },
   packages: {
     title: "Packages",
     description: "Create and curate multi-day Kerala travel packages.",
@@ -45,11 +32,6 @@ const SECTION_META: Record<
     title: "Bookings",
     description: "Review and confirm customer booking requests.",
     icon: CalendarCheck2
-  },
-  photos: {
-    title: "Photos",
-    description: "Moderate editorial and traveller photos for destinations and places.",
-    icon: Camera
   }
 };
 
@@ -60,6 +42,14 @@ export default async function AdminSectionPlaceholderPage({
 }) {
   await requireAdminPortalUser();
   const { slug } = await params;
+
+  if (slug === "destinations") {
+    redirect("/admin/destinations");
+  }
+  if (slug === "photos") {
+    redirect("/admin/photos");
+  }
+
   const meta = SECTION_META[slug];
 
   if (!meta) {
