@@ -8,7 +8,8 @@
     "start": "next start --port 3001",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@letgetgo/db": "workspace:*",
@@ -21,6 +22,7 @@
   },
   "devDependencies": {
     "@letgetgo/config": "workspace:*",
+    "@playwright/test": "^1.65.1",
     "@types/node": "^22.13.9",
     "@types/react": "^19.0.10",
     "@types/react-dom": "^19.0.4",

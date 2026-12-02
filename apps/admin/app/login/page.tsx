@@ -34,22 +34,20 @@ function LoginForm() {
       }
 
       if (data.user) {
-        // Verify role
-        const { data: roleRow, error: roleError } = await supabase
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", data.user.id)
-          .in("role", ["ops_admin", "admin", "super_admin"])
-          .maybeSingle();
+        const { data: portalRole, error: roleError } = await supabase.rpc("get_my_admin_role");
 
-        if (roleError || !roleRow) {
-          setError("Access restricted. This account does not possess ops_admin or administrative privileges.");
-          await supabase.auth.signOut();
-          setLoading(false);
+        if (roleError || (portalRole !== "admin" && portalRole !== "editor")) {
+          router.push("/unauthorized");
+          router.refresh();
           return;
         }
 
-        router.push(redirectedFrom);
+        const safeDestination =
+          portalRole === "editor" && redirectedFrom.startsWith("/admin/users")
+            ? "/admin"
+            : redirectedFrom;
+
+        router.push(safeDestination);
         router.refresh();
       }
     } catch (err: unknown) {
@@ -95,14 +93,14 @@ function LoginForm() {
       <Button
         type="submit"
         variant="primary"
-        className="w-full justify-center bg-laterite hover:bg-laterite/90 text-paper"
+        className="w-full justify-center bg-navy hover:bg-navy/90 text-white"
         disabled={loading}
       >
-        {loading ? "Authenticating..." : "Enter Operations Workspace"}
+        {loading ? "Authenticating..." : "Sign in to Admin"}
       </Button>
 
-      <p className="text-xs text-ink/60 text-center pt-2">
-        Strict role verification enforced. Private trip expenses and personal customer chats are inaccessible.
+      <p className="text-xs text-muted text-center pt-2">
+        Role-based access enforced. Only active administrators and editors may enter.
       </p>
     </form>
   );
@@ -110,32 +108,34 @@ function LoginForm() {
 
 export default function AdminLoginPage() {
   return (
-    <div className="min-h-screen bg-paper flex flex-col justify-between">
+    <div className="min-h-screen bg-ground flex flex-col justify-between">
       <BrandHeader
-        title="LetGetGo Operations & Fleet"
-        subtitle="Restricted operational back-office for catalogue curation, fleet dispatch, and trip operations."
+        title="LetGetGo Admin"
+        subtitle="Internal workspace for Kerala destinations, content, transfers, and user administration."
       />
 
       <main className="flex-1 max-w-md mx-auto w-full px-6 py-16 flex flex-col justify-center">
-        <div className="mb-8">
-          <span className="text-xs uppercase tracking-widest text-monsoon font-semibold mb-2 block">
-            Authorized Personnel
-          </span>
-          <h1 className="font-display text-3xl md:text-4xl text-ink font-normal mb-3">
-            Operations Sign In
-          </h1>
-          <p className="font-body text-sm text-ink/70">
-            Sign in with your verified operational or administrator credentials to manage Kerala catalogues, bookings, and fleet pricing.
-          </p>
-        </div>
+        <div className="bg-white border border-line rounded-xl p-6 sm:p-8">
+          <div className="mb-6">
+            <span className="text-xs uppercase tracking-widest text-mid-blue font-semibold mb-2 block">
+              Internal Portal
+            </span>
+            <h1 className="font-display text-2xl sm:text-3xl text-navy font-semibold mb-2">
+              Admin Sign In
+            </h1>
+            <p className="font-body text-sm text-muted">
+              Sign in with your Supabase email and password. Authorized admins and editors only.
+            </p>
+          </div>
 
-        <Suspense fallback={<div className="py-8 text-center text-sm text-ink/60">Loading operational portal...</div>}>
-          <LoginForm />
-        </Suspense>
+          <Suspense fallback={<div className="py-8 text-center text-sm text-muted">Loading portal...</div>}>
+            <LoginForm />
+          </Suspense>
+        </div>
       </main>
 
-      <footer className="py-6 px-6 border-t border-mist text-xs text-ink/60 text-center">
-        &copy; {new Date().getFullYear()} LetGetGo Kerala. Internal Operations Security Policy.
+      <footer className="py-6 px-6 border-t border-line bg-white text-xs text-muted text-center">
+        &copy; {new Date().getFullYear()} LetGetGo Kerala. Internal Admin Portal.
       </footer>
     </div>
   );

@@ -27,12 +27,46 @@ export async function getAdminServerClient() {
   });
 }
 
+export type AdminPortalRole = "admin" | "editor";
+
+export interface AdminPortalUser {
+  userId: string;
+  email: string;
+  role: AdminPortalRole;
+}
+
 /**
- * Server-side Ops Admin verification.
- * Strictly verifies that the authenticated user possesses the 'ops_admin' role
- * (or 'admin' / 'super_admin') in user_roles table.
+ * Returns the signed-in portal user if they hold an active admin or editor role
+ * and their account has not been disabled. Returns null otherwise.
  */
-export async function requireOpsAdmin(): Promise<{ userId: string; email: string; role: string }> {
+export async function getAdminPortalUser(): Promise<AdminPortalUser | null> {
+  const supabase = await getAdminServerClient();
+  const {
+    data: { user },
+    error: authError
+  } = await supabase.auth.getUser();
+
+  if (authError || !user) {
+    return null;
+  }
+
+  const { data: portalRole, error: roleError } = await supabase.rpc("get_my_admin_role");
+  if (roleError || (portalRole !== "admin" && portalRole !== "editor")) {
+    return null;
+  }
+
+  return {
+    userId: user.id,
+    email: user.email ?? "",
+    role: portalRole
+  };
+}
+
+/**
+ * Requires either an active 'admin' or 'editor' portal role.
+ * Redirects unauthenticated users to /login and non-admin/non-editor or disabled users to /unauthorized.
+ */
+export async function requireAdminPortalUser(): Promise<AdminPortalUser> {
   const supabase = await getAdminServerClient();
   const {
     data: { user },
@@ -43,24 +77,39 @@ export async function requireOpsAdmin(): Promise<{ userId: string; email: string
     redirect("/login");
   }
 
-  // Query user_roles for ops_admin or super_admin / admin
-  const { data, error: roleError } = await supabase
-    .from("user_roles")
-    .select("role")
-    .eq("user_id", user.id)
-    .in("role", ["ops_admin", "admin", "super_admin"])
-    .maybeSingle();
-
-  const roleRow = data as { role: string } | null;
-
-  if (roleError || !roleRow) {
+  const { data: portalRole, error: roleError } = await supabase.rpc("get_my_admin_role");
+  if (roleError || (portalRole !== "admin" && portalRole !== "editor")) {
     redirect("/unauthorized");
   }
 
   return {
     userId: user.id,
     email: user.email ?? "",
-    role: roleRow.role
+    role: portalRole
+  };
+}
+
+/**
+ * Strictly requires a full administrator role ('admin', 'ops_admin', or 'super_admin').
+ * Editors attempting to reach admin-only routes (such as /admin/users) are redirected to /unauthorized.
+ */
+export async function requireFullAdmin(): Promise<AdminPortalUser> {
+  const session = await requireAdminPortalUser();
+  if (session.role !== "admin") {
+    redirect("/unauthorized");
+  }
+  return session;
+}
+
+/**
+ * Server-side Ops Admin verification (retained for operational routes).
+ */
+export async function requireOpsAdmin(): Promise<{ userId: string; email: string; role: string }> {
+  const session = await requireFullAdmin();
+  return {
+    userId: session.userId,
+    email: session.email,
+    role: session.role
   };
 }
 

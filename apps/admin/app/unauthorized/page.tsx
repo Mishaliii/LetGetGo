@@ -1,37 +1,51 @@
-import React from "react";
 import Link from "next/link";
-import { BrandHeader, Button } from "@letgetgo/ui";
+import { ShieldAlert, LogOut } from "lucide-react";
+import { BrandHeader } from "@letgetgo/ui";
 
 export default function UnauthorizedPage() {
   return (
-    <div className="min-h-screen bg-paper flex flex-col justify-between">
+    <div className="min-h-screen bg-ground flex flex-col justify-between">
       <BrandHeader
-        title="LetGetGo Operations & Fleet"
-        subtitle="Security & Role Enforcement Boundary"
+        title="LetGetGo Admin"
+        subtitle="Restricted internal workspace"
       />
 
-      <main className="flex-1 max-w-lg mx-auto w-full px-6 py-20 flex flex-col justify-center items-start">
-        <span className="text-xs uppercase tracking-widest text-laterite font-semibold mb-3">
-          403 Access Restricted
-        </span>
-        <h1 className="font-display text-3xl md:text-5xl text-ink font-normal mb-6">
-          Operations Role Required
-        </h1>
-        <p className="font-body text-base text-ink/80 max-w-[60ch] leading-relaxed mb-8">
-          Your authenticated account does not have the designated <code className="bg-mist px-1.5 py-0.5 rounded text-sm">ops_admin</code> role required to access catalogue management, booking queues, or transfer pricing.
-        </p>
+      <main className="flex-1 max-w-md mx-auto w-full px-4 sm:px-6 py-12 flex flex-col justify-center">
+        <div className="bg-white border border-line rounded-xl p-6 sm:p-8 text-center">
+          <div className="w-12 h-12 rounded-full bg-red/10 text-red flex items-center justify-center mx-auto mb-4">
+            <ShieldAlert className="w-6 h-6" aria-hidden="true" />
+          </div>
 
-        <div className="flex gap-4">
-          <Link href="/login">
-            <Button variant="primary" className="bg-laterite hover:bg-laterite/90 text-paper">
-              Sign In with Authorized Account
-            </Button>
-          </Link>
+          <h1 className="font-display text-2xl text-navy font-semibold mb-2">
+            No access
+          </h1>
+          <p className="font-body text-sm text-muted mb-6">
+            Your account does not have permission to open this section. Only active administrators or authorized editors may enter.
+          </p>
+
+          <div className="flex flex-col gap-3">
+            <form action="/logout" method="POST">
+              <button
+                type="submit"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-navy text-white px-5 py-2.5 text-sm font-medium hover:bg-navy/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue transition-colors"
+              >
+                <LogOut className="w-4 h-4" aria-hidden="true" />
+                Sign out and switch account
+              </button>
+            </form>
+
+            <Link
+              href="/admin"
+              className="w-full inline-flex items-center justify-center rounded-full border border-line bg-white text-ink px-5 py-2.5 text-sm font-medium hover:bg-ground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue transition-colors"
+            >
+              Back to Dashboard
+            </Link>
+          </div>
         </div>
       </main>
 
-      <footer className="py-6 px-6 border-t border-mist text-xs text-ink/60 text-center">
-        &copy; {new Date().getFullYear()} LetGetGo Kerala. Access violations are audited and logged.
+      <footer className="py-5 px-6 border-t border-line bg-white text-xs text-muted text-center">
+        &copy; {new Date().getFullYear()} LetGetGo Kerala. Internal Admin Portal.
       </footer>
     </div>
   );
