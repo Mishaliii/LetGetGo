@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from "react";
+import React, { useState, useEffect, useRef, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -17,6 +17,8 @@ import {
   mapAuthError,
   getSiteUrl
 } from "../../lib/auth-utils";
+import { useAuthSubmitState } from "../../lib/use-auth-submit-state";
+import { AuthSubmitFeedback } from "../../components/auth-submit-feedback";
 import { Eye, EyeOff, AlertCircle, CheckCircle2 } from "lucide-react";
 
 function SignInContent() {
@@ -38,7 +40,19 @@ function SignInContent() {
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState(initialError);
   const [isUnconfirmed, setIsUnconfirmed] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+
+  const {
+    isBusy,
+    isRedirecting,
+    isSlow,
+    liveAnnouncement,
+    errorRef,
+    beginSubmit,
+    beginRedirect,
+    markError
+  } = useAuthSubmitState({ slowThresholdMs: 4000 });
+
+  const prefetchedRef = useRef(false);
 
   // Resend confirmation state & 60s cooldown timer
   const [isResending, setIsResending] = useState(false);
@@ -46,6 +60,13 @@ function SignInContent() {
   const [resendSuccess, setResendSuccess] = useState(false);
 
   const supabase = createSupabaseBrowserClient();
+
+  const triggerPrefetch = () => {
+    if (!prefetchedRef.current) {
+      prefetchedRef.current = true;
+      router.prefetch(nextUrl);
+    }
+  };
 
   useEffect(() => {
     let timer: NodeJS.Timeout;
@@ -59,6 +80,8 @@ function SignInContent() {
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isBusy) return;
+
     setErrorMsg("");
     setIsUnconfirmed(false);
     setResendSuccess(false);
@@ -67,15 +90,18 @@ function SignInContent() {
 
     if (!normalizedEmail) {
       setErrorMsg("Please enter your email address.");
+      markError("Please enter your email address.");
       return;
     }
 
     if (!password) {
       setErrorMsg("Please enter your password.");
+      markError("Please enter your password.");
       return;
     }
 
-    setIsLoading(true);
+    triggerPrefetch();
+    beginSubmit("Signing in");
 
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
@@ -86,8 +112,14 @@ function SignInContent() {
       if (error) throw error;
 
       if (data.session) {
+        beginRedirect("Signed in. Opening your account.");
         router.push(nextUrl);
+        router.refresh();
+        return;
       }
+
+      setErrorMsg("Sign-in could not establish a session. Please try again.");
+      markError("Sign-in failed.");
     } catch (err: unknown) {
       console.error("[Auth Sign-In Error]:", err);
       const mapped = mapAuthError(err);
@@ -95,8 +127,7 @@ function SignInContent() {
       if (mapped.isUnconfirmed) {
         setIsUnconfirmed(true);
       }
-    } finally {
-      setIsLoading(false);
+      markError(mapped.message);
     }
   };
 
@@ -105,6 +136,7 @@ function SignInContent() {
     const normalizedEmail = normalizeEmail(email);
     if (!normalizedEmail) {
       setErrorMsg("Please enter your email address to resend confirmation.");
+      markError("Please enter your email address to resend confirmation.");
       return;
     }
 
@@ -128,10 +160,17 @@ function SignInContent() {
     } catch (err: unknown) {
       const mapped = mapAuthError(err);
       setErrorMsg(mapped.message);
+      markError(mapped.message);
     } finally {
       setIsResending(false);
     }
   };
+
+  const buttonLabel = isRedirecting
+    ? "Signed in. Opening your account..."
+    : isBusy
+      ? "Signing in..."
+      : "Sign In with Password";
 
   return (
     <div className="bg-white rounded-2xl border border-line p-8 sm:p-10 shadow-xs max-w-md w-full">
@@ -155,7 +194,12 @@ function SignInContent() {
       )}
 
       {isUnconfirmed && (
-        <div className="bg-ground border border-red/30 p-4 rounded-xl mb-4 space-y-3">
+        <div
+          ref={errorRef}
+          tabIndex={-1}
+          role="alert"
+          className="bg-ground border border-red/30 p-4 rounded-xl mb-4 space-y-3 outline-none focus-visible:ring-2 focus-visible:ring-navy"
+        >
           <div className="flex items-start gap-2.5">
             <AlertCircle className="w-4 h-4 text-red shrink-0 mt-0.5" />
             <div className="text-xs text-ink/90 leading-relaxed">
@@ -168,7 +212,7 @@ function SignInContent() {
               type="button"
               variant="outline"
               size="sm"
-              disabled={resendCooldown > 0 || isResending}
+              disabled={resendCooldown > 0 || isResending || isBusy}
               isLoading={isResending}
               onClick={handleResendConfirmation}
               className="w-full justify-center text-xs"
@@ -186,7 +230,7 @@ function SignInContent() {
         </div>
       )}
 
-      <form onSubmit={handleSignIn} className="space-y-4" noValidate>
+      <form onSubmit={handleSignIn} aria-busy={isBusy} className="space-y-4" noValidate>
         <div>
           <label htmlFor="signin-email" className="block text-xs font-semibold text-navy mb-1.5 uppercase tracking-wider">
             Email Address
@@ -195,8 +239,12 @@ function SignInContent() {
             id="signin-email"
             type="email"
             autoComplete="email"
+            disabled={isBusy}
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              triggerPrefetch();
+            }}
             onBlur={() => setEmail((prev) => normalizeEmail(prev))}
             placeholder="name@example.com"
             hasError={Boolean(errorMsg && !isUnconfirmed)}
@@ -222,8 +270,12 @@ function SignInContent() {
               id="signin-password"
               type={showPassword ? "text" : "password"}
               autoComplete="current-password"
+              disabled={isBusy}
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                triggerPrefetch();
+              }}
               placeholder="••••••••"
               hasError={Boolean(errorMsg && !isUnconfirmed)}
               aria-describedby={errorMsg && !isUnconfirmed ? "signin-form-error" : undefined}
@@ -231,16 +283,22 @@ function SignInContent() {
             />
             <button
               type="button"
+              disabled={isBusy}
               onClick={() => setShowPassword(!showPassword)}
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded-sm p-1"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-navy disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded-sm p-1"
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
 
           {errorMsg && !isUnconfirmed ? (
-            <div id="signin-form-error" className="mt-2">
+            <div
+              id="signin-form-error"
+              ref={errorRef}
+              tabIndex={-1}
+              className="mt-2 outline-none focus-visible:ring-2 focus-visible:ring-red rounded-md"
+            >
               <ValidationError message={errorMsg} />
             </div>
           ) : null}
@@ -251,11 +309,17 @@ function SignInContent() {
             type="submit"
             variant="primary"
             size="md"
-            isLoading={isLoading}
+            disabled={isBusy}
+            isLoading={isBusy}
             className="w-full justify-center shadow-xs font-semibold"
           >
-            Sign In with Password
+            {buttonLabel}
           </PillButton>
+
+          <AuthSubmitFeedback
+            liveAnnouncement={liveAnnouncement}
+            isSlow={isSlow}
+          />
         </div>
 
         {/* TODO(C16): Google OAuth sign-in option will be placed here once enabled in C16 */}

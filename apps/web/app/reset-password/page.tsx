@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -16,6 +16,8 @@ import {
   mapAuthError,
   parseRecoveryParams
 } from "../../lib/auth-utils";
+import { useAuthSubmitState } from "../../lib/use-auth-submit-state";
+import { AuthSubmitFeedback } from "../../components/auth-submit-feedback";
 import { Eye, EyeOff, AlertCircle, CheckCircle2 } from "lucide-react";
 import { PasswordChecklist } from "../../components/password-checklist";
 
@@ -32,8 +34,27 @@ export default function ResetPasswordPage() {
   const [errorMsg, setErrorMsg] = useState("");
   const [fieldErrors, setFieldErrors] = useState<{ password?: string; confirmPassword?: string }>({});
   const [confirmTouched, setConfirmTouched] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+
+  const {
+    isBusy,
+    isRedirecting,
+    isSlow,
+    liveAnnouncement,
+    errorRef,
+    beginSubmit,
+    beginRedirect,
+    markError
+  } = useAuthSubmitState({ slowThresholdMs: 4000 });
+
+  const prefetchedRef = useRef(false);
+
+  const triggerPrefetch = () => {
+    if (!prefetchedRef.current) {
+      prefetchedRef.current = true;
+      router.prefetch("/account");
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -136,24 +157,38 @@ export default function ResetPasswordPage() {
     };
   }, [supabase]);
 
+  const firstErrorTarget = fieldErrors.password
+    ? "password"
+    : confirmTouched && fieldErrors.confirmPassword
+      ? "confirmPassword"
+      : errorMsg
+        ? "form"
+        : null;
+
   const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isBusy) return;
+
     setErrorMsg("");
     setFieldErrors({});
 
     const passCheck = validatePassword(password);
     if (!passCheck.isValid) {
       setFieldErrors({ password: passCheck.error });
+      markError(passCheck.error);
       return;
     }
 
     if (password !== confirmPassword) {
       setConfirmTouched(true);
-      setFieldErrors({ confirmPassword: "Passwords do not match. Please re-enter both passwords." });
+      const msg = "Passwords do not match. Please re-enter both passwords.";
+      setFieldErrors({ confirmPassword: msg });
+      markError(msg);
       return;
     }
 
-    setIsLoading(true);
+    triggerPrefetch();
+    beginSubmit("Updating password");
 
     try {
       const serverCheck = await fetch("/api/auth/validate-password", {
@@ -163,8 +198,9 @@ export default function ResetPasswordPage() {
       });
       if (!serverCheck.ok) {
         const body = (await serverCheck.json().catch(() => ({}))) as { error?: string };
-        setFieldErrors({ password: body.error || "Password does not meet security rules." });
-        setIsLoading(false);
+        const msg = body.error || "Password does not meet security rules.";
+        setFieldErrors({ password: msg });
+        markError(msg);
         return;
       }
 
@@ -174,17 +210,22 @@ export default function ResetPasswordPage() {
 
       if (error) throw error;
 
+      beginRedirect("Signed in. Opening your account.");
       setIsSuccess(true);
-      setTimeout(() => {
-        router.push("/account");
-      }, 2500);
+      router.push("/account");
+      router.refresh();
     } catch (err: unknown) {
       const mapped = mapAuthError(err);
       setErrorMsg(mapped.message);
-    } finally {
-      setIsLoading(false);
+      markError(mapped.message);
     }
   };
+
+  const buttonLabel = isRedirecting
+    ? "Signed in. Opening your account..."
+    : isBusy
+      ? "Updating password..."
+      : "Update Password";
 
   return (
     <div className="min-h-screen bg-ground text-ink flex flex-col justify-between selection:bg-navy selection:text-white w-full overflow-x-hidden font-poppins">
@@ -233,7 +274,7 @@ export default function ResetPasswordPage() {
               </div>
               <h2 className="text-base font-bold text-navy">Password Updated Successfully</h2>
               <p className="text-xs text-ink/80 leading-relaxed">
-                Your password has been changed. You will now be redirected to your account dashboard...
+                Your password has been changed. Opening your account...
               </p>
               <div className="pt-2">
                 <Link href="/account">
@@ -244,7 +285,7 @@ export default function ResetPasswordPage() {
               </div>
             </div>
           ) : (
-            <form onSubmit={handleReset} className="space-y-4" noValidate>
+            <form onSubmit={handleReset} aria-busy={isBusy} className="space-y-4" noValidate>
               <div>
                 <label htmlFor="reset-new-password" className="block text-xs font-semibold text-navy mb-1.5 uppercase tracking-wider">
                   New Password (8+ characters)
@@ -254,9 +295,11 @@ export default function ResetPasswordPage() {
                     id="reset-new-password"
                     type={showPassword ? "text" : "password"}
                     autoComplete="new-password"
+                    disabled={isBusy}
                     value={password}
                     onChange={(e) => {
                       setPassword(e.target.value);
+                      triggerPrefetch();
                       if (fieldErrors.password) {
                         setFieldErrors((prev) => {
                           const updated = { ...prev };
@@ -282,16 +325,22 @@ export default function ResetPasswordPage() {
                   />
                   <button
                     type="button"
+                    disabled={isBusy}
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded-sm p-1"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-navy disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded-sm p-1"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
                 <PasswordChecklist id="reset-password-checklist" password={password} />
                 {fieldErrors.password ? (
-                  <div id="reset-password-error">
+                  <div
+                    id="reset-password-error"
+                    ref={firstErrorTarget === "password" ? errorRef : undefined}
+                    tabIndex={-1}
+                    className="outline-none focus-visible:ring-2 focus-visible:ring-red rounded-md"
+                  >
                     <ValidationError message={fieldErrors.password} />
                   </div>
                 ) : null}
@@ -306,9 +355,11 @@ export default function ResetPasswordPage() {
                     id="reset-confirm-password"
                     type={showConfirmPassword ? "text" : "password"}
                     autoComplete="new-password"
+                    disabled={isBusy}
                     value={confirmPassword}
                     onChange={(e) => {
                       setConfirmPassword(e.target.value);
+                      triggerPrefetch();
                       if (fieldErrors.confirmPassword) {
                         setFieldErrors((prev) => {
                           const updated = { ...prev };
@@ -339,22 +390,33 @@ export default function ResetPasswordPage() {
                   />
                   <button
                     type="button"
+                    disabled={isBusy}
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded-sm p-1"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-navy disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded-sm p-1"
                   >
                     {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
                 {confirmTouched && fieldErrors.confirmPassword ? (
-                  <div id="reset-confirm-error">
+                  <div
+                    id="reset-confirm-error"
+                    ref={firstErrorTarget === "confirmPassword" ? errorRef : undefined}
+                    tabIndex={-1}
+                    className="outline-none focus-visible:ring-2 focus-visible:ring-red rounded-md"
+                  >
                     <ValidationError message={fieldErrors.confirmPassword} />
                   </div>
                 ) : null}
               </div>
 
               {errorMsg ? (
-                <div id="reset-form-error">
+                <div
+                  id="reset-form-error"
+                  ref={firstErrorTarget === "form" ? errorRef : undefined}
+                  tabIndex={-1}
+                  className="outline-none focus-visible:ring-2 focus-visible:ring-red rounded-md"
+                >
                   <ValidationError message={errorMsg} />
                 </div>
               ) : null}
@@ -364,11 +426,17 @@ export default function ResetPasswordPage() {
                   type="submit"
                   variant="primary"
                   size="md"
-                  isLoading={isLoading}
+                  disabled={isBusy}
+                  isLoading={isBusy}
                   className="w-full justify-center shadow-xs font-semibold"
                 >
-                  Update Password
+                  {buttonLabel}
                 </PillButton>
+
+                <AuthSubmitFeedback
+                  liveAnnouncement={liveAnnouncement}
+                  isSlow={isSlow}
+                />
               </div>
             </form>
           )}

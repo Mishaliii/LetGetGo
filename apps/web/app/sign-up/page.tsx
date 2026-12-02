@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -19,6 +19,8 @@ import {
   getSiteUrl,
   NEUTRAL_SIGNUP_NOTICE
 } from "../../lib/auth-utils";
+import { useAuthSubmitState } from "../../lib/use-auth-submit-state";
+import { AuthSubmitFeedback } from "../../components/auth-submit-feedback";
 import { Eye, EyeOff } from "lucide-react";
 import { PasswordChecklist } from "../../components/password-checklist";
 
@@ -39,19 +41,51 @@ export default function SignUpPage() {
     confirmPassword?: string;
   }>({});
   const [errorMsg, setErrorMsg] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
 
+  const {
+    isBusy,
+    isRedirecting,
+    isSlow,
+    liveAnnouncement,
+    errorRef,
+    beginSubmit,
+    beginRedirect,
+    markSuccess,
+    markError
+  } = useAuthSubmitState({ slowThresholdMs: 4000 });
+
+  const prefetchedRef = useRef(false);
   const supabase = createSupabaseBrowserClient();
+
+  const triggerPrefetch = () => {
+    if (!prefetchedRef.current) {
+      prefetchedRef.current = true;
+      router.prefetch("/account");
+    }
+  };
+
+  const firstErrorTarget = fieldErrors.name
+    ? "name"
+    : fieldErrors.email
+      ? "email"
+      : fieldErrors.password
+        ? "password"
+        : confirmPasswordTouched && fieldErrors.confirmPassword
+          ? "confirmPassword"
+          : errorMsg
+            ? "form"
+            : null;
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isBusy) return;
+
     setErrorMsg("");
     setFieldErrors({});
 
     const normalizedEmail = normalizeEmail(email);
 
-    // Validate inputs together so all invalid fields show their inline error
     const newErrors: { name?: string; email?: string; password?: string; confirmPassword?: string } = {};
     const nameCheck = validateDisplayName(displayName);
     if (!nameCheck.isValid) {
@@ -72,10 +106,12 @@ export default function SignUpPage() {
 
     if (Object.keys(newErrors).length > 0) {
       setFieldErrors(newErrors);
+      markError("Please fix the highlighted sign-up errors.");
       return;
     }
 
-    setIsLoading(true);
+    triggerPrefetch();
+    beginSubmit("Creating account");
 
     try {
       const serverCheck = await fetch("/api/auth/validate-password", {
@@ -85,8 +121,9 @@ export default function SignUpPage() {
       });
       if (!serverCheck.ok) {
         const body = (await serverCheck.json().catch(() => ({}))) as { error?: string };
-        setFieldErrors({ password: body.error || "Password does not meet security rules." });
-        setIsLoading(false);
+        const msg = body.error || "Password does not meet security rules.";
+        setFieldErrors({ password: msg });
+        markError(msg);
         return;
       }
 
@@ -103,34 +140,41 @@ export default function SignUpPage() {
       });
 
       if (error) {
-        // If Supabase flags user already registered, do not reveal user presence
         const msg = error.message.toLowerCase();
         if (msg.includes("already registered") || msg.includes("already in use")) {
           setIsSuccess(true);
+          markSuccess("Check your email for confirmation instructions.");
           return;
         }
         throw error;
       }
 
-      // If Supabase has email confirmation disabled, a session is returned immediately
       if (data.session) {
+        beginRedirect("Signed in. Opening your account.");
         router.push("/account");
+        router.refresh();
+        return;
       } else {
-        // Confirmation email sent or non-enumerated identity
         setIsSuccess(true);
+        markSuccess("Account created. Check your email.");
       }
     } catch (err: unknown) {
       const mapped = mapAuthError(err);
       if (mapped.message.toLowerCase().includes("already exists")) {
-        // Enforce anti-enumeration
         setIsSuccess(true);
+        markSuccess("Check your email for confirmation instructions.");
       } else {
         setErrorMsg(mapped.message);
+        markError(mapped.message);
       }
-    } finally {
-      setIsLoading(false);
     }
   };
+
+  const buttonLabel = isRedirecting
+    ? "Signed in. Opening your account..."
+    : isBusy
+      ? "Creating account..."
+      : "Create Account";
 
   return (
     <div className="min-h-screen bg-ground text-ink flex flex-col justify-between selection:bg-navy selection:text-white w-full overflow-x-hidden font-poppins">
@@ -168,7 +212,7 @@ export default function SignUpPage() {
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSignUp} className="space-y-4" noValidate>
+            <form onSubmit={handleSignUp} aria-busy={isBusy} className="space-y-4" noValidate>
               <div>
                 <label htmlFor="signup-name" className="block text-xs font-semibold text-navy mb-1.5 uppercase tracking-wider">
                   Full Name
@@ -177,9 +221,11 @@ export default function SignUpPage() {
                   id="signup-name"
                   type="text"
                   autoComplete="off"
+                  disabled={isBusy}
                   value={displayName}
                   onChange={(e) => {
                     setDisplayName(e.target.value);
+                    triggerPrefetch();
                     if (fieldErrors.name) {
                       setFieldErrors((prev) => {
                         const updated = { ...prev };
@@ -199,7 +245,12 @@ export default function SignUpPage() {
                   aria-describedby={fieldErrors.name ? "signup-name-error" : undefined}
                 />
                 {fieldErrors.name ? (
-                  <div id="signup-name-error">
+                  <div
+                    id="signup-name-error"
+                    ref={firstErrorTarget === "name" ? errorRef : undefined}
+                    tabIndex={-1}
+                    className="outline-none focus-visible:ring-2 focus-visible:ring-red rounded-md"
+                  >
                     <ValidationError message={fieldErrors.name} />
                   </div>
                 ) : null}
@@ -213,9 +264,11 @@ export default function SignUpPage() {
                   id="signup-email"
                   type="email"
                   autoComplete="email"
+                  disabled={isBusy}
                   value={email}
                   onChange={(e) => {
                     setEmail(e.target.value);
+                    triggerPrefetch();
                     if (fieldErrors.email) {
                       setFieldErrors((prev) => {
                         const updated = { ...prev };
@@ -236,7 +289,12 @@ export default function SignUpPage() {
                   aria-describedby={fieldErrors.email ? "signup-email-error" : undefined}
                 />
                 {fieldErrors.email ? (
-                  <div id="signup-email-error">
+                  <div
+                    id="signup-email-error"
+                    ref={firstErrorTarget === "email" ? errorRef : undefined}
+                    tabIndex={-1}
+                    className="outline-none focus-visible:ring-2 focus-visible:ring-red rounded-md"
+                  >
                     <ValidationError message={fieldErrors.email} />
                   </div>
                 ) : null}
@@ -251,6 +309,7 @@ export default function SignUpPage() {
                     id="signup-password"
                     type={showPassword ? "text" : "password"}
                     autoComplete="new-password"
+                    disabled={isBusy}
                     value={password}
                     onChange={(e) => {
                       setPassword(e.target.value);
@@ -279,16 +338,22 @@ export default function SignUpPage() {
                   />
                   <button
                     type="button"
+                    disabled={isBusy}
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded-sm p-1"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-navy disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded-sm p-1"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
                 <PasswordChecklist id="signup-password-checklist" password={password} />
                 {fieldErrors.password ? (
-                  <div id="signup-password-error">
+                  <div
+                    id="signup-password-error"
+                    ref={firstErrorTarget === "password" ? errorRef : undefined}
+                    tabIndex={-1}
+                    className="outline-none focus-visible:ring-2 focus-visible:ring-red rounded-md"
+                  >
                     <ValidationError message={fieldErrors.password} />
                   </div>
                 ) : null}
@@ -303,6 +368,7 @@ export default function SignUpPage() {
                     id="signup-confirm-password"
                     type={showConfirmPassword ? "text" : "password"}
                     autoComplete="new-password"
+                    disabled={isBusy}
                     value={confirmPassword}
                     onChange={(e) => {
                       setConfirmPassword(e.target.value);
@@ -336,22 +402,33 @@ export default function SignUpPage() {
                   />
                   <button
                     type="button"
+                    disabled={isBusy}
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded-sm p-1"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-navy disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded-sm p-1"
                   >
                     {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
                 {confirmPasswordTouched && fieldErrors.confirmPassword ? (
-                  <div id="signup-confirm-error">
+                  <div
+                    id="signup-confirm-error"
+                    ref={firstErrorTarget === "confirmPassword" ? errorRef : undefined}
+                    tabIndex={-1}
+                    className="outline-none focus-visible:ring-2 focus-visible:ring-red rounded-md"
+                  >
                     <ValidationError message={fieldErrors.confirmPassword} />
                   </div>
                 ) : null}
               </div>
 
               {errorMsg ? (
-                <div id="signup-form-error">
+                <div
+                  id="signup-form-error"
+                  ref={firstErrorTarget === "form" ? errorRef : undefined}
+                  tabIndex={-1}
+                  className="outline-none focus-visible:ring-2 focus-visible:ring-red rounded-md"
+                >
                   <ValidationError message={errorMsg} />
                 </div>
               ) : null}
@@ -365,11 +442,17 @@ export default function SignUpPage() {
                   type="submit"
                   variant="primary"
                   size="md"
-                  isLoading={isLoading}
+                  disabled={isBusy}
+                  isLoading={isBusy}
                   className="w-full justify-center shadow-xs font-semibold"
                 >
-                  Create Account
+                  {buttonLabel}
                 </PillButton>
+
+                <AuthSubmitFeedback
+                  liveAnnouncement={liveAnnouncement}
+                  isSlow={isSlow}
+                />
               </div>
 
               {/* TODO(C16): Google OAuth sign-up option will be placed here once enabled in C16 */}
