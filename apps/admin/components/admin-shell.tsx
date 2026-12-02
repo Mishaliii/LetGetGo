@@ -12,6 +12,7 @@ import {
   CarFront,
   CalendarCheck2,
   Camera,
+  MessageSquareCheck,
   Menu,
   X,
   LogOut
@@ -34,12 +35,13 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
   { label: "Users", href: "/admin/users", adminOnly: true, icon: Users },
-  { label: "Destinations and places", href: "/admin/section/destinations", icon: MapPin },
+  { label: "Destinations and places", href: "/admin/destinations", icon: MapPin },
+  { label: "Photos", href: "/admin/photos", icon: Camera },
+  { label: "Reviews", href: "/admin/reviews", icon: MessageSquareCheck },
   { label: "Packages", href: "/admin/section/packages", icon: Package },
   { label: "Stays", href: "/admin/section/stays", icon: Building2 },
   { label: "Cars and transfers", href: "/admin/section/cars-and-transfers", icon: CarFront },
-  { label: "Bookings", href: "/admin/section/bookings", icon: CalendarCheck2 },
-  { label: "Photos", href: "/admin/section/photos", icon: Camera }
+  { label: "Bookings", href: "/admin/section/bookings", icon: CalendarCheck2 }
 ];
 
 export function AdminShell({ role, email, children }: AdminShellProps) {

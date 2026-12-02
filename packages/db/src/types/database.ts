@@ -23,6 +23,28 @@ export type PaymentStatus =
   | 'failed'
   | 'refunded';
 export type TripMemberRole = 'owner' | 'editor' | 'viewer';
+export type AdminAuditAction =
+  | 'role_changed'
+  | 'user_disabled'
+  | 'user_enabled'
+  | 'destination_created'
+  | 'destination_updated'
+  | 'destination_published'
+  | 'destination_unpublished'
+  | 'destination_deleted'
+  | 'place_created'
+  | 'place_updated'
+  | 'place_published'
+  | 'place_unpublished'
+  | 'place_deleted'
+  | 'media_uploaded'
+  | 'media_published'
+  | 'media_rejected'
+  | 'media_taken_down'
+  | 'media_deleted'
+  | 'review_published'
+  | 'review_rejected'
+  | 'review_deleted';
 
 export interface Database {
   public: {
@@ -89,9 +111,13 @@ export interface Database {
           id: string;
           slug: string;
           name: string;
+          name_ml: string | null;
           tagline: string | null;
           description: string | null;
+          description_ml: string | null;
           district: string;
+          lat: number | null;
+          lng: number | null;
           hero_image_url: string | null;
           status: ContentStatus;
           published_at: string | null;
@@ -102,9 +128,13 @@ export interface Database {
           id?: string;
           slug: string;
           name: string;
+          name_ml?: string | null;
           tagline?: string | null;
           description?: string | null;
+          description_ml?: string | null;
           district: string;
+          lat?: number | null;
+          lng?: number | null;
           hero_image_url?: string | null;
           status?: ContentStatus;
           published_at?: string | null;
@@ -115,9 +145,13 @@ export interface Database {
           id?: string;
           slug?: string;
           name?: string;
+          name_ml?: string | null;
           tagline?: string | null;
           description?: string | null;
+          description_ml?: string | null;
           district?: string;
+          lat?: number | null;
+          lng?: number | null;
           hero_image_url?: string | null;
           status?: ContentStatus;
           published_at?: string | null;
@@ -144,6 +178,7 @@ export interface Database {
           cuisine: string | null;
           signature_dishes: string[] | null;
           price_band: string | null;
+          opening_hours: string | null;
           opening_hours_verified: boolean;
           opening_hours_verified_at: string | null;
           editors_pick: boolean;
@@ -171,6 +206,7 @@ export interface Database {
           cuisine?: string | null;
           signature_dishes?: string[] | null;
           price_band?: string | null;
+          opening_hours?: string | null;
           opening_hours_verified?: boolean;
           opening_hours_verified_at?: string | null;
           editors_pick?: boolean;
@@ -198,6 +234,7 @@ export interface Database {
           cuisine?: string | null;
           signature_dishes?: string[] | null;
           price_band?: string | null;
+          opening_hours?: string | null;
           opening_hours_verified?: boolean;
           opening_hours_verified_at?: string | null;
           editors_pick?: boolean;
@@ -213,15 +250,18 @@ export interface Database {
       place_media: {
         Row: {
           id: string;
-          place_id: string;
+          place_id: string | null;
+          destination_id: string | null;
           storage_path: string;
           kind: 'photo' | 'video';
+          alt_text: string | null;
           caption: string | null;
           caption_ml: string | null;
           is_primary: boolean;
           sort_order: number;
           uploader_id: string | null;
           is_editorial: boolean;
+          is_own_photo: boolean;
           rights_confirmed: boolean;
           exif_stripped: boolean;
           duration_seconds: number | null;
@@ -231,21 +271,25 @@ export interface Database {
           moderated_at: string | null;
           rejection_reason: string | null;
           source_note: string | null;
+          source_url: string | null;
           photographer_credit: string | null;
           licence_reference: string | null;
           created_at: string;
         };
         Insert: {
           id?: string;
-          place_id: string;
+          place_id?: string | null;
+          destination_id?: string | null;
           storage_path: string;
           kind?: 'photo' | 'video';
+          alt_text?: string;
           caption?: string | null;
           caption_ml?: string | null;
           is_primary?: boolean;
           sort_order?: number;
           uploader_id?: string | null;
           is_editorial?: boolean;
+          is_own_photo?: boolean;
           rights_confirmed?: boolean;
           exif_stripped?: boolean;
           duration_seconds?: number | null;
@@ -255,21 +299,25 @@ export interface Database {
           moderated_at?: string | null;
           rejection_reason?: string | null;
           source_note?: string | null;
+          source_url?: string | null;
           photographer_credit?: string | null;
           licence_reference?: string | null;
           created_at?: string;
         };
         Update: {
           id?: string;
-          place_id?: string;
+          place_id?: string | null;
+          destination_id?: string | null;
           storage_path?: string;
           kind?: 'photo' | 'video';
+          alt_text?: string;
           caption?: string | null;
           caption_ml?: string | null;
           is_primary?: boolean;
           sort_order?: number;
           uploader_id?: string | null;
           is_editorial?: boolean;
+          is_own_photo?: boolean;
           rights_confirmed?: boolean;
           exif_stripped?: boolean;
           duration_seconds?: number | null;
@@ -279,6 +327,7 @@ export interface Database {
           moderated_at?: string | null;
           rejection_reason?: string | null;
           source_note?: string | null;
+          source_url?: string | null;
           photographer_credit?: string | null;
           licence_reference?: string | null;
           created_at?: string;
@@ -1300,24 +1349,30 @@ export interface Database {
         Row: {
           id: string;
           actor_user_id: string;
-          action: 'role_changed' | 'user_disabled' | 'user_enabled';
-          target_user_id: string;
+          action: AdminAuditAction;
+          target_user_id: string | null;
+          entity_type: string | null;
+          entity_id: string | null;
           details: Json;
           created_at: string;
         };
         Insert: {
           id?: string;
           actor_user_id: string;
-          action: 'role_changed' | 'user_disabled' | 'user_enabled';
-          target_user_id: string;
+          action: AdminAuditAction;
+          target_user_id?: string | null;
+          entity_type?: string | null;
+          entity_id?: string | null;
           details?: Json;
           created_at?: string;
         };
         Update: {
           id?: string;
           actor_user_id?: string;
-          action?: 'role_changed' | 'user_disabled' | 'user_enabled';
-          target_user_id?: string;
+          action?: AdminAuditAction;
+          target_user_id?: string | null;
+          entity_type?: string | null;
+          entity_id?: string | null;
           details?: Json;
           created_at?: string;
         };

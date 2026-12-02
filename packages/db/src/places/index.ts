@@ -64,6 +64,7 @@ export async function getPublishedPlacesByDestination(
 
   const mediaByPlace: Record<string, PlaceMediaRow[]> = {};
   for (const item of mediaList || []) {
+    if (!item.place_id) continue;
     const list = mediaByPlace[item.place_id] || [];
     list.push(item);
     mediaByPlace[item.place_id] = list;
