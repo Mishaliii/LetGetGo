@@ -6,7 +6,17 @@ import {
   recordRecentlyViewed,
   deriveRouteMetadata
 } from "../lib/recently-viewed";
-import { ensureUniqueRowPhotos, type DeckCardItem } from "../components/landing-section-deck";
+import {
+  ensureUniqueRowPhotos,
+  resolveDeckCardCaption,
+  type DeckCardItem
+} from "../components/landing-section-deck";
+import { hasItemLevelRecentTracker } from "../components/recent-view-tracker";
+import {
+  DEFAULT_MAP_TILE_ATTRIBUTION,
+  DEFAULT_MAP_TILE_URL,
+  getMapTileConfig
+} from "../lib/map-config";
 
 describe("Slice D2 helpers & data hygiene", () => {
   it("computes Haversine distance and sorts nearby Kerala destinations accurately", () => {
@@ -88,5 +98,43 @@ describe("Slice D2 helpers & data hygiene", () => {
     expect(serialized).not.toContain("24/7 hot water");
     expect(serialized).not.toContain("within 400m");
     expect(serialized).not.toContain("instant ops verification");
+  });
+
+  it("D2b helpers: resolveDeckCardCaption matches card badge, item tracker flags detail pages, and MapLibre defaults", () => {
+    expect(
+      resolveDeckCardCaption({
+        id: "pkg-alp-1",
+        title: "Vembanad Houseboat Voyage",
+        priceText: "₹ 11,499 Sample",
+        description: "Backwater cruise",
+        category: "Alappuzha",
+        imageUrl: "/photos/houseboat-sunset-silhouette.jpg",
+        targetUrl: "/packages?loc=alappuzha",
+        isDemo: true
+      })
+    ).toBe("Alappuzha, Kerala");
+
+    expect(
+      resolveDeckCardCaption({
+        id: "stay-1",
+        title: "Mountain Cloud Villa",
+        priceText: "₹ 3,850/night Sample",
+        description: "Hillside stay",
+        category: "Honeymoon",
+        imageUrl: "/photos/stay-twin-room.jpg",
+        targetUrl: "/stays",
+        isDemo: true
+      })
+    ).toBe("Illustrative photo");
+
+    expect(hasItemLevelRecentTracker("/kerala/munnar")).toBe(true);
+    expect(hasItemLevelRecentTracker("/stays/sample-tea-mist-bungalow")).toBe(true);
+    expect(hasItemLevelRecentTracker("/packages")).toBe(true);
+    expect(hasItemLevelRecentTracker("/flights")).toBe(false);
+
+    expect(getMapTileConfig()).toEqual({
+      tileUrl: DEFAULT_MAP_TILE_URL,
+      attribution: DEFAULT_MAP_TILE_ATTRIBUTION
+    });
   });
 });

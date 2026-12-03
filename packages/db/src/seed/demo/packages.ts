@@ -251,15 +251,15 @@ export const SAMPLE_PACKAGE_CARDS: SamplePackageItem[] = [
   },
   {
     id: "pkg-mun-4",
-    title: "Lockhart Gap Sunrise Expedition",
+    title: "Kundala Lake & Eucalyptus Valley Retreat",
     priceText: "₹ 7,650 Sample",
-    description: "2 Nights / 3 Days misty tea slopes and high-range ridge overlooks.",
+    description: "2 Nights / 3 Days tranquil lakeside shoreline walks and misty high-range views.",
     category: "Munnar",
-    imageUrl: "/photos/munnar-mist-valley.jpg",
+    imageUrl: "/photos/munnar-kundala-lake.jpg",
     targetUrl: "/packages?loc=munnar",
     isDemo: true,
     duration: "3 Days / 2 Nights",
-    included: "High-range resort + Viewpoint transfers"
+    included: "High-range resort + Lake viewpoint transfers"
   },
 
   // --- 6. Varkala (4 Cards) ---

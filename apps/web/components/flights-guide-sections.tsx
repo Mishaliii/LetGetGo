@@ -196,9 +196,9 @@ export function FlightsGuideSections({
                 <div className="w-1.5 shrink-0 bg-notice-accent" aria-hidden="true" />
                 <div className="p-4 space-y-2">
                   <h3 className="text-sm font-bold text-ink">Travel Notice:</h3>
-                  {/* TODO(content): Wire live Kerala airport & monsoon advisories from CMS */}
+                  {/* TODO(content): Replace placeholder travel notice when live notices exist */}
                   <p className="text-xs text-ink/80 leading-relaxed">
-                    Check airline baggage allowances and airport reporting cutoffs before departure, and allow extra road time for hill routes during heavy rain.
+                    Check airline and airport notices before you travel.
                   </p>
                   <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-navy pt-1">
                     <li>

@@ -62,6 +62,8 @@ describe("Flights Journey UI & Demo Compliance (Slice C14c)", () => {
 
     expect(html).toContain("Explore Kerala");
     expect(html).toContain("Travel Notice:");
+    expect(html).toContain("Check airline and airport notices before you travel.");
+    expect(html).not.toContain("heavy rain");
     expect(html).toContain("Travel Advice");
     expect(html).toContain("Best time to visit");
     expect(html).toContain("Getting around");

@@ -40,7 +40,11 @@ export function getRecentlyViewedRawSnapshot(): string | null {
 export function subscribeRecentlyViewed(callback: () => void): () => void {
   if (typeof window === "undefined") return () => {};
   window.addEventListener("storage", callback);
-  return () => window.removeEventListener("storage", callback);
+  window.addEventListener("lgg:recent-view", callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener("lgg:recent-view", callback);
+  };
 }
 
 export function readRecentlyViewed(storage?: Pick<Storage, "getItem"> | null): RecentlyViewedItem[] {
@@ -72,6 +76,9 @@ export function recordRecentlyViewed(
       ...existing
     ].slice(0, MAX_ITEMS);
     store.setItem(STORAGE_KEY, JSON.stringify(updated));
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("lgg:recent-view"));
+    }
     return updated;
   } catch {
     return [];

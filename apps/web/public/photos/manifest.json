@@ -368,17 +368,17 @@
       "dimensions": { "width": 2400, "height": 1600 }
     },
     {
-      "slot": "munnar-valley",
-      "file": "munnar-mist-valley.jpg",
-      "path": "/photos/munnar-mist-valley.jpg",
-      "alt": "Rolling tea-covered hilltops with eucalyptus grove in misty Munnar, Kerala",
-      "credit": "Joydeep Chakraborty",
-      "source_url": "https://commons.wikimedia.org/wiki/File:Munnar_tea_garden_Nov-2026_2.jpg",
+      "slot": "munnar-lake",
+      "file": "munnar-kundala-lake.jpg",
+      "path": "/photos/munnar-kundala-lake.jpg",
+      "alt": "Sunlight filtering through tall eucalyptus trees beside calm Kundala Lake and hills in Munnar, Kerala",
+      "credit": "Cegramprasad",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Kundala_Lake_-_Ramprasad_T.jpg",
       "licence": "CC BY-SA 4.0",
       "verified_place": "Munnar, Kerala",
       "is_approved": true,
       "caption": "Munnar, Kerala",
-      "dimensions": { "width": 2400, "height": 1339 }
+      "dimensions": { "width": 2400, "height": 1350 }
     },
     {
       "slot": "fort-kochi-waterfront",

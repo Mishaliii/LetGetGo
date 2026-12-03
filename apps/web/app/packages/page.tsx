@@ -5,6 +5,7 @@ import { getWebSupabaseClient } from "../../lib/catalogue";
 import { SAMPLE_PACKAGE_CARDS } from "../../lib/demo-adapter";
 import { LabelledPlaceholder } from "../../components/labelled-placeholder";
 import { ContextualWhatsApp } from "../../components/contextual-whatsapp";
+import { RecentViewItem } from "../../components/recent-view-tracker";
 import { MapPin, Sparkles } from "lucide-react";
 
 interface PackagesPageProps {
@@ -138,8 +139,27 @@ export default async function PackagesPage({ searchParams }: PackagesPageProps) 
       })
     : packagesList;
 
+  const recentHref = rawLoc ? `/packages?loc=${encodeURIComponent(rawLoc)}` : "/packages";
+  const recentTitle =
+    filteredPackages.length === 1
+      ? filteredPackages[0]!.title
+      : displayLoc
+      ? `${displayLoc} Packages`
+      : "Kerala Holiday Packages";
+  const recentSubtitle =
+    filteredPackages.length === 1
+      ? `${filteredPackages[0]!.destination}, Kerala`
+      : filteredPackages[0]?.title || "Curated Kerala Packages";
+  const recentImage = filteredPackages[0]?.heroImageUrl || null;
+
   return (
     <div className="min-h-screen bg-white text-ink flex flex-col justify-between font-poppins selection:bg-navy selection:text-white">
+      <RecentViewItem
+        href={recentHref}
+        title={recentTitle}
+        subtitle={recentSubtitle}
+        imageUrl={recentImage}
+      />
       <Header variant="inner" />
       <CategoryPills activeCategory="Packages" />
 
@@ -161,7 +181,7 @@ export default async function PackagesPage({ searchParams }: PackagesPageProps) 
 
         {/* Packages Grid: Real DB rows or Sample Packages (labelled Sample) */}
         {filteredPackages.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {filteredPackages.map((pkg) => (
               <div
                 key={pkg.id}
@@ -172,6 +192,7 @@ export default async function PackagesPage({ searchParams }: PackagesPageProps) 
                   <LabelledPlaceholder
                     title={pkg.title}
                     category={pkg.destination}
+                    caption={`${pkg.destination}, Kerala`}
                     src={pkg.heroImageUrl}
                     isDemo={pkg.isDemo}
                     aspect="h-full"

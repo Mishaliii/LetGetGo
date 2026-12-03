@@ -15,6 +15,27 @@ export interface DeckCardItem {
   imageUrl?: string;
   targetUrl: string;
   isDemo?: boolean;
+  caption?: string;
+}
+
+const DESTINATION_CATEGORIES = new Set([
+  "alappuzha",
+  "kochi",
+  "fort kochi",
+  "kochi and fort kochi",
+  "kovalam",
+  "kumarakom",
+  "munnar",
+  "varkala",
+  "wayanad"
+]);
+
+export function resolveDeckCardCaption(card: DeckCardItem): string | undefined {
+  if (card.caption) return card.caption;
+  if (DESTINATION_CATEGORIES.has(card.category.trim().toLowerCase())) {
+    return `${card.category}, Kerala`;
+  }
+  return card.isDemo && card.imageUrl ? "Illustrative photo" : undefined;
 }
 
 interface LandingSectionDeckProps {
@@ -154,7 +175,9 @@ function LandingSectionDeckView({
           <div
             ref={railRef}
             data-testid="carousel-rail"
-            className="flex gap-4 sm:gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3 no-scrollbar"
+            tabIndex={0}
+            aria-label={`${title} carousel`}
+            className="flex gap-4 sm:gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3 no-scrollbar focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded-xl"
           >
             {displayCards.map((card) => (
               <div
@@ -169,10 +192,7 @@ function LandingSectionDeckView({
                       category={card.category}
                       src={card.imageUrl}
                       isDemo={card.isDemo}
-                      caption={
-                        getApprovedPhotoByPath(card.imageUrl)?.caption ||
-                        (card.isDemo && card.imageUrl ? "Illustrative photo" : undefined)
-                      }
+                      caption={resolveDeckCardCaption(card)}
                       alt={getApprovedPhotoByPath(card.imageUrl)?.alt || card.title}
                       aspect="aspect-[4/3]"
                       sizes="(max-width: 640px) 264px, (max-width: 1024px) 45vw, 280px"

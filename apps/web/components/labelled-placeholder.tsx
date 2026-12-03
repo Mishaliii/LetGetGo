@@ -51,7 +51,9 @@ export function LabelledPlaceholder({
   const resolvedCaption =
     caption !== undefined
       ? caption
-      : manifestMeta?.caption || (isDemo && !category ? "Illustrative photo" : null);
+      : isDemo
+      ? "Illustrative photo"
+      : null;
 
   if (hasRealPhoto && src) {
     return (
