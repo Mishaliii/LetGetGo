@@ -89,11 +89,11 @@ export const SAMPLE_PACKAGE_CARDS: SamplePackageItem[] = [
   },
   {
     id: "pkg-cok-3",
-    title: "Kathakali Arts & Muziris Circuit",
+    title: "Kathakali Arts & Harbour Circuit",
     priceText: "₹ 7,200 Sample",
     description: "2 Nights / 3 Days classical dance performance and historical trade port excursion.",
     category: "Kochi and Fort Kochi",
-    imageUrl: "/photos/stay-villa-pool.jpg",
+    imageUrl: "/photos/fort-kochi-aspinwall.jpg",
     targetUrl: "/packages?loc=fort-kochi",
     isDemo: true,
     duration: "3 Days / 2 Nights",
@@ -101,11 +101,11 @@ export const SAMPLE_PACKAGE_CARDS: SamplePackageItem[] = [
   },
   {
     id: "pkg-cok-4",
-    title: "Willingdon Island Waterside Break",
+    title: "Fort Kochi Beach & Channel Break",
     priceText: "₹ 8,100 Sample",
-    description: "1 Night / 2 Days port-view accommodation and heritage waterfront dining.",
+    description: "1 Night / 2 Days port-view accommodation and waterfront coastal promenade walk.",
     category: "Kochi and Fort Kochi",
-    imageUrl: "/photos/stay-suite-bedroom.jpg",
+    imageUrl: "/photos/fort-kochi-beach-sunset.jpg",
     targetUrl: "/packages?loc=fort-kochi",
     isDemo: true,
     duration: "2 Days / 1 Night",
@@ -139,11 +139,11 @@ export const SAMPLE_PACKAGE_CARDS: SamplePackageItem[] = [
   },
   {
     id: "pkg-kov-3",
-    title: "Samudra Bay Cliffside Hideaway",
+    title: "Samudra Bay Headland Break",
     priceText: "₹ 8,600 Sample",
-    description: "2 Nights / 3 Days secluded cove stay with private balcony ocean views.",
+    description: "2 Nights / 3 Days quiet bay stay along the southern Kovalam coastline.",
     category: "Kovalam",
-    imageUrl: "/photos/stay-resort-room.jpg",
+    imageUrl: "/photos/kovalam-coast-lighthouse.jpg",
     targetUrl: "/packages?loc=kovalam",
     isDemo: true,
     duration: "3 Days / 2 Nights",
@@ -155,7 +155,7 @@ export const SAMPLE_PACKAGE_CARDS: SamplePackageItem[] = [
     priceText: "₹ 5,950 Sample",
     description: "1 Night / 2 Days harbour viewpoint walk and calm coastal beach relaxation.",
     category: "Kovalam",
-    imageUrl: "/photos/stay-cozy-bed.jpg",
+    imageUrl: "/photos/stay-clean-double.jpg",
     targetUrl: "/packages?loc=kovalam",
     isDemo: true,
     duration: "2 Days / 1 Night",
@@ -189,27 +189,27 @@ export const SAMPLE_PACKAGE_CARDS: SamplePackageItem[] = [
   },
   {
     id: "pkg-kum-3",
-    title: "Aymanam Village Farm Experience",
+    title: "Kumarakom Canal Kettuvallam Cruise",
     priceText: "₹ 7,100 Sample",
-    description: "1 Night / 2 Days country farm walk, paddy field trails, and authentic cooking demo.",
+    description: "1 Night / 2 Days quiet canal cruise and palm-shaded backwater views.",
     category: "Kumarakom",
-    imageUrl: "/photos/houseboat-sunset-silhouette.jpg",
+    imageUrl: "/photos/kumarakom-canal-houseboat.jpg",
     targetUrl: "/packages?loc=kumarakom",
     isDemo: true,
     duration: "2 Days / 1 Night",
-    included: "Farmhouse room + Traditional meals"
+    included: "Canal boat pass + Traditional meals"
   },
   {
     id: "pkg-kum-4",
-    title: "Pathiramanal Island Nature Expedition",
+    title: "Vembanad Sunset Backwater Escape",
     priceText: "₹ 8,750 Sample",
-    description: "2 Nights / 3 Days motorboat safari to the uninhabited migratory bird haven.",
+    description: "2 Nights / 3 Days lakefront cruise exploring Kumarakom waterways.",
     category: "Kumarakom",
-    imageUrl: "/photos/stay-wooden-room.jpg",
+    imageUrl: "/photos/kumarakom-backwater-sunset.jpg",
     targetUrl: "/packages?loc=kumarakom",
     isDemo: true,
     duration: "3 Days / 2 Nights",
-    included: "Island boat pass + Eco-resort stay"
+    included: "Houseboat day cruise + Resort stay"
   },
 
   // --- 5. Munnar (4 Cards) ---
@@ -217,7 +217,7 @@ export const SAMPLE_PACKAGE_CARDS: SamplePackageItem[] = [
     id: "pkg-mun-1",
     title: "Munnar Misty Tea Plantation Trail",
     priceText: "₹ 8,999 Sample",
-    description: "3 Nights / 4 Days covering historic tea estates, cloud viewpoints, and waterfalls.",
+    description: "3 Nights / 4 Days covering high-range tea estates and cloud viewpoints.",
     category: "Munnar",
     imageUrl: "/photos/munnar-tea-stream.jpg",
     targetUrl: "/packages?loc=munnar",
@@ -239,23 +239,23 @@ export const SAMPLE_PACKAGE_CARDS: SamplePackageItem[] = [
   },
   {
     id: "pkg-mun-3",
-    title: "Mattupetty Lake & Echo Valley Escape",
+    title: "Mattupetty & Tea Slopes Escape",
     priceText: "₹ 6,800 Sample",
-    description: "2 Nights / 3 Days calm lakeside boating and aromatic cardamom farm walks.",
+    description: "2 Nights / 3 Days calm high-range hill station views and valley routes.",
     category: "Munnar",
-    imageUrl: "/photos/stay-twin-room.jpg",
+    imageUrl: "/photos/munnar-tea-slopes.jpg",
     targetUrl: "/packages?loc=munnar",
     isDemo: true,
     duration: "3 Days / 2 Nights",
-    included: "Mountain room + Lake boating pass"
+    included: "Mountain room + Lake viewpoint pass"
   },
   {
     id: "pkg-mun-4",
     title: "Lockhart Gap Sunrise Expedition",
     priceText: "₹ 7,650 Sample",
-    description: "2 Nights / 3 Days panoramic sunrise viewpoints and cool high-range valley lodge.",
+    description: "2 Nights / 3 Days misty tea slopes and high-range ridge overlooks.",
     category: "Munnar",
-    imageUrl: "/photos/car-winding-road.jpg",
+    imageUrl: "/photos/munnar-mist-valley.jpg",
     targetUrl: "/packages?loc=munnar",
     isDemo: true,
     duration: "3 Days / 2 Nights",
@@ -277,9 +277,9 @@ export const SAMPLE_PACKAGE_CARDS: SamplePackageItem[] = [
   },
   {
     id: "pkg-vrk-2",
-    title: "Papanasam Beach Mineral Spring Dip",
+    title: "Papanasam Beach Shoreline Break",
     priceText: "₹ 5,400 Sample",
-    description: "1 Night / 2 Days cleansing mineral spring shoreline visit and quiet garden lodging.",
+    description: "1 Night / 2 Days coastal cliff shoreline walk and quiet garden lodging.",
     category: "Varkala",
     imageUrl: "/photos/varkala-cliff-shore.jpg",
     targetUrl: "/packages?loc=varkala",
@@ -289,76 +289,76 @@ export const SAMPLE_PACKAGE_CARDS: SamplePackageItem[] = [
   },
   {
     id: "pkg-vrk-3",
-    title: "Edava Nadayara Backwater & Beach",
+    title: "Red Laterite Cliff Overlook",
     priceText: "₹ 7,900 Sample",
-    description: "2 Nights / 3 Days lake-meets-sea kayaking and unhurried coastal relaxation.",
+    description: "2 Nights / 3 Days cliff-path promenade and calm sea breeze views.",
     category: "Varkala",
-    imageUrl: "/photos/stay-cozy-bed.jpg",
+    imageUrl: "/photos/varkala-red-cliffs.jpg",
     targetUrl: "/packages?loc=varkala",
     isDemo: true,
     duration: "3 Days / 2 Nights",
-    included: "Kayaking trial + Beachside room"
+    included: "Cliff stay + Beachside breakfast"
   },
   {
     id: "pkg-vrk-4",
-    title: "Odayam Beach Quiet Surf Break",
+    title: "Varkala Twilight Coast Retreat",
     priceText: "₹ 6,250 Sample",
-    description: "2 Nights / 3 Days peaceful golden sands away from the main cliff crowds.",
+    description: "2 Nights / 3 Days quiet sunset promenade walk over the Arabian Sea.",
     category: "Varkala",
-    imageUrl: "/photos/stay-villa-pool.jpg",
+    imageUrl: "/photos/varkala-sunset-shore.jpg",
     targetUrl: "/packages?loc=varkala",
     isDemo: true,
     duration: "3 Days / 2 Nights",
-    included: "Wooden chalet stay + Surf intro pass"
+    included: "Boutique stay + Surf intro pass"
   },
 
   // --- 7. Wayanad (4 Cards) ---
   {
     id: "pkg-wyd-1",
-    title: "Wayanad Rainforest & Treehouse Trail",
+    title: "Wayanad Rainforest & Mist Trail",
     priceText: "₹ 9,800 Sample",
-    description: "3 Nights / 4 Days canopy treehouse stay, spice walks, and bamboo river rafting.",
+    description: "3 Nights / 4 Days Western Ghats forest drives and spice valley walks.",
     category: "Wayanad",
     imageUrl: "/photos/wayanad-mist-forest.jpg",
     targetUrl: "/packages?loc=wayanad",
     isDemo: true,
     duration: "4 Days / 3 Nights",
-    included: "Rainforest treehouse stay + Bamboo rafting"
+    included: "Highland lodge stay + Guided walk"
   },
   {
     id: "pkg-wyd-2",
-    title: "Chembra Peak & Heart Lake Trek",
+    title: "Wayanad Forested Peaks Escape",
     priceText: "₹ 7,950 Sample",
-    description: "2 Nights / 3 Days highland cloud trek and coffee estate bungalow relaxation.",
+    description: "2 Nights / 3 Days cloud-covered highland plateaus and spice estate stay.",
     category: "Wayanad",
     imageUrl: "/photos/wayanad-green-hills.jpg",
     targetUrl: "/packages?loc=wayanad",
     isDemo: true,
     duration: "3 Days / 2 Nights",
-    included: "Coffee estate bungalow + Guide charges"
+    included: "Estate bungalow + Valley sightseeing"
   },
   {
     id: "pkg-wyd-3",
-    title: "Edakkal Prehistoric Caves & Mist Drive",
+    title: "Chembra Ridge & Highland Tarn",
     priceText: "₹ 6,500 Sample",
-    description: "2 Nights / 3 Days ancient rock art exploration and rolling hill valley views.",
+    description: "2 Nights / 3 Days scenic grassland ascent and misty ridge viewpoints.",
     category: "Wayanad",
-    imageUrl: "/photos/car-woods-road.jpg",
+    imageUrl: "/photos/wayanad-chembra-lake.jpg",
     targetUrl: "/packages?loc=wayanad",
     isDemo: true,
     duration: "3 Days / 2 Nights",
-    included: "Hill resort room + Cave access entry"
+    included: "Hill resort room + Trek guide fee"
   },
   {
     id: "pkg-wyd-4",
-    title: "Banasura Sagar Dam & Island Glamping",
+    title: "Banasura Sagar Reservoir Circuit",
     priceText: "₹ 8,600 Sample",
-    description: "2 Nights / 3 Days largest earth dam speedboat ride and lake island luxury tent stay.",
+    description: "2 Nights / 3 Days earth-dam reservoir views and quiet forest lodge.",
     category: "Wayanad",
-    imageUrl: "/photos/stay-wooden-room.jpg",
+    imageUrl: "/photos/wayanad-banasura-dam.jpg",
     targetUrl: "/packages?loc=wayanad",
     isDemo: true,
     duration: "3 Days / 2 Nights",
-    included: "Waterfront luxury tent + Speedboat pass"
+    included: "Waterfront lodge + Reservoir viewpoints"
   }
 ];

@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Slice C2 — Landing Page & AI Intent Search", () => {
-  test("verifies landing page hero, Popular in Kerala card, and navigation entry points", async ({ page }) => {
+  test("verifies legacy landing page hero, Nearby panel, and navigation entry points", async ({ page }) => {
     const consoleErrors: string[] = [];
     page.on("console", (msg) => {
       if (msg.type() === "error" && !msg.text().includes("favicon.ico")) {
@@ -12,10 +12,9 @@ test.describe("Slice C2 — Landing Page & AI Intent Search", () => {
     await page.goto("/");
     expect(consoleErrors).toEqual([]);
 
-    // Check top corner AI planner CTA and Login/Profile link
-    const createTripLink = page.getByRole("link", { name: "Create Trip with AI" });
-    await expect(createTripLink).toBeVisible();
-    await expect(createTripLink).toHaveAttribute("href", "/plan");
+    // Legacy top strip omits Create Trip with AI pill
+    await expect(page.getByRole("link", { name: "Create Trip with AI" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Login|My Profile/i }).first()).toBeVisible();
 
     // Check "Where to?" search box & "go" button
     const searchInput = page.getByRole("textbox", { name: "Search destination or service" });
@@ -25,8 +24,9 @@ test.describe("Slice C2 — Landing Page & AI Intent Search", () => {
     const goButton = page.getByRole("button", { name: "Submit search" });
     await expect(goButton).toBeVisible();
 
-    // Check Popular in Kerala card & navigation to Kerala destination guides
-    await expect(page.getByText("Popular in Kerala")).toBeVisible();
+    // Check Nearby panel & View more navigation entry point
+    await expect(page.getByTestId("nearby-recent-panel")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Nearby" })).toBeVisible();
     await expect(page.getByRole("link", { name: "View more" }).first()).toBeVisible();
   });
 

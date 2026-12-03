@@ -238,17 +238,16 @@ test.describe("Slice C14a / C14f: Content Cards, Navigation & Footer Link Integr
     await expect(wildlifeChip).toHaveClass(/bg-red text-white/);
   });
 
-  test("7. Popular in Kerala dropdown card: matches search field width and has no geolocation prompt", async ({
+  test("7. Nearby & Recently viewed panel: matches search field width and hides Recently viewed when empty", async ({
     page
   }) => {
     await page.goto("/", { waitUntil: "networkidle" });
 
-    const popularDropdown = page.locator("text=Popular in Kerala");
-    await expect(popularDropdown).toBeVisible();
-
-    // Expect no "Near By" text since visitor location is not allowed
-    const nearbyDropdown = page.locator("text=Near By");
-    await expect(nearbyDropdown).toHaveCount(0);
+    const panel = page.getByTestId("nearby-recent-panel");
+    await expect(panel).toBeVisible();
+    await expect(panel.getByRole("button", { name: "Nearby" })).toBeVisible();
+    await expect(page.locator("text=Popular in Kerala")).toHaveCount(0);
+    await expect(page.getByTestId("recently-viewed-section")).toHaveCount(0);
   });
 
   test("8. WhatsApp button sits above safe area and offset on booking pages", async ({

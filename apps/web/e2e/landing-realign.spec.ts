@@ -12,10 +12,8 @@ test.describe("Slice C2c — Landing Page Realignment to 01-home reference", () 
     await page.goto("/");
     expect(consoleErrors).toEqual([]);
 
-    // 1. Thin corner bar
-    const createTripPill = page.getByRole("link", { name: "Create Trip with AI" });
-    await expect(createTripPill).toBeVisible();
-    await expect(createTripPill).toHaveAttribute("href", "/plan");
+    // 1. Thin corner bar (no Create Trip with AI pill matching legacy .header-strip)
+    await expect(page.getByRole("link", { name: "Create Trip with AI" })).toHaveCount(0);
 
     await expect(page.getByRole("link", { name: /Login|My Profile/i }).first()).toBeVisible();
 
@@ -28,8 +26,10 @@ test.describe("Slice C2c — Landing Page Realignment to 01-home reference", () 
     await expect(goButton).toBeVisible();
     await expect(goButton).toContainText("go");
 
-    // "Popular in Kerala" dropdown card in hero (formerly Near By, updated in C14a for privacy)
-    await expect(page.getByText("Popular in Kerala")).toBeVisible();
+    // Legacy Nearby & Recently viewed panel (Popular in Kerala & tagline removed)
+    await expect(page.getByTestId("nearby-recent-panel")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Nearby" })).toBeVisible();
+    await expect(page.getByText("Popular in Kerala")).toHaveCount(0);
 
     // Verify NO second search field exists
     const allTextboxes = page.getByRole("textbox");
@@ -46,8 +46,8 @@ test.describe("Slice C2c — Landing Page Realignment to 01-home reference", () 
     await expect(page.getByText("Explore Our Train Services")).toBeHidden();
     await expect(page.getByText("Explore Our Cruise Services")).toBeHidden();
 
-    // 5. Promo band
-    await expect(page.getByText("Experience Flight's and Hotel Booking with")).toBeVisible();
+    // 5. Promo band (grammar fixed, no unprovable claims)
+    await expect(page.getByText("Experience Flights and Hotel Booking with")).toBeVisible();
 
     // 6. 5-Column gradient footer & SEO blocks
     await expect(page.getByRole("heading", { name: "Product Offering" })).toBeVisible();

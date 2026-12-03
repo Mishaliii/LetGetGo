@@ -4,11 +4,11 @@ import path from "path";
 import { PHOTO_MANIFEST, getApprovedPhoto, getApprovedPhotoByPath } from "../lib/photo-manifest";
 
 describe("Slice C14e / C14f / C14h: Photo Intake & Governance Manifest", () => {
-  it("docs/photo-log.csv exists and logs every public photo with verified Unsplash provenance", () => {
+  it("docs/photo-log.csv exists and logs every public photo with verified Unsplash/Wikimedia/Pexels provenance", () => {
     const csvPath = path.resolve(__dirname, "../../../docs/photo-log.csv");
     expect(fs.existsSync(csvPath)).toBe(true);
     const lines = fs.readFileSync(csvPath, "utf-8").trim().split(/\r?\n/);
-    expect(lines.length).toBeGreaterThanOrEqual(26);
+    expect(lines.length).toBeGreaterThanOrEqual(40);
 
     const photosDir = path.resolve(__dirname, "../public/photos");
     const jpgFiles = fs.readdirSync(photosDir).filter((f) => f.endsWith(".jpg") || f.endsWith(".jpeg"));
@@ -16,8 +16,16 @@ describe("Slice C14e / C14f / C14h: Photo Intake & Governance Manifest", () => {
     for (const file of jpgFiles) {
       const matchingRow = lines.find((line) => line.startsWith(`${file},`));
       expect(matchingRow, `Missing photo-log.csv row for ${file}`).toBeDefined();
-      expect(matchingRow).toContain("https://unsplash.com/photos/");
-      expect(matchingRow).toContain("Unsplash License");
+      expect(
+        matchingRow?.includes("https://unsplash.com/photos/") ||
+          matchingRow?.includes("https://commons.wikimedia.org/wiki/") ||
+          matchingRow?.includes("https://www.pexels.com/photo/")
+      ).toBe(true);
+      expect(
+        /Unsplash License|CC0|CC BY-SA 3\.0|CC BY-SA 4\.0|CC BY 3\.0|CC BY 4\.0|Public domain|Pexels License/.test(
+          matchingRow || ""
+        )
+      ).toBe(true);
       expect(matchingRow?.toLowerCase()).not.toContain(",unknown,");
     }
   });
@@ -33,7 +41,7 @@ describe("Slice C14e / C14f / C14h: Photo Intake & Governance Manifest", () => {
     expect(files).not.toContain("wayanad-misty-ghat-road.jpg");
 
     const jpgFiles = files.filter((f) => f.endsWith(".jpg") || f.endsWith(".jpeg")).sort();
-    expect(jpgFiles.length).toBe(25);
+    expect(jpgFiles.length).toBe(39);
 
     const manifestFiles = PHOTO_MANIFEST.map((p) => p.file).sort();
     expect(jpgFiles).toEqual(manifestFiles);
@@ -49,14 +57,14 @@ describe("Slice C14e / C14f / C14h: Photo Intake & Governance Manifest", () => {
     // Verify category quotas
     const files = PHOTO_MANIFEST.map((p) => p.file || "");
     expect(files.filter((f) => f.startsWith("alappuzha-")).length).toBeGreaterThanOrEqual(2);
-    expect(files.filter((f) => f.startsWith("kumarakom-")).length).toBeGreaterThanOrEqual(2);
-    expect(files.filter((f) => f.includes("kochi")).length).toBeGreaterThanOrEqual(2);
-    expect(files.filter((f) => f.startsWith("varkala-")).length).toBeGreaterThanOrEqual(2);
-    expect(files.filter((f) => f.startsWith("wayanad-")).length).toBeGreaterThanOrEqual(2);
-    expect(files.filter((f) => f.startsWith("munnar-")).length).toBeGreaterThanOrEqual(2);
-    expect(files.filter((f) => f.startsWith("kovalam-")).length).toBeGreaterThanOrEqual(2);
-    expect(files.filter((f) => f.startsWith("stay-")).length).toBeGreaterThanOrEqual(6);
-    expect(files.filter((f) => f.startsWith("car-")).length).toBeGreaterThanOrEqual(3);
+    expect(files.filter((f) => f.startsWith("kumarakom-")).length).toBeGreaterThanOrEqual(4);
+    expect(files.filter((f) => f.includes("kochi")).length).toBeGreaterThanOrEqual(4);
+    expect(files.filter((f) => f.startsWith("varkala-")).length).toBeGreaterThanOrEqual(4);
+    expect(files.filter((f) => f.startsWith("wayanad-")).length).toBeGreaterThanOrEqual(4);
+    expect(files.filter((f) => f.startsWith("munnar-")).length).toBeGreaterThanOrEqual(4);
+    expect(files.filter((f) => f.startsWith("kovalam-")).length).toBeGreaterThanOrEqual(3);
+    expect(files.filter((f) => f.startsWith("stay-")).length).toBeGreaterThanOrEqual(8);
+    expect(files.filter((f) => f.startsWith("car-")).length).toBeGreaterThanOrEqual(4);
     expect(files.filter((f) => f.startsWith("houseboat-")).length).toBeGreaterThanOrEqual(2);
   });
 

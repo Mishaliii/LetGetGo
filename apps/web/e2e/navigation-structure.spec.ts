@@ -116,20 +116,21 @@ test.describe("Slice C14b: Navigation, Section Structure, and Budget Intent Rout
     await page.waitForURL("/");
   });
 
-  test("3. Home above-the-fold value proposition and strictly alternating surface bands", async ({
+  test("3. Home above-the-fold search + Nearby panel and strictly alternating surface bands", async ({
     page
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/", { waitUntil: "networkidle" });
 
-    // a. Value proposition tagline above the fold
-    const valueLine = page.locator('text="Plan Kerala trips and book fixed-price transfers in one place."').first();
-    await expect(valueLine).toBeVisible();
-
-    // Verify it is positioned above the fold (< 600px from top)
-    const box = await valueLine.boundingBox();
+    // a. Shared Logo, Where to? search field, and Nearby panel positioned above the fold
+    const searchInput = page.getByRole("textbox", { name: "Search destination or service" });
+    await expect(searchInput).toBeVisible();
+    const box = await searchInput.boundingBox();
     expect(box).not.toBeNull();
     expect(box!.y).toBeLessThan(600);
+
+    await expect(page.getByTestId("nearby-recent-panel")).toBeVisible();
+    await expect(page.getByText("Plan Kerala trips and book fixed-price transfers in one place.")).toHaveCount(0);
 
     // b. Section bands strictly alternate between bg-white and bg-ground with border-b border-line
     const sections = page.locator("main > section");
