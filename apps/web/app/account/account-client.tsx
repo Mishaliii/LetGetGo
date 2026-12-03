@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  Logo,
   Header,
   PillButton,
   Input,
@@ -21,6 +22,7 @@ type AccountTab = "saved" | "trips" | "bookings" | "profile";
 
 interface AccountClientProps {
   initialData: AccountPageData;
+  initialTab?: AccountTab;
 }
 
 const STATUS_LABELS: Record<string, string> = {
@@ -33,11 +35,11 @@ const STATUS_LABELS: Record<string, string> = {
   refunded: "Refunded"
 };
 
-export function AccountClient({ initialData }: AccountClientProps) {
+export function AccountClient({ initialData, initialTab = "bookings" }: AccountClientProps) {
   const router = useRouter();
   const supabase = createSupabaseBrowserClient();
 
-  const [activeTab, setActiveTab] = useState<AccountTab>("bookings");
+  const [activeTab, setActiveTab] = useState<AccountTab>(initialTab);
   const [userEmail] = useState<string>(initialData.profile.email);
   const [displayName, setDisplayName] = useState<string>(initialData.profile.displayName);
   const [savedDisplayName, setSavedDisplayName] = useState<string>(
@@ -412,8 +414,11 @@ export function AccountClient({ initialData }: AccountClientProps) {
         </section>
       </main>
 
-      <footer className="bg-white border-t border-line px-4 sm:px-6 py-2 text-center text-xs text-muted shrink-0">
-        &copy; {new Date().getFullYear()} LetGetGo Kerala &middot; Traveler Space
+      <footer className="bg-ground border-t border-line px-4 sm:px-6 py-2.5 text-xs text-muted shrink-0">
+        <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
+          <Logo size="xs" href="/" />
+          <span>&copy; {new Date().getFullYear()} LetGetGo Kerala &middot; Traveler Space</span>
+        </div>
       </footer>
     </div>
   );

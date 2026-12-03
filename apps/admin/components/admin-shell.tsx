@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Logo } from "@letgetgo/ui";
 import {
   LayoutDashboard,
   Users,
@@ -103,9 +104,10 @@ export function AdminShell({ role, email, children }: AdminShellProps) {
           <div className="min-w-0">
             <Link
               href="/admin"
-              className="font-display text-base font-semibold text-navy tracking-tight block truncate focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+              className="inline-flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue rounded-sm"
             >
-              LetGetGo Admin
+              <Logo size="xs" />
+              <span className="text-xs font-semibold text-navy uppercase tracking-wider">Admin</span>
             </Link>
           </div>
         </div>
@@ -144,11 +146,11 @@ export function AdminShell({ role, email, children }: AdminShellProps) {
         <div className="px-5 py-5 border-b border-line">
           <Link
             href="/admin"
-            className="font-display text-lg font-semibold text-navy tracking-tight block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+            className="inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue rounded-sm"
           >
-            LetGetGo Admin
+            <Logo size="sm" />
           </Link>
-          <p className="text-xs text-muted mt-0.5">Kerala Travel Platform</p>
+          <p className="text-xs text-muted mt-1">Admin &bull; Kerala Travel Platform</p>
         </div>
 
         {renderNavLinks()}

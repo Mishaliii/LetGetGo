@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
+import { Footer } from "@letgetgo/ui";
 
 export function LandingFooter() {
   const [activeAboutTab, setActiveAboutTab] = useState("about");
@@ -130,97 +130,9 @@ export function LandingFooter() {
       </div>
 
       {/* ==================================================================
-          4. Single Unified Footer: 5-Column Brand Gradient + Navy Bottom Bar
+          4. Legacy 5-Column Footer on Light Grey Ground + Navy Bottom Bar
          ================================================================== */}
-      <footer className="w-full">
-        <div
-          className="w-full text-white py-12 px-4 sm:px-6 lg:px-8"
-          style={{ background: "var(--gradient-brand)" }}
-        >
-          <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-5 gap-8 text-xs">
-            {/* Column 1: Product Offering */}
-            <div className="space-y-3">
-              <h3 className="font-bold text-white text-xs">
-                Product Offering
-              </h3>
-              <ul className="space-y-2 text-white/80">
-                <li><Link href="/flights" className="hover:text-white transition-colors">Flights</Link></li>
-                <li><Link href="/stays" className="hover:text-white transition-colors">Stays &amp; Resorts</Link></li>
-                <li><Link href="/transfers" className="hover:text-white transition-colors">Fixed Road Transfers</Link></li>
-                <li><Link href="/packages" className="hover:text-white transition-colors">Kerala Packages</Link></li>
-                <li><Link href="/trip/new" className="hover:text-white transition-colors">Group Trip Space</Link></li>
-              </ul>
-            </div>
-
-            {/* Column 2: Company */}
-            <div className="space-y-3">
-              <h3 className="font-bold text-white text-xs">
-                Company
-              </h3>
-              <ul className="space-y-2 text-white/80">
-                <li><Link href="/account" className="hover:text-white transition-colors">User Account</Link></li>
-                <li><Link href="/trips" className="hover:text-white transition-colors">Trip History</Link></li>
-                <li><span className="text-white/50 cursor-not-allowed">Editorial Journal (Coming soon)</span></li>
-              </ul>
-            </div>
-
-            {/* Column 3: Travel Resources */}
-            <div className="space-y-3">
-              <h3 className="font-bold text-white text-xs">
-                Travel Resources
-              </h3>
-              <ul className="space-y-2 text-white/80">
-                <li><Link href="/kerala" className="hover:text-white transition-colors">Kerala Destination Guides</Link></li>
-                <li><Link href="/plan" className="hover:text-white transition-colors">AI Itinerary Planner</Link></li>
-                <li><Link href="/kerala/fort-kochi" className="hover:text-white transition-colors">Fort Kochi Guide</Link></li>
-                <li><span className="text-white/50 cursor-not-allowed">Ghat Road Safety (Coming soon)</span></li>
-              </ul>
-            </div>
-
-            {/* Column 4: Transparency & Pricing */}
-            <div className="space-y-3">
-              <h3 className="font-bold text-white text-xs">
-                Transparency &amp; Trust
-              </h3>
-              <ul className="space-y-2 text-white/80">
-                <li><span className="text-white/70">Fixed-Fare Road Pricing</span></li>
-                <li><span className="text-white/70">Transparent Cancellation Terms</span></li>
-                <li><span className="text-white/70">Tolls &amp; Parking Included</span></li>
-              </ul>
-            </div>
-
-            {/* Column 5: Our Products */}
-            <div className="space-y-3">
-              <h3 className="font-bold text-white text-xs">
-                Our Products
-              </h3>
-              <ul className="space-y-2 text-white/80">
-                <li><span className="text-white font-medium">LetGetGo Web</span></li>
-                <li><span className="text-white/60">Thrillworth (Coming soon)</span></li>
-                <li><span className="text-white/60">LetGetCare (Coming soon)</span></li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        {/* Navy Bottom Bar */}
-        <div className="bg-navy text-white py-4 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-            <div className="flex flex-wrap items-center gap-4 text-white/75">
-              <Link href="/kerala" className="hover:text-white transition-colors">Popular Destinations</Link>
-              <Link href="/flights" className="hover:text-white transition-colors">Top Flights</Link>
-              <Link href="/stays" className="hover:text-white transition-colors">Stays</Link>
-              <Link href="/transfers" className="hover:text-white transition-colors">Transfers</Link>
-              <Link href="/packages" className="hover:text-white transition-colors">Packages</Link>
-              <Link href="/trip/new" className="hover:text-white transition-colors">Group Trip Space</Link>
-            </div>
-
-            <div className="text-white/60 text-[11px]">
-              <span>&copy; {new Date().getFullYear()} LetGetGo. All rights reserved.</span>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }

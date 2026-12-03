@@ -27,24 +27,23 @@ export interface CategoryPillsProps {
 }
 
 /**
- * CategoryPills aligned with lead reference screen (03-train-results-1.png) and AGENTS.md §0b.3:
+ * Legacy #links category pill row:
  * - Flights -> /flights
- * - Trains -> Coming soon (disabled)
- * - Hotels -> /stays
+ * - Stays -> /stays
  * - Cars -> /transfers
- * - Flight + Hotel -> Coming soon (disabled)
- * - Cruise -> Coming soon (disabled)
+ * - Packages -> /packages
  * - Destinations -> /kerala
- * Packages, Group Trips, and Plan a trip are accessed via dedicated page sections/navigation.
+ * - Trains -> Coming soon (disabled)
+ * - Cruise -> Coming soon (disabled)
  */
 const CATEGORIES: CategoryItem[] = [
-  { id: "flights", label: "Flights", href: "/flights", icon: <Plane className="w-4 h-4" /> },
-  { id: "trains", label: "Trains", disabled: true, badge: "Coming soon", icon: <Train className="w-4 h-4" /> },
-  { id: "stays", label: "Hotels", href: "/stays", icon: <Building2 className="w-4 h-4" /> },
-  { id: "transfers", label: "Cars", href: "/transfers", icon: <Car className="w-4 h-4" /> },
-  { id: "flight-hotel", label: "Flight + Hotel", disabled: true, badge: "Coming soon", icon: <Luggage className="w-4 h-4" /> },
-  { id: "cruise", label: "Cruise", disabled: true, badge: "Coming soon", icon: <Ship className="w-4 h-4" /> },
-  { id: "destinations", label: "Destinations", href: "/kerala", icon: <MapPin className="w-4 h-4" /> }
+  { id: "flights", label: "Flights", href: "/flights", icon: <Plane className="w-4 h-4" aria-hidden="true" /> },
+  { id: "stays", label: "Stays", href: "/stays", icon: <Building2 className="w-4 h-4" aria-hidden="true" /> },
+  { id: "transfers", label: "Cars", href: "/transfers", icon: <Car className="w-4 h-4" aria-hidden="true" /> },
+  { id: "packages", label: "Packages", href: "/packages", icon: <Luggage className="w-4 h-4" aria-hidden="true" /> },
+  { id: "destinations", label: "Destinations", href: "/kerala", icon: <MapPin className="w-4 h-4" aria-hidden="true" /> },
+  { id: "trains", label: "Trains", disabled: true, badge: "Coming soon", icon: <Train className="w-4 h-4" aria-hidden="true" /> },
+  { id: "cruise", label: "Cruise", disabled: true, badge: "Coming soon", icon: <Ship className="w-4 h-4" aria-hidden="true" /> }
 ];
 
 export function CategoryPills({
@@ -55,9 +54,9 @@ export function CategoryPills({
   return (
     <nav
       aria-label="Travel Categories"
-      className={`w-full bg-white border-b border-line py-3 px-4 overflow-x-auto no-scrollbar ${className}`}
+      className={`w-full bg-white border-b border-line py-4 px-4 overflow-x-auto no-scrollbar ${className}`}
     >
-      <div className="max-w-7xl mx-auto flex items-center justify-start sm:justify-center gap-2 sm:gap-3 min-w-max">
+      <div className="max-w-7xl mx-auto flex items-center justify-start md:justify-center gap-2.5 sm:gap-3 min-w-max">
         {CATEGORIES.map((cat) => {
           const isActive = cat.id === activeCategory;
 
@@ -66,13 +65,13 @@ export function CategoryPills({
               <span
                 key={cat.id}
                 aria-disabled="true"
-                title={`${cat.label} (Coming soon)`}
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium bg-ground/50 text-muted/70 border border-line/60 cursor-not-allowed select-none opacity-70"
+                title={`${cat.label} — ${cat.badge || "Coming soon"}`}
+                className="inline-flex items-center gap-2 h-10 px-3.5 rounded-full text-xs sm:text-sm font-medium bg-ground/60 text-muted border-2 border-line cursor-not-allowed select-none"
               >
-                <span className="text-muted/60">{cat.icon}</span>
+                <span className="text-muted shrink-0">{cat.icon}</span>
                 <span>{cat.label}</span>
                 {cat.badge && (
-                  <span className="text-[10px] bg-line/80 text-muted px-1.5 py-0.5 rounded-full font-mono">
+                  <span className="text-[10px] bg-white border border-line text-muted px-2 py-0.5 rounded-full font-medium">
                     {cat.badge}
                   </span>
                 )}
@@ -80,10 +79,10 @@ export function CategoryPills({
             );
           }
 
-          const buttonClasses = `inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy ${
+          const pillClasses = `group inline-flex items-center gap-2 h-10 px-4 rounded-full text-xs sm:text-sm font-medium border-2 transition-colors select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy ${
             isActive
-              ? "bg-navy text-white shadow-xs ring-1 ring-navy font-semibold"
-              : "bg-ground/70 text-ink hover:bg-ground hover:text-navy border border-line"
+              ? "bg-blue border-blue text-white font-semibold"
+              : "bg-white border-ink text-ink hover:bg-blue hover:border-blue hover:text-white"
           }`;
 
           if (cat.href) {
@@ -92,12 +91,10 @@ export function CategoryPills({
                 key={cat.id}
                 href={cat.href}
                 onClick={() => onSelectCategory?.(cat.id)}
-                className={buttonClasses}
+                className={pillClasses}
                 aria-current={isActive ? "page" : undefined}
               >
-                <span className={isActive ? "text-white" : "text-navy"}>
-                  {cat.icon}
-                </span>
+                <span className="shrink-0">{cat.icon}</span>
                 <span>{cat.label}</span>
               </a>
             );
@@ -108,12 +105,10 @@ export function CategoryPills({
               key={cat.id}
               type="button"
               onClick={() => onSelectCategory?.(cat.id)}
-              className={buttonClasses}
+              className={pillClasses}
               aria-current={isActive ? "page" : undefined}
             >
-              <span className={isActive ? "text-white" : "text-navy"}>
-                {cat.icon}
-              </span>
+              <span className="shrink-0">{cat.icon}</span>
               <span>{cat.label}</span>
             </button>
           );

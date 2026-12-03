@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, type FormEvent } from "react";
+import { Logo } from "./logo";
 import { PillButton } from "./pill-button";
 import {
   Search,
@@ -37,8 +38,11 @@ export interface HeaderProps {
   className?: string;
 }
 
+const AUTH_ROUTES = new Set(["/sign-in", "/sign-up", "/forgot-password", "/reset-password"]);
+
 export function Header({
   variant = "inner",
+  activePath,
   currency = "INR",
   language = "EN",
   hideSearch = false,
@@ -52,15 +56,30 @@ export function Header({
   className = ""
 }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [comingSoonFeature, setComingSoonFeature] = useState<"post" | "alert" | null>(null);
   const [resolvedUser, setResolvedUser] = useState<HeaderUser | null>(user ?? null);
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [returnPath, setReturnPath] = useState<string>(activePath || "/");
 
   const hamburgerRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
+  const mobileSearchInputRef = useRef<HTMLInputElement>(null);
   const accountMenuRef = useRef<HTMLDivElement>(null);
   const accountButtonRef = useRef<HTMLButtonElement>(null);
+  const actionsWrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const pathWithQuery = `${window.location.pathname}${window.location.search}`;
+    if (AUTH_ROUTES.has(window.location.pathname)) {
+      setReturnPath("/");
+    } else {
+      setReturnPath(pathWithQuery || "/");
+    }
+  }, [activePath]);
 
   // Auto-resolve user from browser storage/cookies if user prop is not passed
   useEffect(() => {
@@ -72,7 +91,6 @@ export function Header({
     if (typeof window === "undefined") return;
 
     try {
-      // 1. Inspect localStorage for Supabase auth token
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
         if (key && key.startsWith("sb-") && key.endsWith("-auth-token")) {
@@ -91,7 +109,6 @@ export function Header({
         }
       }
 
-      // 2. Inspect document.cookie for Supabase session
       const cookies = document.cookie.split(";");
       for (const cookie of cookies) {
         const trimmed = cookie.trim();
@@ -122,7 +139,7 @@ export function Header({
     setResolvedUser(null);
   }, [user]);
 
-  // Click outside to close account dropdown menu
+  // Click outside to close account dropdown or coming soon notice
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (
@@ -132,16 +149,33 @@ export function Header({
       ) {
         setAccountMenuOpen(false);
       }
+      if (actionsWrapRef.current && !actionsWrapRef.current.contains(e.target as Node)) {
+        setComingSoonFeature(null);
+      }
     };
-    if (accountMenuOpen) {
+    if (accountMenuOpen || comingSoonFeature) {
       document.addEventListener("mousedown", handleClickOutside);
     }
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [accountMenuOpen]);
+  }, [accountMenuOpen, comingSoonFeature]);
 
-  // Keyboard accessibility for mobile drawer & account menu (Escape to close, focus trap, body scroll lock)
+  // Auto-dismiss coming soon notice after 3.5s
+  useEffect(() => {
+    if (!comingSoonFeature) return;
+    const timer = setTimeout(() => setComingSoonFeature(null), 3500);
+    return () => clearTimeout(timer);
+  }, [comingSoonFeature]);
+
+  // Focus mobile search input when expanded
+  useEffect(() => {
+    if (mobileSearchOpen) {
+      mobileSearchInputRef.current?.focus();
+    }
+  }, [mobileSearchOpen]);
+
+  // Body scroll lock for mobile drawer
   useEffect(() => {
     if (!mobileMenuOpen) return;
     const prevOverflow = document.body.style.overflow;
@@ -151,9 +185,16 @@ export function Header({
     };
   }, [mobileMenuOpen]);
 
+  // Keyboard accessibility for mobile drawer & menus
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        if (comingSoonFeature) {
+          setComingSoonFeature(null);
+        }
+        if (mobileSearchOpen) {
+          setMobileSearchOpen(false);
+        }
         if (accountMenuOpen) {
           setAccountMenuOpen(false);
           accountButtonRef.current?.focus();
@@ -194,7 +235,7 @@ export function Header({
     if (mobileMenuOpen) {
       const timer = setTimeout(() => {
         const firstFocusable = drawerRef.current?.querySelector<HTMLElement>(
-          'button, [href], input'
+          "button, [href], input"
         );
         firstFocusable?.focus();
       }, 50);
@@ -206,13 +247,18 @@ export function Header({
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [mobileMenuOpen, accountMenuOpen]);
+  }, [mobileMenuOpen, accountMenuOpen, mobileSearchOpen, comingSoonFeature]);
 
   const handleSearch = (e: FormEvent) => {
     e.preventDefault();
-    if (searchQuery.trim()) {
-      onSearchSubmit?.(searchQuery.trim());
+    const trimmed = searchQuery.trim();
+    if (!trimmed) return;
+    if (onSearchSubmit) {
+      onSearchSubmit(trimmed);
+    } else if (typeof window !== "undefined") {
+      window.location.href = `/?q=${encodeURIComponent(trimmed)}`;
     }
+    setMobileSearchOpen(false);
   };
 
   const handleSignOut = async () => {
@@ -222,10 +268,8 @@ export function Header({
       return;
     }
 
-    // Default client-side sign-out
     try {
       if (typeof window !== "undefined") {
-        // Clear all Supabase tokens in localStorage
         const keysToRemove: string[] = [];
         for (let i = 0; i < localStorage.length; i++) {
           const key = localStorage.key(i);
@@ -235,7 +279,6 @@ export function Header({
         }
         keysToRemove.forEach((k) => localStorage.removeItem(k));
 
-        // Clear cookies
         document.cookie.split(";").forEach((c) => {
           const eqPos = c.indexOf("=");
           const name = eqPos > -1 ? c.substring(0, eqPos).trim() : c.trim();
@@ -264,18 +307,28 @@ export function Header({
       : "ME"
   ).toUpperCase();
 
-  // Variant: Home (Big centered logo and search area, and top corner bar)
+  const signInReturnHref =
+    returnPath && returnPath !== "/"
+      ? `/sign-in?next=${encodeURIComponent(returnPath)}`
+      : "/sign-in";
+
+  const handleSignedInComingSoon = (feature: "post" | "alert") => {
+    setComingSoonFeature((prev) => (prev === feature ? null : feature));
+    if (feature === "post") onPostClick?.();
+    if (feature === "alert") onAlertClick?.();
+  };
+
+  // Variant: Home (Top corner bar + centered shared Logo and search area)
   if (variant === "home") {
     return (
       <header className={`w-full bg-white text-ink ${className}`}>
-        {/* Top corner bar */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-2 flex justify-between items-center">
           <div>
             <a
               href="/plan"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-white bg-gradient-to-r from-navy to-red hover:opacity-95 transition-opacity"
             >
-              <Compass className="w-3.5 h-3.5" />
+              <Compass className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Create Trip with AI</span>
             </a>
           </div>
@@ -292,9 +345,9 @@ export function Header({
                 href="/account"
                 className="pl-3 flex items-center gap-1.5 hover:text-navy transition-colors font-semibold"
               >
-                <div className="w-5 h-5 rounded-full bg-navy text-white text-[10px] flex items-center justify-center font-bold">
+                <span className="w-5 h-5 rounded-full bg-navy text-white text-[10px] flex items-center justify-center font-bold">
                   {userInitials}
-                </div>
+                </span>
                 <span>{resolvedUser?.displayName || "My Profile"}</span>
               </a>
             ) : (
@@ -302,24 +355,15 @@ export function Header({
                 href="/sign-in"
                 className="pl-3 flex items-center gap-1 hover:text-navy transition-colors"
               >
-                <User className="w-3.5 h-3.5 text-navy" />
+                <User className="w-3.5 h-3.5 text-navy" aria-hidden="true" />
                 <span>Login</span>
               </a>
             )}
           </div>
         </div>
 
-        {/* Big Centered Logo and Search Area */}
         <div className="max-w-3xl mx-auto px-4 py-8 sm:py-12 flex flex-col items-center text-center space-y-6">
-          <a href="/" className="relative w-48 h-16 sm:w-60 sm:h-20 flex items-center justify-center">
-            <img
-              src="/images/logo.png"
-              alt="LetGetGo Logo"
-              width={240}
-              height={80}
-              className="max-h-full max-w-full object-contain"
-            />
-          </a>
+          <Logo size="lg" href="/" />
 
           {!hideSearch && (
             <form onSubmit={handleSearch} className="w-full max-w-xl relative">
@@ -352,97 +396,122 @@ export function Header({
     );
   }
 
-  // Variant: Inner (Sub-page Header: Logo, Home link, Search, Navigation, and Account Dropdown)
+  // Variant: Inner (Legacy sub-page header: Logo, Search pill, Post, Alert, Trips, Login)
+  const actionButtonClasses =
+    "inline-flex items-center gap-2 px-2 py-1 rounded-full text-sm font-medium text-ink hover:text-navy transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy cursor-pointer";
+  const iconCircleClasses =
+    "w-7 h-7 rounded-full border-2 border-ink flex items-center justify-center shrink-0";
+
   return (
     <header className={`w-full bg-white border-b border-line sticky top-0 z-40 ${className}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 sm:h-20 gap-4">
-          {/* Left: Mobile Burger + Logo + Explicit Home Link + Small Search */}
-          <div className="flex items-center gap-3 sm:gap-6 flex-1">
-            <button
-              ref={hamburgerRef}
-              type="button"
-              aria-label="Open menu"
-              aria-expanded={mobileMenuOpen}
-              aria-controls="mobile-nav-drawer"
-              onClick={() => setMobileMenuOpen(true)}
-              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-navy hover:bg-ground md:hidden transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"
-            >
-              <Menu className="w-6 h-6" aria-hidden="true" />
-            </button>
+          {/* Left: Shared Logo + Compact Search Pill (desktop) */}
+          <div className="flex items-center gap-4 lg:gap-6 flex-1 min-w-0">
+            <Logo size="sm" href="/" />
 
-            <a href="/" className="relative w-32 h-10 sm:w-40 sm:h-12 shrink-0 flex items-center">
-              <img
-                src="/images/logo.png"
-                alt="LetGetGo Logo"
-                width={160}
-                height={48}
-                className="max-h-full max-w-full object-contain"
-              />
-            </a>
-
-            {/* Explicit Home Link */}
-            <a
-              href="/"
-              className="hidden lg:inline-flex items-center text-xs font-semibold text-ink hover:text-navy transition-colors px-2.5 py-1.5 rounded-full hover:bg-ground"
-            >
-              Home
-            </a>
-
-            {/* Small Search Pill */}
             {!hideSearch && (
-              <form onSubmit={handleSearch} className="hidden sm:flex items-center flex-1 max-w-xs">
-                <div className="w-full relative flex items-center rounded-full border border-line bg-ground/50 hover:bg-white hover:border-navy focus-within:border-navy focus-within:bg-white transition-colors">
-                  <Search className="w-4 h-4 ml-3 text-muted pointer-events-none" />
+              <form
+                onSubmit={handleSearch}
+                className="hidden lg:flex items-center flex-1 max-w-xs"
+              >
+                <div className="w-full relative flex items-center rounded-full border-2 border-line bg-white hover:border-navy focus-within:border-navy transition-colors">
+                  <Search className="w-4 h-4 ml-3.5 text-ink shrink-0 pointer-events-none" aria-hidden="true" />
                   <input
                     type="text"
+                    aria-label="Search Kerala"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Where to in Kerala?"
-                    className="w-full py-1.5 pl-2 pr-3 bg-transparent text-xs sm:text-sm text-ink placeholder:text-muted/60 focus:outline-none"
+                    placeholder="Where to?"
+                    className="w-full py-1.5 pl-2.5 pr-4 bg-transparent text-sm text-ink placeholder:text-muted/70 focus:outline-none"
                   />
                 </div>
               </form>
             )}
           </div>
 
-          {/* Right Desktop Actions */}
-          <div className="hidden md:flex items-center space-x-2 sm:space-x-3 shrink-0">
-            {/* Authenticated Header Items (Hide unbuilt items when logged out) */}
-            {isAuthenticated && (
-              <>
-                <button
-                  type="button"
-                  onClick={onPostClick}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-medium text-ink hover:text-navy hover:bg-ground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"
-                >
-                  <Plus className="w-4 h-4 text-navy" />
-                  <span>Post</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={onAlertClick}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-medium text-ink hover:text-navy hover:bg-ground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"
-                >
-                  <Bell className="w-4 h-4 text-navy" />
-                  <span>Alert</span>
-                </button>
-
-                <a
-                  href="/bookings"
-                  onClick={onTripsClick}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-medium text-ink hover:text-navy hover:bg-ground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"
-                >
-                  <Heart className="w-4 h-4 text-navy" />
-                  <span>Trips</span>
-                </a>
-              </>
+          {/* Right Desktop Actions (>= 1024px) */}
+          <div
+            ref={actionsWrapRef}
+            className="hidden lg:flex items-center gap-3 shrink-0 relative"
+          >
+            {/* Post */}
+            {isAuthenticated ? (
+              <button
+                type="button"
+                onClick={() => handleSignedInComingSoon("post")}
+                className={actionButtonClasses}
+              >
+                <span className={iconCircleClasses}>
+                  <Plus className="w-4 h-4 text-ink" aria-hidden="true" />
+                </span>
+                <span>Post</span>
+              </button>
+            ) : (
+              <a
+                href={signInReturnHref}
+                onClick={onPostClick}
+                className={actionButtonClasses}
+              >
+                <span className={iconCircleClasses}>
+                  <Plus className="w-4 h-4 text-ink" aria-hidden="true" />
+                </span>
+                <span>Post</span>
+              </a>
             )}
 
-            {/* Authenticated Account Menu vs Logged-Out Login Button */}
+            {/* Alert */}
             {isAuthenticated ? (
-              <div className="relative">
+              <button
+                type="button"
+                onClick={() => handleSignedInComingSoon("alert")}
+                className={actionButtonClasses}
+              >
+                <span className={iconCircleClasses}>
+                  <Bell className="w-4 h-4 text-ink" aria-hidden="true" />
+                </span>
+                <span>Alert</span>
+              </button>
+            ) : (
+              <a
+                href={signInReturnHref}
+                onClick={onAlertClick}
+                className={actionButtonClasses}
+              >
+                <span className={iconCircleClasses}>
+                  <Bell className="w-4 h-4 text-ink" aria-hidden="true" />
+                </span>
+                <span>Alert</span>
+              </a>
+            )}
+
+            {/* Trips */}
+            <a
+              href="/account?tab=trips"
+              onClick={onTripsClick}
+              className={actionButtonClasses}
+            >
+              <span className={iconCircleClasses}>
+                <Heart className="w-4 h-4 text-ink" aria-hidden="true" />
+              </span>
+              <span>Trips</span>
+            </a>
+
+            {/* Coming soon inline toast for signed-in Post / Alert */}
+            {comingSoonFeature && (
+              // TODO(lead): Replace Post/Alert coming soon notice with actual composer/alert drawer once specified.
+              <div
+                role="status"
+                aria-live="polite"
+                className="absolute right-0 top-full mt-2 bg-white border border-line rounded-xl shadow-md px-3.5 py-2 text-xs text-navy font-medium whitespace-nowrap z-50"
+              >
+                {comingSoonFeature === "post" ? "Post" : "Alert"} — Coming soon
+              </div>
+            )}
+
+            {/* Login pill or Account Menu */}
+            {isAuthenticated ? (
+              <div className="relative ml-2">
                 <button
                   ref={accountButtonRef}
                   type="button"
@@ -459,10 +528,9 @@ export function Header({
                   <span className="max-w-[120px] truncate">
                     {resolvedUser?.displayName || resolvedUser?.email?.split("@")[0]}
                   </span>
-                  <ChevronDown className="w-3.5 h-3.5 text-muted" />
+                  <ChevronDown className="w-3.5 h-3.5 text-muted" aria-hidden="true" />
                 </button>
 
-                {/* Accessible Account Dropdown */}
                 {accountMenuOpen && (
                   <div
                     ref={accountMenuRef}
@@ -470,7 +538,7 @@ export function Header({
                     role="menu"
                     aria-orientation="vertical"
                     aria-labelledby="account-menu-button"
-                    className="absolute right-0 mt-2 w-56 rounded-2xl bg-white border border-line shadow-lg py-2 z-50 animate-in fade-in-50 zoom-in-95 duration-100"
+                    className="absolute right-0 mt-2 w-56 rounded-2xl bg-white border border-line shadow-lg py-2 z-50"
                   >
                     <div className="px-4 py-2 border-b border-line">
                       <p className="text-xs font-bold text-navy truncate">
@@ -487,18 +555,18 @@ export function Header({
                       onClick={() => setAccountMenuOpen(false)}
                       className="flex items-center gap-2.5 px-4 py-2.5 text-xs text-ink hover:bg-ground hover:text-navy transition-colors"
                     >
-                      <User className="w-4 h-4 text-navy" />
+                      <User className="w-4 h-4 text-navy" aria-hidden="true" />
                       <span>My Profile</span>
                     </a>
 
                     <a
-                      href="/bookings"
+                      href="/account?tab=trips"
                       role="menuitem"
                       onClick={() => setAccountMenuOpen(false)}
                       className="flex items-center gap-2.5 px-4 py-2.5 text-xs text-ink hover:bg-ground hover:text-navy transition-colors"
                     >
-                      <CalendarDays className="w-4 h-4 text-navy" />
-                      <span>Bookings & Trips</span>
+                      <CalendarDays className="w-4 h-4 text-navy" aria-hidden="true" />
+                      <span>Bookings &amp; Trips</span>
                     </a>
 
                     <div className="border-t border-line mt-1 pt-1">
@@ -509,7 +577,7 @@ export function Header({
                         onClick={handleSignOut}
                         className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs text-red hover:bg-ground transition-colors text-left font-medium"
                       >
-                        <LogOut className="w-4 h-4 text-red" />
+                        <LogOut className="w-4 h-4 text-red" aria-hidden="true" />
                         <span>{isSigningOut ? "Signing Out..." : "Sign Out"}</span>
                       </button>
                     </div>
@@ -517,33 +585,64 @@ export function Header({
                 )}
               </div>
             ) : (
-              <a href="/sign-in" onClick={onLoginClick}>
-                <PillButton variant="gradient" size="sm" className="px-5 py-2 font-semibold">
+              <a href="/sign-in" onClick={onLoginClick} className="ml-2">
+                <PillButton variant="gradient" size="sm" className="px-6 py-2 font-semibold">
                   Login
                 </PillButton>
               </a>
             )}
           </div>
 
-          {/* Mobile Right Action */}
-          <div className="md:hidden flex items-center">
-            {isAuthenticated ? (
-              <a
-                href="/account"
-                className="w-8 h-8 rounded-full bg-navy text-white text-xs flex items-center justify-center font-bold"
-                aria-label="Go to My Profile"
+          {/* Mobile / Tablet Collapsed Right Controls (360px & 768px): Search Icon + Menu */}
+          <div className="flex lg:hidden items-center gap-1 shrink-0">
+            {!hideSearch && (
+              <button
+                type="button"
+                aria-label="Search"
+                aria-expanded={mobileSearchOpen}
+                onClick={() => setMobileSearchOpen((prev) => !prev)}
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-ink hover:bg-ground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"
               >
-                {userInitials}
-              </a>
-            ) : (
-              <a href="/sign-in">
-                <PillButton variant="gradient" size="sm" className="px-4 py-1.5 text-xs font-semibold">
-                  Login
-                </PillButton>
-              </a>
+                <Search className="w-5 h-5" aria-hidden="true" />
+              </button>
             )}
+
+            <button
+              ref={hamburgerRef}
+              type="button"
+              aria-label="Open menu"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-nav-drawer"
+              onClick={() => setMobileMenuOpen(true)}
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-ink hover:bg-ground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"
+            >
+              <Menu className="w-6 h-6" aria-hidden="true" />
+            </button>
           </div>
         </div>
+
+        {/* Expandable Mobile Search Bar */}
+        {mobileSearchOpen && !hideSearch && (
+          <div className="lg:hidden pb-3">
+            <form onSubmit={handleSearch} className="flex items-center gap-2">
+              <div className="flex-1 relative flex items-center rounded-full border-2 border-line bg-white focus-within:border-navy">
+                <Search className="w-4 h-4 ml-3.5 text-muted pointer-events-none" aria-hidden="true" />
+                <input
+                  ref={mobileSearchInputRef}
+                  type="text"
+                  aria-label="Search Kerala"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Where to in Kerala?"
+                  className="w-full py-2 pl-2.5 pr-3 bg-transparent text-sm text-ink placeholder:text-muted/70 focus:outline-none"
+                />
+              </div>
+              <PillButton type="submit" variant="gradient" size="sm" className="px-4 py-2">
+                Go
+              </PillButton>
+            </form>
+          </div>
+        )}
       </div>
 
       {/* Accessible Mobile Drawer */}
@@ -555,26 +654,18 @@ export function Header({
           aria-label="Mobile Navigation"
           ref={drawerRef}
           tabIndex={-1}
-          className="fixed inset-0 z-50 flex md:hidden"
+          className="fixed inset-0 z-50 flex lg:hidden"
         >
-          {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-ink/40 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-ink/40 transition-opacity"
             onClick={() => setMobileMenuOpen(false)}
             aria-hidden="true"
           />
 
-          {/* Drawer Menu Panel */}
           <div className="relative w-4/5 max-w-sm bg-white h-full shadow-2xl p-6 flex flex-col justify-between z-10 overflow-y-auto">
             <div className="space-y-6">
               <div className="flex items-center justify-between border-b border-line pb-4">
-                <a href="/" className="relative w-32 h-10 flex items-center">
-                  <img
-                    src="/images/logo.png"
-                    alt="LetGetGo Logo"
-                    className="max-h-full max-w-full object-contain"
-                  />
-                </a>
+                <Logo size="sm" href="/" onClick={() => setMobileMenuOpen(false)} />
                 <button
                   type="button"
                   aria-label="Close menu"
@@ -584,21 +675,12 @@ export function Header({
                   }}
                   className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-ink hover:bg-ground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-5 h-5" aria-hidden="true" />
                 </button>
               </div>
 
-              {/* Mobile Navigation Links (Exact 9 Links in Order) */}
-              <nav className="flex flex-col space-y-1">
-                {/* 1. Home */}
-                <a
-                  href="/"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-navy hover:bg-ground transition-colors"
-                >
-                  <span>Home</span>
-                </a>
-                {/* 2. Flights */}
+              {/* Mobile Navigation Links (No Home link — Logo links to /) */}
+              <nav aria-label="Drawer Navigation" className="flex flex-col space-y-1">
                 <a
                   href="/flights"
                   onClick={() => setMobileMenuOpen(false)}
@@ -606,7 +688,6 @@ export function Header({
                 >
                   <span>Flights</span>
                 </a>
-                {/* 3. Stays */}
                 <a
                   href="/stays"
                   onClick={() => setMobileMenuOpen(false)}
@@ -614,15 +695,13 @@ export function Header({
                 >
                   <span>Stays</span>
                 </a>
-                {/* 4. Transfers */}
                 <a
                   href="/transfers"
                   onClick={() => setMobileMenuOpen(false)}
                   className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-ink hover:bg-ground transition-colors"
                 >
-                  <span>Transfers</span>
+                  <span>Cars</span>
                 </a>
-                {/* 5. Packages */}
                 <a
                   href="/packages"
                   onClick={() => setMobileMenuOpen(false)}
@@ -630,7 +709,6 @@ export function Header({
                 >
                   <span>Packages</span>
                 </a>
-                {/* 6. Destinations */}
                 <a
                   href="/kerala"
                   onClick={() => setMobileMenuOpen(false)}
@@ -638,7 +716,6 @@ export function Header({
                 >
                   <span>Destinations</span>
                 </a>
-                {/* 7. Plan a trip */}
                 <a
                   href="/plan"
                   onClick={() => setMobileMenuOpen(false)}
@@ -646,22 +723,66 @@ export function Header({
                 >
                   <span>Plan a trip</span>
                 </a>
-                {/* 8. Trips */}
-                <a
-                  href="/bookings"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-ink hover:bg-ground transition-colors"
-                >
-                  <span>Trips</span>
-                </a>
-                {/* 9. Login (guest) or My Profile (authenticated) */}
+
+                <div className="border-t border-line my-2 pt-2 space-y-1">
+                  {isAuthenticated ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => handleSignedInComingSoon("post")}
+                        className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-ink hover:bg-ground transition-colors text-left"
+                      >
+                        <span>Post</span>
+                        {comingSoonFeature === "post" && (
+                          <span className="text-xs text-muted">Coming soon</span>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleSignedInComingSoon("alert")}
+                        className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-ink hover:bg-ground transition-colors text-left"
+                      >
+                        <span>Alert</span>
+                        {comingSoonFeature === "alert" && (
+                          <span className="text-xs text-muted">Coming soon</span>
+                        )}
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <a
+                        href={signInReturnHref}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-ink hover:bg-ground transition-colors"
+                      >
+                        <span>Post</span>
+                      </a>
+                      <a
+                        href={signInReturnHref}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-ink hover:bg-ground transition-colors"
+                      >
+                        <span>Alert</span>
+                      </a>
+                    </>
+                  )}
+
+                  <a
+                    href="/account?tab=trips"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-ink hover:bg-ground transition-colors"
+                  >
+                    <span>Trips</span>
+                  </a>
+                </div>
+
                 {isAuthenticated ? (
                   <a
                     href="/account"
                     onClick={() => setMobileMenuOpen(false)}
                     className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-semibold text-navy hover:bg-ground transition-colors"
                   >
-                    <User className="w-4 h-4 text-navy" />
+                    <User className="w-4 h-4 text-navy" aria-hidden="true" />
                     <span>My Profile</span>
                   </a>
                 ) : (
@@ -670,14 +791,13 @@ export function Header({
                     onClick={() => setMobileMenuOpen(false)}
                     className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-semibold text-navy hover:bg-ground transition-colors"
                   >
-                    <User className="w-4 h-4 text-navy" />
+                    <User className="w-4 h-4 text-navy" aria-hidden="true" />
                     <span>Login</span>
                   </a>
                 )}
               </nav>
             </div>
 
-            {/* Bottom Actions */}
             <div className="pt-6 border-t border-line space-y-3">
               {isAuthenticated ? (
                 <button
@@ -686,7 +806,7 @@ export function Header({
                   onClick={handleSignOut}
                   className="w-full flex items-center justify-center gap-2 py-2.5 rounded-full border border-red/30 text-red text-xs font-semibold hover:bg-ground transition-colors"
                 >
-                  <LogOut className="w-4 h-4 text-red" />
+                  <LogOut className="w-4 h-4 text-red" aria-hidden="true" />
                   <span>{isSigningOut ? "Signing Out..." : "Sign Out"}</span>
                 </button>
               ) : null}

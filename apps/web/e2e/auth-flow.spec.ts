@@ -56,28 +56,33 @@ test.describe("Slice C15: Email/Password Authentication, Verification & Header A
     });
   }
 
-  test("Header navigation: explicit Home link and hiding unbuilt items in logged-out mode", async ({
+  test("Header navigation: Logo links to /, no Home button, Post/Alert link to sign-in when signed out, Trips links to /account?tab=trips", async ({
     page
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/sign-in", { waitUntil: "networkidle" });
 
-    // Explicit Home link in header
-    const homeLink = page.locator('header a:has-text("Home")').first();
-    await expect(homeLink).toBeVisible();
-    await expect(homeLink).toHaveAttribute("href", "/");
+    // No explicit Home link in header
+    await expect(page.locator('header a:has-text("Home")')).toHaveCount(0);
 
     // Logo links to /
     const logoLink = page.locator('header a[href="/"]').first();
     await expect(logoLink).toBeVisible();
+    await expect(logoLink.locator('img[src="/images/logo.png"]')).toBeVisible();
 
     // Login CTA is present
-    const loginBtn = page.locator('header a[href="/sign-in"]').first();
+    const loginBtn = page.locator('header a[href="/sign-in"]:has-text("Login")').first();
     await expect(loginBtn).toBeVisible();
 
-    // Logged-out header hides unbuilt items (Post, Alert, Trips)
-    await expect(page.locator('header button:has-text("Post")')).toHaveCount(0);
-    await expect(page.locator('header button:has-text("Alert")')).toHaveCount(0);
+    // Logged-out header shows Post & Alert (linking to /sign-in) and Trips (linking to /account?tab=trips)
+    const postLink = page.locator('header a:has-text("Post")').first();
+    const alertLink = page.locator('header a:has-text("Alert")').first();
+    const tripsLink = page.locator('header a[href="/account?tab=trips"]:has-text("Trips")').first();
+    await expect(postLink).toBeVisible();
+    await expect(postLink).toHaveAttribute("href", /\/sign-in/);
+    await expect(alertLink).toBeVisible();
+    await expect(alertLink).toHaveAttribute("href", /\/sign-in/);
+    await expect(tripsLink).toBeVisible();
   });
 
   test("Sign-up flow: validation, show/hide password toggle, and email check confirmation", async ({
