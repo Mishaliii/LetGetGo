@@ -1,0 +1,185 @@
+import React from "react";
+import Link from "next/link";
+import { getFlightProvider, type DepartureTimeWindow } from "@letgetgo/db";
+import { Header, CategoryPills, Footer, PillButton } from "@letgetgo/ui";
+import { ContextualWhatsApp } from "../components/contextual-whatsapp";
+import { FlightSearchBand } from "../components/flight-search-band";
+import { FlightsResultsClient } from "../app/flights/results/results-client";
+import { Plane, AlertCircle } from "lucide-react";
+
+export interface RawFlightSearchParams {
+  from?: string;
+  origin?: string;
+  to?: string;
+  destination?: string;
+  date?: string;
+  returnDate?: string;
+  pax?: string;
+  passengers?: string;
+  trip?: string;
+  stops?: string;
+  airline?: string;
+  sort?: string;
+  maxPrice?: string;
+  dep?: string;
+}
+
+function getTomorrowIsoDate(): string {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  return d.toISOString().split("T")[0]!;
+}
+
+export async function renderFlightsShellPage(
+  params: RawFlightSearchParams,
+  options: { showGateways?: boolean } = {}
+) {
+  const from = (params.from || params.origin || "DEL").toUpperCase();
+  const to = (params.to || params.destination || "COK").toUpperCase();
+  const date = params.date || getTomorrowIsoDate();
+  const returnDate = params.returnDate || "";
+  const rawPax = params.pax || params.passengers;
+  const pax = Math.min(9, Math.max(1, rawPax ? parseInt(rawPax, 10) || 1 : 1));
+  const trip: "oneway" | "roundtrip" =
+    params.trip === "roundtrip" ? "roundtrip" : "oneway";
+
+  const stops = params.stops;
+  const airline = params.airline;
+  const sort =
+    params.sort === "fastest" ||
+    params.sort === "earliest" ||
+    params.sort === "cheapest" ||
+    params.sort === "reset"
+      ? params.sort
+      : undefined;
+  const maxPrice = params.maxPrice ? parseInt(params.maxPrice, 10) || undefined : undefined;
+  const dep: DepartureTimeWindow | undefined =
+    params.dep === "morning" || params.dep === "afternoon" || params.dep === "evening"
+      ? params.dep
+      : undefined;
+
+  let provider;
+  try {
+    provider = getFlightProvider();
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
+    return (
+      <div className="min-h-screen bg-ground text-ink flex flex-col justify-between font-poppins">
+        <Header variant="inner" activePath="/flights" />
+        <CategoryPills activeCategory="flights" />
+        <main className="max-w-2xl mx-auto p-8 my-12 bg-white rounded-2xl border border-line text-center space-y-4">
+          <div className="w-12 h-12 rounded-full bg-red/10 text-red flex items-center justify-center mx-auto">
+            <AlertCircle className="w-6 h-6" aria-hidden="true" />
+          </div>
+          <h1 className="text-xl font-bold text-red">Flight Provider Configuration Required</h1>
+          <p className="text-xs text-ink/80">{message}</p>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (!provider) {
+    return (
+      <div className="min-h-screen bg-ground text-ink flex flex-col justify-between font-poppins">
+        <Header variant="inner" activePath="/flights" />
+        <CategoryPills activeCategory="flights" />
+
+        <main className="w-full flex-1">
+          <section className="bg-white border-b border-line px-4 sm:px-6 lg:px-10 py-4 w-full">
+            <div className="max-w-7xl mx-auto">
+              <FlightSearchBand
+                initialOrigin={from}
+                initialDestination={to}
+                initialDate={date}
+                initialReturnDate={returnDate}
+                initialPax={pax}
+                initialTripType={trip}
+              />
+            </div>
+          </section>
+
+          <section className="max-w-3xl mx-auto px-4 py-16 text-center space-y-6">
+            <div className="w-16 h-16 rounded-full bg-white border border-line flex items-center justify-center mx-auto text-navy shadow-xs">
+              <Plane className="w-8 h-8" aria-hidden="true" />
+            </div>
+            <div className="space-y-2">
+              <h1 className="text-2xl sm:text-3xl font-bold text-navy">
+                Search Through Our Airline Partners
+              </h1>
+              <p className="text-sm text-ink/75 max-w-lg mx-auto">
+                Live airline inventory for {from} to {to} is served through licensed partner feeds. No sample fares are shown outside demo mode.
+              </p>
+            </div>
+            <div className="pt-2">
+              <Link href="/transfers">
+                <PillButton variant="outline" size="md">
+                  Browse Fixed-Price Transfers
+                </PillButton>
+              </Link>
+            </div>
+          </section>
+        </main>
+
+        <ContextualWhatsApp destinationName="Flights Desk" />
+        <Footer />
+      </div>
+    );
+  }
+
+  try {
+    // Load base route offers so client-side filter replaceState updates are instant and reversible
+    const result = await provider.search({
+      origin: from,
+      destination: to,
+      date,
+      returnDate: returnDate || undefined,
+      passengers: pax,
+      tripType: trip
+    });
+
+    return (
+      <FlightsResultsClient
+        initialResult={result}
+        searchParams={{
+          from,
+          to,
+          date,
+          returnDate: returnDate || undefined,
+          pax,
+          trip,
+          stops,
+          airline,
+          sort,
+          maxPrice,
+          dep
+        }}
+        showGateways={options.showGateways}
+      />
+    );
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Could not load flight schedules.";
+    return (
+      <div className="min-h-screen bg-ground text-ink flex flex-col justify-between font-poppins">
+        <Header variant="inner" activePath="/flights" />
+        <CategoryPills activeCategory="flights" />
+        <main className="max-w-2xl mx-auto p-8 my-12 bg-white rounded-2xl border border-line text-center space-y-4">
+          <div className="w-12 h-12 rounded-full bg-red/10 text-red flex items-center justify-center mx-auto">
+            <AlertCircle className="w-6 h-6" aria-hidden="true" />
+          </div>
+          <h1 className="text-xl font-bold text-navy">Unable to Load Flight Results</h1>
+          <p className="text-xs text-muted">{message}</p>
+          <div>
+            <Link href="/flights">
+              <PillButton variant="outline" size="sm">
+                Reset Search
+              </PillButton>
+            </Link>
+          </div>
+        </main>
+        <ContextualWhatsApp destinationName="Flights Desk" />
+        <Footer />
+      </div>
+    );
+  }
+}

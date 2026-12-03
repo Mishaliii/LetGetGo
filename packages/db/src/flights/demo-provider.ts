@@ -87,6 +87,16 @@ export class DemoFlightProvider implements FlightProvider {
       offers = offers.filter((o) => o.price.totalInr <= (params.maxPrice || 0));
     }
 
+    if (params.departureWindow && params.departureWindow !== "all") {
+      offers = offers.filter((o) => {
+        const hour = parseInt(o.departureTime.split(":")[0] || "0", 10);
+        if (params.departureWindow === "morning") return hour < 12;
+        if (params.departureWindow === "afternoon") return hour >= 12 && hour < 18;
+        if (params.departureWindow === "evening") return hour >= 18;
+        return true;
+      });
+    }
+
     // Apply sorting
     if (params.sort === "cheapest") {
       offers.sort((a, b) => a.price.totalInr - b.price.totalInr);
@@ -111,7 +121,7 @@ export class DemoFlightProvider implements FlightProvider {
     };
   }
 
-  public async getOffer(offerId: string): Promise<FlightOffer | null> {
+  public async getOffer(offerId: string, passengers = 1): Promise<FlightOffer | null> {
     // Parse the deterministic offerId
     // Format: demo-{airlineCode}-{origin}-{destination}-{flightNumber}-{date}
     const parts = offerId.split("-");
@@ -147,7 +157,7 @@ export class DemoFlightProvider implements FlightProvider {
       };
     }
 
-    return buildDemoOffer(schedule, date, 1);
+    return buildDemoOffer(schedule, date, Math.max(1, passengers || 1));
   }
 
   public async getDateFares(

@@ -8,12 +8,19 @@ interface FlightBookPageProps {
   params: Promise<{
     offer: string;
   }>;
+  searchParams: Promise<{
+    pax?: string;
+  }>;
 }
 
 export const dynamic = "force-dynamic";
 
-export default async function FlightBookPage({ params }: FlightBookPageProps) {
-  const { offer: offerId } = await params;
+export default async function FlightBookPage({
+  params,
+  searchParams
+}: FlightBookPageProps) {
+  const [{ offer: offerId }, sp] = await Promise.all([params, searchParams]);
+  const pax = Math.min(9, Math.max(1, sp.pax ? parseInt(sp.pax, 10) || 1 : 1));
 
   let provider;
   try {
@@ -26,7 +33,7 @@ export default async function FlightBookPage({ params }: FlightBookPageProps) {
     notFound();
   }
 
-  const offer = await provider.getOffer(offerId);
+  const offer = await provider.getOffer(offerId, pax);
 
   if (!offer) {
     notFound();
@@ -34,5 +41,5 @@ export default async function FlightBookPage({ params }: FlightBookPageProps) {
 
   const savedProfile = await getSignedInBookingPrefill();
 
-  return <FlightBookClient offer={offer} savedProfile={savedProfile} />;
+  return <FlightBookClient offer={offer} pax={pax} savedProfile={savedProfile} />;
 }
