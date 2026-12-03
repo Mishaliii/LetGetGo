@@ -177,10 +177,10 @@ export function LandingTopBar() {
   };
 
   return (
-    <div className="w-full bg-white border-b border-line">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between text-xs text-ink/80">
-        {/* Left: Mobile Hamburger (<md) & "Create Trip with AI" Gradient Pill */}
-        <div className="flex items-center gap-2 sm:gap-3">
+    <div className="w-full bg-white">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between text-xs text-ink/80">
+        {/* Left: Mobile Hamburger (<md) only; matches legacy clean right-aligned strip on desktop */}
+        <div className="flex items-center">
           <button
             ref={hamburgerRef}
             type="button"
@@ -192,24 +192,16 @@ export function LandingTopBar() {
           >
             <Menu className="w-5 h-5" aria-hidden="true" />
           </button>
-
-          <Link
-            href="/plan"
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-white font-medium shadow-2xs hover:opacity-95 transition-opacity text-[11px] tracking-wide"
-            style={{ background: "var(--gradient-brand)" }}
-          >
-            <span>Create Trip with AI</span>
-          </Link>
         </div>
 
-        {/* Right: Currency & Profile / Login */}
-        <div className="flex items-center gap-4 sm:gap-6 font-medium text-[11px] sm:text-xs">
-          <span className="text-muted hover:text-navy cursor-default hidden sm:inline">EN</span>
-          <span className="text-muted hover:text-navy cursor-default font-mono hidden sm:inline">INR</span>
+        {/* Right: Currency, Language & Profile / Login (matching legacy header-strip) */}
+        <div className="flex items-center gap-4 sm:gap-5 font-medium text-xs divide-x divide-line">
+          <span className="text-ink/80 cursor-default hidden sm:inline">INR</span>
+          <span className="text-ink/80 cursor-default pl-4 hidden sm:inline">EN</span>
           {isAuthenticated ? (
             <Link
               href="/account"
-              className="text-navy hover:text-red transition-colors font-semibold flex items-center gap-1.5"
+              className="sm:pl-4 text-navy hover:text-red transition-colors font-semibold flex items-center gap-1.5"
             >
               <div className="w-5 h-5 rounded-full bg-navy text-white text-[10px] flex items-center justify-center font-bold">
                 {userInitials}
@@ -219,9 +211,9 @@ export function LandingTopBar() {
           ) : (
             <Link
               href="/sign-in"
-              className="text-navy hover:text-red transition-colors font-semibold flex items-center gap-1"
+              className="sm:pl-4 text-ink hover:text-red transition-colors font-medium flex items-center gap-1"
             >
-              <User className="w-3.5 h-3.5 text-navy" />
+              <User className="w-3.5 h-3.5 text-navy" aria-hidden="true" />
               <span>Login</span>
             </Link>
           )}

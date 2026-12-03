@@ -44,9 +44,9 @@ export const DEMO_STAYS_CATALOG: HotelProperty[] = [
     destination: "Munnar",
     area: "Old Munnar / Mattupetty Road",
     propertyType: "Heritage Bungalow",
-    tagline: "Colonial planter estate overlooking tea-terraced valleys",
+    tagline: "Hillside sample estate overlooking tea-terraced valleys",
     description:
-      "A preserved 1920s planter residence perched amid tea gardens. Features timber flooring, working fireplaces, curated spice garden trails, and estate breakfast served on the open veranda.",
+      "Sample heritage-style hill stay listing set amid Munnar tea gardens, featuring timber interiors and veranda views (demo listing, not real property specifications).",
     reviewCount: 0,
     hasReviews: false,
     amenities: [
@@ -249,7 +249,7 @@ export const DEMO_STAYS_CATALOG: HotelProperty[] = [
     propertyType: "Homestay",
     tagline: "Family-run hillside home nestled amid cardamom and coffee estates",
     description:
-      "Authentic Kerala homestay hosted by a local agrarian family. Home-cooked Malabar meals, birdwatching walks, natural spring-fed bathing pool, and zero noisy traffic.",
+      "Sample Wayanad hill-country homestay listing in Vythiri/Lakkidi showcasing card-level layout and pricing (demo listing, amenities unverified).",
     reviewCount: 0,
     hasReviews: false,
     amenities: [
@@ -302,9 +302,9 @@ export const DEMO_STAYS_CATALOG: HotelProperty[] = [
     destination: "Varkala",
     area: "North Cliff",
     propertyType: "Boutique Villa",
-    tagline: "Quiet clifftop hideaway steps away from the Arabian Sea coastline",
+    tagline: "Sample clifftop stay listing in North Cliff, Varkala",
     description:
-      "Perched on the quieter stretch of Varkala's North Cliff. Offers daily morning yoga sessions, open-air cafe serving organic Kerala coastal food, and direct pathway down to Papanasam Beach.",
+      "Sample Varkala coastal stay listing along North Cliff for layout preview (demo listing; facilities and access paths are placeholders).",
     reviewCount: 0,
     hasReviews: false,
     amenities: [
@@ -369,9 +369,9 @@ export const DEMO_STAYS_CATALOG: HotelProperty[] = [
     destination: "Kumarakom",
     area: "Kavanattinkara",
     propertyType: "Resort",
-    tagline: "Serene waterside resort adjacent to Kumarakom Bird Sanctuary",
+    tagline: "Sample waterside stay listing in Kavanattinkara, Kumarakom",
     description:
-      "Surrounded by lotus ponds and meandering waterways. Authentic Meenachil architecture, tranquil Ayurvedic treatment centre, and daily evening flute concerts on the deck.",
+      "Sample Kumarakom backwater resort listing for UI preview (demo listing; listed facilities are unverified sample text).",
     reviewCount: 0,
     hasReviews: false,
     amenities: [
@@ -429,7 +429,7 @@ export const DEMO_STAYS_CATALOG: HotelProperty[] = [
     propertyType: "Resort",
     tagline: "Eco-conscious coastal sanctuary perched on Kovalam headland",
     description:
-      "Spread over 5 acres of coconut groves overlooking the Arabian Sea. Low-impact architecture, traditional Kalari wellness sessions, and sea-facing swimming pool.",
+      "Sample Kovalam coastal resort listing for demo preview (demo listing; specific property facilities are placeholder sample data).",
     reviewCount: 0,
     hasReviews: false,
     amenities: [

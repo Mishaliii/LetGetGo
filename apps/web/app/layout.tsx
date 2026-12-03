@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Poppins, Quicksand, Noto_Sans_Malayalam } from "next/font/google";
 import React from "react";
 import "./globals.css";
+import { RouteHistoryRecorder } from "../components/recent-view-tracker";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -40,6 +41,7 @@ export default function RootLayout({
       className={`${poppins.variable} ${quicksand.variable} ${notoMalayalam.variable}`}
     >
       <body className="min-h-screen bg-white text-ink font-poppins antialiased">
+        <RouteHistoryRecorder />
         {children}
       </body>
     </html>

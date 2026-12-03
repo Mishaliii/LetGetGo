@@ -12,6 +12,8 @@ import {
   FALLBACK_PILOT_DESTINATIONS,
   FALLBACK_PILOT_PLACES
 } from "./demo-adapter";
+import type { NearbyDestinationItem } from "./nearby";
+import { getApprovedPhoto } from "./photo-manifest";
 
 export type DestinationRow = Database["public"]["Tables"]["destinations"]["Row"];
 export type PlaceRow = Database["public"]["Tables"]["places"]["Row"];
@@ -188,6 +190,86 @@ export async function getPublishedDestinationsWithSource(): Promise<DestinationQ
 export async function getPublishedDestinations(): Promise<DestinationRow[]> {
   const result = await getPublishedDestinationsWithSource();
   return result.data;
+}
+
+/**
+ * Fetches published Kerala destinations that have coordinates in Supabase
+ * (either directly on `destinations.lat/lng` or averaged from their published `places`),
+ * filtering out temporary live-test rows. Never uses hardcoded fallback coordinates.
+ */
+export async function getNearbyDestinations(): Promise<NearbyDestinationItem[]> {
+  try {
+    const supabase = await getWebSupabaseClient();
+    const [{ data: destinations }, { data: places }] = await Promise.all([
+      supabase
+        .from("destinations")
+        .select("id, slug, name, district, tagline, lat, lng, hero_image_url")
+        .eq("status", "published")
+        .order("name", { ascending: true }),
+      supabase
+        .from("places")
+        .select("destination_id, lat, lng")
+        .eq("status", "published")
+    ]);
+
+    if (!destinations || destinations.length === 0) {
+      return [];
+    }
+
+    const placeCoordsByDest = new Map<string, Array<{ lat: number; lng: number }>>();
+    for (const p of places || []) {
+      if (typeof p.lat === "number" && typeof p.lng === "number") {
+        const list = placeCoordsByDest.get(p.destination_id) || [];
+        list.push({ lat: p.lat, lng: p.lng });
+        placeCoordsByDest.set(p.destination_id, list);
+      }
+    }
+
+    const results: NearbyDestinationItem[] = [];
+    for (const dest of destinations) {
+      const lowerSlug = dest.slug.toLowerCase();
+      const lowerName = dest.name.toLowerCase();
+      if (
+        lowerSlug.startsWith("places-test-") ||
+        lowerSlug.startsWith("c6-dest-") ||
+        lowerSlug.startsWith("ops-dest-") ||
+        lowerName.includes("test")
+      ) {
+        continue;
+      }
+
+      let lat = typeof dest.lat === "number" ? dest.lat : null;
+      let lng = typeof dest.lng === "number" ? dest.lng : null;
+
+      if (lat === null || lng === null) {
+        const pts = placeCoordsByDest.get(dest.id);
+        if (pts && pts.length > 0) {
+          lat = pts.reduce((sum, pt) => sum + pt.lat, 0) / pts.length;
+          lng = pts.reduce((sum, pt) => sum + pt.lng, 0) / pts.length;
+        }
+      }
+
+      if (lat === null || lng === null) {
+        continue;
+      }
+
+      const photo = getApprovedPhoto(`${dest.slug}-card`);
+      results.push({
+        id: dest.id,
+        slug: dest.slug,
+        name: dest.name,
+        district: dest.district,
+        tagline: dest.tagline,
+        lat,
+        lng,
+        imageUrl: photo?.path || dest.hero_image_url || null
+      });
+    }
+
+    return results;
+  } catch {
+    return [];
+  }
 }
 
 /**

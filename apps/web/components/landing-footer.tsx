@@ -18,28 +18,28 @@ export function LandingFooter() {
   return (
     <div className="w-full">
       {/* ==================================================================
-          1. 3 SEO Text Blocks on White Ground
+          1. Legacy #whyus Cards on White Ground (true copy, card layout)
          ================================================================== */}
       <div className="bg-white py-10 px-4 sm:px-6 lg:px-8 border-b border-line">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 text-xs text-muted leading-relaxed">
-          <div className="space-y-2">
-            <h3 className="text-sm font-bold text-navy">Why LetGetGo</h3>
+        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-muted leading-relaxed">
+          <div className="rounded-2xl border border-line bg-ground/40 p-5 space-y-2">
+            <h3 className="text-sm sm:text-base font-bold text-ink">Why LetGetGo</h3>
             <p>
-              LetGetGo is a Kerala-first travel platform built for transparent road transfers, group trips, and AI itinerary routing. Every road route carries an upfront fixed fare in integer paise with tolls and parking included.
+              LetGetGo is a Kerala-first travel platform built for fixed-fare road transfers, group trip spaces, and curated itinerary planning with clear pricing in INR.
             </p>
           </div>
 
-          <div className="space-y-2">
-            <h3 className="text-sm font-bold text-navy">Booking Flights with LetGetGo</h3>
+          <div className="rounded-2xl border border-line bg-ground/40 p-5 space-y-2">
+            <h3 className="text-sm sm:text-base font-bold text-ink">Booking Flights with LetGetGo</h3>
             <p>
-              Compare domestic flights connecting Kerala&apos;s four international gateways—Cochin (COK), Trivandrum (TRV), Calicut (CCJ), and Kannur (CNN). Fares are shown transparently from licensed partner feeds or labelled demo schedules.
+              Search domestic routes into Kochi (COK), Trivandrum (TRV), Calicut (CCJ), and Kannur (CNN) using licensed feeds or clearly labelled sample schedules.
             </p>
           </div>
 
-          <div className="space-y-2">
-            <h3 className="text-sm font-bold text-navy">Domestic Travel with LetGetGo</h3>
+          <div className="rounded-2xl border border-line bg-ground/40 p-5 space-y-2">
+            <h3 className="text-sm sm:text-base font-bold text-ink">Domestic Travel with LetGetGo</h3>
             <p>
-              Explore Munnar high-range tea plantations, Alappuzha backwater houseboats, and Wayanad rainforest reserves with curated tour packages and instant WhatsApp driver coordination.
+              Explore Munnar high-range tea slopes, Kumarakom and Alappuzha backwaters, Fort Kochi lanes, and Wayanad hills with transparent route options.
             </p>
           </div>
         </div>

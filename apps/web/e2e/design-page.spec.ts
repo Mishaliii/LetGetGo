@@ -72,7 +72,7 @@ test.describe("Design System & UI Foundation Showcase", () => {
     const response = await page.goto("/");
     expect(response?.status()).toBe(200);
 
-    await expect(page.getByText("Popular in Kerala")).toBeVisible();
+    await expect(page.getByTestId("nearby-recent-panel")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Explore Our Packages By Location" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Explore Our Flight Trips" })).toBeVisible();
 
