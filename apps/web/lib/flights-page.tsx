@@ -1,9 +1,16 @@
 import React from "react";
 import Link from "next/link";
-import { getFlightProvider, type DepartureTimeWindow } from "@letgetgo/db";
+import {
+  getFlightProvider,
+  SAMPLE_PACKAGE_CARDS,
+  type DepartureTimeWindow
+} from "@letgetgo/db";
 import { Header, CategoryPills, Footer, PillButton } from "@letgetgo/ui";
+import { getPublishedDestinations } from "./catalogue";
+import { DemoBanner } from "../components/demo-banner";
 import { ContextualWhatsApp } from "../components/contextual-whatsapp";
 import { FlightSearchBand } from "../components/flight-search-band";
+import { FlightsGuideSections } from "../components/flights-guide-sections";
 import { FlightsResultsClient } from "../app/flights/results/results-client";
 import { Plane, AlertCircle } from "lucide-react";
 
@@ -24,6 +31,22 @@ export interface RawFlightSearchParams {
   dep?: string;
 }
 
+export function hasExplicitFlightSearchParams(params: RawFlightSearchParams): boolean {
+  return Boolean(
+    params.from ||
+      params.origin ||
+      params.to ||
+      params.destination ||
+      params.date ||
+      params.returnDate ||
+      params.stops ||
+      params.airline ||
+      params.maxPrice ||
+      params.dep ||
+      params.sort
+  );
+}
+
 function getTomorrowIsoDate(): string {
   const d = new Date();
   d.setDate(d.getDate() + 1);
@@ -32,7 +55,7 @@ function getTomorrowIsoDate(): string {
 
 export async function renderFlightsShellPage(
   params: RawFlightSearchParams,
-  options: { showGateways?: boolean } = {}
+  options: { showGateways?: boolean; mode?: "search" | "results" } = {}
 ) {
   const from = (params.from || params.origin || "DEL").toUpperCase();
   const to = (params.to || params.destination || "COK").toUpperCase();
@@ -79,6 +102,56 @@ export async function renderFlightsShellPage(
     );
   }
 
+  // Legacy Slice D3 `/flights` search + Kerala guide landing page
+  if (options.mode === "search") {
+    const destinations = await getPublishedDestinations();
+    const isDemo = Boolean(provider?.isDemo);
+
+    return (
+      <div className="min-h-screen bg-white text-ink flex flex-col justify-between selection:bg-navy selection:text-white w-full overflow-x-hidden font-poppins">
+        <Header variant="inner" activePath="/flights" />
+        <CategoryPills activeCategory="flights" />
+        {isDemo && <DemoBanner itemType="flight fares or seat availability" />}
+
+        <main className="w-full flex-1">
+          <FlightSearchBand
+            initialOrigin={from}
+            initialDestination={to}
+            initialDate={date}
+            initialReturnDate={returnDate}
+            initialPax={pax}
+            initialTripType={trip}
+            targetPath="/flights/results"
+            headingAs="h1"
+          />
+
+          {!provider && (
+            <section className="max-w-4xl mx-auto px-4 pt-8 text-center">
+              <div className="bg-ground/60 border border-line rounded-2xl p-6 space-y-2">
+                <h2 className="text-base font-bold text-navy">
+                  Search Through Our Airline Partners
+                </h2>
+                <p className="text-xs text-muted max-w-lg mx-auto">
+                  Live airline fares are connected through licensed partner feeds. Browse our Kerala destination guide and airport gateways below.
+                </p>
+              </div>
+            </section>
+          )}
+
+          <FlightsGuideSections
+            destinations={destinations}
+            samplePackages={isDemo ? SAMPLE_PACKAGE_CARDS : []}
+            defaultDate={date}
+            showDemoSamplePackages={isDemo}
+          />
+        </main>
+
+        <ContextualWhatsApp destinationName="Flights Desk" />
+        <Footer />
+      </div>
+    );
+  }
+
   if (!provider) {
     return (
       <div className="min-h-screen bg-ground text-ink flex flex-col justify-between font-poppins">
@@ -86,18 +159,15 @@ export async function renderFlightsShellPage(
         <CategoryPills activeCategory="flights" />
 
         <main className="w-full flex-1">
-          <section className="bg-white border-b border-line px-4 sm:px-6 lg:px-10 py-4 w-full">
-            <div className="max-w-7xl mx-auto">
-              <FlightSearchBand
-                initialOrigin={from}
-                initialDestination={to}
-                initialDate={date}
-                initialReturnDate={returnDate}
-                initialPax={pax}
-                initialTripType={trip}
-              />
-            </div>
-          </section>
+          <FlightSearchBand
+            initialOrigin={from}
+            initialDestination={to}
+            initialDate={date}
+            initialReturnDate={returnDate}
+            initialPax={pax}
+            initialTripType={trip}
+            headingAs="h2"
+          />
 
           <section className="max-w-3xl mx-auto px-4 py-16 text-center space-y-6">
             <div className="w-16 h-16 rounded-full bg-white border border-line flex items-center justify-center mx-auto text-navy shadow-xs">

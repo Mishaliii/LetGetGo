@@ -3,8 +3,10 @@ import { describe, it, expect, vi } from "vitest";
 import { renderToString } from "react-dom/server";
 import { DemoBanner } from "../components/demo-banner";
 import { FlightSearchBand } from "../components/flight-search-band";
+import { FlightsGuideSections } from "../components/flights-guide-sections";
 import { FlightsResultsClient } from "../app/flights/results/results-client";
-import type { FlightSearchResult } from "@letgetgo/db";
+import { FALLBACK_PILOT_DESTINATIONS } from "../lib/demo-adapter";
+import { SAMPLE_PACKAGE_CARDS, type FlightSearchResult } from "@letgetgo/db";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
@@ -23,26 +25,59 @@ describe("Flights Journey UI & Demo Compliance (Slice C14c)", () => {
     expect(html).toContain("DEMO MODE");
   });
 
-  it("renders compact white FlightSearchBand without gradient hero", () => {
+  it("renders legacy navy-to-red FlightSearchBand with One way, Round Trip, and Multicity tabs", () => {
     const html = renderToString(
       React.createElement(FlightSearchBand, {
         initialOrigin: "DEL",
         initialDestination: "COK",
         initialDate: "2026-12-05",
         initialPax: 2,
-        initialTripType: "oneway"
+        initialTripType: "oneway",
+        headingAs: "h1"
       })
     );
 
-    expect(html).toContain("bg-white border border-line");
-    expect(html).not.toContain("linear-gradient");
-    expect(html).toContain("One Way");
+    expect(html).toContain("bg-gradient-brand");
+    expect(html).toContain(">Flights<");
+    expect(html).toContain("One way");
     expect(html).toContain("Round Trip");
+    expect(html).toContain("Multicity");
+    expect(html).toContain("Swap origin and destination");
     expect(html).toContain("From (Origin)");
     expect(html).toContain("To (Destination)");
     expect(html).toContain("DEL");
     expect(html).toContain("COK");
-    expect(html).toContain("Search Flights");
+    expect(html).toContain("Search");
+  });
+
+  it("renders Kerala flight guide sections cleanly with no Dubai, third-party, or price claims on gateways", () => {
+    const html = renderToString(
+      React.createElement(FlightsGuideSections, {
+        destinations: FALLBACK_PILOT_DESTINATIONS,
+        samplePackages: SAMPLE_PACKAGE_CARDS,
+        defaultDate: "2026-12-05",
+        showDemoSamplePackages: true
+      })
+    );
+
+    expect(html).toContain("Explore Kerala");
+    expect(html).toContain("Travel Notice:");
+    expect(html).toContain("Travel Advice");
+    expect(html).toContain("Best time to visit");
+    expect(html).toContain("Getting around");
+    expect(html).toContain("Local customs");
+    expect(html).toContain("Tips");
+    expect(html).toContain("Essential Kerala");
+    expect(html).toContain("Kerala Airport Gateways");
+    expect(html).toContain("Cochin International Airport");
+    expect(html).not.toContain("Dubai");
+    expect(html).not.toContain("Lorem ipsum");
+    expect(html).not.toContain("Lara Grant");
+    expect(html).not.toContain("google.com/maps");
+
+    const gatewaysIdx = html.indexOf("Kerala Airport Gateways");
+    const gatewaysHtml = html.slice(gatewaysIdx);
+    expect(gatewaysHtml).not.toContain("₹");
   });
 
   it("renders 2-column results layout without 3rd summary rail and omits date strip when provider returns no dateFares", () => {
