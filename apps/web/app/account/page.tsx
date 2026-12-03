@@ -7,7 +7,20 @@ import AccountLoading from "./loading";
 
 export const dynamic = "force-dynamic";
 
-export default async function AccountPage() {
+const VALID_TABS = new Set(["bookings", "trips", "saved", "profile"] as const);
+type AccountTab = "bookings" | "trips" | "saved" | "profile";
+
+interface AccountPageProps {
+  searchParams?: Promise<{ tab?: string }>;
+}
+
+export default async function AccountPage({ searchParams }: AccountPageProps) {
+  const params = searchParams ? await searchParams : {};
+  const requestedTab = params?.tab;
+  const initialTab: AccountTab = VALID_TABS.has(requestedTab as AccountTab)
+    ? (requestedTab as AccountTab)
+    : "bookings";
+
   const reqHeaders = await headers();
   const isPrefetch =
     reqHeaders.get("x-lgg-prefetch") === "1" ||
@@ -21,8 +34,9 @@ export default async function AccountPage() {
     if (isPrefetch) {
       return <AccountLoading />;
     }
-    redirect("/sign-in?redirectedFrom=/account");
+    const nextPath = initialTab !== "bookings" ? `/account?tab=${initialTab}` : "/account";
+    redirect(`/sign-in?next=${encodeURIComponent(nextPath)}`);
   }
 
-  return <AccountClient initialData={accountData} />;
+  return <AccountClient initialData={accountData} initialTab={initialTab} />;
 }

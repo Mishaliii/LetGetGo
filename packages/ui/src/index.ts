@@ -1,4 +1,7 @@
 // Legacy Foundation Components
+export { Logo } from "./components/logo";
+export type { LogoProps, LogoSize } from "./components/logo";
+
 export { Header } from "./components/header";
 export type { HeaderProps } from "./components/header";
 

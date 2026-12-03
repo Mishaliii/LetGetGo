@@ -14,8 +14,10 @@ test.describe("Slice C5: Stays Journey in Demo Mode", () => {
     await expect(page.getByText("Demo data:")).toBeVisible();
     await expect(page.getByText(/not real stay fares or room availability/i)).toBeVisible();
 
-    // Category pills has active Hotels pill
-    await expect(page.getByRole("link", { name: "Hotels", exact: true })).toBeVisible();
+    // Category pills has active Stays pill
+    await expect(
+      page.getByRole("navigation", { name: "Travel Categories" }).getByRole("link", { name: "Stays", exact: true })
+    ).toBeVisible();
 
     // Stays search band inputs
     await expect(page.getByLabel("Destination")).toBeVisible();

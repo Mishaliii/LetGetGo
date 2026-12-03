@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { Logo } from "@letgetgo/ui";
 import { Search, Compass, X, ArrowRight, Loader2, MapPin } from "lucide-react";
 import type { HeroDestinationItem } from "../lib/catalogue";
 import type { IntentResponse } from "../lib/intent-router";
@@ -66,17 +67,8 @@ export function LandingHeroSearch({ heroDestinations }: LandingHeroSearchProps) 
         {/* Centered Logo + Search Bar on One Row */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6">
           {/* Logo */}
-          <Link href="/" className="shrink-0 flex items-center gap-1.5 focus:outline-hidden">
-            <span
-              className="text-2xl sm:text-3xl font-extrabold tracking-tight"
-              style={{
-                background: "var(--gradient-brand)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent"
-              }}
-            >
-              letgetgo
-            </span>
+          <Link href="/" className="shrink-0 flex items-center focus:outline-hidden">
+            <Logo size="md" />
           </Link>
 
           {/* Single AI Search Input + Round Red 'go' Button */}

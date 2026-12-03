@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
+  Logo,
   Header,
   Footer,
   PillButton,
@@ -25,7 +26,9 @@ function SignInContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const nextUrl = sanitizeRedirectUrl(searchParams?.get("next"));
+  const nextUrl = sanitizeRedirectUrl(
+    searchParams?.get("next") ?? searchParams?.get("redirectedFrom")
+  );
   const initialEmail = searchParams?.get("email") || "";
   const verifiedParam = searchParams?.get("verified");
   const errorParam = searchParams?.get("error");
@@ -175,6 +178,9 @@ function SignInContent() {
   return (
     <div className="bg-white rounded-2xl border border-line p-8 sm:p-10 shadow-xs max-w-md w-full">
       <div className="mb-6 text-center">
+        <Link href="/" className="inline-flex justify-center mb-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded-sm">
+          <Logo size="sm" />
+        </Link>
         <span className="text-xs uppercase tracking-wider text-muted font-semibold block mb-2">
           Member Sign In
         </span>

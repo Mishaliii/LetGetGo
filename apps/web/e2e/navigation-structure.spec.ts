@@ -34,22 +34,23 @@ test.describe("Slice C14b: Navigation, Section Structure, and Budget Intent Rout
     const overflowStyle = await page.evaluate(() => document.body.style.overflow);
     expect(overflowStyle).toBe("hidden");
 
-    // 3. Verify exact 9 navigation links exist in order
+    // 3. Verify navigation links in drawer (no Home button — Logo links to /)
     const expectedLinks = [
-      { text: "Home", href: "/" },
       { text: "Flights", href: "/flights" },
       { text: "Stays", href: "/stays" },
-      { text: "Transfers", href: "/transfers" },
+      { text: "Cars", href: "/transfers" },
       { text: "Packages", href: "/packages" },
       { text: "Destinations", href: "/kerala" },
       { text: "Plan a trip", href: "/plan" },
-      { text: "Trips", href: "/bookings" },
+      { text: "Trips", href: "/account?tab=trips" },
       { text: "Login", href: "/sign-in" } // guest state
     ];
 
     const navLinks = drawer.locator("nav a");
     const count = await navLinks.count();
-    expect(count).toBe(9);
+    expect(count).toBe(8);
+
+    await expect(drawer.locator('a:has-text("Home")')).toHaveCount(0);
 
     for (let i = 0; i < expectedLinks.length; i++) {
       const item = expectedLinks[i];
@@ -77,7 +78,7 @@ test.describe("Slice C14b: Navigation, Section Structure, and Budget Intent Rout
     expect(consoleErrors).toHaveLength(0);
   });
 
-  test("2. Sub-page header has hamburger on mobile (<768px), explicit Home link on desktop (1440px), and friendly 404 recovery", async ({
+  test("2. Sub-page header has hamburger on mobile (<1024px), Logo linking to / without Home button on desktop (1440px), and friendly 404 recovery", async ({
     page
   }) => {
     // a. Sub-page mobile hamburger on /flights
@@ -96,12 +97,13 @@ test.describe("Slice C14b: Navigation, Section Structure, and Budget Intent Rout
     await page.keyboard.press("Escape");
     await expect(drawer).toBeHidden();
 
-    // b. Sub-page desktop explicit Home link on /flights
+    // b. Sub-page desktop Logo link to / without Home text link on /flights
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/flights", { waitUntil: "networkidle" });
-    const homeLink = page.locator('header a[href="/"]:has-text("Home")').first();
-    await expect(homeLink).toBeVisible();
-    await homeLink.click();
+    await expect(page.locator('header a:has-text("Home")')).toHaveCount(0);
+    const logoLink = page.locator('header a[href="/"]').first();
+    await expect(logoLink).toBeVisible();
+    await logoLink.click();
     await page.waitForURL("/");
     expect(page.url()).not.toContain("/flights");
 

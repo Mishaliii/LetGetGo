@@ -1,5 +1,5 @@
 import React from "react";
-import { Header } from "@letgetgo/ui";
+import { Header, Logo } from "@letgetgo/ui";
 
 export default function AccountLoading() {
   return (
@@ -52,8 +52,11 @@ export default function AccountLoading() {
         </section>
       </main>
 
-      <footer className="bg-white border-t border-line px-4 sm:px-6 py-2.5 text-center text-xs text-muted shrink-0">
-        &copy; {new Date().getFullYear()} LetGetGo Kerala
+      <footer className="bg-ground border-t border-line px-4 sm:px-6 py-2.5 text-xs text-muted shrink-0">
+        <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
+          <Logo size="xs" href="/" />
+          <span>&copy; {new Date().getFullYear()} LetGetGo Kerala</span>
+        </div>
       </footer>
     </div>
   );

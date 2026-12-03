@@ -4,6 +4,7 @@ import React, { useState, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  Logo,
   Header,
   Footer,
   PillButton,
@@ -183,6 +184,9 @@ export default function SignUpPage() {
       <main className="w-full flex-1 flex flex-col justify-center items-center px-4 sm:px-6 py-12">
         <div className="bg-white rounded-2xl border border-line p-8 sm:p-10 shadow-xs max-w-md w-full">
           <div className="mb-6 text-center">
+            <Link href="/" className="inline-flex justify-center mb-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded-sm">
+              <Logo size="sm" />
+            </Link>
             <span className="text-xs uppercase tracking-wider text-muted font-semibold block mb-2">
               Create Account
             </span>

@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { Logo } from "@letgetgo/ui";
 import { Menu, X, User, LogOut } from "lucide-react";
 
 interface UserProfile {
@@ -256,15 +256,9 @@ export function LandingTopBar() {
                 <Link
                   href="/"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="relative w-32 h-10 flex items-center"
+                  className="flex items-center"
                 >
-                  <Image
-                    src="/images/logo.png"
-                    alt="LetGetGo Logo"
-                    width={128}
-                    height={40}
-                    className="max-h-full max-w-full object-contain"
-                  />
+                  <Logo size="sm" />
                 </Link>
                 <button
                   type="button"
@@ -279,17 +273,8 @@ export function LandingTopBar() {
                 </button>
               </div>
 
-              {/* Mobile Navigation Links (Exact 9 Links in Order) */}
+              {/* Mobile Navigation Links (No Home link — Logo links to /) */}
               <nav className="flex flex-col space-y-1">
-                {/* 1. Home */}
-                <Link
-                  href="/"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-navy hover:bg-ground transition-colors"
-                >
-                  <span>Home</span>
-                </Link>
-                {/* 2. Flights */}
                 <Link
                   href="/flights"
                   onClick={() => setMobileMenuOpen(false)}
@@ -297,7 +282,6 @@ export function LandingTopBar() {
                 >
                   <span>Flights</span>
                 </Link>
-                {/* 3. Stays */}
                 <Link
                   href="/stays"
                   onClick={() => setMobileMenuOpen(false)}
@@ -305,15 +289,13 @@ export function LandingTopBar() {
                 >
                   <span>Stays</span>
                 </Link>
-                {/* 4. Transfers */}
                 <Link
                   href="/transfers"
                   onClick={() => setMobileMenuOpen(false)}
                   className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-ink hover:bg-ground transition-colors"
                 >
-                  <span>Transfers</span>
+                  <span>Cars</span>
                 </Link>
-                {/* 5. Packages */}
                 <Link
                   href="/packages"
                   onClick={() => setMobileMenuOpen(false)}
@@ -321,7 +303,6 @@ export function LandingTopBar() {
                 >
                   <span>Packages</span>
                 </Link>
-                {/* 6. Destinations */}
                 <Link
                   href="/kerala"
                   onClick={() => setMobileMenuOpen(false)}
@@ -329,7 +310,6 @@ export function LandingTopBar() {
                 >
                   <span>Destinations</span>
                 </Link>
-                {/* 7. Plan a trip */}
                 <Link
                   href="/plan"
                   onClick={() => setMobileMenuOpen(false)}
@@ -337,15 +317,13 @@ export function LandingTopBar() {
                 >
                   <span>Plan a trip</span>
                 </Link>
-                {/* 8. Trips */}
                 <Link
-                  href="/bookings"
+                  href="/account?tab=trips"
                   onClick={() => setMobileMenuOpen(false)}
                   className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-ink hover:bg-ground transition-colors"
                 >
                   <span>Trips</span>
                 </Link>
-                {/* 9. Login (guest) or My Profile (authenticated) */}
                 {isAuthenticated ? (
                   <Link
                     href="/account"
