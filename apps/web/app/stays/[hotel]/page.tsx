@@ -1,6 +1,7 @@
 import React from "react";
 import { notFound } from "next/navigation";
 import { getHotelProvider } from "@letgetgo/db";
+import { RecentViewItem } from "../../../components/recent-view-tracker";
 import { HotelDetailClient } from "./hotel-client";
 
 interface HotelDetailPageProps {
@@ -36,6 +37,12 @@ export default async function HotelDetailPage({
 
   return (
     <>
+      <RecentViewItem
+        href={`/stays/${property.slug}`}
+        title={property.name}
+        subtitle={`${property.area}, ${property.destination}`}
+        imageUrl={property.heroImage}
+      />
       {process.env.NODE_ENV === "development" && (
         <div
           data-testid="data-source-indicator"

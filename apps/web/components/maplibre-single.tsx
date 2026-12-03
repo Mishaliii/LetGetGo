@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { getMapTileConfig } from "../lib/map-config";
 
 interface MapLibreSingleProps {
   name: string;
@@ -72,6 +73,8 @@ export function MapLibreSingle({
           (maplibre as any).setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
         }
 
+        const { tileUrl, attribution } = getMapTileConfig();
+
         mapInstance = new maplibre.Map({
           container: mapContainerRef.current,
           style: {
@@ -79,9 +82,9 @@ export function MapLibreSingle({
             sources: {
               osm: {
                 type: "raster",
-                tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+                tiles: [tileUrl],
                 tileSize: 256,
-                attribution: "© OpenStreetMap contributors"
+                attribution
               }
             },
             layers: [

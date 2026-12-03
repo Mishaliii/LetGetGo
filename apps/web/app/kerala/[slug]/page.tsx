@@ -2,7 +2,9 @@ import React from "react";
 import { notFound } from "next/navigation";
 import { Header, CategoryPills, Footer, Breadcrumb } from "@letgetgo/ui";
 import { getDestinationBySlugWithSource, getPublishedDestinations } from "../../../lib/catalogue";
+import { getApprovedPhoto } from "../../../lib/photo-manifest";
 import { ContextualWhatsApp } from "../../../components/contextual-whatsapp";
+import { RecentViewItem } from "../../../components/recent-view-tracker";
 import { DestinationDetailClient } from "./destination-client";
 
 export const revalidate = 60;
@@ -24,8 +26,20 @@ export default async function DestinationDetailPage({ params }: DestinationPageP
     .filter((d) => d.slug !== destination.slug && !d.name.toLowerCase().includes("test"))
     .map((d) => ({ id: d.id, slug: d.slug, name: d.name }));
 
+  const destPhoto =
+    getApprovedPhoto(`${destination.slug}-card`)?.path ||
+    getApprovedPhoto(`${destination.slug}-hero`)?.path ||
+    destination.hero_image_url ||
+    null;
+
   return (
     <div className="min-h-screen bg-ground text-ink flex flex-col justify-between selection:bg-navy selection:text-white w-full overflow-x-hidden font-poppins">
+      <RecentViewItem
+        href={`/kerala/${destination.slug}`}
+        title={destination.name}
+        subtitle={`${destination.district}, Kerala`}
+        imageUrl={destPhoto}
+      />
       {/* Notice whenever data source is fallback in every environment (including production) */}
       {source === "fallback" && (
         <div

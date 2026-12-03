@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import type { DestinationRow } from "../lib/catalogue";
+import { getMapTileConfig } from "../lib/map-config";
 
 interface MapLibreOverviewProps {
   destinations: DestinationRow[];
@@ -73,6 +74,8 @@ export function MapLibreOverview({
           (maplibre as any).setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
         }
 
+        const { tileUrl, attribution } = getMapTileConfig();
+
         mapInstance = new maplibre.Map({
           container: mapContainerRef.current,
           style: {
@@ -80,9 +83,9 @@ export function MapLibreOverview({
             sources: {
               osm: {
                 type: "raster",
-                tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+                tiles: [tileUrl],
                 tileSize: 256,
-                attribution: "&copy; OpenStreetMap Contributors"
+                attribution
               }
             },
             layers: [
