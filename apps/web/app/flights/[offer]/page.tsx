@@ -7,12 +7,19 @@ interface FlightOfferPageProps {
   params: Promise<{
     offer: string;
   }>;
+  searchParams: Promise<{
+    pax?: string;
+  }>;
 }
 
 export const dynamic = "force-dynamic";
 
-export default async function FlightOfferPage({ params }: FlightOfferPageProps) {
-  const { offer: offerId } = await params;
+export default async function FlightOfferPage({
+  params,
+  searchParams
+}: FlightOfferPageProps) {
+  const [{ offer: offerId }, sp] = await Promise.all([params, searchParams]);
+  const pax = Math.min(9, Math.max(1, sp.pax ? parseInt(sp.pax, 10) || 1 : 1));
 
   let provider;
   try {
@@ -25,11 +32,11 @@ export default async function FlightOfferPage({ params }: FlightOfferPageProps) 
     notFound();
   }
 
-  const offer = await provider.getOffer(offerId);
+  const offer = await provider.getOffer(offerId, pax);
 
   if (!offer) {
     notFound();
   }
 
-  return <FlightOfferClient offer={offer} />;
+  return <FlightOfferClient offer={offer} pax={pax} />;
 }

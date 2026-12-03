@@ -27,7 +27,7 @@ export class PartnerFlightProvider implements FlightProvider {
     };
   }
 
-  public async getOffer(_offerId: string): Promise<FlightOffer | null> {
+  public async getOffer(_offerId: string, _passengers?: number): Promise<FlightOffer | null> {
     return null;
   }
 

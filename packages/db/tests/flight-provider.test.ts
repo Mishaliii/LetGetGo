@@ -119,4 +119,49 @@ describe("FlightProvider & Demo Isolation (AGENTS.md §3b)", () => {
     expect(offer?.cancellationPolicy.refundable).toBe(true);
     expect(offer?.sellerDisclosure).toContain("Demo mode");
   });
+
+  it("filters offers by departureWindow (morning, afternoon, evening)", async () => {
+    const provider = new DemoFlightProvider();
+
+    const morning = await provider.search({
+      origin: "DEL",
+      destination: "COK",
+      date: "2026-12-05",
+      passengers: 1,
+      tripType: "oneway",
+      departureWindow: "morning"
+    });
+    expect(morning.offers.length).toBeGreaterThan(0);
+    for (const o of morning.offers) {
+      expect(parseInt(o.departureTime.split(":")[0]!, 10)).toBeLessThan(12);
+    }
+
+    const afternoon = await provider.search({
+      origin: "DEL",
+      destination: "COK",
+      date: "2026-12-05",
+      passengers: 1,
+      tripType: "oneway",
+      departureWindow: "afternoon"
+    });
+    expect(afternoon.offers.length).toBeGreaterThan(0);
+    for (const o of afternoon.offers) {
+      const h = parseInt(o.departureTime.split(":")[0]!, 10);
+      expect(h).toBeGreaterThanOrEqual(12);
+      expect(h).toBeLessThan(18);
+    }
+
+    const evening = await provider.search({
+      origin: "DEL",
+      destination: "COK",
+      date: "2026-12-05",
+      passengers: 1,
+      tripType: "oneway",
+      departureWindow: "evening"
+    });
+    expect(evening.offers.length).toBeGreaterThan(0);
+    for (const o of evening.offers) {
+      expect(parseInt(o.departureTime.split(":")[0]!, 10)).toBeGreaterThanOrEqual(18);
+    }
+  });
 });

@@ -1,184 +1,315 @@
+import fs from "fs";
+import path from "path";
 import { test, expect } from "@playwright/test";
 
-test.describe("Slice C4: Flights Journey in Demo Mode", () => {
-  test("F1: /flights search landing renders with brand search band and demo banner", async ({ page }) => {
+const SCREENSHOT_DIR = path.resolve(
+  "C:/Users/muham/.gemini/antigravity/brain/cab4c9d5-6068-46eb-a1e2-cd38ef0eb1e8/screenshots"
+);
+
+test.describe("Slice C14c: Flights Results Shell & 3-Step Booking", () => {
+  test("F1: /flights uses 2-column layout, compact white search row, single Kerala Gateways block, and no unbacked claims", async ({
+    page
+  }) => {
     const consoleErrors: string[] = [];
     page.on("console", (msg) => {
       if (msg.type() === "error") consoleErrors.push(msg.text());
     });
 
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/flights");
-    await page.waitForLoadState("domcontentloaded");
+    await page.waitForLoadState("networkidle");
 
-    // Demo banner presence
+    // Demo banner
     await expect(page.getByText("Demo data:")).toBeVisible();
-    await expect(page.getByText("not real flight fares or seat availability")).toBeVisible();
 
-    // Category pills has active Flights pill
+    // Category pill active
     await expect(
-      page.locator('nav[aria-label="Travel Categories"]').getByRole("link", { name: "Flights", exact: true })
+      page.locator('nav[aria-label="Travel Categories"]').getByRole("link", {
+        name: "Flights",
+        exact: true
+      })
     ).toBeVisible();
 
-    // Flight search band elements
-    await expect(page.getByText("One Way")).toBeVisible();
-    await expect(page.getByText("Round Trip")).toBeVisible();
+    // Compact white search row (One Way / Round Trip, From, To, Departure, Passengers, Search button)
+    const searchForm = page.getByRole("form", { name: "Flight search form" });
+    await expect(searchForm).toBeVisible();
+    await expect(searchForm.getByRole("button", { name: "One Way" })).toBeVisible();
+    await expect(searchForm.getByRole("button", { name: "Round Trip" })).toBeVisible();
     await expect(page.getByLabel("From (Origin)")).toBeVisible();
     await expect(page.getByLabel("To (Destination)")).toBeVisible();
     await expect(page.getByRole("button", { name: "Search Flights" })).toBeVisible();
 
-    // Gateway cards
-    await expect(page.getByText("Kerala Airport Gateways")).toBeVisible();
-    await expect(page.getByText("Cochin International Airport")).toBeVisible();
+    // Two columns only: left filter sidebar + right results list (NO 3rd "Fare Details Summary" rail)
+    await expect(page.getByRole("complementary", { name: "Flight filters" })).toBeVisible();
+    await expect(page.getByText("Fare Details Summary")).toHaveCount(0);
+
+    // Airlines as text + IATA code (no logos inside result cards)
+    const firstCard = page.locator("article[data-testid^='flight-offer-']").first();
+    await expect(firstCard).toBeVisible();
+    await expect(firstCard).toContainText("Sample");
+    await expect(firstCard.locator("img")).toHaveCount(0);
+
+    // Date fare strip returned by DemoFlightProvider with Sample labels
+    await expect(page.getByText("Fares:")).toBeVisible();
+
+    // Kerala Airport Gateways appears ONCE; removed unbacked claims
+    await expect(page.getByRole("heading", { name: "Kerala Airport Gateways" })).toHaveCount(1);
+    await expect(page.getByText("15-Minute Fare Validity")).toHaveCount(0);
+    await expect(page.getByText("seats are reserved during checkout for fifteen minutes")).toHaveCount(0);
+    await expect(page.getByText("Verified Gateways")).toHaveCount(0);
+
+    fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "c14c-flights-1440px.png"),
+      fullPage: true
+    });
 
     expect(consoleErrors).toEqual([]);
   });
 
-  test("F2: submitting search on /flights navigates to /flights/results with URL query state", async ({ page }) => {
-    await page.goto("/flights", { waitUntil: "networkidle" });
+  test("F2 & F3: New search uses push, filters update URL via replaceState, and browser Back restores previous search and filters", async ({
+    page
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/flights?from=DEL&to=COK&date=2026-12-05&pax=1&trip=oneway");
+    await page.waitForLoadState("networkidle");
 
+    // 1. Apply multiple filters via UI (uses history.replaceState, should NOT add history entries)
+    const historyLengthBefore = await page.evaluate(() => window.history.length);
+
+    await page.getByLabel("Direct Flights Only").check();
+    await expect(page).toHaveURL(/stops=0/);
+
+    await page.getByLabel("Sample Air (SA)").check();
+    await expect(page).toHaveURL(/airline=SA/);
+
+    await page.getByLabel("Morning (Before 12:00)").check();
+    await expect(page).toHaveURL(/dep=morning/);
+
+    await page.getByRole("button", { name: "Up to ₹10,000" }).click();
+    await expect(page).toHaveURL(/maxPrice=10000/);
+
+    await page.getByRole("button", { name: "Fastest" }).click();
+    await expect(page).toHaveURL(/sort=fastest/);
+
+    const historyLengthAfterFilters = await page.evaluate(() => window.history.length);
+    expect(historyLengthAfterFilters).toBe(historyLengthBefore);
+
+    // Matching flight (SA-101 06:05 Non-stop) remains visible
+    await expect(page.getByText("SA-101")).toBeVisible();
+
+    // 2. Submit a brand new search BOM -> COK (uses router.push -> adds a new history entry)
+    await page.getByLabel("From (Origin)").selectOption("BOM");
+    await page.getByLabel("To (Destination)").selectOption("COK");
     await page.getByRole("button", { name: "Search Flights" }).click();
-    await page.waitForURL(/\/flights\/results/);
+    await page.waitForURL(/from=BOM.*to=COK/);
+    await expect(page.getByRole("heading", { name: /BOM.*COK/ })).toBeVisible();
 
-    expect(page.url()).toContain("from=DEL");
-    expect(page.url()).toContain("to=COK");
+    // 3. Press browser Back -> restores DEL -> COK search WITH all replaceState filters intact!
+    await page.goBack();
+    await page.waitForURL(/from=DEL.*to=COK/);
+    expect(page.url()).toContain("stops=0");
+    expect(page.url()).toContain("airline=SA");
+    expect(page.url()).toContain("dep=morning");
+    expect(page.url()).toContain("maxPrice=10000");
+    expect(page.url()).toContain("sort=fastest");
 
-    // Results header
-    await expect(page.getByRole("heading", { name: /DEL.*COK/i })).toBeVisible();
+    await expect(page.getByLabel("Direct Flights Only")).toBeChecked();
+    await expect(page.getByLabel("Sample Air (SA)")).toBeChecked();
+    await expect(page.getByLabel("Morning (Before 12:00)")).toBeChecked();
 
-    // Flight offer cards present (use exact text to avoid hidden sidebar option "Sample Air (SA)")
-    const offerCards = page.getByText("Sample Air", { exact: true });
-    await expect(offerCards.first()).toBeVisible();
-
-    // Date fare strip present with "Sample" labels
-    await expect(page.getByText("Fares:")).toBeVisible();
-    const sampleBadges = page.getByText("Sample");
-    expect(await sampleBadges.count()).toBeGreaterThan(0);
+    // Reset All clears filters cleanly
+    await page.getByRole("button", { name: "Reset All" }).click();
+    expect(page.url()).not.toContain("stops=0");
+    expect(page.url()).not.toContain("dep=morning");
   });
 
-  test("F3: /flights/results filter sidebar and sort bar update URL state and result list", async ({ page }) => {
-    await page.goto("/flights/results?from=DEL&to=COK&date=2026-12-05&pax=1&trip=oneway");
-    await page.waitForLoadState("domcontentloaded");
-
-    // Test sorting by fastest
-    const fastestBtn = page.getByRole("button", { name: "Fastest" });
-    if (await fastestBtn.isVisible()) {
-      await fastestBtn.click();
-      await page.waitForURL(/sort=fastest/);
-      expect(page.url()).toContain("sort=fastest");
-    }
-
-    // Test filter by direct flights only (desktop)
-    const directFilterLabel = page.getByText("Direct Flights Only");
-    if (await directFilterLabel.isVisible()) {
-      await directFilterLabel.click();
-      await page.waitForURL(/stops=0/);
-      expect(page.url()).toContain("stops=0");
-    }
-  });
-
-  test("F4: /flights/[offer] displays tabs, fare breakdown, seller disclosure, and expiry counter", async ({ page }) => {
-    // Navigate directly to a deterministic demo offer
+  test("F4: Offer details tab flow has no unbacked 15-minute expiry claims", async ({ page }) => {
     const offerId = "demo-sa-del-cok-sa-101-2026-12-05";
-    await page.goto(`/flights/${offerId}`);
-    await page.waitForLoadState("domcontentloaded");
+    await page.goto(`/flights/${offerId}?pax=2`);
+    await page.waitForLoadState("networkidle");
 
-    // Header and carrier
-    await expect(page.getByRole("heading", { name: "Sample Air" })).toBeVisible();
-    await expect(page.getByText("SA-101").first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Sample Air", level: 1 })).toBeVisible();
+    await expect(page.getByText("Fare guaranteed for")).toHaveCount(0);
+    await expect(page.getByText("Instant Confirmation")).toHaveCount(0);
 
-    // Tabs
-    await expect(page.getByRole("button", { name: "Flight Information" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Fare Details" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Baggage" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Cancellation Policy" })).toBeVisible();
-
-    // Switch to Baggage tab
     await page.getByRole("button", { name: "Baggage" }).click();
     await expect(page.getByRole("heading", { name: "Cabin Baggage" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Check-in Baggage" })).toBeVisible();
 
-    // Switch to Cancellation tab
     await page.getByRole("button", { name: "Cancellation Policy" }).click();
     await expect(page.getByText("Refundable Fare Conditions")).toBeVisible();
 
-    // Seller disclosure
     await expect(page.getByText("Seller Disclosure:")).toBeVisible();
-
-    // Book button
     await expect(page.getByRole("link", { name: /Proceed to Booking/i })).toBeVisible();
   });
 
-  test("F5: /flights/[offer]/book validates form, enforces terms, and completes demo booking", async ({ page }) => {
+  test("F5: 3-step booking (Passengers -> Review -> Confirm) validates inline, keeps total/terms/seller visible on every step, and ends on demo confirmation", async ({
+    page
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
     const offerId = "demo-sa-del-cok-sa-101-2026-12-05";
-    await page.goto(`/flights/${offerId}/book`);
-    await page.waitForLoadState("domcontentloaded");
+    await page.goto(`/flights/${offerId}/book?pax=1`);
+    await page.waitForLoadState("networkidle");
 
-    // Card data restriction check (AGENTS.md §0b.6) & no prefilled contact/phone defaults
+    // Visible 3-step indicator
+    const stepNav = page.getByRole("navigation", { name: "Booking steps" });
+    await expect(stepNav).toContainText("Passengers");
+    await expect(stepNav).toContainText("Review");
+    await expect(stepNav).toContainText("Confirm");
+
+    // Zero card, CVV, or bank fields + no prefilled contact/phone defaults
     await expect(page.locator("input[name='cardNumber']")).toHaveCount(0);
     await expect(page.locator("input[name='cvv']")).toHaveCount(0);
-    await expect(page.getByText("Zero Card Data Collection")).toBeVisible();
+    await expect(page.locator("input[name='bankAccount']")).toHaveCount(0);
     await expect(page.locator("input[name='contactName']")).toHaveValue("");
     await expect(page.locator("input[name='email']")).toHaveValue("");
     await expect(page.locator("input[name='phone']")).toHaveValue("");
 
-    // Try submitting empty form to trigger validation errors
-    const submitBtn = page.getByRole("button", { name: "Complete Demo Booking" });
-    await submitBtn.click();
+    // Verify autocomplete attributes
+    await expect(page.locator("input[name='contactName']")).toHaveAttribute("autocomplete", "name");
+    await expect(page.locator("input[name='email']")).toHaveAttribute("autocomplete", "email");
+    await expect(page.locator("input[name='phone']")).toHaveAttribute("autocomplete", "tel");
+    await expect(page.locator("input[name='passengerFirstName']")).toHaveAttribute(
+      "autocomplete",
+      "given-name"
+    );
+    await expect(page.locator("input[name='passengerLastName']")).toHaveAttribute(
+      "autocomplete",
+      "family-name"
+    );
+    await expect(page.locator("input[name='dateOfBirth']")).toHaveAttribute("autocomplete", "bday");
 
-    // Validation errors appear
-    await expect(page.getByText("Contact name must be at least 2 characters")).toBeVisible();
+    // Step 1 shows Total price, Cancellation & Refund Terms, Seller Disclosure
+    await expect(page.getByText("₹6,499")).toBeVisible();
+    await expect(page.getByText("Cancellation & Refund Terms", { exact: true })).toBeVisible();
+    await expect(page.getByText("Seller Disclosure", { exact: true })).toBeVisible();
 
-    // Fill valid data
-    await page.fill("input[name='contactName']", "Vikram Nair");
-    await page.fill("input[name='email']", "vikram@example.com");
+    // Inline validation on submit without browser tooltip
+    await page.getByRole("button", { name: "Continue to Review" }).click();
+    await expect(page.locator("#contactName-error")).toContainText(
+      "Contact name must be at least 2 characters"
+    );
+    await expect(page.locator("#phone-error")).toContainText("country code");
+    await expect(page.locator("#gender-error")).toContainText("Please select gender");
+
+    fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "c14c-booking-step1-1440px.png"),
+      fullPage: true
+    });
+
+    // Fill valid Step 1 data -> inline errors clear cleanly
+    await page.fill("input[name='contactName']", "Asha Nair");
+    await page.fill("input[name='email']", "asha@example.com");
     await page.fill("input[name='phone']", "+919400123456");
-    await page.fill("input[name='passengerFirstName']", "Vikram");
+    await page.fill("input[name='passengerFirstName']", "Asha");
     await page.fill("input[name='passengerLastName']", "Nair");
-    await page.fill("input[name='dateOfBirth']", "1992-05-14");
+    await page.fill("input[name='dateOfBirth']", "1991-04-12");
+    await page.selectOption("select[name='gender']", "female");
 
-    // Accept terms checkbox
+    await page.getByRole("button", { name: "Continue to Review" }).click();
+
+    // Step 2: Review
+    await expect(
+      page.getByRole("heading", { name: /Step 2: Review Itinerary/i })
+    ).toBeVisible();
+    await expect(page.getByText("₹6,499")).toBeVisible();
+    await expect(page.getByText("Cancellation & Refund Terms", { exact: true })).toBeVisible();
+    await expect(page.getByText("Seller Disclosure", { exact: true })).toBeVisible();
+
+    // Inline terms validation
+    await page.getByRole("button", { name: "Continue to Confirm" }).click();
+    await expect(page.locator("#acceptTerms-error")).toBeVisible();
+
     await page.check("input[name='acceptTerms']");
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "c14c-booking-step2-1440px.png"),
+      fullPage: true
+    });
 
-    // Submit valid booking
-    await submitBtn.click();
+    await page.getByRole("button", { name: "Continue to Confirm" }).click();
+
+    // Step 3: Confirm
+    await expect(
+      page.getByRole("heading", { name: /Step 3: Confirm Demo Booking/i })
+    ).toBeVisible();
+    await expect(page.getByText("No card, CVV, or bank fields collected")).toBeVisible();
+    await expect(page.getByText("₹6,499")).toBeVisible();
+    await expect(page.getByText("Cancellation & Refund Terms", { exact: true })).toBeVisible();
+    await expect(page.getByText("Seller Disclosure", { exact: true })).toBeVisible();
+    await expect(page.locator("input[name='cardNumber']")).toHaveCount(0);
+    await expect(page.locator("input[name='cvv']")).toHaveCount(0);
+
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "c14c-booking-step3-1440px.png"),
+      fullPage: true
+    });
+
+    await page.getByRole("button", { name: "Complete Demo Booking" }).click();
     await page.waitForURL(/\/flights\/confirmation/);
 
-    // Confirmation page reached
-    await expect(page.getByText("Booking Confirmed (Simulation)")).toBeVisible();
-    await expect(page.getByText("Mandatory Demo Mode Disclosure")).toBeVisible();
-    await expect(page.getByText("Next Step: Verified Ground Transfer")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "This Is a Demo Booking" })).toBeVisible();
+    await expect(page.getByText(/No payment was taken/i)).toBeVisible();
+    await expect(page.getByText(/nothing was sent to an airline supplier/i)).toBeVisible();
+
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "c14c-confirmation-1440px.png"),
+      fullPage: true
+    });
   });
 
-  test("F6: Responsive viewport checks at 360px, 390px, 768px, and 1440px with zero errors", async ({ page }) => {
-    const viewports = [
-      { width: 360, height: 740 },
-      { width: 390, height: 844 },
-      { width: 768, height: 1024 },
-      { width: 1440, height: 900 }
-    ];
+  test("F6: Mobile filter drawer and responsive checks across 360px, 768px, and 1440px", async ({
+    page
+  }) => {
+    const consoleErrors: string[] = [];
+    page.on("console", (msg) => {
+      if (msg.type() === "error") consoleErrors.push(msg.text());
+    });
 
-    for (const vp of viewports) {
-      await page.setViewportSize(vp);
+    fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
 
-      const consoleErrors: string[] = [];
-      page.on("console", (msg) => {
-        if (msg.type() === "error") consoleErrors.push(msg.text());
-      });
+    // 360px Mobile: Drawer opens & filters work without horizontal overflow
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto("/flights?from=DEL&to=COK&date=2026-12-05&pax=1&trip=oneway");
+    await page.waitForLoadState("networkidle");
 
-      // Check /flights
-      await page.goto("/flights");
-      await page.waitForLoadState("domcontentloaded");
-      expect(consoleErrors).toEqual([]);
+    await page.getByRole("button", { name: "Filters" }).click();
+    const drawer = page.getByRole("dialog", { name: "Filter flights drawer" });
+    await expect(drawer).toBeVisible();
+    await drawer.getByRole("button", { name: "Close filters" }).click();
+    await expect(drawer).toHaveCount(0);
 
-      // Check /flights/results
-      await page.goto("/flights/results?from=DEL&to=COK");
-      await page.waitForLoadState("domcontentloaded");
-      expect(consoleErrors).toEqual([]);
+    const mobileOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+    );
+    expect(mobileOverflow).toBe(false);
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "c14c-flights-360px.png"),
+      fullPage: true
+    });
 
-      // Check horizontal overflow
-      const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
-      const clientWidth = await page.evaluate(() => document.documentElement.clientWidth);
-      expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 1);
-    }
+    // 768px Tablet
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await page.goto("/flights/results?from=DEL&to=COK&date=2026-12-05&pax=1&trip=oneway");
+    await page.waitForLoadState("networkidle");
+    const tabletOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+    );
+    expect(tabletOverflow).toBe(false);
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "c14c-flights-768px.png"),
+      fullPage: true
+    });
+
+    // 360px Booking Page check
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto("/flights/demo-sa-del-cok-sa-101-2026-12-05/book?pax=1");
+    await page.waitForLoadState("networkidle");
+    const bookMobileOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+    );
+    expect(bookMobileOverflow).toBe(false);
+
+    expect(consoleErrors).toEqual([]);
   });
 });

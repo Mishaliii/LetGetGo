@@ -1,53 +1,27 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { Header, CategoryPills, Footer, Badge, PillButton } from "@letgetgo/ui";
+import { Header, CategoryPills, Footer, PillButton } from "@letgetgo/ui";
 import { DemoBanner } from "../../../components/demo-banner";
 import { ContextualWhatsApp } from "../../../components/contextual-whatsapp";
 import type { FlightOffer } from "@letgetgo/db";
 import {
   Plane,
   Clock,
-  ArrowRight,
   ShieldCheck,
   Luggage,
   Receipt,
-  FileText,
-  AlertTriangle,
-  RefreshCw
+  FileText
 } from "lucide-react";
 
 interface OfferClientProps {
   offer: FlightOffer;
+  pax?: number;
 }
 
-export function FlightOfferClient({ offer }: OfferClientProps) {
+export function FlightOfferClient({ offer, pax = 1 }: OfferClientProps) {
   const [activeTab, setActiveTab] = useState<"info" | "fare" | "baggage" | "cancellation">("info");
-  const [isExpired, setIsExpired] = useState(false);
-  const [minutesRemaining, setMinutesRemaining] = useState(15);
-
-  useEffect(() => {
-    // 15-minute simulated offer expiry calculation
-    const createdTime = new Date(offer.createdAt).getTime();
-    const expiryTime = createdTime + 15 * 60 * 1000;
-
-    const checkExpiry = () => {
-      const now = Date.now();
-      const diffMs = expiryTime - now;
-      if (diffMs <= 0) {
-        setIsExpired(true);
-        setMinutesRemaining(0);
-      } else {
-        setIsExpired(false);
-        setMinutesRemaining(Math.ceil(diffMs / 60000));
-      }
-    };
-
-    checkExpiry();
-    const interval = setInterval(checkExpiry, 15000);
-    return () => clearInterval(interval);
-  }, [offer.createdAt]);
 
   const segment = offer.segments[0]!;
 
@@ -85,57 +59,29 @@ export function FlightOfferClient({ offer }: OfferClientProps) {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <Badge variant="info">{offer.airline}</Badge>
-                  <span className="text-xs font-mono text-muted">
-                    {segment.flightNumber} &bull; {offer.origin} to {offer.destination}
+                  <span className="text-xs font-mono font-semibold text-navy bg-ground border border-line px-2 py-0.5 rounded">
+                    {offer.airlineCode}
+                  </span>
+                  <span className="text-xs text-muted font-semibold">
+                    {offer.airline} &bull; {segment.flightNumber} &bull; {offer.origin} to{" "}
+                    {offer.destination}
                   </span>
                 </div>
                 <h1 className="text-2xl sm:text-3xl font-bold text-navy flex items-center gap-2">
-                  <span>{offer.origin}</span>
-                  <ArrowRight className="w-5 h-5 text-red" />
-                  <span>{offer.destination}</span>
+                  <span>{offer.airline}</span>
                 </h1>
               </div>
 
-              {/* Expiry Badge */}
-              <div>
-                {isExpired ? (
-                  <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red/10 text-red border border-red/20 text-xs font-semibold">
-                    <AlertTriangle className="w-4 h-4" />
-                    <span>Fare Offer Expired</span>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-ground text-ink border border-line text-xs font-mono font-medium">
-                    <Clock className="w-3.5 h-3.5 text-navy" />
-                    <span>Fare guaranteed for {minutesRemaining} min</span>
-                  </div>
-                )}
-              </div>
+              {offer.isDemo && (
+                <div>
+                  <span className="inline-flex items-center rounded-full bg-navy px-3 py-1 text-xs font-mono text-white">
+                    Sample
+                  </span>
+                </div>
+              )}
             </div>
           </div>
         </section>
-
-        {/* ==================================================================
-            Expired Warning Banner (if offer > 15m)
-           ================================================================== */}
-        {isExpired && (
-          <div className="bg-red/10 border-b border-red/20 px-4 sm:px-6 md:px-12 py-4">
-            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
-              <div className="flex items-center gap-2.5 text-red text-xs sm:text-sm font-medium">
-                <AlertTriangle className="w-5 h-5 shrink-0" />
-                <span>
-                  This fare offer has expired. Airline pricing and seat allocations update frequently.
-                </span>
-              </div>
-              <Link href={`/flights/results?from=${offer.origin}&to=${offer.destination}`}>
-                <PillButton variant="red" size="sm" className="text-xs flex items-center gap-1.5">
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  <span>Refresh Fare Results</span>
-                </PillButton>
-              </Link>
-            </div>
-          </div>
-        )}
 
         {/* ==================================================================
             Main Content: Tabs & Fare Summary Card
@@ -357,8 +303,14 @@ export function FlightOfferClient({ offer }: OfferClientProps) {
                     <span className="font-semibold text-navy">{offer.origin} &rarr; {offer.destination}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-ink/80">Fare Status:</span>
-                    <span className="text-navy font-semibold">Instant Confirmation</span>
+                    <span className="text-ink/80">Passengers:</span>
+                    <span className="font-mono text-navy">{pax}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-ink/80">Booking Status:</span>
+                    <span className="text-navy font-semibold">
+                      {offer.isDemo ? "Demo Simulation" : "Pending Partner Confirmation"}
+                    </span>
                   </div>
                 </div>
 
@@ -369,19 +321,11 @@ export function FlightOfferClient({ offer }: OfferClientProps) {
                 </div>
 
                 {/* Action Button */}
-                {isExpired ? (
-                  <Link href={`/flights/results?from=${offer.origin}&to=${offer.destination}`} className="block w-full">
-                    <PillButton variant="red" size="lg" className="w-full text-xs font-semibold py-3 shadow-xs">
-                      Fare Expired &bull; Refresh Results
-                    </PillButton>
-                  </Link>
-                ) : (
-                  <Link href={`/flights/${offer.id}/book`} className="block w-full">
-                    <PillButton variant="blue" size="lg" className="w-full text-xs font-semibold py-3 shadow-md">
-                      Proceed to Booking &rarr;
-                    </PillButton>
-                  </Link>
-                )}
+                <Link href={`/flights/${offer.id}/book?pax=${pax}`} className="block w-full">
+                  <PillButton variant="primary" size="lg" className="w-full text-xs font-semibold py-3 shadow-md">
+                    Proceed to Booking &rarr;
+                  </PillButton>
+                </Link>
               </div>
             </aside>
           </div>

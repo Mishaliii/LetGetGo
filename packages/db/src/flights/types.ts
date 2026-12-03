@@ -51,6 +51,8 @@ export interface FlightOffer {
   sellerDisclosure: string;
 }
 
+export type DepartureTimeWindow = "all" | "morning" | "afternoon" | "evening";
+
 export interface FlightSearchParams {
   origin: string;
   destination: string;
@@ -62,6 +64,7 @@ export interface FlightSearchParams {
   airline?: string; // 'all' | carrierCode
   sort?: "cheapest" | "fastest" | "earliest" | "reset";
   maxPrice?: number;
+  departureWindow?: DepartureTimeWindow;
 }
 
 export interface FlightSearchResult {
@@ -79,6 +82,6 @@ export interface FlightProvider {
   name: string;
   isDemo: boolean;
   search(params: FlightSearchParams): Promise<FlightSearchResult>;
-  getOffer(offerId: string): Promise<FlightOffer | null>;
+  getOffer(offerId: string, passengers?: number): Promise<FlightOffer | null>;
   getDateFares(origin: string, destination: string, baseDate: string): Promise<Record<string, number>>;
 }
