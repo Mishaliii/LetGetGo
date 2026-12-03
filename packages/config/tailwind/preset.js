@@ -24,6 +24,10 @@ module.exports = {
         muted: "var(--color-muted, #545f6c)",
         line: "var(--color-line, #e6e6e6)",
         ground: "var(--color-ground, #e8edf3)",
+        notice: {
+          bg: "var(--color-notice-bg, #faf1ed)",
+          accent: "var(--color-notice-accent, #ff7733)"
+        },
 
         // Backward compatibility mappings
         paper: "var(--color-paper, #ffffff)",

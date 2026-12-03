@@ -3,12 +3,11 @@
 import React, { useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  PlaneTakeoff,
-  PlaneLanding,
-  Calendar,
+  MapPin,
   Users,
-  ArrowRightLeft,
-  Loader2
+  ArrowLeftRight,
+  Loader2,
+  Clock
 } from "lucide-react";
 
 export interface FlightSearchBandProps {
@@ -19,8 +18,8 @@ export interface FlightSearchBandProps {
   initialPax?: number;
   initialTripType?: "oneway" | "roundtrip";
   targetPath?: string;
+  headingAs?: "h1" | "h2";
   className?: string;
-  compact?: boolean;
 }
 
 const AIRPORT_OPTIONS = [
@@ -41,6 +40,9 @@ function getTomorrowIsoDate(): string {
   return d.toISOString().split("T")[0]!;
 }
 
+/**
+ * Legacy-matched navy-to-red gradient flight search band (`legacy/letgetgo flight`).
+ */
 export function FlightSearchBand({
   initialOrigin = "DEL",
   initialDestination = "COK",
@@ -49,6 +51,7 @@ export function FlightSearchBand({
   initialPax = 1,
   initialTripType = "oneway",
   targetPath,
+  headingAs = "h2",
   className = ""
 }: FlightSearchBandProps) {
   const router = useRouter();
@@ -57,7 +60,7 @@ export function FlightSearchBand({
 
   const defaultDeparture = initialDate || getTomorrowIsoDate();
 
-  const [tripType, setTripType] = useState<"oneway" | "roundtrip">(initialTripType);
+  const [tripType, setTripType] = useState<"oneway" | "roundtrip" | "multicity">(initialTripType);
   const [origin, setOrigin] = useState(initialOrigin);
   const [destination, setDestination] = useState(initialDestination);
   const [date, setDate] = useState(defaultDeparture);
@@ -71,9 +74,10 @@ export function FlightSearchBand({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (tripType === "multicity") return;
 
     const destinationRoute =
-      targetPath || (pathname === "/flights/results" ? "/flights/results" : "/flights");
+      targetPath || (pathname === "/flights/results" ? "/flights/results" : pathname || "/flights/results");
 
     const nextQuery = new URLSearchParams();
     nextQuery.set("from", origin);
@@ -86,212 +90,238 @@ export function FlightSearchBand({
       nextQuery.set("returnDate", returnDate);
     }
 
-    // Preserve any existing sort if present on explicit new search only? Standard new search resets route-specific filter params cleanly
     startTransition(() => {
       router.push(`${destinationRoute}?${nextQuery.toString()}`);
     });
   };
 
   const todayIso = new Date().toISOString().split("T")[0];
+  const HeadingTag = headingAs;
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className={`rounded-2xl bg-white border border-line shadow-sm p-3.5 sm:p-4 text-ink ${className}`}
-      aria-label="Flight search form"
+    <section
+      aria-label="Flight search"
+      className={`w-full bg-gradient-brand text-white py-5 sm:py-7 px-4 sm:px-6 lg:px-10 ${className}`}
     >
-      {/* Trip Type Pills */}
-      <div className="flex items-center gap-2 mb-3">
-        <button
-          type="button"
-          onClick={() => setTripType("oneway")}
-          aria-pressed={tripType === "oneway"}
-          className={`px-3.5 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
-            tripType === "oneway"
-              ? "bg-navy text-white border-navy"
-              : "bg-white text-ink border-line hover:bg-ground"
-          }`}
-        >
-          One Way
-        </button>
-        <button
-          type="button"
-          onClick={() => setTripType("roundtrip")}
-          aria-pressed={tripType === "roundtrip"}
-          className={`px-3.5 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
-            tripType === "roundtrip"
-              ? "bg-navy text-white border-navy"
-              : "bg-white text-ink border-line hover:bg-ground"
-          }`}
-        >
-          Round Trip
-        </button>
-      </div>
+      <div className="max-w-7xl mx-auto flex flex-col items-center gap-4">
+        <HeadingTag className="text-2xl sm:text-3xl font-light text-white tracking-tight text-center">
+          Flights
+        </HeadingTag>
 
-      {/* Compact White Single-Row Search Fields */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
-        {/* Origin */}
-        <div className="lg:col-span-3">
-          <label
-            htmlFor="flight-origin"
-            className="block text-[11px] font-medium text-muted mb-1"
-          >
-            From (Origin)
-          </label>
-          <div className="relative">
-            <PlaneTakeoff
-              className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-              aria-hidden="true"
-            />
-            <select
-              id="flight-origin"
-              value={origin}
-              onChange={(e) => setOrigin(e.target.value)}
-              className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white text-ink text-sm border border-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue cursor-pointer"
-            >
-              {AIRPORT_OPTIONS.map((a) => (
-                <option key={a.code} value={a.code}>
-                  {a.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        {/* Swap Button */}
-        <div className="hidden lg:flex lg:col-span-1 justify-center pb-1">
+        {/* White Pill Trip-Type Tabs matching legacy .multi-button */}
+        <div
+          className="inline-flex flex-wrap items-center justify-center rounded-full bg-white p-1 shadow-md"
+          role="tablist"
+          aria-label="Flight trip type"
+        >
           <button
             type="button"
-            onClick={handleSwap}
-            aria-label="Swap origin and destination"
-            className="w-9 h-9 rounded-full border border-line bg-white hover:bg-ground text-navy flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
-          >
-            <ArrowRightLeft className="w-4 h-4" aria-hidden="true" />
-          </button>
-        </div>
-
-        {/* Destination */}
-        <div className="lg:col-span-3">
-          <label
-            htmlFor="flight-dest"
-            className="block text-[11px] font-medium text-muted mb-1"
-          >
-            To (Destination)
-          </label>
-          <div className="relative">
-            <PlaneLanding
-              className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-              aria-hidden="true"
-            />
-            <select
-              id="flight-dest"
-              value={destination}
-              onChange={(e) => setDestination(e.target.value)}
-              className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white text-ink text-sm border border-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue cursor-pointer"
-            >
-              {AIRPORT_OPTIONS.map((a) => (
-                <option key={a.code} value={a.code} disabled={a.code === origin}>
-                  {a.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        {/* Departure Date */}
-        <div className="lg:col-span-2">
-          <label
-            htmlFor="flight-depart"
-            className="block text-[11px] font-medium text-muted mb-1"
-          >
-            Departure
-          </label>
-          <div className="relative">
-            <Calendar
-              className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-              aria-hidden="true"
-            />
-            <input
-              id="flight-depart"
-              type="date"
-              value={date}
-              min={todayIso}
-              onChange={(e) => setDate(e.target.value)}
-              required
-              className="w-full pl-9 pr-2 py-2.5 rounded-xl bg-white text-ink text-sm border border-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue cursor-pointer"
-            />
-          </div>
-        </div>
-
-        {/* Return Date */}
-        <div className="lg:col-span-1">
-          <label
-            htmlFor="flight-return"
-            className="block text-[11px] font-medium text-muted mb-1"
-          >
-            Return
-          </label>
-          <input
-            id="flight-return"
-            type="date"
-            value={tripType === "roundtrip" ? returnDate : ""}
-            min={date || todayIso}
-            disabled={tripType !== "roundtrip"}
-            onChange={(e) => setReturnDate(e.target.value)}
-            required={tripType === "roundtrip"}
-            aria-label="Return date"
-            className={`w-full px-2 py-2.5 rounded-xl border border-line text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue ${
-              tripType === "roundtrip"
-                ? "bg-white text-ink cursor-pointer"
-                : "bg-ground/60 text-muted cursor-not-allowed"
+            role="tab"
+            aria-selected={tripType === "oneway"}
+            onClick={() => setTripType("oneway")}
+            className={`px-4 sm:px-8 py-2 rounded-full text-xs sm:text-sm font-medium transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue ${
+              tripType === "oneway"
+                ? "bg-red text-white"
+                : "text-mid-blue hover:text-navy bg-white"
             }`}
-          />
-        </div>
-
-        {/* Passengers & Submit */}
-        <div className="sm:col-span-2 lg:col-span-2 flex items-end gap-2">
-          <div className="flex-1">
-            <label
-              htmlFor="flight-pax"
-              className="block text-[11px] font-medium text-muted mb-1"
-            >
-              Passengers
-            </label>
-            <div className="relative">
-              <Users
-                className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                aria-hidden="true"
-              />
-              <select
-                id="flight-pax"
-                value={passengers}
-                onChange={(e) => setPassengers(Number(e.target.value))}
-                className="w-full pl-9 pr-2 py-2.5 rounded-xl bg-white text-ink text-sm border border-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue cursor-pointer"
-              >
-                {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
-                  <option key={n} value={n}>
-                    {n} {n === 1 ? "Passenger" : "Passengers"}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={isPending}
-            aria-label="Search Flights"
-            className="shrink-0 w-11 h-11 rounded-full border-2 border-red bg-white text-red font-bold text-sm hover:bg-red hover:text-white transition-colors flex items-center justify-center cursor-pointer disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
           >
-            {isPending ? (
-              <Loader2 className="w-4 h-4 animate-spin motion-reduce:hidden" aria-hidden="true" />
-            ) : (
-              <span aria-hidden="true">go</span>
-            )}
-            <span className="sr-only">Search Flights</span>
+            One way
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tripType === "roundtrip"}
+            onClick={() => setTripType("roundtrip")}
+            className={`px-4 sm:px-8 py-2 rounded-full text-xs sm:text-sm font-medium transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue ${
+              tripType === "roundtrip"
+                ? "bg-red text-white"
+                : "text-mid-blue hover:text-navy bg-white"
+            }`}
+          >
+            Round Trip
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tripType === "multicity"}
+            onClick={() => setTripType("multicity")}
+            className={`px-4 sm:px-8 py-2 rounded-full text-xs sm:text-sm font-medium transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue ${
+              tripType === "multicity"
+                ? "bg-red text-white"
+                : "text-mid-blue hover:text-navy bg-white"
+            }`}
+          >
+            Multicity
           </button>
         </div>
+
+        {tripType === "multicity" ? (
+          <div
+            role="status"
+            aria-live="polite"
+            className="w-full max-w-3xl rounded-2xl bg-white text-ink border border-line shadow-md px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-3"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-full bg-ground text-navy flex items-center justify-center shrink-0">
+                <Clock className="w-4 h-4" aria-hidden="true" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-navy">Multicity — Coming soon</p>
+                <p className="text-xs text-muted">
+                  Multi-leg flight itineraries are not available yet. Switch to One way or Round Trip to search available routes.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setTripType("oneway")}
+              className="shrink-0 rounded-full bg-navy text-white px-4 py-2 text-xs font-semibold hover:bg-navy/90 transition-colors cursor-pointer"
+            >
+              Use One way
+            </button>
+          </div>
+        ) : (
+          <form
+            onSubmit={handleSubmit}
+            aria-label="Flight search form"
+            className="w-full"
+          >
+            <div className="w-full rounded-2xl lg:rounded-full bg-white text-ink shadow-md overflow-hidden flex flex-col lg:flex-row items-stretch">
+              {/* From */}
+              <div className="relative flex-1 flex items-center border-b lg:border-b-0 lg:border-r border-line px-4 min-w-0">
+                <label htmlFor="flight-origin" className="sr-only">
+                  From (Origin)
+                </label>
+                <MapPin
+                  className="w-4 h-4 text-mid-blue shrink-0 mr-2 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <select
+                  id="flight-origin"
+                  value={origin}
+                  onChange={(e) => setOrigin(e.target.value)}
+                  className="w-full h-13 py-3 bg-white text-ink text-sm font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue cursor-pointer truncate pr-6"
+                >
+                  {AIRPORT_OPTIONS.map((a) => (
+                    <option key={a.code} value={a.code}>
+                      {a.name}
+                    </option>
+                  ))}
+                </select>
+
+                {/* Swap Button sitting at the boundary between From and To */}
+                <button
+                  type="button"
+                  onClick={handleSwap}
+                  aria-label="Swap origin and destination"
+                  className="lg:absolute lg:-right-4 lg:top-1/2 lg:-translate-y-1/2 z-10 w-8 h-8 rounded-full bg-blue text-white hover:bg-blue-hover transition-colors flex items-center justify-center shrink-0 shadow-xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+                >
+                  <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </div>
+
+              {/* To */}
+              <div className="flex-1 flex items-center border-b lg:border-b-0 lg:border-r border-line px-4 lg:pl-7 min-w-0">
+                <label htmlFor="flight-dest" className="sr-only">
+                  To (Destination)
+                </label>
+                <MapPin
+                  className="w-4 h-4 text-mid-blue shrink-0 mr-2 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <select
+                  id="flight-dest"
+                  value={destination}
+                  onChange={(e) => setDestination(e.target.value)}
+                  className="w-full h-13 py-3 bg-white text-ink text-sm font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue cursor-pointer truncate"
+                >
+                  {AIRPORT_OPTIONS.map((a) => (
+                    <option key={a.code} value={a.code} disabled={a.code === origin}>
+                      {a.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Departure Date & Return Date */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-[1.3] border-b lg:border-b-0 lg:border-r border-line">
+                <div className="flex items-center border-b sm:border-b-0 sm:border-r border-line px-4 flex-1 min-w-0">
+                  <label htmlFor="flight-depart" className="sr-only">
+                    Departure
+                  </label>
+                  <input
+                    id="flight-depart"
+                    type="date"
+                    value={date}
+                    min={todayIso}
+                    onChange={(e) => setDate(e.target.value)}
+                    required
+                    aria-label="Departure"
+                    className="w-full h-13 py-3 bg-white text-ink text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue cursor-pointer"
+                  />
+                </div>
+
+                <div className="flex items-center px-4 flex-1 min-w-0">
+                  <label htmlFor="flight-return" className="sr-only">
+                    Return date
+                  </label>
+                  <input
+                    id="flight-return"
+                    type="date"
+                    value={tripType === "roundtrip" ? returnDate : ""}
+                    min={date || todayIso}
+                    disabled={tripType !== "roundtrip"}
+                    onChange={(e) => setReturnDate(e.target.value)}
+                    required={tripType === "roundtrip"}
+                    aria-label="Return date"
+                    className={`w-full h-13 py-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue ${
+                      tripType === "roundtrip"
+                        ? "bg-white text-ink cursor-pointer"
+                        : "bg-ground/40 text-muted cursor-not-allowed"
+                    }`}
+                  />
+                </div>
+              </div>
+
+              {/* Passengers */}
+              <div className="flex items-center border-b lg:border-b-0 border-line px-4 lg:w-44 shrink-0">
+                <label htmlFor="flight-pax" className="sr-only">
+                  Passengers
+                </label>
+                <Users
+                  className="w-4 h-4 text-mid-blue shrink-0 mr-2 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <select
+                  id="flight-pax"
+                  value={passengers}
+                  onChange={(e) => setPassengers(Number(e.target.value))}
+                  className="w-full h-13 py-3 bg-white text-ink text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue cursor-pointer"
+                >
+                  {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
+                    <option key={n} value={n}>
+                      {n} {n === 1 ? "Passenger" : "Passengers"}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Blue Search Button */}
+              <button
+                type="submit"
+                disabled={isPending}
+                className="shrink-0 bg-blue hover:bg-blue-hover text-white font-medium text-sm sm:text-base px-8 h-13 lg:rounded-r-full transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+              >
+                {isPending && (
+                  <Loader2 className="w-4 h-4 animate-spin motion-reduce:hidden" aria-hidden="true" />
+                )}
+                <span>Search</span>
+                <span className="sr-only"> Flights</span>
+              </button>
+            </div>
+          </form>
+        )}
       </div>
-    </form>
+    </section>
   );
 }

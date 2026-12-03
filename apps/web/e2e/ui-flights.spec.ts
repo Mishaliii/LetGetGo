@@ -7,7 +7,7 @@ const SCREENSHOT_DIR = path.resolve(
 );
 
 test.describe("Slice C14c: Flights Results Shell & 3-Step Booking", () => {
-  test("F1: /flights uses 2-column layout, compact white search row, single Kerala Gateways block, and no unbacked claims", async ({
+  test("F1: /flights/results uses 2-column layout, gradient search band, no 3rd rail, and no unbacked claims", async ({
     page
   }) => {
     const consoleErrors: string[] = [];
@@ -16,7 +16,7 @@ test.describe("Slice C14c: Flights Results Shell & 3-Step Booking", () => {
     });
 
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/flights");
+    await page.goto("/flights/results");
     await page.waitForLoadState("networkidle");
 
     // Demo banner
@@ -30,11 +30,12 @@ test.describe("Slice C14c: Flights Results Shell & 3-Step Booking", () => {
       })
     ).toBeVisible();
 
-    // Compact white search row (One Way / Round Trip, From, To, Departure, Passengers, Search button)
+    // Gradient search band (One way / Round Trip / Multicity, From, To, Departure, Passengers, Search button)
     const searchForm = page.getByRole("form", { name: "Flight search form" });
     await expect(searchForm).toBeVisible();
-    await expect(searchForm.getByRole("button", { name: "One Way" })).toBeVisible();
-    await expect(searchForm.getByRole("button", { name: "Round Trip" })).toBeVisible();
+    await expect(page.getByRole("tab", { name: "One way" })).toBeVisible();
+    await expect(page.getByRole("tab", { name: "Round Trip" })).toBeVisible();
+    await expect(page.getByRole("tab", { name: "Multicity" })).toBeVisible();
     await expect(page.getByLabel("From (Origin)")).toBeVisible();
     await expect(page.getByLabel("To (Destination)")).toBeVisible();
     await expect(page.getByRole("button", { name: "Search Flights" })).toBeVisible();
@@ -52,8 +53,7 @@ test.describe("Slice C14c: Flights Results Shell & 3-Step Booking", () => {
     // Date fare strip returned by DemoFlightProvider with Sample labels
     await expect(page.getByText("Fares:")).toBeVisible();
 
-    // Kerala Airport Gateways appears ONCE; removed unbacked claims
-    await expect(page.getByRole("heading", { name: "Kerala Airport Gateways" })).toHaveCount(1);
+    // Removed unbacked claims
     await expect(page.getByText("15-Minute Fare Validity")).toHaveCount(0);
     await expect(page.getByText("seats are reserved during checkout for fifteen minutes")).toHaveCount(0);
     await expect(page.getByText("Verified Gateways")).toHaveCount(0);

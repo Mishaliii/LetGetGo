@@ -7,6 +7,7 @@ import { Header, CategoryPills, Footer, PillButton } from "@letgetgo/ui";
 import { DemoBanner } from "../../../components/demo-banner";
 import { FlightSearchBand } from "../../../components/flight-search-band";
 import { ContextualWhatsApp } from "../../../components/contextual-whatsapp";
+import { KERALA_AIRPORT_GATEWAYS } from "../../../lib/flights-gateways";
 import type { DepartureTimeWindow, FlightOffer, FlightSearchResult } from "@letgetgo/db";
 import {
   Plane,
@@ -41,33 +42,6 @@ const AIRLINE_OPTIONS = [
   { code: "ES", name: "Emerald Skies (ES)" },
   { code: "MS", name: "Malabar Skyways (MS)" },
   { code: "CW", name: "Coastal Wings (CW)" }
-];
-
-const KERALA_GATEWAYS = [
-  {
-    code: "COK",
-    city: "Kochi (Cochin)",
-    airport: "Cochin International Airport",
-    hubFor: "Munnar, Alappuzha backwaters, Fort Kochi heritage"
-  },
-  {
-    code: "TRV",
-    city: "Thiruvananthapuram",
-    airport: "Trivandrum International Airport",
-    hubFor: "Kovalam, Varkala cliff beaches, Ponmudi hills"
-  },
-  {
-    code: "CCJ",
-    city: "Kozhikode (Calicut)",
-    airport: "Calicut International Airport",
-    hubFor: "Wayanad rainforest, Beypore shipyard, Malabar food"
-  },
-  {
-    code: "CNN",
-    city: "Kannur",
-    airport: "Kannur International Airport",
-    hubFor: "Bekal Fort, Theyyam traditions, North Malabar"
-  }
 ];
 
 function parseDurationMinutes(duration: string): number {
@@ -421,22 +395,23 @@ export function FlightsResultsClient({
       )}
 
       <main className="w-full flex-1">
-        {/* Compact White Search Row under Header & CategoryPills */}
-        <section className="bg-white border-b border-line px-4 sm:px-6 lg:px-10 py-4 w-full">
-          <div className="max-w-7xl mx-auto space-y-3">
-            <FlightSearchBand
-              key={`${searchParams.from}-${searchParams.to}-${searchParams.date}-${searchParams.returnDate || ""}-${searchParams.pax}-${searchParams.trip}`}
-              initialOrigin={searchParams.from}
-              initialDestination={searchParams.to}
-              initialDate={searchParams.date}
-              initialReturnDate={searchParams.returnDate || ""}
-              initialPax={searchParams.pax}
-              initialTripType={searchParams.trip}
-            />
+        {/* Legacy Navy-to-Red Flight Search Band under Header & CategoryPills */}
+        <FlightSearchBand
+          key={`${searchParams.from}-${searchParams.to}-${searchParams.date}-${searchParams.returnDate || ""}-${searchParams.pax}-${searchParams.trip}`}
+          initialOrigin={searchParams.from}
+          initialDestination={searchParams.to}
+          initialDate={searchParams.date}
+          initialReturnDate={searchParams.returnDate || ""}
+          initialPax={searchParams.pax}
+          initialTripType={searchParams.trip}
+          headingAs="h2"
+        />
 
-            {/* Date Fare Strip (rendered ONLY if provider returned fares per date) */}
-            {dateFareEntries.length > 0 && (
-              <div className="pt-2 border-t border-line/60 overflow-x-auto">
+        {/* Date Fare Strip (rendered ONLY if provider returned fares per date) */}
+        {dateFareEntries.length > 0 && (
+          <section className="bg-white border-b border-line px-4 sm:px-6 lg:px-10 py-3 w-full">
+            <div className="max-w-7xl mx-auto">
+              <div className="overflow-x-auto">
                 <div className="flex items-center gap-2 min-w-max pb-1">
                   <div className="flex items-center gap-1 text-xs text-muted pr-2 border-r border-line shrink-0">
                     <Calendar className="w-3.5 h-3.5 text-navy" aria-hidden="true" />
@@ -482,9 +457,9 @@ export function FlightsResultsClient({
                   })}
                 </div>
               </div>
-            )}
-          </div>
-        </section>
+            </div>
+          </section>
+        )}
 
         {/* Two-Column Results Layout (Filter Sidebar on Left + Result List on Right) */}
         <section className="px-4 sm:px-6 lg:px-10 py-6 max-w-7xl mx-auto w-full">
@@ -701,7 +676,7 @@ export function FlightsResultsClient({
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {KERALA_GATEWAYS.map((gateway) => (
+                {KERALA_AIRPORT_GATEWAYS.map((gateway) => (
                   <div
                     key={gateway.code}
                     className="bg-ground/40 rounded-2xl border border-line p-5 flex flex-col justify-between gap-4"

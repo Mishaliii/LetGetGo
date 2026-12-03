@@ -15,6 +15,10 @@
   --color-ground: #e8edf3;    /* Grey-blue section / card background */
   --color-white: #ffffff;
 
+  /* Legacy Notice Surface Tokens */
+  --color-notice-bg: #faf1ed;
+  --color-notice-accent: #ff7733;
+
   /* Approved Brand Gradient (Strictly 3 stops from legacy CSS) */
   --gradient-brand: linear-gradient(90deg, #042859 14.23%, #386c99 50.96%, #d32027 87.69%);
 

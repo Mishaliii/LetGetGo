@@ -133,7 +133,7 @@ test.describe("Slice D1: Shared Logo, Legacy Header, CategoryPills, and 5-Column
     page
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/flights", { waitUntil: "networkidle" });
+    await page.goto("/flights", { waitUntil: "load" });
 
     // Signed out: Post links to /sign-in?next=/flights
     const postLink = page.locator('header a:has-text("Post")').first();
@@ -153,7 +153,7 @@ test.describe("Slice D1: Shared Logo, Legacy Header, CategoryPills, and 5-Column
         })
       );
     });
-    await page.goto("/flights", { waitUntil: "networkidle" });
+    await page.goto("/flights", { waitUntil: "load" });
 
     const postBtn = page.locator('header button:has-text("Post")').first();
     await expect(postBtn).toBeVisible();
