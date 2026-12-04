@@ -74,19 +74,30 @@ export interface HotelProperty {
     lng: number;
     address: string;
   };
+  ratingScore?: number;
+  viewCount?: number;
 }
+
+export type StaySortOption =
+  | "recommended"
+  | "price_asc"
+  | "distance"
+  | "top_viewed"
+  | "rating_desc";
 
 export interface HotelSearchParams {
   destination?: string;
+  location?: string;
   checkin?: string;
   checkout?: string;
   guests?: number;
   rooms?: number;
   minPrice?: number;
   maxPrice?: number;
+  minRating?: number;
   propertyTypes?: string[];
   amenities?: string[];
-  sort?: "price_asc" | "rating_desc" | "recommended";
+  sort?: StaySortOption;
 }
 
 export interface HotelSearchResult {

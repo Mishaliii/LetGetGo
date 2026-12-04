@@ -121,4 +121,29 @@ describe("HotelProvider & DemoHotelProvider Specification", () => {
     expect(price.totalPaise).toBe(price.baseFarePaise + price.taxesPaise);
     expect(price.totalInr).toBe(Math.round(price.totalPaise / 100));
   });
+
+  it("supports keyword matching by hotel name or area, location filtering, distance sort, and top_viewed sort", async () => {
+    const provider = new DemoHotelProvider();
+
+    const byName = await provider.search({ destination: "Tea Mist Bungalow" });
+    expect(byName.properties.length).toBeGreaterThan(0);
+    expect(byName.properties[0]?.slug).toBe("sample-tea-mist-bungalow");
+
+    const byLocation = await provider.search({ location: "Mattupetty" });
+    expect(byLocation.properties.length).toBeGreaterThan(0);
+    expect(byLocation.properties.every((p) => p.area.includes("Mattupetty"))).toBe(true);
+
+    const byPriceAsc = await provider.search({ sort: "price_asc" });
+    for (let i = 1; i < byPriceAsc.properties.length; i++) {
+      expect(byPriceAsc.properties[i]!.startingPriceInr).toBeGreaterThanOrEqual(
+        byPriceAsc.properties[i - 1]!.startingPriceInr
+      );
+    }
+
+    const byDistance = await provider.search({ sort: "distance" });
+    expect(byDistance.properties.length).toBe(DEMO_STAYS_CATALOG.length);
+
+    const byTopViewed = await provider.search({ sort: "top_viewed" });
+    expect(byTopViewed.properties.length).toBe(DEMO_STAYS_CATALOG.length);
+  });
 });

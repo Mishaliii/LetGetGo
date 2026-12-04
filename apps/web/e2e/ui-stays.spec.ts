@@ -20,17 +20,16 @@ test.describe("Slice C5: Stays Journey in Demo Mode", () => {
     ).toBeVisible();
 
     // Stays search band inputs
-    await expect(page.getByLabel("Destination")).toBeVisible();
+    await expect(page.getByLabel("Enter a hotel name or Destination")).toBeVisible();
     await expect(page.getByLabel("Check-in Date")).toBeVisible();
     await expect(page.getByLabel("Check-out Date")).toBeVisible();
     await expect(page.getByLabel("Number of Guests")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Search Stays" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Search", exact: true })).toBeVisible();
 
-    // Results cards & filter sidebar
+    // Results cards & filter bar + Map toggle on mobile
+    await expect(page.locator('section[aria-label="Stays filters"]')).toBeVisible();
     if (isMobile) {
-      await expect(page.getByRole("button", { name: "Filters" })).toBeVisible();
-    } else {
-      await expect(page.getByText(/Filter Stays/i)).toBeVisible();
+      await expect(page.getByRole("button", { name: "Map", exact: true })).toBeVisible();
     }
 
     const cards = page.locator('[data-testid="stay-card"]');
@@ -40,7 +39,7 @@ test.describe("Slice C5: Stays Journey in Demo Mode", () => {
     expect(consoleErrors).toEqual([]);
   });
 
-  test("S2: Destination search and filter sidebar update URL state", async ({ page, isMobile }) => {
+  test("S2: Destination search and filter toolbar update URL state", async ({ page }) => {
     const consoleErrors: string[] = [];
     page.on("console", (msg) => {
       if (msg.type() === "error") consoleErrors.push(msg.text());
@@ -49,9 +48,9 @@ test.describe("Slice C5: Stays Journey in Demo Mode", () => {
     await page.goto("/stays");
     await page.waitForLoadState("domcontentloaded");
 
-    // Select Munnar from destination dropdown and search
-    await page.getByLabel("Destination").selectOption("Munnar");
-    await page.getByRole("button", { name: "Search Stays" }).click();
+    // Enter Munnar in destination input and search
+    await page.getByLabel("Enter a hotel name or Destination").fill("Munnar");
+    await page.getByRole("button", { name: "Search", exact: true }).click();
 
     await page.waitForURL((url) => url.searchParams.get("destination") === "Munnar");
     expect(page.url()).toContain("destination=Munnar");
@@ -60,15 +59,10 @@ test.describe("Slice C5: Stays Journey in Demo Mode", () => {
     const munnarCard = page.locator('[data-testid="stay-card"]').filter({ hasText: "Sample Tea Mist Bungalow" });
     await expect(munnarCard).toBeVisible();
 
-    // If mobile, open filters drawer first
-    if (isMobile) {
-      await page.getByRole("button", { name: "Filters" }).click();
-    }
-
-    // Click on Resort checkbox filter to trigger URL update
-    const resortLabel = page.locator("aside label").filter({ hasText: "Resort" });
-    await resortLabel.click();
-    await page.waitForURL((url) => url.searchParams.has("propertyType"));
+    // Click on Resort pill filter to trigger URL update via replaceState
+    const filterBar = page.locator('section[aria-label="Stays filters"]');
+    await filterBar.getByRole("button", { name: "Resort", exact: true }).click();
+    await page.waitForFunction(() => window.location.search.includes("propertyType=Resort"));
     expect(page.url()).toContain("propertyType=Resort");
 
     expect(consoleErrors).toEqual([]);
