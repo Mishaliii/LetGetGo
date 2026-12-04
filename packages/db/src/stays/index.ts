@@ -4,6 +4,7 @@ import { PartnerHotelProvider } from "./partner-provider";
 import { CatalogueHotelProvider } from "./catalogue-provider";
 
 export * from "./types";
+export * from "./filters";
 export * from "./demo-provider";
 export * from "./partner-provider";
 export * from "./catalogue-provider";
