@@ -3,7 +3,8 @@ import {
   getFlightProvider,
   DemoFlightProvider,
   PartnerFlightProvider,
-  DEMO_AIRLINES
+  DEMO_AIRLINES,
+  normalizeFlightSort
 } from "../src/flights";
 
 describe("FlightProvider & Demo Isolation (AGENTS.md §3b)", () => {
@@ -163,5 +164,63 @@ describe("FlightProvider & Demo Isolation (AGENTS.md §3b)", () => {
     for (const o of evening.offers) {
       expect(parseInt(o.departureTime.split(":")[0]!, 10)).toBeGreaterThanOrEqual(18);
     }
+
+    const earlyMorning = await provider.search({
+      origin: "DEL",
+      destination: "COK",
+      date: "2026-12-05",
+      passengers: 1,
+      tripType: "oneway",
+      departureWindow: "early_morning"
+    });
+    for (const o of earlyMorning.offers) {
+      expect(parseInt(o.departureTime.split(":")[0]!, 10)).toBeLessThan(6);
+    }
+  });
+
+  it("supports Slice D4 canonical sort options (departure, duration, arrival, price, recommended) and legacy aliases", async () => {
+    expect(normalizeFlightSort("cheapest")).toBe("price");
+    expect(normalizeFlightSort("fastest")).toBe("duration");
+    expect(normalizeFlightSort("earliest")).toBe("departure");
+
+    const provider = new DemoFlightProvider();
+
+    const byPrice = await provider.search({
+      origin: "DEL",
+      destination: "COK",
+      date: "2026-12-05",
+      passengers: 1,
+      tripType: "oneway",
+      sort: "price"
+    });
+    for (let i = 1; i < byPrice.offers.length; i++) {
+      expect(byPrice.offers[i]!.price.totalInr).toBeGreaterThanOrEqual(
+        byPrice.offers[i - 1]!.price.totalInr
+      );
+    }
+
+    const byArrival = await provider.search({
+      origin: "DEL",
+      destination: "COK",
+      date: "2026-12-05",
+      passengers: 1,
+      tripType: "oneway",
+      sort: "arrival"
+    });
+    for (let i = 1; i < byArrival.offers.length; i++) {
+      expect(
+        byArrival.offers[i]!.arrivalTime.localeCompare(byArrival.offers[i - 1]!.arrivalTime)
+      ).toBeGreaterThanOrEqual(0);
+    }
+
+    const byRecommended = await provider.search({
+      origin: "DEL",
+      destination: "COK",
+      date: "2026-12-05",
+      passengers: 1,
+      tripType: "oneway",
+      sort: "recommended"
+    });
+    expect(byRecommended.offers[0]!.stops).toBe(0);
   });
 });

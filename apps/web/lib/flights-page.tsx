@@ -2,8 +2,11 @@ import React from "react";
 import Link from "next/link";
 import {
   getFlightProvider,
+  parseDepartureWindowParam,
+  normalizeFlightSort,
   SAMPLE_PACKAGE_CARDS,
-  type DepartureTimeWindow
+  type DepartureTimeWindow,
+  type CanonicalFlightSort
 } from "@letgetgo/db";
 import { Header, CategoryPills, Footer, PillButton } from "@letgetgo/ui";
 import { getPublishedDestinations } from "./catalogue";
@@ -68,18 +71,13 @@ export async function renderFlightsShellPage(
 
   const stops = params.stops;
   const airline = params.airline;
-  const sort =
-    params.sort === "fastest" ||
-    params.sort === "earliest" ||
-    params.sort === "cheapest" ||
-    params.sort === "reset"
-      ? params.sort
+  const sort: CanonicalFlightSort | undefined =
+    params.sort && params.sort !== "reset"
+      ? normalizeFlightSort(params.sort)
       : undefined;
   const maxPrice = params.maxPrice ? parseInt(params.maxPrice, 10) || undefined : undefined;
-  const dep: DepartureTimeWindow | undefined =
-    params.dep === "morning" || params.dep === "afternoon" || params.dep === "evening"
-      ? params.dep
-      : undefined;
+  const parsedDep = parseDepartureWindowParam(params.dep);
+  const dep: DepartureTimeWindow | undefined = parsedDep === "all" ? undefined : parsedDep;
 
   let provider;
   try {

@@ -8,6 +8,13 @@ import {
   DEMO_FLIGHT_SCHEDULES,
   buildDemoOffer
 } from "../seed/demo/flights";
+import {
+  getTimeWindowForTime,
+  matchesStopsFilter,
+  parseDepartureWindowParam,
+  parseStopsParam,
+  sortFlightOffers
+} from "./filters";
 
 export class DemoFlightProvider implements FlightProvider {
   public readonly name = "DemoFlightProvider";
@@ -69,41 +76,35 @@ export class DemoFlightProvider implements FlightProvider {
     );
 
     // Apply filtering
-    if (params.stops && params.stops !== "all") {
-      if (params.stops === "0") {
-        offers = offers.filter((o) => o.stops === 0);
-      } else if (params.stops === "1") {
-        offers = offers.filter((o) => o.stops === 1);
-      } else if (params.stops === "2+") {
-        offers = offers.filter((o) => o.stops >= 2);
-      }
+    const selectedStops = parseStopsParam(params.stops);
+    if (selectedStops.length > 0) {
+      offers = offers.filter((o) => matchesStopsFilter(o.stops, selectedStops));
     }
 
     if (params.airline && params.airline !== "all") {
-      offers = offers.filter((o) => o.airlineCode === params.airline);
+      const codes = params.airline
+        .split(",")
+        .map((c) => c.trim().toUpperCase())
+        .filter(Boolean);
+      if (codes.length > 0) {
+        offers = offers.filter((o) => codes.includes(o.airlineCode));
+      }
     }
 
     if (params.maxPrice && params.maxPrice > 0) {
       offers = offers.filter((o) => o.price.totalInr <= (params.maxPrice || 0));
     }
 
-    if (params.departureWindow && params.departureWindow !== "all") {
-      offers = offers.filter((o) => {
-        const hour = parseInt(o.departureTime.split(":")[0] || "0", 10);
-        if (params.departureWindow === "morning") return hour < 12;
-        if (params.departureWindow === "afternoon") return hour >= 12 && hour < 18;
-        if (params.departureWindow === "evening") return hour >= 18;
-        return true;
-      });
+    const depWindow = parseDepartureWindowParam(params.departureWindow);
+    if (depWindow !== "all") {
+      offers = offers.filter(
+        (o) => getTimeWindowForTime(o.departureTime) === depWindow
+      );
     }
 
     // Apply sorting
-    if (params.sort === "cheapest") {
-      offers.sort((a, b) => a.price.totalInr - b.price.totalInr);
-    } else if (params.sort === "fastest") {
-      offers.sort((a, b) => a.duration.localeCompare(b.duration));
-    } else if (params.sort === "earliest") {
-      offers.sort((a, b) => a.departureTime.localeCompare(b.departureTime));
+    if (params.sort && params.sort !== "reset") {
+      offers = sortFlightOffers(offers, params.sort);
     }
 
     // Date fare strip (3 days before and after date)
