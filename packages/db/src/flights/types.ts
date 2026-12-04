@@ -22,6 +22,21 @@ export interface FlightPriceBreakdown {
   currency: "INR";
 }
 
+export interface FlightFareOptionFeature {
+  label: string;
+  included: boolean | string;
+}
+
+export interface FlightFareOption {
+  tier: "basic" | "standard" | "premium";
+  title: string;
+  priceDeltaPaise: number;
+  priceDeltaInr: number;
+  isDemo?: boolean;
+  features: FlightFareOptionFeature[];
+  termsNote?: string;
+}
+
 export interface FlightOffer {
   id: string;
   airline: string;
@@ -58,6 +73,7 @@ export interface FlightOffer {
     monthlyInr: number;
     label?: string;
   };
+  fareOptions?: FlightFareOption[];
 }
 
 export type DepartureTimeWindow =
