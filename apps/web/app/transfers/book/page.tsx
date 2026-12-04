@@ -1,6 +1,7 @@
 import React from "react";
 import { notFound } from "next/navigation";
 import { Header, CategoryPills, Footer, Breadcrumb } from "@letgetgo/ui";
+import { DemoBanner } from "../../../components/demo-banner";
 import { getTransfersSearch } from "../../../lib/transfers";
 import { getWebSupabaseClient } from "../../../lib/catalogue";
 import { getSignedInBookingPrefill } from "../../../lib/account";
@@ -66,6 +67,7 @@ export default async function TransferBookingPage({ searchParams }: BookingPageP
     <div className="min-h-screen bg-ground text-ink flex flex-col justify-between selection:bg-navy selection:text-white w-full overflow-x-hidden font-poppins">
       <Header variant="inner" />
       <CategoryPills activeCategory="cars" />
+      {isDemo && <DemoBanner itemType="fares or availability" />}
 
       {/* Breadcrumb Navigation */}
       <div className="bg-white border-b border-line px-4 sm:px-6 md:px-12 py-2.5">

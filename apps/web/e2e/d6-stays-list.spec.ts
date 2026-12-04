@@ -48,12 +48,14 @@ test.describe("Slice D6: Legacy /stays List & MapLibre Page", () => {
     await expect(filterBar.getByText("Location")).toBeVisible();
     await expect(filterBar.getByText("More Filter")).toBeVisible();
 
-    // Sort tabs: Best Match, Lowest Price First, Distance, Top Viewed (NO Secret deal)
+    // Sort tabs: Best Match, Lowest Price First (Top Viewed omitted; Distance hidden without destination/visitor location)
     const sortTabs = page.getByRole("tablist", { name: "Sort stays" });
     await expect(sortTabs).toBeVisible();
-    for (const tab of ["Best Match", "Lowest Price First", "Distance", "Top Viewed"]) {
+    for (const tab of ["Best Match", "Lowest Price First"]) {
       await expect(sortTabs.getByRole("tab", { name: tab })).toBeVisible();
     }
+    await expect(sortTabs.getByRole("tab", { name: /Top Viewed/i })).toHaveCount(0);
+    await expect(sortTabs.getByRole("tab", { name: /Distance/i })).toHaveCount(0);
     await expect(sortTabs.getByText(/Secret deal/i)).toHaveCount(0);
 
     // Left result cards: Sample badge, No reviews yet, Details & Book buttons, zero OYO / USD / strike discounts
@@ -98,12 +100,13 @@ test.describe("Slice D6: Legacy /stays List & MapLibre Page", () => {
     const sortTabs = page.getByRole("tablist", { name: "Sort stays" });
     const historyBefore = await page.evaluate(() => window.history.length);
 
-    // Filter by Location popover -> Munnar
+    // Filter by Location popover -> Munnar (Distance tab appears as "Distance from Munnar")
     await page.getByTestId("stays-location-trigger").click();
     await page.locator("#stays-location-area").fill("Munnar");
     await filterBar.getByRole("button", { name: "Done" }).click();
     await expect(page).toHaveURL(/location=Munnar/);
     await expect(page.locator('[data-testid="stay-card"]')).toHaveCount(1);
+    await expect(sortTabs.getByRole("tab", { name: "Distance from Munnar" })).toBeVisible();
 
     // Sort by Lowest Price First via replaceState
     await sortTabs.getByRole("tab", { name: "Lowest Price First" }).click();

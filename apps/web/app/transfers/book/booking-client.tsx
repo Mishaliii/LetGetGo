@@ -6,8 +6,7 @@ import { PillButton, Badge } from "@letgetgo/ui";
 import {
   ShieldCheck,
   AlertCircle,
-  MapPin,
-  Info
+  MapPin
 } from "lucide-react";
 import type { TransferOffer, DemoTransferRoute } from "@letgetgo/db";
 import { createTransferBookingAction } from "../../../lib/transfers";
@@ -37,7 +36,6 @@ export function BookingClient({
   initialPassengers,
   currentUser = null,
   savedProfile,
-  isDemo,
   razorpayKeyId
 }: BookingClientProps) {
   const router = useRouter();
@@ -172,22 +170,6 @@ export function BookingClient({
 
   return (
     <div className="w-full space-y-8">
-      {/* Demo Warning Banner if in demo mode */}
-      {isDemo && (
-        <div
-          data-testid="data-source-indicator"
-          className="bg-amber-50 border border-amber-200 p-4 rounded-2xl text-xs text-amber-950 flex items-start gap-3"
-        >
-          <Info className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
-          <div className="space-y-0.5">
-            <span className="font-bold">Demo mode active: Not real fares or availability.</span>
-            <p className="text-amber-800">
-              This journey runs on sample data. A demo booking never takes real payment and ends on a demo receipt.
-            </p>
-          </div>
-        </div>
-      )}
-
       {/* Main Two-Column Layout Matching 05-car-booking-payment-1.png */}
       <form onSubmit={handleBookingSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Column: Booking Details Card */}

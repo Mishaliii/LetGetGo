@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { LabelledPlaceholder } from "./labelled-placeholder";
 import { getApprovedPhotoByPath } from "../lib/photo-manifest";
+import { useCarouselScroll } from "../lib/use-carousel-scroll";
 
 export interface DeckCardItem {
   id: string;
@@ -78,8 +79,6 @@ function LandingSectionDeckView({
   onChipClick,
   surface = "white"
 }: DeckViewProps) {
-  const railRef = useRef<HTMLDivElement>(null);
-
   const displayCards = useMemo(() => {
     if (!cards || cards.length === 0) return [];
     const filtered = cards.filter((card) => {
@@ -91,19 +90,18 @@ function LandingSectionDeckView({
     return ensureUniqueRowPhotos(filtered);
   }, [cards, activeChip]);
 
+  const {
+    railRef,
+    canScroll,
+    canScrollPrev,
+    canScrollNext,
+    scrollByDirection,
+    handleKeyDown
+  } = useCarouselScroll(`${activeChip}-${displayCards.length}`);
+
   if (!cards || cards.length === 0) {
     return null;
   }
-
-  const scrollCarousel = (direction: "prev" | "next") => {
-    const el = railRef.current;
-    if (!el) return;
-    const step = Math.max(280, Math.round(el.clientWidth * 0.75));
-    el.scrollBy({
-      left: direction === "next" ? step : -step,
-      behavior: "smooth"
-    });
-  };
 
   return (
     <section
@@ -147,20 +145,22 @@ function LandingSectionDeckView({
               View more &rarr;
             </Link>
 
-            {displayCards.length > 0 && (
-              <div className="flex items-center gap-1.5">
+            {displayCards.length > 0 && canScroll && (
+              <div className="flex items-center gap-1.5 ml-auto md:ml-0">
                 <button
                   type="button"
-                  onClick={() => scrollCarousel("prev")}
-                  className="w-7 h-7 rounded-full border border-line bg-white flex items-center justify-center text-ink hover:text-navy hover:border-navy transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"
+                  disabled={!canScrollPrev}
+                  onClick={() => scrollByDirection("prev")}
+                  className="w-7 h-7 rounded-full border border-line bg-white flex items-center justify-center text-ink hover:text-navy hover:border-navy disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-ink disabled:hover:border-line transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"
                   aria-label={`Previous items in ${title}`}
                 >
                   <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
-                  onClick={() => scrollCarousel("next")}
-                  className="w-7 h-7 rounded-full border border-line bg-white flex items-center justify-center text-ink hover:text-navy hover:border-navy transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"
+                  disabled={!canScrollNext}
+                  onClick={() => scrollByDirection("next")}
+                  className="w-7 h-7 rounded-full border border-line bg-white flex items-center justify-center text-ink hover:text-navy hover:border-navy disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-ink disabled:hover:border-line transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"
                   aria-label={`Next items in ${title}`}
                 >
                   <ChevronRight className="w-4 h-4" aria-hidden="true" />
@@ -176,6 +176,7 @@ function LandingSectionDeckView({
             ref={railRef}
             data-testid="carousel-rail"
             tabIndex={0}
+            onKeyDown={handleKeyDown}
             aria-label={`${title} carousel`}
             className="flex gap-4 sm:gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3 no-scrollbar focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded-xl"
           >

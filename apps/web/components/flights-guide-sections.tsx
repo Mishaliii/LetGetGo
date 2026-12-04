@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useRef } from "react";
+import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { PillButton } from "@letgetgo/ui";
 import type { SamplePackageItem } from "@letgetgo/db";
 import type { DestinationRow } from "../lib/catalogue";
-import { getApprovedPhoto } from "../lib/photo-manifest";
+import { getApprovedPhoto, getApprovedPhotoByPath, getPhotoAttribution } from "../lib/photo-manifest";
+import { useCarouselScroll } from "../lib/use-carousel-scroll";
 import { KERALA_AIRPORT_GATEWAYS } from "../lib/flights-gateways";
 import { MapLibreOverview } from "./maplibre-overview";
 import {
@@ -86,9 +87,6 @@ export function FlightsGuideSections({
   defaultDate,
   showDemoSamplePackages = true
 }: FlightsGuideSectionsProps) {
-  const essentialTrackRef = useRef<HTMLDivElement>(null);
-  const sampleTrackRef = useRef<HTMLDivElement>(null);
-
   const cleanDestinations = destinations.filter(
     (d) =>
       !d.slug.toLowerCase().includes("test") &&
@@ -106,18 +104,23 @@ export function FlightsGuideSections({
     if (uniqueSamplePackages.length >= 6) break;
   }
 
-  const scrollTrack = (
-    ref: React.RefObject<HTMLDivElement | null>,
-    direction: "prev" | "next"
-  ) => {
-    const el = ref.current;
-    if (!el) return;
-    const step = Math.max(260, Math.round(el.clientWidth * 0.72));
-    el.scrollBy({
-      left: direction === "next" ? step : -step,
-      behavior: "smooth"
-    });
-  };
+  const {
+    railRef: essentialRailRef,
+    canScroll: canScrollEssential,
+    canScrollPrev: canScrollEssentialPrev,
+    canScrollNext: canScrollEssentialNext,
+    scrollByDirection: scrollEssential,
+    handleKeyDown: handleEssentialKeyDown
+  } = useCarouselScroll(cleanDestinations.length);
+
+  const {
+    railRef: sampleRailRef,
+    canScroll: canScrollSample,
+    canScrollPrev: canScrollSamplePrev,
+    canScrollNext: canScrollSampleNext,
+    scrollByDirection: scrollSample,
+    handleKeyDown: handleSampleKeyDown
+  } = useCarouselScroll(uniqueSamplePackages.length);
 
   const primaryBanner = getApprovedPhoto("munnar-hero");
   const secondaryBanner = getApprovedPhoto("alappuzha-hero");
@@ -259,24 +262,28 @@ export function FlightsGuideSections({
           <div className="space-y-4">
             <div className="flex items-center justify-between border-b border-line pb-3">
               <h2 className="text-xl sm:text-2xl font-semibold text-navy">Essential Kerala</h2>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => scrollTrack(essentialTrackRef, "prev")}
-                  aria-label="Previous Essential Kerala items"
-                  className="w-9 h-9 rounded-full bg-white border border-line text-navy hover:bg-navy hover:text-white transition-colors flex items-center justify-center cursor-pointer"
-                >
-                  <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => scrollTrack(essentialTrackRef, "next")}
-                  aria-label="Next Essential Kerala items"
-                  className="w-9 h-9 rounded-full bg-white border border-line text-navy hover:bg-navy hover:text-white transition-colors flex items-center justify-center cursor-pointer"
-                >
-                  <ChevronRight className="w-4 h-4" aria-hidden="true" />
-                </button>
-              </div>
+              {canScrollEssential && (
+                <div className="flex items-center gap-2 ml-auto">
+                  <button
+                    type="button"
+                    disabled={!canScrollEssentialPrev}
+                    onClick={() => scrollEssential("prev")}
+                    aria-label="Previous Essential Kerala items"
+                    className="w-9 h-9 rounded-full bg-white border border-line text-navy hover:bg-navy hover:text-white disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-navy transition-colors flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"
+                  >
+                    <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!canScrollEssentialNext}
+                    onClick={() => scrollEssential("next")}
+                    aria-label="Next Essential Kerala items"
+                    className="w-9 h-9 rounded-full bg-white border border-line text-navy hover:bg-navy hover:text-white disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-navy transition-colors flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"
+                  >
+                    <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -295,15 +302,19 @@ export function FlightsGuideSections({
                   </div>
                 ) : (
                   <div
-                    ref={essentialTrackRef}
+                    ref={essentialRailRef}
+                    tabIndex={0}
+                    onKeyDown={handleEssentialKeyDown}
+                    aria-label="Essential Kerala carousel"
                     data-testid="flights-essential-carousel"
-                    className="flex gap-4 overflow-x-auto scroll-smooth pb-2 snap-x"
+                    className="flex gap-4 overflow-x-auto no-scrollbar scroll-smooth pb-2 snap-x focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded-xl"
                   >
                     {cleanDestinations.map((dest) => {
                       const cardPhoto =
                         getApprovedPhoto(`${dest.slug}-card`) ||
                         getApprovedPhoto(`${dest.slug}-hero`) ||
                         getApprovedPhoto("kochi-card");
+                      const cardAttribution = getPhotoAttribution(cardPhoto);
                       return (
                         <Link
                           key={dest.id}
@@ -319,6 +330,14 @@ export function FlightsGuideSections({
                                 sizes="288px"
                                 className="object-cover transition-transform duration-300 motion-safe:group-hover:scale-105"
                               />
+                            )}
+                            {cardAttribution && (
+                              <span
+                                data-testid="photo-attribution"
+                                className="absolute bottom-2 right-2 bg-navy/90 text-white text-[10px] px-2 py-0.5 rounded-full"
+                              >
+                                Photo: {cardAttribution}
+                              </span>
                             )}
                           </div>
                           <div className="p-3.5 space-y-1">
@@ -340,58 +359,77 @@ export function FlightsGuideSections({
             <div className="space-y-4">
               <div className="flex items-center justify-between border-b border-line pb-3">
                 <h2 className="text-xl sm:text-2xl font-semibold text-navy">Kerala Trip Ideas</h2>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => scrollTrack(sampleTrackRef, "prev")}
-                    aria-label="Previous Kerala Trip Ideas"
-                    className="w-9 h-9 rounded-full bg-white border border-line text-navy hover:bg-navy hover:text-white transition-colors flex items-center justify-center cursor-pointer"
-                  >
-                    <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => scrollTrack(sampleTrackRef, "next")}
-                    aria-label="Next Kerala Trip Ideas"
-                    className="w-9 h-9 rounded-full bg-white border border-line text-navy hover:bg-navy hover:text-white transition-colors flex items-center justify-center cursor-pointer"
-                  >
-                    <ChevronRight className="w-4 h-4" aria-hidden="true" />
-                  </button>
-                </div>
+                {canScrollSample && (
+                  <div className="flex items-center gap-2 ml-auto">
+                    <button
+                      type="button"
+                      disabled={!canScrollSamplePrev}
+                      onClick={() => scrollSample("prev")}
+                      aria-label="Previous Kerala Trip Ideas"
+                      className="w-9 h-9 rounded-full bg-white border border-line text-navy hover:bg-navy hover:text-white disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-navy transition-colors flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"
+                    >
+                      <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!canScrollSampleNext}
+                      onClick={() => scrollSample("next")}
+                      aria-label="Next Kerala Trip Ideas"
+                      className="w-9 h-9 rounded-full bg-white border border-line text-navy hover:bg-navy hover:text-white disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-navy transition-colors flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"
+                    >
+                      <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
               </div>
 
               <div
-                ref={sampleTrackRef}
+                ref={sampleRailRef}
+                tabIndex={0}
+                onKeyDown={handleSampleKeyDown}
+                aria-label="Kerala Trip Ideas carousel"
                 data-testid="flights-packages-carousel"
-                className="flex gap-4 overflow-x-auto scroll-smooth pb-2 snap-x"
+                className="flex gap-4 overflow-x-auto no-scrollbar scroll-smooth pb-2 snap-x focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded-xl"
               >
-                {uniqueSamplePackages.map((pkg) => (
-                  <Link
-                    key={pkg.id}
-                    href={pkg.targetUrl || "/packages"}
-                    className="shrink-0 w-64 sm:w-72 rounded-xl bg-white border border-line hover:border-navy transition-colors overflow-hidden snap-start group"
-                  >
-                    <div className="relative w-full h-40 bg-ground">
-                      {pkg.imageUrl && (
-                        <Image
-                          src={pkg.imageUrl}
-                          alt={pkg.title}
-                          fill
-                          sizes="288px"
-                          className="object-cover transition-transform duration-300 motion-safe:group-hover:scale-105"
-                        />
-                      )}
-                      <span className="absolute top-2.5 right-2.5 bg-navy text-white text-[10px] font-semibold px-2 py-0.5 rounded-full">
-                        Sample
-                      </span>
-                    </div>
-                    <div className="p-3.5 space-y-1">
-                      <h3 className="text-sm font-semibold text-navy group-hover:underline">{pkg.title}</h3>
-                      <p className="text-xs font-semibold text-ink">{pkg.priceText}</p>
-                      <p className="text-xs text-muted line-clamp-2">{pkg.description}</p>
-                    </div>
-                  </Link>
-                ))}
+                {uniqueSamplePackages.map((pkg) => {
+                  const pkgMeta = getApprovedPhotoByPath(pkg.imageUrl);
+                  const pkgAttribution = getPhotoAttribution(pkgMeta);
+                  return (
+                    <Link
+                      key={pkg.id}
+                      href={pkg.targetUrl || "/packages"}
+                      className="shrink-0 w-64 sm:w-72 rounded-xl bg-white border border-line hover:border-navy transition-colors overflow-hidden snap-start group"
+                    >
+                      <div className="relative w-full h-40 bg-ground">
+                        {pkg.imageUrl && (
+                          <Image
+                            src={pkg.imageUrl}
+                            alt={pkgMeta?.alt || pkg.title}
+                            fill
+                            sizes="288px"
+                            className="object-cover transition-transform duration-300 motion-safe:group-hover:scale-105"
+                          />
+                        )}
+                        <span className="absolute top-2.5 right-2.5 bg-navy text-white text-[10px] font-semibold px-2 py-0.5 rounded-full">
+                          Sample
+                        </span>
+                        {pkgAttribution && (
+                          <span
+                            data-testid="photo-attribution"
+                            className="absolute bottom-2 right-2 bg-navy/90 text-white text-[10px] px-2 py-0.5 rounded-full"
+                          >
+                            Photo: {pkgAttribution}
+                          </span>
+                        )}
+                      </div>
+                      <div className="p-3.5 space-y-1">
+                        <h3 className="text-sm font-semibold text-navy group-hover:underline">{pkg.title}</h3>
+                        <p className="text-xs font-semibold text-ink">{pkg.priceText}</p>
+                        <p className="text-xs text-muted line-clamp-2">{pkg.description}</p>
+                      </div>
+                    </Link>
+                  );
+                })}
               </div>
             </div>
           )}

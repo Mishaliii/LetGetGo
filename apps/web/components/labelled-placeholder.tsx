@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { getApprovedPhotoByPath } from "../lib/photo-manifest";
+import { getApprovedPhotoByPath, getPhotoAttribution } from "../lib/photo-manifest";
 
 interface LabelledPlaceholderProps {
   title: string;
@@ -24,7 +24,7 @@ export function LabelledPlaceholder({
   src,
   aspect = "aspect-[4/3]",
   className = "",
-  sizes = "(max-width: 640px) 100vw, 320px",
+  sizes = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 320px",
   priority = false,
   caption,
   alt
@@ -48,6 +48,7 @@ export function LabelledPlaceholder({
 
   const manifestMeta = getApprovedPhotoByPath(src);
   const resolvedAlt = alt || manifestMeta?.alt || title;
+  const resolvedAttribution = getPhotoAttribution(manifestMeta);
   const resolvedCaption =
     caption !== undefined
       ? caption
@@ -88,9 +89,18 @@ export function LabelledPlaceholder({
             </div>
           )}
         </div>
-        {resolvedCaption && (
-          <div className="bg-navy text-white px-2.5 py-1 text-[10px] font-medium shrink-0 leading-tight truncate">
-            {resolvedCaption}
+        {(resolvedCaption || resolvedAttribution) && (
+          <div className="bg-navy text-white px-2.5 py-1 text-[10px] font-medium shrink-0 leading-tight flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 min-w-0">
+            <span className="truncate">{resolvedCaption || ""}</span>
+            {resolvedAttribution && (
+              <span
+                data-testid="photo-attribution"
+                className="text-white/85 text-[9px] leading-tight shrink-0"
+                title={`Photo: ${resolvedAttribution}`}
+              >
+                Photo: {resolvedAttribution}
+              </span>
+            )}
           </div>
         )}
       </div>

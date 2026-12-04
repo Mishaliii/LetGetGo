@@ -99,7 +99,9 @@ test.describe("Slice D3: Legacy /flights Search Page & Kerala Guide", () => {
     expect(pkgSrcs.length).toBeGreaterThanOrEqual(4);
     expect(new Set(pkgSrcs).size).toBe(pkgSrcs.length);
 
-    // Clicking Next advances horizontal scroll cleanly
+    // Clicking Next advances horizontal scroll cleanly (Prev starts disabled)
+    const prevEssentialBtn = page.getByRole("button", { name: "Previous Essential Kerala items" });
+    await expect(prevEssentialBtn).toBeDisabled();
     const scrollBefore = await essentialCarousel.evaluate((el) => el.scrollLeft);
     await page.getByRole("button", { name: "Next Essential Kerala items" }).click();
     await page.waitForTimeout(350);

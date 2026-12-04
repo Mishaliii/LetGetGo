@@ -37,13 +37,17 @@ interface StaysClientProps {
   };
 }
 
-// Deal tab is intentionally omitted because no real deal rule exists yet.
-const SORT_TABS: Array<{ id: StaySortOption; label: string }> = [
+// Top Viewed is omitted until real view counts exist; Distance is shown only when a destination or visitor location is known.
+const BASE_SORT_TABS: Array<{ id: StaySortOption; label: string }> = [
   { id: "recommended", label: "Best Match" },
-  { id: "price_asc", label: "Lowest Price First" },
-  { id: "distance", label: "Distance" },
-  { id: "top_viewed", label: "Top Viewed" }
+  { id: "price_asc", label: "Lowest Price First" }
 ];
+
+function formatDistanceDestination(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+}
 
 export function StaysClient({ initialResult, searchParams }: StaysClientProps) {
   const pathname = usePathname();
@@ -86,10 +90,79 @@ export function StaysClient({ initialResult, searchParams }: StaysClientProps) {
   const [activeSort, setActiveSort] = useState<StaySortOption>(
     searchParams.sort || "recommended"
   );
+  const [visitorCoords, setVisitorCoords] = useState<[number, number] | null>(null);
   const [selectedPropertyId, setSelectedPropertyId] = useState<string>(
     baseProperties[0]?.id || ""
   );
   const [showMobileMap, setShowMobileMap] = useState(false);
+
+  // Passively read visitor geolocation when permission is already granted (no unsolicited prompt)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    let active = true;
+
+    const readCachedCoords = () => {
+      try {
+        const cached = window.sessionStorage.getItem("lgg_visitor_coords");
+        if (cached) {
+          const parsed = JSON.parse(cached) as { lat?: number; lng?: number };
+          if (typeof parsed.lat === "number" && typeof parsed.lng === "number" && active) {
+            setVisitorCoords([parsed.lat, parsed.lng]);
+          }
+        }
+      } catch {
+        // ignore storage errors
+      }
+    };
+
+    Promise.resolve().then(readCachedCoords);
+
+    const requestIfGranted = () => {
+      if (!("geolocation" in navigator)) return;
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          if (!active) return;
+          const coords: [number, number] = [pos.coords.latitude, pos.coords.longitude];
+          setVisitorCoords(coords);
+          try {
+            window.sessionStorage.setItem(
+              "lgg_visitor_coords",
+              JSON.stringify({ lat: pos.coords.latitude, lng: pos.coords.longitude })
+            );
+          } catch {
+            // ignore storage errors
+          }
+        },
+        () => {
+          // ignore refused/unavailable geolocation
+        },
+        { timeout: 6000, maximumAge: 300000 }
+      );
+    };
+
+    if ("permissions" in navigator && typeof navigator.permissions.query === "function") {
+      navigator.permissions
+        .query({ name: "geolocation" as PermissionName })
+        .then((status) => {
+          if (!active) return;
+          if (status.state === "granted") {
+            requestIfGranted();
+          }
+          status.onchange = () => {
+            if (active && status.state === "granted") {
+              requestIfGranted();
+            }
+          };
+        })
+        .catch(() => {
+          // permissions query unsupported
+        });
+    }
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const syncFromParams = (sp: URLSearchParams) => {
@@ -126,6 +199,28 @@ export function StaysClient({ initialResult, searchParams }: StaysClientProps) {
     );
   };
 
+  const knownDestination = useMemo(() => {
+    const loc = activeLocation.trim();
+    if (loc && loc.toLowerCase() !== "all") return formatDistanceDestination(loc);
+    const dest = (searchParams.destination || "").trim();
+    if (dest && dest.toLowerCase() !== "all") return formatDistanceDestination(dest);
+    return "";
+  }, [activeLocation, searchParams.destination]);
+
+  const sortTabs = useMemo(() => {
+    const tabs = [...BASE_SORT_TABS];
+    if (knownDestination) {
+      tabs.push({ id: "distance", label: `Distance from ${knownDestination}` });
+    } else if (visitorCoords) {
+      tabs.push({ id: "distance", label: "Distance from you" });
+    }
+    return tabs;
+  }, [knownDestination, visitorCoords]);
+
+  const effectiveSort: StaySortOption = sortTabs.some((t) => t.id === activeSort)
+    ? activeSort
+    : "recommended";
+
   const filteredProperties = useMemo(() => {
     const matched = filterHotelProperties(baseProperties, {
       location: activeLocation || undefined,
@@ -137,7 +232,10 @@ export function StaysClient({ initialResult, searchParams }: StaysClientProps) {
           ? maxPriceVal
           : undefined
     });
-    return sortHotelProperties(matched, activeSort);
+    return sortHotelProperties(matched, effectiveSort, {
+      referenceCoords: knownDestination ? null : visitorCoords,
+      destination: knownDestination || undefined
+    });
   }, [
     baseProperties,
     activeLocation,
@@ -148,7 +246,9 @@ export function StaysClient({ initialResult, searchParams }: StaysClientProps) {
     maxPriceVal,
     maxPriceInr,
     minPriceInr,
-    activeSort
+    effectiveSort,
+    knownDestination,
+    visitorCoords
   ]);
 
   const handleTogglePropertyType = (type: string) => {
@@ -327,8 +427,8 @@ export function StaysClient({ initialResult, searchParams }: StaysClientProps) {
                     <span className="px-4 py-3 text-xs font-bold text-ink border-r border-line bg-ground/35">
                       Sort
                     </span>
-                    {SORT_TABS.map((tab) => {
-                      const active = activeSort === tab.id;
+                    {sortTabs.map((tab) => {
+                      const active = effectiveSort === tab.id;
                       return (
                         <button
                           key={tab.id}

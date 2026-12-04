@@ -1,5 +1,6 @@
 import React from "react";
 import { Header, CategoryPills, Footer, Breadcrumb } from "@letgetgo/ui";
+import { DemoBanner } from "../../components/demo-banner";
 import { getTransfersSearch } from "../../lib/transfers";
 import { TransfersClient } from "./transfers-client";
 import { ContextualWhatsApp } from "../../components/contextual-whatsapp";
@@ -31,20 +32,10 @@ export default async function TransfersPage({ searchParams }: TransfersPageProps
 
   return (
     <div className="min-h-screen bg-ground text-ink flex flex-col justify-between selection:bg-navy selection:text-white w-full overflow-x-hidden font-poppins">
-      {/* Demo / Sample Data Banner per AGENTS.md §3b */}
-      {isDemo && (
-        <div
-          data-testid="data-source-indicator"
-          className="bg-amber-50 text-amber-950 border-b border-amber-200 px-4 py-2 text-xs font-mono font-medium flex items-center justify-between"
-        >
-          <span>Demo data: not real fares or availability. All prices carry Sample label.</span>
-          <span className="text-amber-800 hidden sm:inline">Demo mode</span>
-        </div>
-      )}
-
       {/* Header matching site layout */}
       <Header variant="inner" />
       <CategoryPills activeCategory="cars" />
+      {isDemo && <DemoBanner itemType="fares or availability" />}
 
       {/* Breadcrumb Navigation */}
       <div className="bg-white border-b border-line px-4 sm:px-6 md:px-12 py-2.5">

@@ -2,6 +2,7 @@ import React from "react";
 import { getNearbyDestinations, getPublishedDestinations } from "../lib/catalogue";
 import { SAMPLE_PACKAGE_CARDS } from "../lib/demo-adapter";
 import { LandingTopBar } from "../components/landing-top-bar";
+import { DemoBanner } from "../components/demo-banner";
 import { LandingHeroSearch } from "../components/landing-hero-search";
 import { LandingOffersCarousel } from "../components/landing-offers-carousel";
 import { LandingSectionDeck } from "../components/landing-section-deck";
@@ -305,16 +306,11 @@ export default async function HomePage(props: {
 
   return (
     <div className="min-h-screen bg-white text-ink flex flex-col justify-between selection:bg-navy selection:text-white w-full overflow-x-hidden font-poppins">
-      {/* Demo Mode Notice Banner */}
-      <div className="w-full bg-ground border-b border-line px-4 py-1.5 text-center text-[11px] font-medium text-ink flex items-center justify-center gap-2">
-        <span className="font-bold uppercase tracking-wider text-navy bg-white px-2 py-0.5 rounded border border-line text-[10px]">
-          Demo data:
-        </span>
-        <span>Demo data: not real fares or availability.</span>
-      </div>
-
       {/* 1. Minimal Top Bar matching legacy .header-strip */}
       <LandingTopBar />
+
+      {/* Consistent DemoBanner across all demo pages */}
+      <DemoBanner itemType="fares or availability" />
 
       <main className="w-full flex-1">
         {/* 2. All-white Hero: Shared Logo + "Where to?" + Voice Mic + "go" + Nearby / Recently viewed */}

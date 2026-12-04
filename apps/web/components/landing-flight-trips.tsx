@@ -1,6 +1,9 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
-import { Plane, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plane } from "lucide-react";
+import { useCarouselScroll } from "../lib/use-carousel-scroll";
 
 export interface FlightTripItem {
   id: string;
@@ -79,12 +82,18 @@ const SAMPLE_FLIGHT_TRIPS: FlightTripItem[] = [
 ];
 
 export function LandingFlightTrips({ surface = "white" }: { surface?: "white" | "ground" } = {}) {
+  const {
+    railRef,
+    canScroll,
+    canScrollPrev,
+    canScrollNext,
+    scrollByDirection,
+    handleKeyDown
+  } = useCarouselScroll(SAMPLE_FLIGHT_TRIPS.length);
+
   if (SAMPLE_FLIGHT_TRIPS.length === 0) {
     return null;
   }
-
-  // Arrows are only shown if scrollable; here 8 flights fit in 2 rows of 4 on desktop, so hide arrows on desktop
-  const showScrollArrows = false;
 
   return (
     <section className={`w-full ${surface === "ground" ? "bg-ground" : "bg-white"} border-b border-line py-12 md:py-16`}>
@@ -100,21 +109,25 @@ export function LandingFlightTrips({ surface = "white" }: { surface?: "white" | 
           >
             View more &rarr;
           </Link>
-          {showScrollArrows && (
-            <div className="hidden sm:flex items-center gap-1">
+          {canScroll && (
+            <div className="flex items-center gap-1">
               <button
                 type="button"
-                className="w-6 h-6 rounded-full border border-line bg-white flex items-center justify-center text-muted hover:text-navy hover:border-navy transition-colors"
-                aria-label="Previous flight trips"
+                disabled={!canScrollPrev}
+                onClick={() => scrollByDirection("prev")}
+                className="w-7 h-7 rounded-full border border-line bg-white flex items-center justify-center text-ink hover:text-navy hover:border-navy disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-ink disabled:hover:border-line transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"
+                aria-label="Previous items in Explore Our Flight Trips"
               >
-                <ChevronLeft className="w-3.5 h-3.5" />
+                <ChevronLeft className="w-4 h-4" aria-hidden="true" />
               </button>
               <button
                 type="button"
-                className="w-6 h-6 rounded-full border border-line bg-white flex items-center justify-center text-muted hover:text-navy hover:border-navy transition-colors"
-                aria-label="Next flight trips"
+                disabled={!canScrollNext}
+                onClick={() => scrollByDirection("next")}
+                className="w-7 h-7 rounded-full border border-line bg-white flex items-center justify-center text-ink hover:text-navy hover:border-navy disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-ink disabled:hover:border-line transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"
+                aria-label="Next items in Explore Our Flight Trips"
               >
-                <ChevronRight className="w-3.5 h-3.5" />
+                <ChevronRight className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
           )}
@@ -122,7 +135,13 @@ export function LandingFlightTrips({ surface = "white" }: { surface?: "white" | 
       </div>
 
       {/* On Mobile: Horizontal Swipe Row with Scroll Snap; on sm+: 4-Col Grid with min-w-0 */}
-      <div className="flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pb-4 sm:pb-0 scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0">
+      <div
+        ref={railRef}
+        tabIndex={0}
+        onKeyDown={handleKeyDown}
+        aria-label="Explore Our Flight Trips carousel"
+        className="flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pb-4 sm:pb-0 no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded-xl"
+      >
         {SAMPLE_FLIGHT_TRIPS.map((flight) => (
           <Link
             key={flight.id}

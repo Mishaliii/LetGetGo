@@ -1,18 +1,36 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { Footer } from "@letgetgo/ui";
+import type { IntentResponse } from "../lib/intent-router";
+import { resolveIntentQuery } from "../lib/intent-search";
 
 export function LandingFooter() {
+  const router = useRouter();
   const [activeAboutTab, setActiveAboutTab] = useState("about");
-  const [emailInput, setEmailInput] = useState("");
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [searchInput, setSearchInput] = useState("");
+  const [isSearching, setIsSearching] = useState(false);
+  const [disambiguation, setDisambiguation] = useState<IntentResponse | null>(null);
+  const [errorMsg, setErrorMsg] = useState("");
 
-  const onCtaSubmit = (e: React.FormEvent) => {
+  const onCtaSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (emailInput.trim()) {
-      setIsSubmitted(true);
+    setErrorMsg("");
+    setDisambiguation(null);
+    setIsSearching(true);
+
+    const result = await resolveIntentQuery(searchInput);
+    if (result.kind === "redirect" && result.targetUrl) {
+      router.push(result.targetUrl);
+    } else if (result.kind === "disambiguation" && result.disambiguation) {
+      setDisambiguation(result.disambiguation);
+    } else if (result.kind === "error") {
+      setErrorMsg(result.errorMessage || "Search temporarily busy. Please try again.");
     }
+    setIsSearching(false);
   };
 
   return (
@@ -52,36 +70,85 @@ export function LandingFooter() {
         className="w-full text-white py-8 px-4 sm:px-6 lg:px-8"
         style={{ background: "var(--gradient-brand)" }}
       >
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="text-center md:text-left space-y-1">
-            <h3 className="text-xl sm:text-2xl font-bold tracking-tight">
-              LetGetGo....?
-            </h3>
-            <p className="text-xs text-white/80">
-              Let&apos;s start the experience with LetGetGo
-            </p>
+        <div className="max-w-7xl mx-auto space-y-3">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="text-center md:text-left space-y-1">
+              {/* TODO(content): Confirm final footer CTA heading copy */}
+              <h3 className="text-xl sm:text-2xl font-bold tracking-tight">
+                Plan your Kerala trip
+              </h3>
+              <p className="text-xs text-white/80">
+                Search Kerala destinations, stays, flights, or fixed-price transfers
+              </p>
+            </div>
+
+            <form
+              onSubmit={onCtaSubmit}
+              className="w-full max-w-md flex items-center bg-white rounded-full p-1.5 shadow-md"
+            >
+              <input
+                type="text"
+                aria-label="Where do you want to go?"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Where do you want to go?"
+                className="flex-1 bg-transparent px-4 py-1.5 text-xs text-ink placeholder:text-muted focus:outline-hidden font-poppins"
+                disabled={isSearching}
+              />
+              <button
+                type="submit"
+                disabled={isSearching}
+                aria-label="Submit trip search"
+                className="bg-navy hover:bg-navy/90 text-white text-xs font-semibold px-5 py-2 rounded-full cursor-pointer transition-colors shrink-0 inline-flex items-center gap-1.5 disabled:opacity-60"
+              >
+                {isSearching ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:hidden" aria-hidden="true" />
+                    <span>Searching</span>
+                  </>
+                ) : (
+                  <span>Submit</span>
+                )}
+              </button>
+            </form>
           </div>
 
-          <form
-            onSubmit={onCtaSubmit}
-            className="w-full max-w-md flex items-center bg-white rounded-full p-1.5 shadow-md"
-          >
-            <input
-              type="text"
-              value={emailInput}
-              onChange={(e) => setEmailInput(e.target.value)}
-              placeholder="Enter your email or destination..."
-              className="flex-1 bg-transparent px-4 py-1.5 text-xs text-ink placeholder:text-muted focus:outline-hidden font-poppins"
-              disabled={isSubmitted}
-            />
-            <button
-              type="submit"
-              disabled={isSubmitted}
-              className="bg-navy hover:bg-navy/90 text-white text-xs font-semibold px-5 py-2 rounded-full cursor-pointer transition-colors shrink-0"
-            >
-              {isSubmitted ? "Received" : "Submit"}
-            </button>
-          </form>
+          {errorMsg && (
+            <p role="alert" className="text-xs text-white font-medium text-center md:text-right">
+              {errorMsg}
+            </p>
+          )}
+
+          {disambiguation && (
+            <div className="bg-white text-ink rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-semibold text-navy">Suggested pages for your trip:</span>
+              <div className="flex flex-wrap items-center gap-2">
+                {[
+                  {
+                    label: "Transfers",
+                    href: `/transfers?destination=${encodeURIComponent(searchInput)}`
+                  },
+                  {
+                    label: "Stays",
+                    href: `/stays?destination=${encodeURIComponent(searchInput)}`
+                  },
+                  {
+                    label: "AI Plan",
+                    href: `/plan?destination=${encodeURIComponent(searchInput)}`
+                  }
+                ].map((sug) => (
+                  <Link
+                    key={sug.label}
+                    href={sug.href}
+                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-ground hover:bg-navy hover:text-white text-navy font-medium transition-colors"
+                  >
+                    <span>{sug.label}</span>
+                    <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

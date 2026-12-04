@@ -9,6 +9,7 @@ interface DemoBannerProps {
 export function DemoBanner({ className = "", itemType = "fares or availability" }: DemoBannerProps) {
   return (
     <aside
+      data-testid="demo-banner"
       aria-label="Demo mode announcement"
       className={`w-full bg-navy text-white text-xs px-4 py-2 border-b border-white/10 ${className}`}
     >
