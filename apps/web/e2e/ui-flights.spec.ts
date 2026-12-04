@@ -51,9 +51,11 @@ test.describe("Slice C14c: Flights Results Shell & 3-Step Booking", () => {
     await expect(firstCard.locator("img")).toHaveCount(0);
 
     // Date fare strip returned by DemoFlightProvider with Sample labels
-    await expect(page.getByText("Fares:")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Fare Calendar" })).toBeVisible();
 
     // Removed unbacked claims
+    await expect(page.getByText("No Cost EMI")).toHaveCount(0);
+    await expect(page.getByText("Free Meals")).toHaveCount(0);
     await expect(page.getByText("15-Minute Fare Validity")).toHaveCount(0);
     await expect(page.getByText("seats are reserved during checkout for fifteen minutes")).toHaveCount(0);
     await expect(page.getByText("Verified Gateways")).toHaveCount(0);
@@ -77,20 +79,17 @@ test.describe("Slice C14c: Flights Results Shell & 3-Step Booking", () => {
     // 1. Apply multiple filters via UI (uses history.replaceState, should NOT add history entries)
     const historyLengthBefore = await page.evaluate(() => window.history.length);
 
-    await page.getByLabel("Direct Flights Only").check();
+    await page.getByRole("button", { name: "0 Stop" }).click();
     await expect(page).toHaveURL(/stops=0/);
 
     await page.getByLabel("Sample Air (SA)").check();
     await expect(page).toHaveURL(/airline=SA/);
 
-    await page.getByLabel("Morning (Before 12:00)").check();
+    await page.getByRole("button", { name: /6 am to 12 pm/i }).click();
     await expect(page).toHaveURL(/dep=morning/);
 
-    await page.getByRole("button", { name: "Up to ₹10,000" }).click();
-    await expect(page).toHaveURL(/maxPrice=10000/);
-
-    await page.getByRole("button", { name: "Fastest" }).click();
-    await expect(page).toHaveURL(/sort=fastest/);
+    await page.getByRole("button", { name: "Duration" }).click();
+    await expect(page).toHaveURL(/sort=duration/);
 
     const historyLengthAfterFilters = await page.evaluate(() => window.history.length);
     expect(historyLengthAfterFilters).toBe(historyLengthBefore);
@@ -111,12 +110,14 @@ test.describe("Slice C14c: Flights Results Shell & 3-Step Booking", () => {
     expect(page.url()).toContain("stops=0");
     expect(page.url()).toContain("airline=SA");
     expect(page.url()).toContain("dep=morning");
-    expect(page.url()).toContain("maxPrice=10000");
-    expect(page.url()).toContain("sort=fastest");
+    expect(page.url()).toContain("sort=duration");
 
-    await expect(page.getByLabel("Direct Flights Only")).toBeChecked();
+    await expect(page.getByRole("button", { name: "0 Stop" })).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByLabel("Sample Air (SA)")).toBeChecked();
-    await expect(page.getByLabel("Morning (Before 12:00)")).toBeChecked();
+    await expect(page.getByRole("button", { name: /6 am to 12 pm/i })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
 
     // Reset All clears filters cleanly
     await page.getByRole("button", { name: "Reset All" }).click();

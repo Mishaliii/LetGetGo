@@ -5,6 +5,7 @@ import { DemoBanner } from "../components/demo-banner";
 import { FlightSearchBand } from "../components/flight-search-band";
 import { FlightsGuideSections } from "../components/flights-guide-sections";
 import { FlightsResultsClient } from "../app/flights/results/results-client";
+import { FlightResultCard } from "../components/flight-result-card";
 import { FALLBACK_PILOT_DESTINATIONS } from "../lib/demo-adapter";
 import { SAMPLE_PACKAGE_CARDS, type FlightSearchResult } from "@letgetgo/db";
 
@@ -155,12 +156,166 @@ describe("Flights Journey UI & Demo Compliance (Slice C14c)", () => {
       })
     );
 
-    expect(html).toContain("Filter Flights");
-    expect(html).toContain("Departure Time");
+    expect(html).toContain(">Filters<");
+    expect(html).toContain(">Departure<");
+    expect(html).toContain(">Stop<");
+    expect(html).toContain(">Preferred Airlines<");
+    expect(html).toContain(">Sort By<");
     expect(html).toContain("Sample Air (SA)");
     expect(html).toContain("Sample");
+    expect(html).toContain(">BOOK<");
+    expect(html).toContain("Flight Details");
     expect(html).not.toContain("Fare Details Summary");
-    expect(html).not.toContain("Fares:");
+    expect(html).not.toContain("Fare Calendar");
+    expect(html).not.toContain("Hide multi flight check-in");
+    expect(html).not.toContain("No Cost EMI");
+    expect(html).not.toContain("Free Meals");
     expect(html).not.toContain("15-Minute Fare Validity");
+  });
+
+  it("renders Return and Hide multi flight check-in filters ONLY when offers support them", () => {
+    const html = renderToString(
+      React.createElement(FlightsResultsClient, {
+        initialResult: {
+          origin: "DEL",
+          destination: "COK",
+          date: "2026-12-05",
+          isDemo: true,
+          providerName: "DemoFlightProvider",
+          totalCount: 1,
+          dateFares: { "2026-12-05": 5490 },
+          offers: [
+            {
+              id: "demo-sa-del-cok-sa-101-2026-12-05",
+              airline: "Sample Air",
+              airlineCode: "SA",
+              origin: "DEL",
+              destination: "COK",
+              departureTime: "06:05",
+              arrivalTime: "09:20",
+              duration: "3h 15m",
+              stops: 0,
+              segments: [],
+              price: {
+                baseFarePaise: 549000,
+                taxesPaise: 65900,
+                feesPaise: 35000,
+                totalPaise: 649900,
+                totalInr: 6499,
+                currency: "INR"
+              },
+              isDemo: true,
+              createdAt: "2026-12-01T00:00:00.000Z",
+              expiresAt: "2026-12-01T00:15:00.000Z",
+              seatsRemaining: 5,
+              baggage: { cabin: "", checkin: "" },
+              cancellationPolicy: {
+                refundable: false,
+                penaltyFeePaise: 0,
+                refundTerms: ""
+              },
+              sellerDisclosure: "",
+              multiFlightCheckIn: false,
+              returnDepartureTime: "14:00"
+            }
+          ]
+        },
+        searchParams: {
+          from: "DEL",
+          to: "COK",
+          date: "2026-12-05",
+          pax: 1,
+          trip: "roundtrip"
+        }
+      })
+    );
+
+    expect(html).toContain("Fare Calendar");
+    expect(html).toContain("Hide multi flight check-in");
+    expect(html).toContain(">Return<");
+    expect(html).toContain("Flight Details");
+
+    const cardHtml = renderToString(
+      React.createElement(FlightResultCard, {
+        pax: 1,
+        offer: {
+          id: "minimal-offer",
+          airline: "Sample Air",
+          airlineCode: "SA",
+          origin: "DEL",
+          destination: "COK",
+          departureTime: "06:05",
+          arrivalTime: "09:20",
+          duration: "3h 15m",
+          stops: 0,
+          segments: [],
+          price: {
+            baseFarePaise: 0,
+            taxesPaise: 0,
+            feesPaise: 0,
+            totalPaise: 500000,
+            totalInr: 5000,
+            currency: "INR"
+          },
+          isDemo: true,
+          createdAt: "2026-12-01T00:00:00.000Z",
+          expiresAt: "2026-12-01T00:15:00.000Z",
+          seatsRemaining: 5,
+          baggage: { cabin: "", checkin: "" },
+          cancellationPolicy: {
+            refundable: false,
+            penaltyFeePaise: 0,
+            refundTerms: ""
+          },
+          sellerDisclosure: ""
+        }
+      })
+    );
+
+    expect(cardHtml).not.toContain("CheckIn Baggage:");
+    expect(cardHtml).not.toContain("Free Meals");
+    expect(cardHtml).not.toContain("No Cost EMI");
+
+    for (const tab of ["info", "fare", "baggage", "cancellation"] as const) {
+      const emptyTabHtml = renderToString(
+        React.createElement(FlightResultCard, {
+          pax: 1,
+          defaultExpanded: true,
+          defaultTab: tab,
+          offer: {
+            id: "empty-tab-offer",
+            airline: "Sample Air",
+            airlineCode: "SA",
+            origin: "DEL",
+            destination: "COK",
+            departureTime: "06:05",
+            arrivalTime: "09:20",
+            duration: "3h 15m",
+            stops: 0,
+            segments: [],
+            price: {
+              baseFarePaise: 0,
+              taxesPaise: 0,
+              feesPaise: 0,
+              totalPaise: 0,
+              totalInr: 0,
+              currency: "INR"
+            },
+            isDemo: true,
+            createdAt: "2026-12-01T00:00:00.000Z",
+            expiresAt: "2026-12-01T00:15:00.000Z",
+            seatsRemaining: 5,
+            baggage: { cabin: "", checkin: "" },
+            cancellationPolicy: {
+              refundable: false,
+              penaltyFeePaise: 0,
+              refundTerms: ""
+            },
+            sellerDisclosure: ""
+          }
+        })
+      );
+      expect(emptyTabHtml).toContain("Not provided by this fare");
+    }
   });
 });

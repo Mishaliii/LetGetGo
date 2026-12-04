@@ -49,9 +49,34 @@ export interface FlightOffer {
     penaltyFeePaise: number;
   };
   sellerDisclosure: string;
+  /** Optional provider capability fields (rendered only when returned by provider). */
+  multiFlightCheckIn?: boolean;
+  returnDepartureTime?: string;
+  returnArrivalTime?: string;
+  meals?: string;
+  emi?: {
+    monthlyInr: number;
+    label?: string;
+  };
 }
 
-export type DepartureTimeWindow = "all" | "morning" | "afternoon" | "evening";
+export type DepartureTimeWindow =
+  | "all"
+  | "early_morning"
+  | "morning"
+  | "afternoon"
+  | "evening";
+
+export type FlightSortOption =
+  | "recommended"
+  | "price"
+  | "duration"
+  | "departure"
+  | "arrival"
+  | "cheapest"
+  | "fastest"
+  | "earliest"
+  | "reset";
 
 export interface FlightSearchParams {
   origin: string;
@@ -60,9 +85,9 @@ export interface FlightSearchParams {
   returnDate?: string;
   passengers: number;
   tripType: "oneway" | "roundtrip";
-  stops?: string; // 'all' | '0' | '1' | '2+'
+  stops?: string; // 'all' | '0' | '1' | '2' | '2+' (or comma-separated)
   airline?: string; // 'all' | carrierCode
-  sort?: "cheapest" | "fastest" | "earliest" | "reset";
+  sort?: FlightSortOption;
   maxPrice?: number;
   departureWindow?: DepartureTimeWindow;
 }
