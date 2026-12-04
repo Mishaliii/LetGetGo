@@ -1,15 +1,16 @@
 "use client";
 
 import React, { useEffect, useMemo, useState, useTransition } from "react";
-import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Header, CategoryPills, Footer, PillButton } from "@letgetgo/ui";
+import { Header, CategoryPills, Footer } from "@letgetgo/ui";
 import { DemoBanner } from "../../../components/demo-banner";
 import { FlightSearchBand } from "../../../components/flight-search-band";
 import { FlightFiltersSidebar } from "../../../components/flight-filters-sidebar";
+import { FlightFilterDrawer } from "../../../components/flight-filter-drawer";
+import { FlightFareCalendar } from "../../../components/flight-fare-calendar";
 import { FlightResultCard } from "../../../components/flight-result-card";
+import { FlightGatewaysSection } from "../../../components/flight-gateways-section";
 import { ContextualWhatsApp } from "../../../components/contextual-whatsapp";
-import { KERALA_AIRPORT_GATEWAYS } from "../../../lib/flights-gateways";
 import {
   getTimeWindowForTime,
   matchesStopsFilter,
@@ -22,15 +23,7 @@ import {
   type FlightOffer,
   type FlightSearchResult
 } from "@letgetgo/db";
-import {
-  Plane,
-  ArrowRight,
-  ArrowUp,
-  SlidersHorizontal,
-  Calendar,
-  X,
-  Loader2
-} from "lucide-react";
+import { Plane, ArrowRight, ArrowUp, SlidersHorizontal, Loader2 } from "lucide-react";
 
 export interface FlightsResultsClientProps {
   initialResult: FlightSearchResult;
@@ -78,33 +71,18 @@ export function FlightsResultsClient({
   const [isFilterOpenMobile, setIsFilterOpenMobile] = useState(false);
 
   const { minFareInr, maxFareInr } = useMemo(() => {
-    if (initialResult.offers.length === 0) {
-      return { minFareInr: 0, maxFareInr: 0 };
-    }
+    if (initialResult.offers.length === 0) return { minFareInr: 0, maxFareInr: 0 };
     const fares = initialResult.offers.map((o) => o.price.totalInr);
-    return {
-      minFareInr: Math.min(...fares),
-      maxFareInr: Math.max(...fares)
-    };
+    return { minFareInr: Math.min(...fares), maxFareInr: Math.max(...fares) };
   }, [initialResult.offers]);
 
-  const [selectedStops, setSelectedStops] = useState<string[]>(() =>
-    parseStopsParam(searchParams.stops)
-  );
-  const [selectedAirlines, setSelectedAirlines] = useState<string[]>(() =>
-    parseAirlineFilter(searchParams.airline)
-  );
-  const [maxPriceVal, setMaxPriceVal] = useState<number | null>(
-    searchParams.maxPrice ?? null
-  );
-  const [activeDepWindow, setActiveDepWindow] = useState<DepartureTimeWindow>(
-    searchParams.dep || "all"
-  );
+  const [selectedStops, setSelectedStops] = useState<string[]>(() => parseStopsParam(searchParams.stops));
+  const [selectedAirlines, setSelectedAirlines] = useState<string[]>(() => parseAirlineFilter(searchParams.airline));
+  const [maxPriceVal, setMaxPriceVal] = useState<number | null>(searchParams.maxPrice ?? null);
+  const [activeDepWindow, setActiveDepWindow] = useState<DepartureTimeWindow>(searchParams.dep || "all");
   const [activeRetWindow, setActiveRetWindow] = useState<DepartureTimeWindow>("all");
   const [hideMultiCheckIn, setHideMultiCheckIn] = useState(false);
-  const [activeSort, setActiveSort] = useState<CanonicalFlightSort>(
-    searchParams.sort || "recommended"
-  );
+  const [activeSort, setActiveSort] = useState<CanonicalFlightSort>(searchParams.sort || "recommended");
 
   useEffect(() => {
     const syncFromParams = (sp: URLSearchParams) => {
@@ -117,13 +95,8 @@ export function FlightsResultsClient({
       setHideMultiCheckIn(sp.get("multiCheckIn") === "0");
       setActiveSort(normalizeFlightSort(sp.get("sort")));
     };
-
     syncFromParams(new URLSearchParams(liveSearch.toString()));
-
-    const onPopState = () => {
-      syncFromParams(new URLSearchParams(window.location.search));
-    };
-
+    const onPopState = () => syncFromParams(new URLSearchParams(window.location.search));
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, [liveSearch]);
@@ -140,18 +113,12 @@ export function FlightsResultsClient({
   const replaceUrlFilterParams = (updates: Record<string, string | undefined>) => {
     if (typeof window === "undefined") return;
     const current = new URLSearchParams(window.location.search);
-
     Object.entries(updates).forEach(([key, val]) => {
-      if (!val || val === "all" || val === "reset") {
-        current.delete(key);
-      } else {
-        current.set(key, val);
-      }
+      if (!val || val === "all" || val === "reset") current.delete(key);
+      else current.set(key, val);
     });
-
     const queryStr = current.toString();
-    const targetUrl = queryStr ? `${pathname}?${queryStr}` : pathname;
-    window.history.replaceState(window.history.state, "", targetUrl);
+    window.history.replaceState(window.history.state, "", queryStr ? `${pathname}?${queryStr}` : pathname);
   };
 
   const handleStopToggle = (stopCode: string) => {
@@ -159,9 +126,7 @@ export function FlightsResultsClient({
       ? selectedStops.filter((s) => s !== stopCode)
       : [...selectedStops, stopCode];
     setSelectedStops(next);
-    replaceUrlFilterParams({
-      stops: next.length > 0 ? next.join(",") : undefined
-    });
+    replaceUrlFilterParams({ stops: next.length > 0 ? next.join(",") : undefined });
   };
 
   const handleAirlineToggle = (code: string) => {
@@ -169,39 +134,13 @@ export function FlightsResultsClient({
       ? selectedAirlines.filter((c) => c !== code)
       : [...selectedAirlines, code];
     setSelectedAirlines(next);
-    replaceUrlFilterParams({
-      airline: next.length > 0 ? next.join(",") : undefined
-    });
+    replaceUrlFilterParams({ airline: next.length > 0 ? next.join(",") : undefined });
   };
 
   const handlePriceChange = (value: number) => {
     const next = value >= maxFareInr ? null : value;
     setMaxPriceVal(next);
-    replaceUrlFilterParams({
-      maxPrice: next !== null ? String(next) : undefined
-    });
-  };
-
-  const handleDepWindowSelect = (dep: DepartureTimeWindow) => {
-    setActiveDepWindow(dep);
-    replaceUrlFilterParams({ dep });
-  };
-
-  const handleRetWindowSelect = (retDep: DepartureTimeWindow) => {
-    setActiveRetWindow(retDep);
-    replaceUrlFilterParams({ retDep });
-  };
-
-  const handleHideMultiCheckInChange = (checked: boolean) => {
-    setHideMultiCheckIn(checked);
-    replaceUrlFilterParams({ multiCheckIn: checked ? "0" : undefined });
-  };
-
-  const handleSortSelect = (sort: CanonicalFlightSort) => {
-    setActiveSort(sort);
-    replaceUrlFilterParams({
-      sort: sort === "recommended" ? undefined : sort
-    });
+    replaceUrlFilterParams({ maxPrice: next !== null ? String(next) : undefined });
   };
 
   const handleResetFilters = () => {
@@ -231,42 +170,23 @@ export function FlightsResultsClient({
     current.set("pax", String(searchParams.pax));
     current.set("trip", searchParams.trip);
     const dest = pathname === "/flights/results" ? "/flights/results" : "/flights";
-    startDateTransition(() => {
-      router.push(`${dest}?${current.toString()}`);
-    });
+    startDateTransition(() => router.push(`${dest}?${current.toString()}`));
   };
 
   const filteredOffers: FlightOffer[] = useMemo(() => {
     let list = [...initialResult.offers];
-
-    if (hideMultiCheckIn) {
-      list = list.filter((o) => !o.multiFlightCheckIn);
-    }
-
-    if (selectedStops.length > 0) {
-      list = list.filter((o) => matchesStopsFilter(o.stops, selectedStops));
-    }
-
-    if (selectedAirlines.length > 0) {
-      list = list.filter((o) => selectedAirlines.includes(o.airlineCode));
-    }
-
+    if (hideMultiCheckIn) list = list.filter((o) => !o.multiFlightCheckIn);
+    if (selectedStops.length > 0) list = list.filter((o) => matchesStopsFilter(o.stops, selectedStops));
+    if (selectedAirlines.length > 0) list = list.filter((o) => selectedAirlines.includes(o.airlineCode));
     if (maxPriceVal !== null && maxFareInr > minFareInr && maxPriceVal < maxFareInr) {
       list = list.filter((o) => o.price.totalInr <= maxPriceVal);
     }
-
     if (activeDepWindow !== "all") {
       list = list.filter((o) => getTimeWindowForTime(o.departureTime) === activeDepWindow);
     }
-
     if (activeRetWindow !== "all") {
-      list = list.filter(
-        (o) =>
-          o.returnDepartureTime &&
-          getTimeWindowForTime(o.returnDepartureTime) === activeRetWindow
-      );
+      list = list.filter((o) => o.returnDepartureTime && getTimeWindowForTime(o.returnDepartureTime) === activeRetWindow);
     }
-
     return sortFlightOffers(list, activeSort);
   }, [
     initialResult.offers,
@@ -288,11 +208,20 @@ export function FlightsResultsClient({
       offers={initialResult.offers}
       tripType={searchParams.trip}
       hideMultiCheckIn={hideMultiCheckIn}
-      onHideMultiCheckInChange={handleHideMultiCheckInChange}
+      onHideMultiCheckInChange={(checked) => {
+        setHideMultiCheckIn(checked);
+        replaceUrlFilterParams({ multiCheckIn: checked ? "0" : undefined });
+      }}
       activeDepWindow={activeDepWindow}
-      onDepWindowSelect={handleDepWindowSelect}
+      onDepWindowSelect={(dep) => {
+        setActiveDepWindow(dep);
+        replaceUrlFilterParams({ dep });
+      }}
       activeRetWindow={activeRetWindow}
-      onRetWindowSelect={handleRetWindowSelect}
+      onRetWindowSelect={(retDep) => {
+        setActiveRetWindow(retDep);
+        replaceUrlFilterParams({ retDep });
+      }}
       selectedStops={selectedStops}
       onStopToggle={handleStopToggle}
       minFareInr={minFareInr}
@@ -310,9 +239,7 @@ export function FlightsResultsClient({
     <div className="min-h-screen bg-ground text-ink flex flex-col justify-between selection:bg-navy selection:text-white w-full overflow-x-hidden font-poppins">
       <Header variant="inner" activePath="/flights" />
       <CategoryPills activeCategory="flights" />
-      {initialResult.isDemo && (
-        <DemoBanner itemType="flight fares or seat availability" />
-      )}
+      {initialResult.isDemo && <DemoBanner itemType="flight fares or seat availability" />}
 
       <main className="w-full flex-1">
         <FlightSearchBand
@@ -326,74 +253,23 @@ export function FlightsResultsClient({
           headingAs="h2"
         />
 
-        {/* Two-Column Results Layout matching legacy #flight-listing */}
         <section className="px-4 sm:px-6 lg:px-10 py-6 max-w-7xl mx-auto w-full">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            <aside
-              aria-label="Flight filters"
-              className="hidden lg:block lg:col-span-3 lg:sticky lg:top-20"
-            >
+            <aside aria-label="Flight filters" className="hidden lg:block lg:col-span-3 lg:sticky lg:top-20">
               {renderSidebar("desktop")}
             </aside>
 
             <div className="lg:col-span-9 space-y-4">
-              {/* Fare Calendar Strip (rendered ONLY if provider returned fares per date) */}
-              {dateFareEntries.length > 0 && (
-                <section aria-label="Fare Calendar" className="space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-sm font-bold text-ink flex items-center gap-1.5">
-                      <Calendar className="w-4 h-4 text-navy" aria-hidden="true" />
-                      <span>Fare Calendar</span>
-                    </h2>
-                    <span className="text-xs text-muted">
-                      {initialResult.origin} &rarr; {initialResult.destination}
-                    </span>
-                  </div>
-                  <div className="bg-white rounded-md border border-line p-2.5 overflow-x-auto">
-                    <div className="flex items-center gap-2 min-w-max">
-                      {dateFareEntries.map(([dateStr, fareInr]) => {
-                        const isSelected = dateStr === searchParams.date;
-                        const dateObj = new Date(dateStr);
-                        const dayName = dateObj.toLocaleDateString("en-IN", { weekday: "short" });
-                        const dayNum = dateObj.getDate();
-                        const monthName = dateObj.toLocaleDateString("en-IN", { month: "short" });
+              <FlightFareCalendar
+                dateFareEntries={dateFareEntries}
+                selectedDate={searchParams.date}
+                origin={initialResult.origin}
+                destination={initialResult.destination}
+                isDemo={initialResult.isDemo}
+                isPending={isDatePending}
+                onSelectDate={handleDateSelect}
+              />
 
-                        return (
-                          <button
-                            key={dateStr}
-                            type="button"
-                            disabled={isDatePending}
-                            onClick={() => handleDateSelect(dateStr)}
-                            className={`px-3 py-1.5 rounded-md border transition-colors cursor-pointer flex flex-col items-center min-w-[88px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue ${
-                              isSelected
-                                ? "bg-navy text-white border-navy font-semibold"
-                                : "bg-white text-ink border-line hover:border-navy"
-                            }`}
-                          >
-                            <span className="text-[11px] uppercase tracking-wider">
-                              {dayName}, {dayNum} {monthName}
-                            </span>
-                            <span className="text-xs font-bold mt-0.5">
-                              ₹{fareInr.toLocaleString("en-IN")}
-                            </span>
-                            {initialResult.isDemo && (
-                              <span
-                                className={`text-[10px] ${
-                                  isSelected ? "text-white/80" : "text-muted"
-                                }`}
-                              >
-                                Sample
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </section>
-              )}
-
-              {/* Sort By Bar matching legacy .sorting */}
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
@@ -432,11 +308,12 @@ export function FlightsResultsClient({
                         key={opt.id}
                         type="button"
                         aria-pressed={isActive}
-                        onClick={() => handleSortSelect(opt.id)}
+                        onClick={() => {
+                          setActiveSort(opt.id);
+                          replaceUrlFilterParams({ sort: opt.id === "recommended" ? undefined : opt.id });
+                        }}
                         className={`inline-flex items-center justify-center gap-1 py-1.5 px-2 text-[11px] uppercase font-bold tracking-wide border-b-2 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue ${
-                          isActive
-                            ? "text-navy border-red"
-                            : "text-muted border-transparent hover:text-navy"
+                          isActive ? "text-navy border-red" : "text-muted border-transparent hover:text-navy"
                         }`}
                       >
                         <span>{opt.label}</span>
@@ -448,25 +325,18 @@ export function FlightsResultsClient({
               </div>
 
               {isDatePending && (
-                <div
-                  role="status"
-                  aria-live="polite"
-                  className="bg-white border border-line rounded-md px-4 py-3 text-xs font-medium text-navy flex items-center gap-2"
-                >
+                <div role="status" aria-live="polite" className="bg-white border border-line rounded-md px-4 py-3 text-xs font-medium text-navy flex items-center gap-2">
                   <Loader2 className="w-4 h-4 animate-spin motion-reduce:hidden" aria-hidden="true" />
                   <span>Loading schedules for selected date...</span>
                 </div>
               )}
 
-              {/* Offer Cards or Empty State */}
               {filteredOffers.length === 0 ? (
                 <div className="bg-white rounded-md border border-line p-10 text-center space-y-4 shadow-xs">
                   <div className="w-12 h-12 rounded-full bg-ground border border-line flex items-center justify-center mx-auto text-navy">
                     <Plane className="w-6 h-6" aria-hidden="true" />
                   </div>
-                  <h2 className="text-lg font-bold text-navy">
-                    No flights matching your filters
-                  </h2>
+                  <h2 className="text-lg font-bold text-navy">No flights matching your filters</h2>
                   <p className="text-xs text-muted max-w-sm mx-auto">
                     Try clearing airline, stop, price, or departure time filters to view all schedules on this route.
                   </p>
@@ -481,11 +351,7 @@ export function FlightsResultsClient({
               ) : (
                 <div className="space-y-3">
                   {filteredOffers.map((offer) => (
-                    <FlightResultCard
-                      key={offer.id}
-                      offer={offer}
-                      pax={searchParams.pax}
-                    />
+                    <FlightResultCard key={offer.id} offer={offer} pax={searchParams.pax} />
                   ))}
                 </div>
               )}
@@ -493,91 +359,16 @@ export function FlightsResultsClient({
           </div>
         </section>
 
-        {showGateways && (
-          <section className="bg-white border-t border-line px-4 sm:px-6 lg:px-10 py-10 w-full">
-            <div className="max-w-7xl mx-auto space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-baseline justify-between border-b border-line pb-3 gap-2">
-                <div>
-                  <h2 className="text-xl font-bold text-navy">Kerala Airport Gateways</h2>
-                  <p className="text-xs text-muted mt-1">
-                    Choose the closest international airport to your Kerala itinerary.
-                  </p>
-                </div>
-                <span className="text-xs font-mono text-muted">4 International Airports</span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {KERALA_AIRPORT_GATEWAYS.map((gateway) => (
-                  <div
-                    key={gateway.code}
-                    className="bg-ground/40 rounded-2xl border border-line p-5 flex flex-col justify-between gap-4"
-                  >
-                    <div>
-                      <span className="text-xs font-mono font-bold text-navy bg-white px-2.5 py-1 rounded-md border border-line inline-block mb-2">
-                        {gateway.code}
-                      </span>
-                      <h3 className="text-base font-bold text-navy">{gateway.city}</h3>
-                      <p className="text-xs text-muted mt-0.5">{gateway.airport}</p>
-                      <p className="text-xs text-ink/80 mt-2 leading-relaxed">{gateway.hubFor}</p>
-                    </div>
-
-                    <Link
-                      href={`/flights?from=DEL&to=${gateway.code}&date=${searchParams.date}&pax=${searchParams.pax}&trip=oneway`}
-                    >
-                      <PillButton variant="outline" size="sm" className="text-xs w-full">
-                        Search DEL &rarr; {gateway.code}
-                      </PillButton>
-                    </Link>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
+        {showGateways && <FlightGatewaysSection date={searchParams.date} pax={searchParams.pax} />}
       </main>
 
-      {/* Mobile Filter Drawer */}
-      {isFilterOpenMobile && (
-        <div
-          className="fixed inset-0 z-50 lg:hidden flex"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Filter flights drawer"
-        >
-          <div
-            className="fixed inset-0 bg-ink/50"
-            onClick={() => setIsFilterOpenMobile(false)}
-            aria-hidden="true"
-          />
-          <div className="relative z-10 w-80 max-w-[85vw] h-full bg-white border-r border-line p-4 overflow-y-auto shadow-xl flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between pb-3 mb-3 border-b border-line">
-                <span className="text-sm font-bold text-navy">Filter Flights</span>
-                <button
-                  type="button"
-                  onClick={() => setIsFilterOpenMobile(false)}
-                  aria-label="Close filters"
-                  className="p-1.5 rounded-lg border border-line text-ink hover:bg-ground cursor-pointer"
-                >
-                  <X className="w-4 h-4" aria-hidden="true" />
-                </button>
-              </div>
-              {renderSidebar("mobile")}
-            </div>
-
-            <div className="pt-4 mt-6 border-t border-line">
-              <button
-                type="button"
-                onClick={() => setIsFilterOpenMobile(false)}
-                className="w-full rounded-full bg-navy py-2.5 text-xs font-semibold text-white hover:bg-navy/90 cursor-pointer"
-              >
-                Show {filteredOffers.length}{" "}
-                {filteredOffers.length === 1 ? "flight" : "flights"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <FlightFilterDrawer
+        isOpen={isFilterOpenMobile}
+        filteredCount={filteredOffers.length}
+        onClose={() => setIsFilterOpenMobile(false)}
+      >
+        {renderSidebar("mobile")}
+      </FlightFilterDrawer>
 
       <ContextualWhatsApp destinationName="Flights Desk" />
       <Footer />

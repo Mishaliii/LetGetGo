@@ -41,6 +41,45 @@ const STOP_BUTTONS: Array<{ code: string; label: string }> = [
   { code: "2+", label: "2 Stop" }
 ];
 
+function TimeWindowGrid({
+  title,
+  ariaPrefix,
+  activeWindow,
+  onSelect
+}: {
+  title: string;
+  ariaPrefix?: string;
+  activeWindow: DepartureTimeWindow;
+  onSelect: (dep: DepartureTimeWindow) => void;
+}) {
+  return (
+    <fieldset className="px-5 py-4 border-b border-line">
+      <legend className="text-sm font-bold text-ink mb-3">{title}</legend>
+      <div className="grid grid-cols-2 gap-2.5">
+        {TIME_WINDOW_BUTTONS.map((btn) => {
+          const isActive = activeWindow === btn.id;
+          return (
+            <button
+              key={btn.id}
+              type="button"
+              aria-label={ariaPrefix ? `${ariaPrefix} ${btn.ariaLabel}` : btn.ariaLabel}
+              aria-pressed={isActive}
+              onClick={() => onSelect(isActive ? "all" : btn.id)}
+              className={`rounded-sm px-2 py-2.5 text-[11px] font-medium text-center border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue ${
+                isActive
+                  ? "bg-navy text-white border-navy font-semibold"
+                  : "bg-ground/60 text-navy border-line/60 hover:border-navy/40"
+              }`}
+            >
+              {btn.label}
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
 export function FlightFiltersSidebar({
   offers,
   tripType,
@@ -65,19 +104,16 @@ export function FlightFiltersSidebar({
     () => offers.some((o) => typeof o.multiFlightCheckIn === "boolean"),
     [offers]
   );
-
   const supportsDeparture = useMemo(
     () => offers.some((o) => Boolean(o.departureTime?.trim())),
     [offers]
   );
-
   const supportsReturn = useMemo(
     () =>
       tripType === "roundtrip" &&
       offers.some((o) => Boolean(o.returnDepartureTime?.trim())),
     [offers, tripType]
   );
-
   const supportsStops = useMemo(
     () => offers.some((o) => typeof o.stops === "number"),
     [offers]
@@ -89,11 +125,7 @@ export function FlightFiltersSidebar({
       const code = offer.airlineCode.toUpperCase();
       const existing = map.get(code);
       if (!existing || offer.price.totalInr < existing.minInr) {
-        map.set(code, {
-          code,
-          name: offer.airline,
-          minInr: offer.price.totalInr
-        });
+        map.set(code, { code, name: offer.airline, minInr: offer.price.totalInr });
       }
     }
     return Array.from(map.values()).sort((a, b) => a.minInr - b.minInr);
@@ -103,13 +135,10 @@ export function FlightFiltersSidebar({
     maxPriceVal !== null
       ? Math.min(Math.max(maxPriceVal, minFareInr), maxFareInr)
       : maxFareInr;
-
-  const isFilteredByPrice =
-    maxFareInr > minFareInr && effectiveMaxPrice < maxFareInr;
+  const isFilteredByPrice = maxFareInr > minFareInr && effectiveMaxPrice < maxFareInr;
 
   return (
     <div className="bg-white rounded-lg border border-line shadow-xs overflow-hidden">
-      {/* Header matching legacy .card-header */}
       <div className="flex items-center justify-between px-5 py-4 border-b border-line">
         <h2 className="text-base font-bold text-ink">Filters</h2>
         <button
@@ -121,7 +150,6 @@ export function FlightFiltersSidebar({
         </button>
       </div>
 
-      {/* Hide multi flight check-in (hidden unless provider supports it) */}
       {supportsMultiCheckIn && (
         <div className="px-5 py-3 border-b border-line">
           <label
@@ -140,63 +168,23 @@ export function FlightFiltersSidebar({
         </div>
       )}
 
-      {/* Departure Time-Window Grid */}
       {supportsDeparture && (
-        <fieldset className="px-5 py-4 border-b border-line">
-          <legend className="text-sm font-bold text-ink mb-3">Departure</legend>
-          <div className="grid grid-cols-2 gap-2.5">
-            {TIME_WINDOW_BUTTONS.map((btn) => {
-              const isActive = activeDepWindow === btn.id;
-              return (
-                <button
-                  key={btn.id}
-                  type="button"
-                  aria-label={btn.ariaLabel}
-                  aria-pressed={isActive}
-                  onClick={() => onDepWindowSelect(isActive ? "all" : btn.id)}
-                  className={`rounded-sm px-2 py-2.5 text-[11px] font-medium text-center border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue ${
-                    isActive
-                      ? "bg-navy text-white border-navy font-semibold"
-                      : "bg-ground/60 text-navy border-line/60 hover:border-navy/40"
-                  }`}
-                >
-                  {btn.label}
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
+        <TimeWindowGrid
+          title="Departure"
+          activeWindow={activeDepWindow}
+          onSelect={onDepWindowSelect}
+        />
       )}
 
-      {/* Return Time-Window Grid (hidden unless provider returns return-leg departure timestamps) */}
       {supportsReturn && (
-        <fieldset className="px-5 py-4 border-b border-line">
-          <legend className="text-sm font-bold text-ink mb-3">Return</legend>
-          <div className="grid grid-cols-2 gap-2.5">
-            {TIME_WINDOW_BUTTONS.map((btn) => {
-              const isActive = activeRetWindow === btn.id;
-              return (
-                <button
-                  key={btn.id}
-                  type="button"
-                  aria-label={`Return ${btn.ariaLabel}`}
-                  aria-pressed={isActive}
-                  onClick={() => onRetWindowSelect(isActive ? "all" : btn.id)}
-                  className={`rounded-sm px-2 py-2.5 text-[11px] font-medium text-center border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue ${
-                    isActive
-                      ? "bg-navy text-white border-navy font-semibold"
-                      : "bg-ground/60 text-navy border-line/60 hover:border-navy/40"
-                  }`}
-                >
-                  {btn.label}
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
+        <TimeWindowGrid
+          title="Return"
+          ariaPrefix="Return"
+          activeWindow={activeRetWindow}
+          onSelect={onRetWindowSelect}
+        />
       )}
 
-      {/* Stop Group */}
       {supportsStops && (
         <fieldset className="px-5 py-4 border-b border-line">
           <legend className="text-sm font-bold text-ink mb-3">Stop</legend>
@@ -223,14 +211,10 @@ export function FlightFiltersSidebar({
         </fieldset>
       )}
 
-      {/* Price Range Slider in INR */}
       {offers.length > 0 && (
         <div className="px-5 py-4 border-b border-line space-y-2.5">
           <div className="flex items-baseline justify-between gap-2">
-            <label
-              htmlFor={`${idPrefix}-price-slider`}
-              className="text-sm font-bold text-ink"
-            >
+            <label htmlFor={`${idPrefix}-price-slider`} className="text-sm font-bold text-ink">
               Price
             </label>
             <span className="text-xs font-mono text-navy font-semibold">
@@ -264,25 +248,16 @@ export function FlightFiltersSidebar({
         </div>
       )}
 
-      {/* Preferred Airlines (dynamically derived from provider offers; text + IATA code, no logos) */}
       {airlineOptions.length > 0 && (
         <fieldset className="px-5 py-4">
-          <legend className="text-sm font-bold text-ink mb-3">
-            Preferred Airlines
-          </legend>
+          <legend className="text-sm font-bold text-ink mb-3">Preferred Airlines</legend>
           <div className="space-y-2.5">
             {airlineOptions.map((airline) => {
               const checked = selectedAirlines.includes(airline.code);
               const inputId = `${idPrefix}-airline-${airline.code.toLowerCase()}`;
               return (
-                <div
-                  key={airline.code}
-                  className="flex items-center justify-between gap-2 text-xs"
-                >
-                  <label
-                    htmlFor={inputId}
-                    className="flex items-center gap-2.5 cursor-pointer min-w-0 flex-1"
-                  >
+                <div key={airline.code} className="flex items-center justify-between gap-2 text-xs">
+                  <label htmlFor={inputId} className="flex items-center gap-2.5 cursor-pointer min-w-0 flex-1">
                     <input
                       id={inputId}
                       type="checkbox"
