@@ -108,8 +108,8 @@ describe("Stays Booking Schema & Pricing Validation", () => {
     expect(html).toContain("Property Type");
     expect(html).toContain("Best Match");
     expect(html).toContain("Lowest Price First");
-    expect(html).toContain("Distance");
-    expect(html).toContain("Top Viewed");
+    expect(html).not.toContain("Distance");
+    expect(html).not.toContain("Top Viewed");
     expect(html).toContain("No reviews yet");
     expect(html).toContain("Open in Maps");
     expect(html).toContain("Sample");
@@ -120,7 +120,7 @@ describe("Stays Booking Schema & Pricing Validation", () => {
     expect(html).not.toContain("google.com/maps");
   });
 
-  it("shows Guest rating filter ONLY when at least one stay has real reviews", () => {
+  it("shows Guest rating filter ONLY when at least one stay has real reviews and labels Distance from destination", () => {
     const reviewedStay = {
       ...DEMO_STAYS_CATALOG[0]!,
       hasReviews: true,
@@ -146,6 +146,8 @@ describe("Stays Booking Schema & Pricing Validation", () => {
     );
 
     expect(html).toContain("Guest rating");
+    expect(html).toContain("Distance from Munnar");
+    expect(html).not.toContain("Top Viewed");
     expect(html).toContain("9.1");
     expect(html).toContain("6 reviews");
   });

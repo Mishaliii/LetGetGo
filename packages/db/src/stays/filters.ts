@@ -20,9 +20,26 @@ function toRadians(deg: number): number {
   return (deg * Math.PI) / 180;
 }
 
-export function getPropertyDistanceKm(property: HotelProperty): number {
+export function resolveDestinationCoords(destination?: string | null): [number, number] | null {
+  const q = (destination || "").trim().toLowerCase();
+  if (!q || q === "all") return null;
+  if (DESTINATION_CENTERS[q]) return DESTINATION_CENTERS[q]!;
+  for (const [key, coords] of Object.entries(DESTINATION_CENTERS)) {
+    if (q.includes(key) || key.includes(q)) return coords;
+  }
+  return null;
+}
+
+export function getPropertyDistanceKm(
+  property: HotelProperty,
+  referenceCoords?: [number, number] | null,
+  destinationQuery?: string | null
+): number {
   const center =
-    DESTINATION_CENTERS[property.destination.toLowerCase()] || [9.9312, 76.2673];
+    referenceCoords ||
+    resolveDestinationCoords(destinationQuery) ||
+    DESTINATION_CENTERS[property.destination.toLowerCase()] ||
+    [9.9312, 76.2673];
   const dLat = toRadians(property.location.lat - center[0]);
   const dLng = toRadians(property.location.lng - center[1]);
   const lat1 = toRadians(center[0]);
@@ -39,7 +56,6 @@ export function normalizeStaySort(raw?: string | null): StaySortOption {
   if (
     raw === "price_asc" ||
     raw === "distance" ||
-    raw === "top_viewed" ||
     raw === "rating_desc" ||
     raw === "recommended"
   ) {
@@ -124,9 +140,15 @@ export function filterHotelProperties(
   return filtered;
 }
 
+export interface StayDistanceSortOptions {
+  referenceCoords?: [number, number] | null;
+  destination?: string | null;
+}
+
 export function sortHotelProperties(
   properties: HotelProperty[],
-  sort?: StaySortOption | string | null
+  sort?: StaySortOption | string | null,
+  distanceOptions?: StayDistanceSortOptions
 ): HotelProperty[] {
   const normalized = normalizeStaySort(sort);
   const list = [...properties];
@@ -136,16 +158,18 @@ export function sortHotelProperties(
   }
   if (normalized === "distance") {
     return list.sort(
-      (a, b) => getPropertyDistanceKm(a) - getPropertyDistanceKm(b)
+      (a, b) =>
+        getPropertyDistanceKm(
+          a,
+          distanceOptions?.referenceCoords,
+          distanceOptions?.destination
+        ) -
+        getPropertyDistanceKm(
+          b,
+          distanceOptions?.referenceCoords,
+          distanceOptions?.destination
+        )
     );
-  }
-  if (normalized === "top_viewed") {
-    return list.sort((a, b) => {
-      const aViews = a.viewCount ?? a.reviewCount ?? 0;
-      const bViews = b.viewCount ?? b.reviewCount ?? 0;
-      if (bViews !== aViews) return bViews - aViews;
-      return a.startingPriceInr - b.startingPriceInr;
-    });
   }
   if (normalized === "rating_desc") {
     return list.sort(

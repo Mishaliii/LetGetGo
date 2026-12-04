@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import fs from "fs";
 import path from "path";
-import { PHOTO_MANIFEST, getApprovedPhoto, getApprovedPhotoByPath } from "../lib/photo-manifest";
+import { PHOTO_MANIFEST, getApprovedPhoto, getApprovedPhotoByPath, getPhotoAttribution } from "../lib/photo-manifest";
+import { SAMPLE_PACKAGE_CARDS, DEMO_STAYS_CATALOG } from "@letgetgo/db";
 
 describe("Slice C14e / C14f / C14h: Photo Intake & Governance Manifest", () => {
   it("docs/photo-log.csv exists and logs every public photo with verified Unsplash/Wikimedia/Pexels provenance", () => {
@@ -83,5 +84,61 @@ describe("Slice C14e / C14f / C14h: Photo Intake & Governance Manifest", () => {
 
     expect(getApprovedPhotoByPath("/photos/stay-villa-pool.jpg")?.credit).toBe("Pepita Martasya");
     expect(getApprovedPhoto("coast-viewpoint-unverified")).toBeNull();
+  });
+
+  it("D6b: every manifest entry and every demo seed photo path (packages, stays, transfers) exists on disk cleanly", () => {
+    const publicDir = path.resolve(__dirname, "../public");
+
+    for (const entry of PHOTO_MANIFEST) {
+      expect(entry.path, `Missing path for manifest slot ${entry.slot}`).toBeTruthy();
+      const diskPath = path.join(publicDir, entry.path!.replace(/^\//, ""));
+      expect(fs.existsSync(diskPath), `Missing manifest photo file on disk: ${entry.path}`).toBe(true);
+      expect(fs.statSync(diskPath).size, `Empty manifest photo file: ${entry.path}`).toBeGreaterThan(1024);
+
+      if (entry.licence && /^cc\s*by/i.test(entry.licence)) {
+        const attr = getPhotoAttribution(entry);
+        expect(attr, `Missing CC attribution for ${entry.file}`).toContain(entry.credit || "");
+        expect(attr).toContain(entry.licence);
+      }
+    }
+
+    // Check imported seed arrays directly
+    for (const pkg of SAMPLE_PACKAGE_CARDS) {
+      expect(pkg.imageUrl, `Missing imageUrl for package ${pkg.id}`).toBeTruthy();
+      const diskPath = path.join(publicDir, pkg.imageUrl!.replace(/^\//, ""));
+      expect(fs.existsSync(diskPath), `Missing package photo on disk: ${pkg.imageUrl}`).toBe(true);
+      expect(getApprovedPhotoByPath(pkg.imageUrl), `Package photo not approved in manifest: ${pkg.imageUrl}`).not.toBeNull();
+    }
+
+    for (const stay of DEMO_STAYS_CATALOG) {
+      const heroDisk = path.join(publicDir, stay.heroImage.replace(/^\//, ""));
+      expect(fs.existsSync(heroDisk), `Missing stay heroImage on disk: ${stay.heroImage}`).toBe(true);
+      if (stay.heroImage.startsWith("/photos/")) {
+        expect(getApprovedPhotoByPath(stay.heroImage), `Stay heroImage not approved: ${stay.heroImage}`).not.toBeNull();
+      }
+      for (const m of stay.media) {
+        const mediaDisk = path.join(publicDir, m.url.replace(/^\//, ""));
+        expect(fs.existsSync(mediaDisk), `Missing stay media on disk: ${m.url}`).toBe(true);
+      }
+    }
+
+    // Scan raw demo seed source files (packages.ts, stays.ts, transfers.ts) for any /photos/ or /images/ references
+    const seedFiles = [
+      path.resolve(__dirname, "../../../packages/db/src/seed/demo/packages.ts"),
+      path.resolve(__dirname, "../../../packages/db/src/seed/demo/stays.ts"),
+      path.resolve(__dirname, "../../../packages/db/src/seed/demo/transfers.ts")
+    ];
+    for (const seedFile of seedFiles) {
+      expect(fs.existsSync(seedFile)).toBe(true);
+      const source = fs.readFileSync(seedFile, "utf-8");
+      const assetRefs = source.match(/\/(?:photos|images)\/[a-z0-9\-_/.]+\.(?:jpg|jpeg|png|webp|svg)/gi) || [];
+      for (const ref of assetRefs) {
+        const refDisk = path.join(publicDir, ref.replace(/^\//, ""));
+        expect(fs.existsSync(refDisk), `Missing asset referenced in ${path.basename(seedFile)}: ${ref}`).toBe(true);
+        if (ref.startsWith("/photos/")) {
+          expect(getApprovedPhotoByPath(ref), `Seed asset not approved in manifest: ${ref}`).not.toBeNull();
+        }
+      }
+    }
   });
 });

@@ -4,8 +4,10 @@ import { Header, CategoryPills, Footer, Badge, WhatsAppButton } from "@letgetgo/
 import { getWebSupabaseClient } from "../../lib/catalogue";
 import { SAMPLE_PACKAGE_CARDS } from "../../lib/demo-adapter";
 import { LabelledPlaceholder } from "../../components/labelled-placeholder";
+import { DemoBanner } from "../../components/demo-banner";
 import { ContextualWhatsApp } from "../../components/contextual-whatsapp";
 import { RecentViewItem } from "../../components/recent-view-tracker";
+import { getApprovedPhoto } from "../../lib/photo-manifest";
 import { MapPin, Sparkles } from "lucide-react";
 
 interface PackagesPageProps {
@@ -100,17 +102,28 @@ export default async function PackagesPage({ searchParams }: PackagesPageProps) 
   // Use database packages if available; otherwise use the shared SAMPLE_PACKAGE_CARDS (labelled Sample)
   const packagesList: DisplayPackage[] =
     dbPackages.length > 0
-      ? dbPackages.map((pkg) => ({
-          id: pkg.id,
-          title: pkg.title,
-          destination: pkg.destination,
-          duration: `${pkg.duration_days} Days`,
-          priceText: `₹ ${(pkg.base_price_paise / 100).toLocaleString("en-IN")}`,
-          description: pkg.description,
-          isDemo: false,
-          heroImageUrl: pkg.hero_image_url,
-          targetUrl: `/plan?destination=${encodeURIComponent(pkg.destination)}`
-        }))
+      ? dbPackages.map((pkg) => {
+          const destSlug = pkg.destination
+            .toLowerCase()
+            .replace(/&/g, "and")
+            .split(/\s+/)[0] || "kerala";
+          const fallbackPhoto =
+            getApprovedPhoto(`${destSlug}-card`)?.path ||
+            getApprovedPhoto(`${destSlug}-hero`)?.path ||
+            getApprovedPhoto("kochi-card")?.path ||
+            null;
+          return {
+            id: pkg.id,
+            title: pkg.title,
+            destination: pkg.destination,
+            duration: `${pkg.duration_days} Days`,
+            priceText: `₹ ${(pkg.base_price_paise / 100).toLocaleString("en-IN")}`,
+            description: pkg.description,
+            isDemo: false,
+            heroImageUrl: pkg.hero_image_url || fallbackPhoto,
+            targetUrl: `/plan?destination=${encodeURIComponent(pkg.destination)}`
+          };
+        })
       : SAMPLE_PACKAGE_CARDS.map((pkg) => ({
           id: pkg.id,
           title: pkg.title,
@@ -162,6 +175,9 @@ export default async function PackagesPage({ searchParams }: PackagesPageProps) 
       />
       <Header variant="inner" />
       <CategoryPills activeCategory="Packages" />
+      {packagesList.some((p) => p.isDemo) && (
+        <DemoBanner itemType="package fares or availability" />
+      )}
 
       <main className="w-full flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 space-y-8">
         {/* Header Breadcrumb & Title */}
@@ -196,6 +212,7 @@ export default async function PackagesPage({ searchParams }: PackagesPageProps) 
                     src={pkg.heroImageUrl}
                     isDemo={pkg.isDemo}
                     aspect="h-full"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 280px"
                   />
                 </div>
                 <div className="p-5 flex flex-col flex-1 justify-between space-y-4">

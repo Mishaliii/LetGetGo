@@ -17,6 +17,7 @@ import {
   Clock
 } from "lucide-react";
 import type { IntentResponse } from "../lib/intent-router";
+import { resolveIntentQuery } from "../lib/intent-search";
 import { useVoiceSearch } from "../lib/use-voice-search";
 import {
   sortDestinationsByDistance,
@@ -55,37 +56,19 @@ export function LandingHeroSearch({ nearbyDestinations }: LandingHeroSearchProps
 
   const handleSearch = useCallback(
     async (searchQuery: string) => {
-      const q = searchQuery.trim();
-      if (!q) {
-        setErrorMsg("Please enter where you'd like to travel.");
-        return;
-      }
-
       setErrorMsg("");
-      setIsLoading(true);
       setDisambiguation(null);
+      setIsLoading(true);
 
-      try {
-        const res = await fetch("/api/intent", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query: q })
-        });
-
-        if (!res.ok) throw new Error("Search service temporarily unavailable.");
-
-        const data: IntentResponse = await res.json();
-
-        if (data.confidence >= 0.7 && data.intent !== "unknown" && data.target_url) {
-          router.push(data.target_url);
-        } else {
-          setDisambiguation(data);
-        }
-      } catch {
-        setErrorMsg("Search temporarily busy. Please try again.");
-      } finally {
-        setIsLoading(false);
+      const result = await resolveIntentQuery(searchQuery);
+      if (result.kind === "redirect" && result.targetUrl) {
+        router.push(result.targetUrl);
+      } else if (result.kind === "disambiguation" && result.disambiguation) {
+        setDisambiguation(result.disambiguation);
+      } else if (result.kind === "error") {
+        setErrorMsg(result.errorMessage || "Search temporarily busy. Please try again.");
       }
+      setIsLoading(false);
     },
     [router]
   );
@@ -120,6 +103,14 @@ export function LandingHeroSearch({ nearbyDestinations }: LandingHeroSearchProps
     setIsLocating(true);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
+        try {
+          window.sessionStorage.setItem(
+            "lgg_visitor_coords",
+            JSON.stringify({ lat: pos.coords.latitude, lng: pos.coords.longitude })
+          );
+        } catch {
+          // ignore storage errors
+        }
         const ranked = sortDestinationsByDistance(
           nearbyDestinations,
           pos.coords.latitude,

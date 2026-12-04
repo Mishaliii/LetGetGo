@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Header, CategoryPills, Footer, PillButton } from "@letgetgo/ui";
 import { getPublishedDestinationsWithSource } from "../../lib/catalogue";
-import { getApprovedPhoto } from "../../lib/photo-manifest";
+import { getApprovedPhoto, getPhotoAttribution } from "../../lib/photo-manifest";
 import { KeralaMapSection, KeralaIndexClient } from "./kerala-client";
 import { ContextualWhatsApp } from "../../components/contextual-whatsapp";
 
@@ -95,6 +95,7 @@ export default async function KeralaDestinationsPage() {
               {destinations.map((d) => {
                 const photo =
                   getApprovedPhoto(`${d.slug}-card`) || getApprovedPhoto(`${d.slug}-hero`);
+                const attribution = getPhotoAttribution(photo);
                 return (
                   <div
                     key={d.id}
@@ -112,9 +113,9 @@ export default async function KeralaDestinationsPage() {
                           sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                           className="object-cover group-hover:scale-105 transition-transform duration-300"
                         />
-                        {photo.credit && (
+                        {(attribution || photo.credit) && (
                           <span className="absolute bottom-2 right-2 bg-navy text-white text-[10px] px-2 py-0.5 rounded-full">
-                            Photo &bull; {photo.credit}
+                            Photo &bull; {attribution || photo.credit}
                           </span>
                         )}
                       </Link>

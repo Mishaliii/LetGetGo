@@ -49,8 +49,8 @@ export function FlightResultCard({
       data-testid={`flight-offer-${offer.id}`}
       className="bg-white rounded-md border border-line p-4 sm:p-5 shadow-xs hover:border-navy/50 transition-colors"
     >
-      <div className="grid grid-cols-1 md:grid-cols-[2fr_1.15fr] gap-4 items-center">
-        <div className="space-y-3">
+      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] gap-4 items-center">
+        <div className="space-y-3 min-w-0">
           <div className="flex items-center gap-2.5 flex-wrap">
             <span className="inline-flex items-center justify-center rounded-full bg-ground border border-line px-2 py-0.5 text-[11px] font-mono font-bold text-navy">
               {offer.airlineCode}
@@ -105,23 +105,32 @@ export function FlightResultCard({
           </div>
         </div>
 
-        <div className="flex items-center justify-between md:justify-end gap-4 pt-3 md:pt-0 border-t md:border-t-0 border-line">
-          <div className="text-left md:text-right">
-            <div className="flex items-center md:justify-end gap-1.5">
-              <span className="text-xl font-bold text-ink">
+        <div
+          data-testid="flight-offer-price-actions"
+          className="flex items-center justify-between md:justify-end gap-4 pt-3 md:pt-0 border-t md:border-t-0 border-line shrink-0"
+        >
+          <div className="text-left md:text-right shrink-0">
+            <div className="flex items-center md:justify-end gap-1.5 whitespace-nowrap">
+              <span
+                data-testid="flight-offer-price"
+                className="text-xl font-bold text-ink whitespace-nowrap"
+              >
                 ₹{offer.price.totalInr.toLocaleString("en-IN")}
               </span>
               {offer.isDemo && (
-                <span className="text-[10px] font-mono bg-navy text-white px-1.5 py-0.5 rounded">
+                <span
+                  data-testid="flight-offer-sample"
+                  className="text-[10px] font-mono bg-navy text-white px-1.5 py-0.5 rounded shrink-0 whitespace-nowrap"
+                >
                   Sample
                 </span>
               )}
             </div>
-            <span className="block text-[11px] text-muted">
+            <span className="block text-[11px] text-muted whitespace-nowrap">
               Total for {pax} {pax === 1 ? "passenger" : "passengers"}
             </span>
             {offer.emi && (
-              <span className="block text-[11px] text-muted mt-0.5">
+              <span className="block text-[11px] text-muted mt-0.5 whitespace-nowrap">
                 {offer.emi.label || "No Cost EMI from"}{" "}
                 <strong className="text-ink">
                   ₹{offer.emi.monthlyInr.toLocaleString("en-IN")}
@@ -132,7 +141,8 @@ export function FlightResultCard({
 
           <Link
             href={`/flights/${offer.id}/book?pax=${pax}`}
-            className="inline-flex items-center justify-center rounded-full bg-gradient-brand px-6 py-2 text-xs font-bold tracking-wide text-white hover:opacity-95 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue shrink-0"
+            data-testid="flight-offer-book"
+            className="inline-flex items-center justify-center rounded-full bg-gradient-brand px-6 py-2 text-xs font-bold tracking-wide text-white hover:opacity-95 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue shrink-0 whitespace-nowrap"
           >
             BOOK
           </Link>

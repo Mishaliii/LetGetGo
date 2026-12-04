@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import type { TransferOffer, DemoTransferRoute } from "@letgetgo/db";
 import { MapLibreSingle } from "../../components/maplibre-single";
-import { getApprovedPhoto } from "../../lib/photo-manifest";
+import { getApprovedPhoto, getPhotoAttribution } from "../../lib/photo-manifest";
 
 interface TransfersClientProps {
   route: DemoTransferRoute | null;
@@ -286,6 +286,7 @@ export function TransfersClient({
                 ? "car-mpv"
                 : "car-traveller";
             const vehiclePhoto = getApprovedPhoto(vehicleSlot);
+            const vehicleAttribution = getPhotoAttribution(vehiclePhoto);
             return (
             <div
               key={offer.id}
@@ -305,6 +306,14 @@ export function TransfersClient({
                     <span className="absolute bottom-2 left-2 bg-navy text-white text-[10px] font-medium px-2 py-0.5 rounded-full">
                       Illustrative photo
                     </span>
+                    {vehicleAttribution && (
+                      <span
+                        data-testid="photo-attribution"
+                        className="absolute bottom-2 right-2 bg-navy text-white text-[10px] font-medium px-2 py-0.5 rounded-full"
+                      >
+                        Photo: {vehicleAttribution}
+                      </span>
+                    )}
                   </div>
                 )}
                 <div className="flex items-start justify-between gap-2">

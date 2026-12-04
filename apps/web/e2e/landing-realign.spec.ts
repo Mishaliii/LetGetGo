@@ -56,7 +56,8 @@ test.describe("Slice C2c — Landing Page Realignment to 01-home reference", () 
     await expect(page.getByRole("heading", { name: "Domestic Travel with LetGetGo" })).toBeVisible();
 
     // 7. CTA Band & About tabs
-    await expect(page.getByText("LetGetGo....?")).toBeVisible();
+    await expect(page.getByText("Plan your Kerala trip")).toBeVisible();
+    await expect(page.getByPlaceholder("Where do you want to go?")).toBeVisible();
     await expect(page.getByRole("button", { name: "About Us" })).toBeVisible();
   });
 

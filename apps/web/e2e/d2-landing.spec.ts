@@ -205,11 +205,19 @@ test.describe("Slice D2: Legacy Home Page, Voice Search, Nearby/Recently Viewed 
       const section = page.locator(`section:has(h2:text-is("${title}"))`);
       await expect(section).toBeVisible();
 
-      // Working Next / Previous arrow buttons exist
+      // Arrows appear ONLY when row overflows horizontally
+      const rail = section.getByTestId("carousel-rail");
+      const canScroll = await rail.evaluate((el) => el.scrollWidth - el.clientWidth > 2);
       const nextBtn = section.getByRole("button", { name: `Next items in ${title}` });
       const prevBtn = section.getByRole("button", { name: `Previous items in ${title}` });
-      await expect(nextBtn).toBeVisible();
-      await expect(prevBtn).toBeVisible();
+      if (canScroll) {
+        await expect(nextBtn).toBeVisible();
+        await expect(prevBtn).toBeVisible();
+        await expect(prevBtn).toBeDisabled();
+      } else {
+        await expect(nextBtn).toHaveCount(0);
+        await expect(prevBtn).toHaveCount(0);
+      }
 
       // Verify images inside row have no duplicates and loaded cleanly
       const imgs = section.locator('[data-testid="deck-card"] img');
