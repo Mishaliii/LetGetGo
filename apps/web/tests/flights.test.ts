@@ -6,6 +6,7 @@ import { FlightSearchBand } from "../components/flight-search-band";
 import { FlightsGuideSections } from "../components/flights-guide-sections";
 import { FlightsResultsClient } from "../app/flights/results/results-client";
 import { FlightResultCard } from "../components/flight-result-card";
+import { FlightBookClient } from "../app/flights/[offer]/book/book-client";
 import { FALLBACK_PILOT_DESTINATIONS } from "../lib/demo-adapter";
 import { SAMPLE_PACKAGE_CARDS, type FlightSearchResult } from "@letgetgo/db";
 
@@ -317,5 +318,107 @@ describe("Flights Journey UI & Demo Compliance (Slice C14c)", () => {
       );
       expect(emptyTabHtml).toContain("Not provided by this fare");
     }
+  });
+
+  it("renders single-page Slice D5 FlightBookClient with zero prefill, hides Basic/Standard/Premium when absent, and renders them with Sample when supplied", () => {
+    const baseOffer: FlightSearchResult["offers"][number] = {
+      id: "demo-sa-del-cok-sa-101-2026-12-05",
+      airline: "Sample Air",
+      airlineCode: "SA",
+      origin: "DEL",
+      destination: "COK",
+      departureTime: "06:05",
+      arrivalTime: "09:20",
+      duration: "3h 15m",
+      stops: 0,
+      segments: [
+        {
+          carrierName: "Sample Air",
+          carrierCode: "SA",
+          flightNumber: "SA-101",
+          origin: "DEL",
+          originAirport: "Indira Gandhi International Airport",
+          destination: "COK",
+          destinationAirport: "Cochin International Airport",
+          departureTime: "06:05",
+          arrivalTime: "09:20",
+          duration: "3h 15m",
+          aircraft: "A320neo",
+          cabinClass: "Economy"
+        }
+      ],
+      price: {
+        baseFarePaise: 549000,
+        taxesPaise: 65900,
+        feesPaise: 35000,
+        totalPaise: 649900,
+        totalInr: 6499,
+        currency: "INR"
+      },
+      isDemo: true,
+      createdAt: "2026-12-01T00:00:00.000Z",
+      expiresAt: "2026-12-01T00:15:00.000Z",
+      seatsRemaining: 5,
+      baggage: { cabin: "7 kg cabin baggage", checkin: "15 kg check-in" },
+      cancellationPolicy: {
+        refundable: true,
+        penaltyFeePaise: 150000,
+        refundTerms: "Full refund minus ₹1,500 fee 24+ hours before departure."
+      },
+      sellerDisclosure: "Demo mode fare display."
+    };
+
+    const htmlWithoutOptions = renderToString(
+      React.createElement(FlightBookClient, { offer: baseOffer, pax: 2 })
+    );
+
+    expect(htmlWithoutOptions).toContain("Ticket Details");
+    expect(htmlWithoutOptions).toContain("Baggage and Fare Rules");
+    expect(htmlWithoutOptions).toContain("Passenger 1");
+    expect(htmlWithoutOptions).toContain("Passenger 2");
+    expect(htmlWithoutOptions).toContain("Share this deal");
+    expect(htmlWithoutOptions).toContain("Copy link");
+    expect(htmlWithoutOptions).not.toContain("eDreams");
+    expect(htmlWithoutOptions).not.toContain("Eg.stephen");
+    expect(htmlWithoutOptions).not.toContain("10 Years of travel industry excellence");
+    expect(htmlWithoutOptions).not.toContain("Booking steps");
+    expect(htmlWithoutOptions).not.toContain("Fare &amp; Support Options");
+
+    const htmlWithOptions = renderToString(
+      React.createElement(FlightBookClient, {
+        pax: 1,
+        offer: {
+          ...baseOffer,
+          fareOptions: [
+            {
+              tier: "basic",
+              title: "Basic",
+              priceDeltaPaise: 0,
+              priceDeltaInr: 0,
+              features: [{ label: "Email confirmation", included: true }]
+            },
+            {
+              tier: "standard",
+              title: "Standard",
+              priceDeltaPaise: 49900,
+              priceDeltaInr: 499,
+              features: [{ label: "SMS schedule alerts", included: true }]
+            },
+            {
+              tier: "premium",
+              title: "Premium",
+              priceDeltaPaise: 99900,
+              priceDeltaInr: 999,
+              features: [{ label: "Dedicated support desk", included: true }]
+            }
+          ]
+        }
+      })
+    );
+
+    expect(htmlWithOptions).toContain("Basic");
+    expect(htmlWithOptions).toContain("Standard");
+    expect(htmlWithOptions).toContain("Premium");
+    expect(htmlWithOptions).toContain("Sample");
   });
 });

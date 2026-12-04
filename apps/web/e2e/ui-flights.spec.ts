@@ -144,7 +144,7 @@ test.describe("Slice C14c: Flights Results Shell & 3-Step Booking", () => {
     await expect(page.getByRole("link", { name: /Proceed to Booking/i })).toBeVisible();
   });
 
-  test("F5: 3-step booking (Passengers -> Review -> Confirm) validates inline, keeps total/terms/seller visible on every step, and ends on demo confirmation", async ({
+  test("F5: Single-page flight booking validates inline, keeps total/terms/seller visible, collects zero card/CVV fields, and ends on demo confirmation", async ({
     page
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -152,99 +152,46 @@ test.describe("Slice C14c: Flights Results Shell & 3-Step Booking", () => {
     await page.goto(`/flights/${offerId}/book?pax=1`);
     await page.waitForLoadState("networkidle");
 
-    // Visible 3-step indicator
-    const stepNav = page.getByRole("navigation", { name: "Booking steps" });
-    await expect(stepNav).toContainText("Passengers");
-    await expect(stepNav).toContainText("Review");
-    await expect(stepNav).toContainText("Confirm");
-
-    // Zero card, CVV, or bank fields + no prefilled contact/phone defaults
+    // Zero 3-step wizard, zero card, CVV, or bank fields + no prefilled contact/phone defaults
+    await expect(page.getByRole("navigation", { name: "Booking steps" })).toHaveCount(0);
     await expect(page.locator("input[name='cardNumber']")).toHaveCount(0);
     await expect(page.locator("input[name='cvv']")).toHaveCount(0);
     await expect(page.locator("input[name='bankAccount']")).toHaveCount(0);
-    await expect(page.locator("input[name='contactName']")).toHaveValue("");
+    await expect(page.locator("input[name='passengers.0.firstName']")).toHaveValue("");
+    await expect(page.locator("input[name='passengers.0.lastName']")).toHaveValue("");
     await expect(page.locator("input[name='email']")).toHaveValue("");
     await expect(page.locator("input[name='phone']")).toHaveValue("");
 
     // Verify autocomplete attributes
-    await expect(page.locator("input[name='contactName']")).toHaveAttribute("autocomplete", "name");
     await expect(page.locator("input[name='email']")).toHaveAttribute("autocomplete", "email");
     await expect(page.locator("input[name='phone']")).toHaveAttribute("autocomplete", "tel");
-    await expect(page.locator("input[name='passengerFirstName']")).toHaveAttribute(
+    await expect(page.locator("input[name='passengers.0.firstName']")).toHaveAttribute(
       "autocomplete",
       "given-name"
     );
-    await expect(page.locator("input[name='passengerLastName']")).toHaveAttribute(
+    await expect(page.locator("input[name='passengers.0.lastName']")).toHaveAttribute(
       "autocomplete",
       "family-name"
     );
-    await expect(page.locator("input[name='dateOfBirth']")).toHaveAttribute("autocomplete", "bday");
 
-    // Step 1 shows Total price, Cancellation & Refund Terms, Seller Disclosure
+    // Total price, Cancellation & Refund Terms, Seller Disclosure always visible
     await expect(page.getByText("₹6,499")).toBeVisible();
     await expect(page.getByText("Cancellation & Refund Terms", { exact: true })).toBeVisible();
     await expect(page.getByText("Seller Disclosure", { exact: true })).toBeVisible();
 
     // Inline validation on submit without browser tooltip
-    await page.getByRole("button", { name: "Continue to Review" }).click();
-    await expect(page.locator("#contactName-error")).toContainText(
-      "Contact name must be at least 2 characters"
-    );
-    await expect(page.locator("#phone-error")).toContainText("country code");
-    await expect(page.locator("#gender-error")).toContainText("Please select gender");
-
-    fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, "c14c-booking-step1-1440px.png"),
-      fullPage: true
-    });
-
-    // Fill valid Step 1 data -> inline errors clear cleanly
-    await page.fill("input[name='contactName']", "Asha Nair");
-    await page.fill("input[name='email']", "asha@example.com");
-    await page.fill("input[name='phone']", "+919400123456");
-    await page.fill("input[name='passengerFirstName']", "Asha");
-    await page.fill("input[name='passengerLastName']", "Nair");
-    await page.fill("input[name='dateOfBirth']", "1991-04-12");
-    await page.selectOption("select[name='gender']", "female");
-
-    await page.getByRole("button", { name: "Continue to Review" }).click();
-
-    // Step 2: Review
-    await expect(
-      page.getByRole("heading", { name: /Step 2: Review Itinerary/i })
-    ).toBeVisible();
-    await expect(page.getByText("₹6,499")).toBeVisible();
-    await expect(page.getByText("Cancellation & Refund Terms", { exact: true })).toBeVisible();
-    await expect(page.getByText("Seller Disclosure", { exact: true })).toBeVisible();
-
-    // Inline terms validation
-    await page.getByRole("button", { name: "Continue to Confirm" }).click();
+    await page.getByRole("button", { name: "Complete Demo Booking" }).click();
+    await expect(page.locator("#passenger-0-gender-error")).toContainText("Please select gender");
+    await expect(page.locator("#phone-error")).toContainText("E.164");
     await expect(page.locator("#acceptTerms-error")).toBeVisible();
 
+    // Fill valid booking details -> inline errors clear and redirect to confirmation
+    await page.locator("#passenger-0-female").check();
+    await page.fill("input[name='passengers.0.firstName']", "Asha");
+    await page.fill("input[name='passengers.0.lastName']", "Nair");
+    await page.fill("input[name='email']", "asha@example.com");
+    await page.fill("input[name='phone']", "+919400123456");
     await page.check("input[name='acceptTerms']");
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, "c14c-booking-step2-1440px.png"),
-      fullPage: true
-    });
-
-    await page.getByRole("button", { name: "Continue to Confirm" }).click();
-
-    // Step 3: Confirm
-    await expect(
-      page.getByRole("heading", { name: /Step 3: Confirm Demo Booking/i })
-    ).toBeVisible();
-    await expect(page.getByText("No card, CVV, or bank fields collected")).toBeVisible();
-    await expect(page.getByText("₹6,499")).toBeVisible();
-    await expect(page.getByText("Cancellation & Refund Terms", { exact: true })).toBeVisible();
-    await expect(page.getByText("Seller Disclosure", { exact: true })).toBeVisible();
-    await expect(page.locator("input[name='cardNumber']")).toHaveCount(0);
-    await expect(page.locator("input[name='cvv']")).toHaveCount(0);
-
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, "c14c-booking-step3-1440px.png"),
-      fullPage: true
-    });
 
     await page.getByRole("button", { name: "Complete Demo Booking" }).click();
     await page.waitForURL(/\/flights\/confirmation/);
@@ -252,11 +199,6 @@ test.describe("Slice C14c: Flights Results Shell & 3-Step Booking", () => {
     await expect(page.getByRole("heading", { name: "This Is a Demo Booking" })).toBeVisible();
     await expect(page.getByText(/No payment was taken/i)).toBeVisible();
     await expect(page.getByText(/nothing was sent to an airline supplier/i)).toBeVisible();
-
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, "c14c-confirmation-1440px.png"),
-      fullPage: true
-    });
   });
 
   test("F6: Mobile filter drawer and responsive checks across 360px, 768px, and 1440px", async ({
