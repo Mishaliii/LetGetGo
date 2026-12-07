@@ -1,6 +1,9 @@
 import React from "react";
 import Image from "next/image";
-import { getApprovedPhotoByPath } from "../lib/photo-manifest";
+import {
+  getApprovedPhotoByPath,
+  PHOTO_BLUR_DATA_URL
+} from "../lib/photo-manifest";
 
 export function LandingCollage({ surface = "ground" }: { surface?: "white" | "ground" } = {}) {
   const houseboatPhoto = getApprovedPhotoByPath("/photos/houseboat-sunset-silhouette.jpg");
@@ -17,7 +20,9 @@ export function LandingCollage({ surface = "ground" }: { surface?: "white" | "gr
               src={houseboatPhoto?.path || "/photos/houseboat-sunset-silhouette.jpg"}
               alt={houseboatPhoto?.alt || "Houseboat silhouette along Kumarakom backwaters at sunset"}
               fill
-              sizes="(max-width: 1024px) 100vw, 42vw"
+              sizes="(max-width: 767px) 360px, (max-width: 1023px) 640px, 520px"
+              placeholder="blur"
+              blurDataURL={PHOTO_BLUR_DATA_URL}
               className="object-cover group-hover:scale-105 transition-transform duration-500"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-navy/80 via-navy/20 to-transparent pointer-events-none" />
@@ -49,7 +54,9 @@ export function LandingCollage({ surface = "ground" }: { surface?: "white" | "gr
                 src={munnarPhoto?.path || "/photos/munnar-tea-stream.jpg"}
                 alt={munnarPhoto?.alt || "High-range tea plantation estate with stream in Munnar, Kerala"}
                 fill
-                sizes="(max-width: 1024px) 100vw, 58vw"
+                sizes="(max-width: 767px) 360px, (max-width: 1023px) 640px, 720px"
+                placeholder="blur"
+                blurDataURL={PHOTO_BLUR_DATA_URL}
                 className="object-cover group-hover:scale-105 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-navy/80 via-navy/20 to-transparent pointer-events-none" />
@@ -79,7 +86,9 @@ export function LandingCollage({ surface = "ground" }: { surface?: "white" | "gr
                 src={kovalamPhoto?.path || "/photos/kovalam-lighthouse-bay.jpg"}
                 alt={kovalamPhoto?.alt || "Kovalam lighthouse and beach shoreline in Kerala"}
                 fill
-                sizes="(max-width: 1024px) 100vw, 58vw"
+                sizes="(max-width: 767px) 360px, (max-width: 1023px) 640px, 720px"
+                placeholder="blur"
+                blurDataURL={PHOTO_BLUR_DATA_URL}
                 className="object-cover group-hover:scale-105 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-navy/80 via-navy/20 to-transparent pointer-events-none" />

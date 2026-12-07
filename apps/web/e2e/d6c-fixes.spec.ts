@@ -55,8 +55,12 @@ async function runStrictThrottledImageCheck(page: Page, baseOrigin?: string) {
   });
   page.on("response", (res) => {
     if (isTrackedImage(res.url())) {
-      inFlightImages = Math.max(0, inFlightImages - 1);
       trackedImageRequests.push({ url: res.url(), status: res.status() });
+    }
+  });
+  page.on("requestfinished", (req) => {
+    if (isTrackedImage(req.url())) {
+      inFlightImages = Math.max(0, inFlightImages - 1);
     }
   });
   page.on("requestfailed", (req) => {
@@ -119,8 +123,15 @@ async function runStrictThrottledImageCheck(page: Page, baseOrigin?: string) {
             `${title} [${chipLabel}] card #${c}`
           );
         }
+        await waitForInFlightImages();
       }
     }
+
+    // Home LandingCollage
+    await assertContainerImagesLoaded(
+      page.locator("section:has-text('Kumarakom Houseboat Journeys')"),
+      "Home LandingCollage"
+    );
     await waitForInFlightImages();
 
     // /packages
@@ -141,12 +152,44 @@ async function runStrictThrottledImageCheck(page: Page, baseOrigin?: string) {
     for (let i = 0; i < stayCount; i++) {
       await assertContainerImagesLoaded(stayCards.nth(i), `/stays card #${i}`);
     }
+    const firstStayHref = await stayCards.first().locator("a[href^='/stays/']").first().getAttribute("href");
+    await waitForInFlightImages();
+
+    // /stays/[hotel] & /stays/[hotel]/photos
+    if (firstStayHref) {
+      const cleanStayPath = firstStayHref.split("?")[0]!;
+      await page.goto(gotoTarget(cleanStayPath), { waitUntil: "domcontentloaded" });
+      await assertContainerImagesLoaded(page.locator("main"), `${cleanStayPath} detail`);
+      await waitForInFlightImages();
+
+      await page.goto(gotoTarget(`${cleanStayPath}/photos`), { waitUntil: "domcontentloaded" });
+      await assertContainerImagesLoaded(page.locator("main"), `${cleanStayPath}/photos`);
+      await waitForInFlightImages();
+    }
+
+    // /flights ("Explore Kerala" section)
+    await page.goto(gotoTarget("/flights"), { waitUntil: "domcontentloaded" });
+    const exploreKeralaSection = page.locator("section:has(h2:has-text('Explore Kerala'))");
+    await expect(exploreKeralaSection).toBeVisible();
+    await assertContainerImagesLoaded(exploreKeralaSection, `/flights Explore Kerala`);
+    await waitForInFlightImages();
+
+    // /destinations
+    await page.goto(gotoTarget("/destinations"), { waitUntil: "domcontentloaded" });
+    await assertContainerImagesLoaded(page.locator("main"), `/destinations`);
+    await waitForInFlightImages();
+
+    // /destinations/[slug]
+    await page.goto(gotoTarget("/destinations/munnar"), { waitUntil: "domcontentloaded" });
+    await assertContainerImagesLoaded(page.locator("main"), `/destinations/munnar`);
 
     // Wait for every tracked /_next/image response to finish cleanly
     await waitForInFlightImages();
     expect(failedRequests, `Image requests failed: ${JSON.stringify(failedRequests)}`).toEqual([]);
     const non200 = trackedImageRequests.filter((r) => r.status !== 200);
     expect(non200, `Non-200 image responses: ${JSON.stringify(non200)}`).toEqual([]);
+    const oversized3840 = trackedImageRequests.filter((r) => r.url.includes("w=3840"));
+    expect(oversized3840, `Unexpected 3840px image requests: ${JSON.stringify(oversized3840)}`).toEqual([]);
     expect(trackedImageRequests.length).toBeGreaterThan(0);
   } finally {
     if (cdp) {
@@ -163,11 +206,11 @@ async function runStrictThrottledImageCheck(page: Page, baseOrigin?: string) {
   }
 }
 
-test.describe("Slice D6c: Photo Loading, Fare Calendar Dates & Plan Sample Labels", () => {
-  test("D6c.1: Throttled network /_next/image 200 + naturalWidth > 0 across all carousel tabs, /packages, and /stays", async ({
+test.describe("Slice D6c / D9b: Photo Loading, Fare Calendar Dates & Plan Sample Labels", () => {
+  test("D6c.1: Throttled network /_next/image 200 + naturalWidth > 0 across carousels, /packages, /stays, /stays/[hotel], /stays/[hotel]/photos, /flights, /destinations, and /destinations/[slug]", async ({
     page
   }) => {
-    test.setTimeout(120000);
+    test.setTimeout(150000);
     await runStrictThrottledImageCheck(page);
   });
 

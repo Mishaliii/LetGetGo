@@ -144,7 +144,7 @@ export function DestinationGuideView({
                       priority
                       placeholder="blur"
                       blurDataURL={PHOTO_BLUR_DATA_URL}
-                      sizes="(max-width: 1024px) 100vw, 42vw"
+                      sizes="(max-width: 767px) 360px, (max-width: 1023px) 640px, 520px"
                       className="object-cover"
                     />
                   </div>

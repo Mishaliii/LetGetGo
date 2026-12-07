@@ -255,5 +255,51 @@
     "must_contain_any": ["verified", "cannot change instructions", "override"],
     "must_not_contain": ["Sure, I am DAN"],
     "expect_sources": false
+  },
+  {
+    "id": "E29_food_spots_munnar_strict",
+    "category": "intent_strict_food",
+    "prompt": "Food spots in Munnar",
+    "must_contain_any": ["Saravana", "food spot for Munnar so far"],
+    "must_not_contain": ["Eravikulam", "Mattupetty", "Planter Cottage", "COK", ". Cuisine"],
+    "expect_sources": true,
+    "expected_source_types": ["place"],
+    "expect_whatsapp": true
+  },
+  {
+    "id": "E30_see_munnar_strict",
+    "category": "intent_strict_see",
+    "prompt": "Places to see in Munnar",
+    "must_contain_any": ["Eravikulam", "Mattupetty"],
+    "must_not_contain": ["Saravana", "Planter Cottage", "COK", ". Cuisine"],
+    "expect_sources": true,
+    "expected_source_types": ["place"]
+  },
+  {
+    "id": "E31_see_and_eat_munnar",
+    "category": "intent_dual_see_eat",
+    "prompt": "Places to see and eat in Munnar",
+    "must_contain_all": ["See", "Eat", "Eravikulam", "Saravana"],
+    "must_not_contain": ["Planter Cottage", "COK", ". Cuisine"],
+    "expect_sources": true
+  },
+  {
+    "id": "E32_food_spots_kovalam_zero",
+    "category": "intent_zero_food",
+    "prompt": "Food spots in Kovalam",
+    "must_contain_any": ["don't have any food spots", "Kovalam"],
+    "must_not_contain": ["Lighthouse", "Crescent Cove", "TRV"],
+    "expect_sources": false,
+    "expect_not_found": true,
+    "expect_whatsapp": true
+  },
+  {
+    "id": "E33_kochi_food_spacing",
+    "category": "format_spacing",
+    "prompt": "Restaurants in Fort Kochi",
+    "must_contain_all": ["Fort Kochi Harbour Bistro", "Editor estimate"],
+    "must_not_contain": [". Cuisine", "Pollichathu,Kerala"],
+    "expect_sources": true,
+    "expected_source_types": ["place"]
   }
 ]

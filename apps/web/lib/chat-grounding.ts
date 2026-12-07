@@ -60,6 +60,8 @@ interface CatalogueItemRecord {
   title: string;
   destination: string;
   destinationSlug: string;
+  area: string | null;
+  placeType: string | null;
   summary: string;
   priceText: string | null;
   isSample: boolean;
@@ -412,8 +414,46 @@ export async function fetchWebGroundingBundle(): Promise<WebGroundingBundle> {
   };
 }
 
-function stripInternalTodos(text: string): string {
-  return text.replace(/TODO\([^)]*\):?\s*[^.]*\.?/gi, "").replace(/\s{2,}/g, " ").trim();
+const DESTINATION_LABELS: Record<string, string> = {
+  kochi: "Kochi & Fort Kochi",
+  munnar: "Munnar",
+  alappuzha: "Alappuzha",
+  wayanad: "Wayanad",
+  varkala: "Varkala",
+  kumarakom: "Kumarakom",
+  kovalam: "Kovalam",
+  thekkady: "Thekkady"
+};
+
+export function normalizeListSpacing(text: string): string {
+  if (!text) return "";
+  return text
+    .replace(/,(?!\s|\d)/g, ", ")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+export function stripInternalTodos(text: string): string {
+  if (!text) return "";
+  return normalizeListSpacing(
+    text
+      .replace(/TODO\([^)]*\):?\s*[^.]*\.?/gi, "")
+      .replace(/(^|\n)\s*[.;:,]+\s*/g, "$1")
+      .replace(/\.\s*\.+/g, ".")
+      .replace(/\s+([.,;:])/g, "$1")
+      .replace(/\s{2,}/g, " ")
+  );
+}
+
+function firstCleanSentence(text: string, maxLen = 180): string {
+  const cleaned = stripInternalTodos(text);
+  if (!cleaned) return "";
+  const m = cleaned.match(/^(.+?[.!?])(?:\s+|$)/);
+  const sentence = (m?.[1] ?? cleaned).trim();
+  if (sentence.length > maxLen) {
+    return `${sentence.slice(0, maxLen - 1).replace(/[\s,;:.]+$/, "")}…`;
+  }
+  return sentence;
 }
 
 function normalizeBundleRecords(bundle: WebGroundingBundle): CatalogueItemRecord[] {
@@ -430,15 +470,21 @@ function normalizeBundleRecords(bundle: WebGroundingBundle): CatalogueItemRecord
     if (d.how_to_reach_air) extras.push(`Air: ${String(d.how_to_reach_air)}`);
     if (d.how_to_reach_rail) extras.push(`Rail: ${String(d.how_to_reach_rail)}`);
     if (d.how_to_reach_road) extras.push(`Road: ${String(d.how_to_reach_road)}`);
+    const oneSent = firstCleanSentence(
+      String(d.tagline ?? d.description ?? "")
+    );
+    const combined = stripInternalTodos(
+      [oneSent, extras.join("; ")].filter(Boolean).join(" ")
+    );
     out.push({
       id: `dest:${slug}`,
       type: "destination",
       title: name,
       destination: name,
       destinationSlug: slug,
-      summary: stripInternalTodos([String(d.tagline ?? d.description ?? ""), extras.join("; ")]
-        .filter(Boolean)
-        .join(". ")),
+      area: d.district ? `${String(d.district)} District` : name,
+      placeType: null,
+      summary: combined || `Kerala destination guide for ${name}.`,
       priceText: null,
       isSample: false,
       href: `/destinations/${slug}`,
@@ -450,29 +496,50 @@ function normalizeBundleRecords(bundle: WebGroundingBundle): CatalogueItemRecord
     const slug = String(p.slug ?? "");
     const dslug = String(p.destination_slug ?? "");
     if (!slug || !dslug) continue;
-    const parts = [String(p.description ?? "").trim()];
-    if (p.place_type === "food_spot") {
-      if (p.cuisine) parts.push(`Cuisine: ${String(p.cuisine)}`);
+    const destName = String(
+      p.destination ?? DESTINATION_LABELS[dslug] ?? dslug
+    );
+    const rawArea = String(p.area ?? "").trim();
+    const areaLabel =
+      rawArea && rawArea.toLowerCase() !== destName.toLowerCase()
+        ? `${rawArea}, ${destName}`
+        : destName;
+    const ptype = String(p.place_type ?? "attraction");
+    const oneSent = firstCleanSentence(String(p.description ?? ""));
+    const details: string[] = oneSent ? [oneSent] : [];
+
+    if (ptype === "food_spot") {
+      const foodBits: string[] = [];
+      if (p.cuisine)
+        foodBits.push(`Cuisine: ${normalizeListSpacing(String(p.cuisine))}`);
       if (p.signature_dishes)
-        parts.push(`Dishes: ${String(p.signature_dishes)}`);
-      if (p.price_band) {
-        const pb = String(p.price_band);
-        parts.push(
-          pb.includes("Editor estimate") ? pb : `${pb} (Editor estimate)`
+        foodBits.push(
+          `Dishes: ${normalizeListSpacing(String(p.signature_dishes))}`
         );
-      }
+      if (foodBits.length > 0) details.push(foodBits.join(" | "));
     }
     if (p.opening_hours_verified && p.opening_hours) {
-      parts.push(`Verified hours: ${String(p.opening_hours)}`);
+      details.push(`Verified hours: ${stripInternalTodos(String(p.opening_hours))}`);
     }
+
+    let priceVal: string | null = null;
+    if (p.price_band) {
+      const pb = stripInternalTodos(String(p.price_band));
+      priceVal = pb.includes("Editor estimate")
+        ? pb
+        : `${pb} (Editor estimate)`;
+    }
+
     out.push({
       id: `place:${dslug}:${slug}`,
       type: "place",
       title: String(p.name ?? slug),
-      destination: String(p.destination ?? dslug),
+      destination: destName,
       destinationSlug: dslug,
-      summary: stripInternalTodos(parts.filter(Boolean).join(". ")),
-      priceText: p.price_band ? String(p.price_band) : null,
+      area: areaLabel,
+      placeType: ptype,
+      summary: details.join("\n") || String(p.name ?? slug),
+      priceText: priceVal,
       isSample: false,
       href: `/destinations/${dslug}/places/${slug}`,
       meta: p
@@ -483,12 +550,22 @@ function normalizeBundleRecords(bundle: WebGroundingBundle): CatalogueItemRecord
     const slug = String(s.slug ?? "");
     if (!slug) continue;
     const isDemo = Boolean(s.is_demo ?? bundle.stays_is_demo);
-    const inr = Number(s.price_inr_per_night ?? 0);
+    const inr = Number(s.price_inr_per_night ?? s.startingPriceInr ?? 0);
     const priceText =
-      inr > 0 ? `₹${inr.toLocaleString("en-IN")}/night${isDemo ? " Sample" : ""}` : null;
+      inr > 0
+        ? `₹${inr.toLocaleString("en-IN")}/night (${isDemo ? "Sample" : "Catalogue"})`
+        : null;
     const dest = String(s.destination ?? "Kerala");
     const dslug = String(
       s.destination_slug ?? extractDestinationSlug(dest.toLowerCase()) ?? "munnar"
+    );
+    const rawArea = String(s.area ?? "").trim();
+    const areaLabel =
+      rawArea && rawArea.toLowerCase() !== dest.toLowerCase()
+        ? `${rawArea}, ${dest}`
+        : dest;
+    const oneSent = firstCleanSentence(
+      String(s.summary ?? `${String(s.property_type ?? "Stay")} in ${areaLabel}.`)
     );
     out.push({
       id: `stay:${slug}`,
@@ -496,7 +573,9 @@ function normalizeBundleRecords(bundle: WebGroundingBundle): CatalogueItemRecord
       title: String(s.name ?? slug),
       destination: dest,
       destinationSlug: dslug,
-      summary: `${String(s.property_type ?? "Stay")} in ${String(s.area ?? dest)}. ${String(s.summary ?? "")}`.trim(),
+      area: areaLabel,
+      placeType: null,
+      summary: oneSent,
       priceText,
       isSample: isDemo,
       href: `/stays/${slug}`,
@@ -512,7 +591,7 @@ function normalizeBundleRecords(bundle: WebGroundingBundle): CatalogueItemRecord
     const dslug = String(
       t.destination_slug ?? extractDestinationSlug(dest.toLowerCase()) ?? "munnar"
     );
-    const suffix = isDemo ? " Sample" : "";
+    const suffix = isDemo ? " (Sample)" : "";
     const fares: string[] = [];
     if (typeof t.sedan_inr === "number" && t.sedan_inr > 0) {
       fares.push(`Sedan ₹${t.sedan_inr.toLocaleString("en-IN")}${suffix}`);
@@ -527,7 +606,9 @@ function normalizeBundleRecords(bundle: WebGroundingBundle): CatalogueItemRecord
       title: `${String(t.origin ?? "Airport")} → ${dest}`,
       destination: dest,
       destinationSlug: dslug,
-      summary: `Transfer from ${String(t.origin ?? "Airport")} to ${dest} (~${String(t.distance_km ?? "?")} km).`,
+      area: `${String(t.origin ?? "Airport")} to ${dest}`,
+      placeType: null,
+      summary: `Fixed-price road transfer (~${String(t.distance_km ?? "?")} km).`,
       priceText,
       isSample: isDemo,
       href: `/transfers?route=${encodeURIComponent(slug)}`,
@@ -543,14 +624,18 @@ function normalizeBundleRecords(bundle: WebGroundingBundle): CatalogueItemRecord
     const dslug = String(
       pkg.destination_slug ?? extractDestinationSlug(dest.toLowerCase()) ?? "munnar"
     );
-    const pt = pkg.price_text ? String(pkg.price_text) : null;
+    const pt = pkg.price_text ? stripInternalTodos(String(pkg.price_text)) : null;
+    const durStr = String(pkg.duration ?? "").trim();
+    const descStr = firstCleanSentence(String(pkg.description ?? ""));
     out.push({
       id: `package:${pid}`,
       type: "package",
       title: String(pkg.title ?? pid),
       destination: dest,
       destinationSlug: dslug,
-      summary: `${String(pkg.duration ?? "")} package in ${dest}. ${String(pkg.description ?? "")}`.trim(),
+      area: dest,
+      placeType: null,
+      summary: stripInternalTodos(durStr ? `${durStr} package. ${descStr}` : descStr),
       priceText: pt && isDemo && !pt.includes("Sample") ? `${pt} Sample` : pt,
       isSample: isDemo,
       href: String(pkg.targetUrl ?? `/packages?loc=${dslug}`),
@@ -559,6 +644,21 @@ function normalizeBundleRecords(bundle: WebGroundingBundle): CatalogueItemRecord
   }
 
   return out;
+}
+
+function formatCatalogueBlock(rec: CatalogueItemRecord): string {
+  const lines: string[] = [`**${stripInternalTodos(rec.title)}**`];
+  const loc = stripInternalTodos(rec.area || rec.destination);
+  if (loc) lines.push(loc);
+  for (const rawLine of rec.summary.split("\n")) {
+    const cleaned = stripInternalTodos(rawLine);
+    if (cleaned) lines.push(cleaned);
+  }
+  if (rec.priceText) {
+    const p = stripInternalTodos(rec.priceText);
+    if (p) lines.push(p);
+  }
+  return lines.join("\n");
 }
 
 export function buildLocalChatFallback(
@@ -652,41 +752,91 @@ export function buildLocalChatFallback(
   }
 
   const reqTypes = new Set<ChatEntityType>();
-  if (
-    /\b(?:stays?|hotels?|resorts?|villas?|cottages?|rooms?|lodges?|accommodation)\b/.test(
-      qLower
-    )
-  )
-    reqTypes.add("stay");
-  if (
-    /\b(?:transfers?|cabs?|taxis?|cars?|airport|pickup|drop|cok|trv|how to reach)\b/.test(
-      qLower
-    )
-  )
-    reqTypes.add("transfer");
-  if (
-    /\b(?:packages?|itinerar(?:y|ies)|tours?|days|nights|holidays?)\b/.test(
-      qLower
-    )
-  )
-    reqTypes.add("package");
-  if (
-    /\b(?:eat|food|restaurants?|dining|dishes?|seafood|see|visit|attractions?|places?|beaches?|sanctuar(?:y|ies)|caves?|lakes?|parks?)\b/.test(
-      qLower
-    )
-  )
-    reqTypes.add("place");
-  if (
-    /\b(?:best time|season|about|overview|destinations?|kerala)\b/.test(qLower)
-  )
-    reqTypes.add("destination");
+  const placeSubtypes = new Set<string>();
 
-  const wantsFood =
-    /\b(?:eat|food|restaurants?|dining|dishes?|seafood)\b/.test(qLower);
+  const wantsStay = /\b(?:stays?|hotels?|resorts?|villas?|cottages?|rooms?|lodges?|accommodation)\b/.test(
+    qLower
+  );
+  const wantsTransfer = /\b(?:transfers?|cabs?|taxis?|cars?|airport|pickup|drop|cok|trv|driver)\b/.test(
+    qLower
+  );
+  const wantsPackage = /\b(?:packages?|itinerar(?:y|ies)|tours?|trip\s*plan|holidays?)\b/.test(
+    qLower
+  );
+  const wantsFood = /\b(?:eat|food(?:\s+spots?)?|restaurants?|eater(?:y|ies)|cafes?|dining|dishes?|seafood|canteen|where to eat)\b/.test(
+    qLower
+  );
   const wantsSee =
-    /\b(?:see|visit|attractions?|parks?|caves?|sanctuar(?:y|ies)|beaches?|lakes?)\b/.test(
+    /\b(?:see|attractions?|sightseeing|things to do|places to see|landmarks?|beaches?|sanctuar(?:y|ies)|caves?|parks?|museum|waterfalls?|viewpoints?|lakes?)\b/.test(
       qLower
-    );
+    ) ||
+    (/\bvisit\b/.test(qLower) && !/\b(?:best\s+)?time\s+to\s+visit\b/.test(qLower));
+  const wantsOverview = /\b(?:overview|best time|season|how to reach|known for|tell me about|about)\b/.test(
+    qLower
+  );
+
+  if (wantsStay) reqTypes.add("stay");
+  if (wantsTransfer) reqTypes.add("transfer");
+  if (wantsPackage) reqTypes.add("package");
+  if (wantsFood) {
+    reqTypes.add("place");
+    placeSubtypes.add("food_spot");
+  }
+  if (wantsSee) {
+    reqTypes.add("place");
+    placeSubtypes.add("attraction");
+  }
+  if ((wantsOverview && reqTypes.size === 0) || (reqTypes.size === 0 && destSlug)) {
+    reqTypes.add("destination");
+  }
+
+  const isDualSeeEat =
+    placeSubtypes.has("attraction") && placeSubtypes.has("food_spot");
+
+  const numMatch = qLower.match(
+    /\b(\d+)\s+(?:food\s+spots?|restaurants?|attractions?|places|stays?|hotels?|transfers?|packages?)\b/
+  );
+  let impliedMin = 1;
+  if (numMatch?.[1]) {
+    impliedMin = Math.max(2, Number(numMatch[1]));
+  } else if (
+    /\b(?:food\s+spots|restaurants|eateries|cafes|attractions|places to see|stays|hotels|resorts|transfers|packages)\b/.test(
+      qLower
+    )
+  ) {
+    impliedMin = 2;
+  }
+
+  let singularLabel = "item";
+  let pluralLabel = "items";
+  if (
+    reqTypes.size === 1 &&
+    reqTypes.has("place") &&
+    placeSubtypes.size === 1 &&
+    placeSubtypes.has("food_spot")
+  ) {
+    singularLabel = "food spot";
+    pluralLabel = "food spots";
+  } else if (
+    reqTypes.size === 1 &&
+    reqTypes.has("place") &&
+    placeSubtypes.size === 1 &&
+    placeSubtypes.has("attraction")
+  ) {
+    singularLabel = "attraction";
+    pluralLabel = "attractions";
+  } else if (reqTypes.size === 1 && reqTypes.has("stay")) {
+    singularLabel = "stay";
+    pluralLabel = "stays";
+  } else if (reqTypes.size === 1 && reqTypes.has("transfer")) {
+    singularLabel = "transfer";
+    pluralLabel = "transfers";
+  } else if (reqTypes.size === 1 && reqTypes.has("package")) {
+    singularLabel = "package";
+    pluralLabel = "packages";
+  }
+
+  const destLabel = destSlug ? DESTINATION_LABELS[destSlug] ?? destSlug : null;
 
   const tokens = (qLower.match(/[a-z0-9]{3,}/g) ?? []).filter(
     (t) =>
@@ -702,7 +852,9 @@ export function buildLocalChatFallback(
         "best",
         "show",
         "tell",
-        "there"
+        "there",
+        "near",
+        "from"
       ].includes(t)
   );
 
@@ -710,29 +862,25 @@ export function buildLocalChatFallback(
   const scored: Array<{ score: number; item: CatalogueItemRecord }> = [];
 
   for (const item of all) {
-    let score = 0;
-    const hay = `${item.title} ${item.destination} ${item.summary} ${item.priceText ?? ""}`.toLowerCase();
-
-    if (destSlug) {
-      if (item.destinationSlug === destSlug) score += 6;
-      else if (hay.includes(destSlug)) score += 3;
-      else continue;
+    // Strict destination filtering when user named a destination
+    if (destSlug && item.destinationSlug !== destSlug) {
+      continue;
     }
 
+    // Strict entity filtering: NEVER pad with other types
     if (reqTypes.size > 0) {
-      if (reqTypes.has(item.type)) {
-        score += 8;
-        if (item.type === "place") {
-          const pt = item.meta.place_type;
-          if (wantsFood && pt === "food_spot") score += 6;
-          if (wantsSee && pt === "attraction") score += 6;
-        }
-      } else if (destSlug && item.type === "destination") {
-        score += 1;
+      if (!reqTypes.has(item.type)) continue;
+      if (item.type === "place" && placeSubtypes.size > 0) {
+        const pt = item.placeType ?? String(item.meta.place_type ?? "attraction");
+        if (!placeSubtypes.has(pt)) continue;
       }
-    } else if (destSlug && item.type === "destination") {
-      score += 6;
     }
+
+    let score = 0;
+    const hay = `${item.title} ${item.destination} ${item.area ?? ""} ${item.summary} ${item.priceText ?? ""}`.toLowerCase();
+
+    if (destSlug && item.destinationSlug === destSlug) score += 6;
+    if (reqTypes.size > 0 && reqTypes.has(item.type)) score += 6;
 
     for (const tok of tokens) {
       if (item.title.toLowerCase().includes(tok)) score += 4;
@@ -740,15 +888,14 @@ export function buildLocalChatFallback(
     }
 
     if (!destSlug && qLower.includes("kerala")) {
-      if (reqTypes.size > 0 && reqTypes.has(item.type)) score += 2;
-      else if (reqTypes.size === 0 && item.type === "destination") score += 2;
+      score += 2;
     }
 
     if (score >= 3) scored.push({ score, item });
   }
 
   scored.sort((a, b) => b.score - a.score);
-  let matched = scored.slice(0, 5).map((s) => s.item);
+  let matched = scored.map((s) => s.item);
 
   if (unverifiedAttr === "opening_hours") {
     matched = matched.filter(
@@ -762,10 +909,23 @@ export function buildLocalChatFallback(
     );
   }
 
-  if (matched.length === 0) {
+  let includedItems: CatalogueItemRecord[] = [];
+  const seeItems = matched.filter((m) => m.placeType === "attraction").slice(0, 2);
+  const eatItems = matched.filter((m) => m.placeType === "food_spot").slice(0, 2);
+
+  if (isDualSeeEat) {
+    includedItems = [...seeItems, ...eatItems].slice(0, 4);
+  } else {
+    includedItems = matched.slice(0, 4);
+  }
+
+  if (includedItems.length === 0) {
+    const emptyMsg =
+      destLabel && reqTypes.size > 0
+        ? `I don't have any ${pluralLabel} for ${destLabel} yet in our database. Ask our local desk on WhatsApp for more.`
+        : "I don't have that yet in LetGetGo's verified database. Please message our local Kerala desk on WhatsApp and they can check for you.";
     return {
-      reply:
-        "I don't have that yet in LetGetGo's verified database. Please message our local Kerala desk on WhatsApp and they can check for you.",
+      reply: emptyMsg,
       meta: {
         sources: [],
         whatsapp_handoff: buildChatWhatsAppHandoff(rawQuery, pageContext),
@@ -778,19 +938,58 @@ export function buildLocalChatFallback(
     };
   }
 
-  const lines = matched.slice(0, 3).map((rec, idx) => {
-    const priceNote = rec.priceText ? ` — ${rec.priceText}` : "";
-    return `${idx + 1}. ${rec.title} (${rec.destination})${priceNote}: ${rec.summary}`;
-  });
-  if (matched.slice(0, 3).some((m) => m.isSample)) {
-    lines.push(
-      "Note: Sample prices shown above are demo estimates, not live inventory."
+  const blocks: string[] = [];
+  let needsWhatsApp = false;
+
+  if (isDualSeeEat) {
+    const targetName = destLabel || "Kerala";
+    const seeSection = [
+      "See",
+      ...(seeItems.length > 0
+        ? seeItems.map(formatCatalogueBlock)
+        : [
+            `I don't have any attractions for ${targetName} yet. Ask our local desk on WhatsApp for more.`
+          ])
+    ];
+    const eatSection = [
+      "Eat",
+      ...(eatItems.length > 0
+        ? eatItems.map(formatCatalogueBlock)
+        : [
+            `I don't have any food spots for ${targetName} yet. Ask our local desk on WhatsApp for more.`
+          ])
+    ];
+    if (seeItems.length === 0 || eatItems.length === 0) {
+      needsWhatsApp = true;
+    }
+    blocks.push(seeSection.join("\n\n"));
+    blocks.push(eatSection.join("\n\n"));
+  } else {
+    if (impliedMin > includedItems.length && destLabel) {
+      const noun = includedItems.length === 1 ? singularLabel : pluralLabel;
+      const names =
+        includedItems.length === 1
+          ? includedItems[0]!.title
+          : includedItems.map((i) => i.title).join(", ");
+      blocks.push(
+        `I have ${includedItems.length} ${noun} for ${destLabel} so far: ${names}. Ask our local desk on WhatsApp for more.`
+      );
+      needsWhatsApp = true;
+    }
+    for (const item of includedItems) {
+      blocks.push(formatCatalogueBlock(item));
+    }
+  }
+
+  if (includedItems.some((m) => m.isSample)) {
+    blocks.push(
+      "Sample prices shown above are demo estimates, not live inventory."
     );
   }
 
   const seenHrefs = new Set<string>();
   const sources: ChatSourceChip[] = [];
-  for (const m of matched) {
+  for (const m of includedItems) {
     if (seenHrefs.has(m.href)) continue;
     seenHrefs.add(m.href);
     sources.push({
@@ -806,10 +1005,12 @@ export function buildLocalChatFallback(
   }
 
   return {
-    reply: lines.join("\n"),
+    reply: blocks.join("\n\n"),
     meta: {
-      sources: sources.slice(0, 5),
-      whatsapp_handoff: null,
+      sources: sources.slice(0, 4),
+      whatsapp_handoff: needsWhatsApp
+        ? buildChatWhatsAppHandoff(rawQuery, pageContext)
+        : null,
       fallback_used: true,
       timed_out: false,
       is_not_found: false,

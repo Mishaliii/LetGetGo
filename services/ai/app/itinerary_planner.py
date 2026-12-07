@@ -280,6 +280,8 @@ PILOT_DESTINATIONS = {
 
 class PlanRequest(BaseModel):
     start_location: str = Field(default="COK", description="Starting airport or city (e.g. COK, TRV, CCJ, CNN)")
+    destination: Optional[str] = Field(default=None, description="Optional single destination focus (e.g. alappuzha, munnar)")
+    multi_stop: bool = Field(default=False, description="Explicit multi-stop corridor flag")
     duration_days: int = Field(default=5, ge=1, le=14, description="Trip duration in days (1-14)")
     group_type: str = Field(default="Couple", description="Solo, Couple, Family, or Friends")
     pace: str = Field(default="Balanced", description="Relaxed, Balanced, or Active")
@@ -364,41 +366,83 @@ def pick_vehicle_type(group_type: str) -> tuple[str, float]:
     return ("Sedan", 1.0)
 
 
+DESTINATION_ALIASES_PLAN = {
+    "kochi": "kochi",
+    "fort kochi": "kochi",
+    "fort-kochi": "kochi",
+    "cochin": "kochi",
+    "munnar": "munnar",
+    "alappuzha": "alappuzha",
+    "alleppey": "alappuzha",
+    "wayanad": "wayanad",
+    "varkala": "varkala",
+    "kumarakom": "kumarakom",
+    "kovalam": "kovalam",
+}
+
+
+def resolve_planner_destination(raw: Optional[str]) -> Optional[str]:
+    if not raw:
+        return None
+    cleaned = raw.strip().lower()
+    if cleaned in DESTINATION_ALIASES_PLAN and DESTINATION_ALIASES_PLAN[cleaned] in PILOT_DESTINATIONS:
+        return DESTINATION_ALIASES_PLAN[cleaned]
+    for alias, slug in DESTINATION_ALIASES_PLAN.items():
+        if alias in cleaned and slug in PILOT_DESTINATIONS:
+            return slug
+    return None
+
+
 def generate_deterministic_itinerary(request: PlanRequest) -> PlanResponse:
     """
-    Builds a realistic, geographically valid Kerala itinerary strictly mapped to pilot entities.
+    Builds a realistic, geographically valid Kerala itinerary strictly mapped to pilot entities
+    without repeating attractions across days.
     """
     start_code = (request.start_location or "COK").upper().strip()
     days_count = max(1, min(14, request.duration_days))
     vehicle_name, vehicle_mult = pick_vehicle_type(request.group_type)
 
+    requested_dest = resolve_planner_destination(request.destination)
+    if not requested_dest and not request.multi_stop and request.interests:
+        for item in request.interests:
+            candidate = resolve_planner_destination(item)
+            if candidate:
+                requested_dest = candidate
+                break
+
     # Route corridor determination
     if "TRV" in start_code or "TRIVANDRUM" in start_code or "THIRUVANANTHAPURAM" in start_code:
-        # Southern Kerala Corridor: Trivandrum -> Kovalam -> Varkala -> Alappuzha -> Kochi
         sequence = ["kovalam", "varkala", "alappuzha", "kumarakom", "kochi", "munnar"]
         origin_label = "Trivandrum International Airport (TRV)"
     elif "CCJ" in start_code or "CALICUT" in start_code or "KOZHIKODE" in start_code or "CNN" in start_code:
-        # Northern Kerala Corridor: Calicut -> Wayanad -> Kochi
-        sequence = ["wayanad", "wayanad", "kochi", "munnar", "alappuzha"]
+        sequence = ["wayanad", "kochi", "munnar", "alappuzha"]
         origin_label = "Calicut International Airport (CCJ)"
     else:
-        # Central Classic Corridor (COK / Kochi Default): Kochi -> Munnar -> Alappuzha -> Kumarakom -> Varkala
-        sequence = ["kochi", "munnar", "munnar", "alappuzha", "kumarakom", "varkala", "kovalam"]
+        sequence = ["kochi", "munnar", "alappuzha", "kumarakom", "varkala", "kovalam"]
         origin_label = "Cochin International Airport (COK)"
 
-    # Expand or contract sequence to fit requested duration
-    dest_keys: List[str] = []
-    for i in range(days_count):
-        dest_keys.append(sequence[i % len(sequence)])
+    if requested_dest and not request.multi_stop:
+        dest_keys = [requested_dest for _ in range(days_count)]
+    else:
+        dest_keys = [sequence[i % len(sequence)] for i in range(days_count)]
 
     days: List[ItineraryDay] = []
     total_budget = 0
     sources_used = set()
+    used_places_by_dest: dict[str, set[str]] = {}
 
     for idx, dest_key in enumerate(dest_keys):
         day_num = idx + 1
         dest_info = PILOT_DESTINATIONS[dest_key]
         sources_used.add(f"LetGetGo Verified Pilot Catalogue: {dest_info['name']}")
+        used_slugs = used_places_by_dest.setdefault(dest_key, set())
+
+        def take_unused_place():
+            for candidate in dest_info["places"]:
+                if candidate["slug"] not in used_slugs:
+                    used_slugs.add(candidate["slug"])
+                    return candidate
+            return None
 
         # Determine transfer if moving destinations or airport pickup on Day 1
         transfer_obj = None
@@ -426,50 +470,85 @@ def generate_deterministic_itinerary(request: PlanRequest) -> PlanResponse:
                 price_label="Sample"
             )
 
-        # Activities for the day
-        places_list = dest_info["places"]
-        m_place = places_list[0]
-        a_place = places_list[1] if len(places_list) > 1 else places_list[0]
-        e_place = places_list[2] if len(places_list) > 2 else places_list[-1]
+        # Unique unused places for the day; rest days once destination stops run out
+        m_place = take_unused_place()
+        a_place = take_unused_place()
+        e_place = take_unused_place()
 
-        morning = ItineraryActivity(
-            time_slot="Morning",
-            title=f"Explore {m_place['name']}",
-            description=m_place["desc"],
-            destination_slug=dest_info["slug"],
-            destination_name=dest_info["name"],
-            place_slug=m_place["slug"],
-            place_name=m_place["name"],
-            activity_type=m_place["type"],
-            estimated_cost_inr=m_place["cost"],
-            cost_label=m_place["cost_label"]
-        )
+        if m_place:
+            morning = ItineraryActivity(
+                time_slot="Morning",
+                title=f"Explore {m_place['name']}",
+                description=m_place["desc"],
+                destination_slug=dest_info["slug"],
+                destination_name=dest_info["name"],
+                place_slug=m_place["slug"],
+                place_name=m_place["name"],
+                activity_type=m_place["type"],
+                estimated_cost_inr=m_place["cost"],
+                cost_label=m_place["cost_label"],
+            )
+        else:
+            morning = ItineraryActivity(
+                time_slot="Morning",
+                title="Free day",
+                description=f"Unscheduled morning to rest or wander around {dest_info['name']} at your own pace.",
+                destination_slug=dest_info["slug"],
+                destination_name=dest_info["name"],
+                activity_type="leisure",
+                estimated_cost_inr=0,
+                cost_label="Included",
+            )
 
-        afternoon = ItineraryActivity(
-            time_slot="Afternoon",
-            title=f"Visit {a_place['name']}",
-            description=a_place["desc"],
-            destination_slug=dest_info["slug"],
-            destination_name=dest_info["name"],
-            place_slug=a_place["slug"],
-            place_name=a_place["name"],
-            activity_type=a_place["type"],
-            estimated_cost_inr=a_place["cost"],
-            cost_label=a_place["cost_label"]
-        )
+        if a_place:
+            afternoon = ItineraryActivity(
+                time_slot="Afternoon",
+                title=f"Visit {a_place['name']}",
+                description=a_place["desc"],
+                destination_slug=dest_info["slug"],
+                destination_name=dest_info["name"],
+                place_slug=a_place["slug"],
+                place_name=a_place["name"],
+                activity_type=a_place["type"],
+                estimated_cost_inr=a_place["cost"],
+                cost_label=a_place["cost_label"],
+            )
+        else:
+            afternoon = ItineraryActivity(
+                time_slot="Afternoon",
+                title="Free day",
+                description=f"Open afternoon in {dest_info['name']} without fixed stops.",
+                destination_slug=dest_info["slug"],
+                destination_name=dest_info["name"],
+                activity_type="leisure",
+                estimated_cost_inr=0,
+                cost_label="Included",
+            )
 
-        evening = ItineraryActivity(
-            time_slot="Evening",
-            title=f"Sunset at {e_place['name']}",
-            description=e_place["desc"],
-            destination_slug=dest_info["slug"],
-            destination_name=dest_info["name"],
-            place_slug=e_place["slug"],
-            place_name=e_place["name"],
-            activity_type=e_place["type"],
-            estimated_cost_inr=e_place["cost"],
-            cost_label=e_place["cost_label"]
-        )
+        if e_place:
+            evening = ItineraryActivity(
+                time_slot="Evening",
+                title=f"Sunset at {e_place['name']}",
+                description=e_place["desc"],
+                destination_slug=dest_info["slug"],
+                destination_name=dest_info["name"],
+                place_slug=e_place["slug"],
+                place_name=e_place["name"],
+                activity_type=e_place["type"],
+                estimated_cost_inr=e_place["cost"],
+                cost_label=e_place["cost_label"],
+            )
+        else:
+            evening = ItineraryActivity(
+                time_slot="Evening",
+                title="Rest and local food",
+                description=f"Relaxed evening for rest and local food around {dest_info['name']}.",
+                destination_slug=dest_info["slug"],
+                destination_name=dest_info["name"],
+                activity_type="food",
+                estimated_cost_inr=0,
+                cost_label="Included",
+            )
 
         # Stay for the night
         stay_data = dest_info["sample_stay"]

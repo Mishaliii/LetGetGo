@@ -80,7 +80,7 @@ export default async function DestinationsIndexPage() {
                           fill
                           placeholder="blur"
                           blurDataURL={PHOTO_BLUR_DATA_URL}
-                          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                          sizes="(max-width: 767px) 360px, (max-width: 1023px) 480px, 420px"
                           className="object-cover group-hover:scale-105 transition-transform duration-300"
                         />
                         {(attribution || photo?.credit) && (
