@@ -22,16 +22,6 @@ const nextConfig = {
         source: "/explore/:place*",
         destination: "/kerala/:place*",
         permanent: true
-      },
-      {
-        source: "/destinations",
-        destination: "/kerala",
-        permanent: true
-      },
-      {
-        source: "/destinations/:slug*",
-        destination: "/kerala/:slug*",
-        permanent: true
       }
     ];
   }

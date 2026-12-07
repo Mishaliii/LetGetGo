@@ -624,4 +624,67 @@ describe("Live Supabase Row Level Security (RLS) Verification", () => {
     expect(testRoutes).toBeDefined();
     expect(testRoutes).toHaveLength(0);
   });
+
+  it("Test 10: Destination detail columns (best_time_to_visit, how_to_reach_*) respect published vs draft RLS", async () => {
+    if (!isConfigured) return;
+
+    const draftSlug = `draft-d8-dest-${Date.now()}`;
+    const pubSlug = `pub-d8-dest-${Date.now()}`;
+
+    const { data: insertedRows, error: insertErr } = await adminClient
+      .from("destinations")
+      .insert([
+        {
+          slug: draftSlug,
+          name: "D8 Draft Detail Test",
+          district: "Idukki",
+          best_time_to_visit: "Draft best season",
+          how_to_reach_road: "Draft road route",
+          how_to_reach_rail: "Draft rail station",
+          how_to_reach_air: "Draft airport",
+          status: "draft"
+        },
+        {
+          slug: pubSlug,
+          name: "D8 Published Detail Test",
+          district: "Idukki",
+          best_time_to_visit: "Published best season",
+          how_to_reach_road: "NH 85 road access",
+          how_to_reach_rail: "Aluva Railway Station",
+          how_to_reach_air: "Cochin International Airport",
+          status: "published"
+        }
+      ])
+      .select("id, slug");
+
+    expect(insertErr).toBeNull();
+    expect(insertedRows).toHaveLength(2);
+    for (const r of insertedRows || []) {
+      createdDestinationIds.push(r.id);
+    }
+
+    const { data: anonDraft } = await anonClient
+      .from("destinations")
+      .select("id, best_time_to_visit, how_to_reach_road, how_to_reach_rail, how_to_reach_air")
+      .eq("slug", draftSlug);
+    expect(anonDraft?.length ?? 0).toBe(0);
+
+    const { data: userADraft } = await userAClient
+      .from("destinations")
+      .select("id, best_time_to_visit, how_to_reach_road, how_to_reach_rail, how_to_reach_air")
+      .eq("slug", draftSlug);
+    expect(userADraft?.length ?? 0).toBe(0);
+
+    const { data: anonPublished, error: pubErr } = await anonClient
+      .from("destinations")
+      .select("id, best_time_to_visit, how_to_reach_road, how_to_reach_rail, how_to_reach_air")
+      .eq("slug", pubSlug)
+      .single();
+
+    expect(pubErr).toBeNull();
+    expect(anonPublished?.best_time_to_visit).toBe("Published best season");
+    expect(anonPublished?.how_to_reach_road).toBe("NH 85 road access");
+    expect(anonPublished?.how_to_reach_rail).toBe("Aluva Railway Station");
+    expect(anonPublished?.how_to_reach_air).toBe("Cochin International Airport");
+  });
 });

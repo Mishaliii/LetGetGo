@@ -2,7 +2,10 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import dynamic from "next/dynamic";
 import { PillButton } from "@letgetgo/ui";
+import { PHOTO_BLUR_DATA_URL } from "../../../../../lib/photo-manifest";
 import {
   Compass,
   MapPin,
@@ -18,6 +21,23 @@ import {
 import type { DestinationRow, PlaceWithDetails, ReviewRow } from "../../../../../lib/catalogue";
 import { submitPlaceReviewAction, reportPlaceReviewAction } from "../../../actions";
 
+const MapLibreSingle = dynamic(
+  () => import("../../../../../components/maplibre-single").then((m) => m.MapLibreSingle),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-full h-64 rounded-2xl bg-ground border border-line animate-pulse flex items-center justify-center">
+        <span className="text-xs text-muted font-mono">Loading place map...</span>
+      </div>
+    )
+  }
+);
+
+function cleanPlaceText(text: string | null | undefined): string {
+  if (!text) return "";
+  return text.replace(/\s*TODO\(content\):[^.]*\.?/gi, "").trim();
+}
+
 interface PlaceDetailClientProps {
   destination: DestinationRow;
   place: PlaceWithDetails;
@@ -25,6 +45,7 @@ interface PlaceDetailClientProps {
   currentUser?: { id: string; email?: string } | null;
   userExistingReview?: ReviewRow | null;
   bookingId?: string | null;
+  basePath?: string;
 }
 
 export function PlaceDetailClient({
@@ -33,7 +54,8 @@ export function PlaceDetailClient({
   initialReviews,
   currentUser = null,
   userExistingReview = null,
-  bookingId = null
+  bookingId = null,
+  basePath = "/kerala"
 }: PlaceDetailClientProps) {
   const [reviews] = useState<ReviewRow[]>(initialReviews);
 
@@ -158,7 +180,7 @@ export function PlaceDetailClient({
       <div className="bg-white border-b border-line px-4 sm:px-6 md:px-12 py-3">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <Link
-            href={`/kerala/${destination.slug}`}
+            href={`${basePath}/${destination.slug}`}
             className="inline-flex items-center gap-2 text-xs font-semibold text-navy hover:text-red transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded-sm"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -204,8 +226,32 @@ export function PlaceDetailClient({
             </div>
 
             <p className="text-sm sm:text-base text-ink/80 leading-relaxed">
-              {place.description || "Curated Kerala spot verified by LetGetGo field teams."}
+              {cleanPlaceText(place.description) || "Details coming soon"}
             </p>
+            {cleanPlaceText(place.description_ml) && (
+              <p
+                data-testid="place-description-ml"
+                className="text-sm text-muted leading-relaxed pt-1"
+              >
+                {cleanPlaceText(place.description_ml)}
+              </p>
+            )}
+
+            {(place.source_note || place.source_reference) && (
+              <div
+                data-testid="place-source-note"
+                className="text-[11px] font-mono text-muted bg-ground px-3 py-2 rounded-xl border border-line inline-block"
+              >
+                <span>
+                  Source: {cleanPlaceText(place.source_note) || place.source_reference}
+                </span>
+                {(place.source_note || "").toLowerCase().includes("openstreetmap") && (
+                  <span className="block text-[10px] text-ink/80 mt-0.5">
+                    Map data OpenStreetMap contributors
+                  </span>
+                )}
+              </div>
+            )}
 
             {/* Food Spot Attributes */}
             {place.place_type === "food_spot" && (
@@ -252,54 +298,97 @@ export function PlaceDetailClient({
           </div>
 
           {/* Primary Editorial Media Container */}
-          <div className="lg:col-span-5 w-full">
+          <div className="lg:col-span-5 w-full space-y-4">
             <div className="relative w-full h-64 sm:h-80 rounded-2xl overflow-hidden bg-ground border border-line shadow-xs">
               {primaryPhoto ? (
-                <div
-                  className="w-full h-full bg-cover bg-center"
-                  style={{ backgroundImage: `url('${primaryPhoto.storage_path}')` }}
-                >
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
+                <>
+                  <Image
+                    src={primaryPhoto.storage_path}
+                    alt={primaryPhoto.alt_text || primaryPhoto.caption || place.name}
+                    fill
+                    priority
+                    placeholder="blur"
+                    blurDataURL={PHOTO_BLUR_DATA_URL}
+                    sizes="(max-width: 1024px) 100vw, 42vw"
+                    className="object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-navy/85 via-transparent to-transparent" />
                   <div className="absolute bottom-3 left-3 right-3 text-white text-xs space-y-1">
-                    <span className="font-semibold block text-sm drop-shadow-xs">
+                    <span className="font-semibold block text-sm">
                       {primaryPhoto.caption || place.name}
                     </span>
-                    <span className="text-[10px] text-white/80 font-mono block">
-                      Editorial &bull; {primaryPhoto.source_note || primaryPhoto.photographer_credit || "TODO(content): Verified photographer credit"}
+                    <span className="text-[10px] text-white/85 font-mono block">
+                      {primaryPhoto.source_note ||
+                        primaryPhoto.photographer_credit ||
+                        "Verified place photo"}
                     </span>
                   </div>
-                </div>
+                </>
               ) : (
                 <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center space-y-2 bg-ground">
                   <span className="text-[10px] uppercase tracking-widest text-muted font-mono font-semibold">
-                    Editorial Media Placeholder
+                    Editorial Photography
                   </span>
-                  <p className="text-xs text-ink/70 max-w-xs">
-                    Licensed landscape media for {place.name} is currently undergoing curation.
+                  <p className="text-xs text-muted max-w-xs">
+                    Details coming soon
                   </p>
-                  <span className="text-[10px] font-mono text-muted block">
-                    TODO(content): Add verified editorial photo for {place.slug}
-                  </span>
                 </div>
               )}
             </div>
 
             {/* Thumbnail Gallery (Editorial Only) */}
             {place.media && place.media.length > 1 && (
-              <div className="grid grid-cols-4 gap-2 pt-3">
+              <div className="grid grid-cols-4 gap-2">
                 {place.media.slice(0, 4).map((m) => (
                   <div
                     key={m.id}
-                    className="h-16 rounded-lg overflow-hidden bg-ground border border-line bg-cover bg-center"
-                    style={{ backgroundImage: `url('${m.storage_path}')` }}
-                    title={m.caption || place.name}
-                  />
+                    className="relative h-16 rounded-lg overflow-hidden bg-ground border border-line"
+                  >
+                    <Image
+                      src={m.storage_path}
+                      alt={m.alt_text || m.caption || place.name}
+                      fill
+                      placeholder="blur"
+                      blurDataURL={PHOTO_BLUR_DATA_URL}
+                      sizes="120px"
+                      className="object-cover"
+                    />
+                  </div>
                 ))}
               </div>
             )}
           </div>
         </div>
       </section>
+
+      {/* Interactive Place Coordinates MapLibre Map */}
+      {typeof place.lat === "number" &&
+        typeof place.lng === "number" &&
+        Number.isFinite(place.lat) &&
+        Number.isFinite(place.lng) && (
+          <section
+            data-testid="place-map-section"
+            className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 space-y-3"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-navy">
+                <MapPin className="w-4 h-4 text-red" aria-hidden="true" />
+                <h2 className="text-lg font-bold text-navy">Location on Map</h2>
+              </div>
+              <span className="text-[11px] font-mono text-muted">
+                {place.lat.toFixed(4)}, {place.lng.toFixed(4)} &bull; Map data OpenStreetMap contributors
+              </span>
+            </div>
+            <div className="h-72 rounded-2xl overflow-hidden border border-line">
+              <MapLibreSingle
+                name={place.name}
+                slug={place.slug}
+                district={destination.district}
+                coordinates={[place.lng, place.lat]}
+              />
+            </div>
+          </section>
+        )}
 
       {/* Reviews & Moderated Ratings Section */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 space-y-8">
@@ -450,7 +539,7 @@ export function PlaceDetailClient({
                 </p>
               </div>
               <div className="pt-2">
-                <Link href={`/login?redirect=/kerala/${destination.slug}/places/${place.slug}`}>
+                <Link href={`/login?redirect=${basePath}/${destination.slug}/places/${place.slug}`}>
                   <PillButton variant="primary" size="md" className="w-full font-semibold shadow-xs">
                     Sign In to Review
                   </PillButton>

@@ -45,7 +45,7 @@ Pages not present in the legacy archive but built with the same brand tokens, la
 | `/transfers` | Verified fixed-price Kerala airport & inter-city routes, vehicle selector, route fare breakdown. | Live Supabase `transfer_routes` & `transfer_prices`. | migrated |
 | `/transfers/[route]/book` | Transfer booking request, date/time picker, passenger count, terms agreement, ops confirmation timeline. | Booking engine (`/bookings/[id]`). | migrated |
 | `/plan` | AI day-by-day itinerary planner, interactive MapLibre map, place cards, Save Trip flow. | FastAPI AI service + Supabase pgvector. | migrated |
-| `/kerala` & `/kerala/[slug]` | Field guide overview and regional destination guides (Kochi, Munnar, Alappuzha, Wayanad). | Supabase `destinations` table. | migrated |
+| `/kerala` & `/kerala/[slug]` (`/destinations/[slug]`) | Field guide overview and detailed regional destination & place guides (overview, best time, road/rail/air reach, attractions, food spots with Editor estimates, stays, packages, transfers, MapLibre place pins, photo gallery, moderated reviews). | Supabase `destinations`, `places`, `place_media`, `reviews`, `transfer_routes`, `HotelProvider`. | migrated |
 | `/design` | Component showcase: buttons, pills, cards, inputs, badges, breadcrumbs, search rows, fare panels. | Component library tests (`packages/ui`). | migrated |
 | `/account` | Traveller portal: my bookings, saved trips, profile settings, booking timeline tracker. | Supabase Auth + RLS. | migrated |
 | `/driver` | Driver portal: assigned trips, trip start/complete actions, availability schedule. | Supabase Auth + driver role check. | not migrated |
