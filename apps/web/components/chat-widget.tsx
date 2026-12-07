@@ -47,6 +47,30 @@ const ENTITY_LABELS: Record<ChatEntityType, string> = {
   package: "Package"
 };
 
+function renderFormattedChatLine(line: string): React.ReactNode {
+  const parts = line.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return (
+        <strong key={idx} className="font-semibold text-navy">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
+}
+
+function renderFormattedChatBody(text: string): React.ReactNode {
+  const lines = text.split(/\r?\n/);
+  return lines.map((line, idx) => (
+    <React.Fragment key={idx}>
+      {renderFormattedChatLine(line)}
+      {idx < lines.length - 1 ? <br /> : null}
+    </React.Fragment>
+  ));
+}
+
 async function streamChatAnswer(params: {
   messages: Array<{ role: "user" | "assistant"; content: string }>;
   sessionId: string;
@@ -330,7 +354,7 @@ export function ChatWidget() {
         ) : (
           <MessageSquare className="h-4 w-4 shrink-0" aria-hidden="true" />
         )}
-        <span>{isOpen ? "Close Chat" : "Travel AI"}</span>
+        <span>{isOpen ? "Close Chat" : "Kerala Assistant"}</span>
       </button>
 
       {/* Expandable Grounded Chat Panel */}
@@ -437,7 +461,13 @@ export function ChatWidget() {
                       : "bg-ground text-ink rounded-bl-sm"
                   }`}
                 >
-                  {msg.content || (msg.isStreaming ? "Checking LetGetGo database..." : "")}
+                  {msg.content
+                    ? msg.role === "assistant"
+                      ? renderFormattedChatBody(msg.content)
+                      : msg.content
+                    : msg.isStreaming
+                      ? "Checking LetGetGo database..."
+                      : ""}
                 </div>
 
                 {/* Grounded Source Chips under each assistant answer */}

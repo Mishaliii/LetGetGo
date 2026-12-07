@@ -1,5 +1,7 @@
 export interface PlanRequest {
   start_location?: string;
+  destination?: string;
+  multi_stop?: boolean;
   duration_days: number;
   group_type?: "Solo" | "Couple" | "Family" | "Friends";
   pace?: "Relaxed" | "Balanced" | "Active";
@@ -350,12 +352,53 @@ export const PILOT_DESTINATION_DATA: Record<
   }
 };
 
+const DESTINATION_ALIASES_PLAN: Record<string, string> = {
+  kochi: "kochi",
+  "fort kochi": "kochi",
+  "fort-kochi": "kochi",
+  cochin: "kochi",
+  munnar: "munnar",
+  alappuzha: "alappuzha",
+  alleppey: "alappuzha",
+  wayanad: "wayanad",
+  varkala: "varkala",
+  kumarakom: "kumarakom",
+  kovalam: "kovalam"
+};
+
+export function resolvePlannerDestinationSlug(raw?: string | null): string | null {
+  if (!raw) return null;
+  const cleaned = raw.trim().toLowerCase();
+  if (!cleaned) return null;
+  if (DESTINATION_ALIASES_PLAN[cleaned] && PILOT_DESTINATION_DATA[DESTINATION_ALIASES_PLAN[cleaned]]) {
+    return DESTINATION_ALIASES_PLAN[cleaned];
+  }
+  for (const [alias, slug] of Object.entries(DESTINATION_ALIASES_PLAN)) {
+    if (cleaned.includes(alias) && PILOT_DESTINATION_DATA[slug]) {
+      return slug;
+    }
+  }
+  return null;
+}
+
 export function generateLocalDeterministicItinerary(request: PlanRequest): PlanResponse {
   const startCode = (request.start_location || "COK").toUpperCase().trim();
   const daysCount = Math.max(1, Math.min(14, request.duration_days || 5));
   const groupType = request.group_type || "Couple";
   const pace = request.pace || "Balanced";
   const interests = request.interests || ["Backwaters", "Hills & Tea"];
+
+  const explicitMultiStop = Boolean(request.multi_stop);
+  let requestedDestSlug = resolvePlannerDestinationSlug(request.destination);
+  if (!requestedDestSlug && !explicitMultiStop && interests.length > 0) {
+    for (const item of interests) {
+      const candidate = resolvePlannerDestinationSlug(item);
+      if (candidate) {
+        requestedDestSlug = candidate;
+        break;
+      }
+    }
+  }
 
   let vehicleType = "Sedan";
   let vehicleMult = 1.0;
@@ -368,32 +411,51 @@ export function generateLocalDeterministicItinerary(request: PlanRequest): PlanR
     vehicleMult = 1.35;
   }
 
-  let sequence = ["kochi", "munnar", "munnar", "alappuzha", "kumarakom", "varkala", "kovalam"];
+  let sequence = ["kochi", "munnar", "alappuzha", "kumarakom", "varkala", "kovalam"];
   let originLabel = "Cochin International Airport (COK)";
 
   if (startCode.includes("TRV") || startCode.includes("TRIVANDRUM") || startCode.includes("THIRUVANANTHAPURAM")) {
     sequence = ["kovalam", "varkala", "alappuzha", "kumarakom", "kochi", "munnar"];
     originLabel = "Trivandrum International Airport (TRV)";
   } else if (startCode.includes("CCJ") || startCode.includes("CALICUT") || startCode.includes("CNN")) {
-    sequence = ["wayanad", "wayanad", "kochi", "munnar", "alappuzha"];
+    sequence = ["wayanad", "kochi", "munnar", "alappuzha"];
     originLabel = "Calicut International Airport (CCJ)";
   }
 
   const destKeys: string[] = [];
-  for (let i = 0; i < daysCount; i++) {
-    const k = sequence[i % sequence.length];
-    if (k) destKeys.push(k);
+  if (requestedDestSlug && !explicitMultiStop) {
+    for (let i = 0; i < daysCount; i++) {
+      destKeys.push(requestedDestSlug);
+    }
+  } else {
+    for (let i = 0; i < daysCount; i++) {
+      const k = sequence[i % sequence.length];
+      if (k) destKeys.push(k);
+    }
   }
 
   const days: ItineraryDay[] = [];
   let totalBudget = 0;
   const sourcesSet = new Set<string>();
+  const usedPlacesByDest: Record<string, Set<string>> = {};
 
   for (let idx = 0; idx < destKeys.length; idx++) {
     const dayNum = idx + 1;
     const destKey = destKeys[idx] || "kochi";
     const destInfo = PILOT_DESTINATION_DATA[destKey] || PILOT_DESTINATION_DATA.kochi!;
     sourcesSet.add(`LetGetGo Verified Pilot Catalogue: ${destInfo.name}`);
+
+    if (!usedPlacesByDest[destKey]) {
+      usedPlacesByDest[destKey] = new Set<string>();
+    }
+    const usedSlugs = usedPlacesByDest[destKey]!;
+
+    const takeUnusedPlace = () => {
+      const next = destInfo.places.find((p) => !usedSlugs.has(p.slug));
+      if (!next) return null;
+      usedSlugs.add(next.slug);
+      return next;
+    };
 
     let transferObj: ItineraryTransfer | undefined = undefined;
     const prevKey = idx > 0 ? destKeys[idx - 1] : undefined;
@@ -422,57 +484,81 @@ export function generateLocalDeterministicItinerary(request: PlanRequest): PlanR
       };
     }
 
-    const defaultPlace = {
-      slug: "kerala-discovery",
-      name: `${destInfo.name} Exploration`,
-      desc: `Scenic highlights and cultural discovery around ${destInfo.name}.`,
-      type: "attraction" as const,
-      cost: 0,
-      cost_label: "Included" as const
-    };
-    const places = destInfo.places;
-    const mPlace = places[0] ?? defaultPlace;
-    const aPlace = places[1] ?? places[0] ?? defaultPlace;
-    const ePlace = places[2] ?? places[places.length - 1] ?? defaultPlace;
+    const mPlace = takeUnusedPlace();
+    const aPlace = takeUnusedPlace();
+    const ePlace = takeUnusedPlace();
 
-    const morning: ItineraryActivity = {
-      time_slot: "Morning",
-      title: `Explore ${mPlace.name}`,
-      description: mPlace.desc,
-      destination_slug: destInfo.slug,
-      destination_name: destInfo.name,
-      place_slug: mPlace.slug,
-      place_name: mPlace.name,
-      activity_type: mPlace.type,
-      estimated_cost_inr: mPlace.cost,
-      cost_label: mPlace.cost_label
-    };
+    const morning: ItineraryActivity = mPlace
+      ? {
+          time_slot: "Morning",
+          title: `Explore ${mPlace.name}`,
+          description: mPlace.desc,
+          destination_slug: destInfo.slug,
+          destination_name: destInfo.name,
+          place_slug: mPlace.slug,
+          place_name: mPlace.name,
+          activity_type: mPlace.type,
+          estimated_cost_inr: mPlace.cost,
+          cost_label: mPlace.cost_label
+        }
+      : {
+          time_slot: "Morning",
+          title: "Free day",
+          description: `Unscheduled morning to rest or wander around ${destInfo.name} at your own pace.`,
+          destination_slug: destInfo.slug,
+          destination_name: destInfo.name,
+          activity_type: "leisure",
+          estimated_cost_inr: 0,
+          cost_label: "Included"
+        };
 
-    const afternoon: ItineraryActivity = {
-      time_slot: "Afternoon",
-      title: `Visit ${aPlace.name}`,
-      description: aPlace.desc,
-      destination_slug: destInfo.slug,
-      destination_name: destInfo.name,
-      place_slug: aPlace.slug,
-      place_name: aPlace.name,
-      activity_type: aPlace.type,
-      estimated_cost_inr: aPlace.cost,
-      cost_label: aPlace.cost_label
-    };
+    const afternoon: ItineraryActivity = aPlace
+      ? {
+          time_slot: "Afternoon",
+          title: `Visit ${aPlace.name}`,
+          description: aPlace.desc,
+          destination_slug: destInfo.slug,
+          destination_name: destInfo.name,
+          place_slug: aPlace.slug,
+          place_name: aPlace.name,
+          activity_type: aPlace.type,
+          estimated_cost_inr: aPlace.cost,
+          cost_label: aPlace.cost_label
+        }
+      : {
+          time_slot: "Afternoon",
+          title: "Free day",
+          description: `Open afternoon in ${destInfo.name} with zero fixed stops—ideal for rest or café breaks.`,
+          destination_slug: destInfo.slug,
+          destination_name: destInfo.name,
+          activity_type: "leisure",
+          estimated_cost_inr: 0,
+          cost_label: "Included"
+        };
 
-    const evening: ItineraryActivity = {
-      time_slot: "Evening",
-      title: `Sunset at ${ePlace.name}`,
-      description: ePlace.desc,
-      destination_slug: destInfo.slug,
-      destination_name: destInfo.name,
-      place_slug: ePlace.slug,
-      place_name: ePlace.name,
-      activity_type: ePlace.type,
-      estimated_cost_inr: ePlace.cost,
-      cost_label: ePlace.cost_label
-    };
+    const evening: ItineraryActivity = ePlace
+      ? {
+          time_slot: "Evening",
+          title: `Sunset at ${ePlace.name}`,
+          description: ePlace.desc,
+          destination_slug: destInfo.slug,
+          destination_name: destInfo.name,
+          place_slug: ePlace.slug,
+          place_name: ePlace.name,
+          activity_type: ePlace.type,
+          estimated_cost_inr: ePlace.cost,
+          cost_label: ePlace.cost_label
+        }
+      : {
+          time_slot: "Evening",
+          title: "Rest and local food",
+          description: `Relaxed evening for rest and local food around ${destInfo.name}.`,
+          destination_slug: destInfo.slug,
+          destination_name: destInfo.name,
+          activity_type: "food",
+          estimated_cost_inr: 0,
+          cost_label: "Included"
+        };
 
     const stayObj: ItineraryStay = {
       destination_slug: destInfo.slug,

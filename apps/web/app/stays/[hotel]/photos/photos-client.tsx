@@ -171,6 +171,7 @@ export function PhotosClient({ property }: PhotosClientProps) {
                     src={media.url}
                     alt={altText}
                     fill
+                    unoptimized={media.url.endsWith(".svg")}
                     placeholder="blur"
                     blurDataURL={PHOTO_BLUR_DATA_URL}
                     className="object-cover group-hover:scale-105 transition-transform duration-300"
@@ -251,10 +252,11 @@ export function PhotosClient({ property }: PhotosClientProps) {
                 src={activeMedia.url}
                 alt={activeManifest?.alt || activeMedia.caption || property.name}
                 fill
+                unoptimized={activeMedia.url.endsWith(".svg")}
                 placeholder="blur"
                 blurDataURL={PHOTO_BLUR_DATA_URL}
                 className="object-contain"
-                sizes="85vw"
+                sizes="(max-width: 767px) 360px, 720px"
               />
             </div>
             <div className="text-center text-white space-y-1">

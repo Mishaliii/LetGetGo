@@ -89,12 +89,13 @@ const SAMPLE_BUNDLE: WebGroundingBundle = {
   ]
 };
 
-describe("Slice D9: Public ChatWidget & Grounded Proxy Helpers", () => {
-  it("renders ChatWidget floating bubble positioned cleanly above mobile WhatsApp without raw hex or emojis", () => {
+describe("Slice D9 / D9b: Public ChatWidget, Formatting & Intent-Scoped Grounding", () => {
+  it("renders ChatWidget floating bubble as 'Kerala Assistant' positioned cleanly above mobile WhatsApp without raw hex or emojis", () => {
     const html = renderToString(React.createElement(ChatWidget));
     expect(html).toContain('data-testid="chat-widget-bubble"');
     expect(html).toContain("Open Kerala travel assistant");
-    expect(html).toContain("Travel AI");
+    expect(html).toContain("Kerala Assistant");
+    expect(html).not.toContain("Travel AI");
     expect(html).toContain("bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))]");
     expect(html).toContain("md:bottom-6");
     expect(html).not.toMatch(/#[0-9a-fA-F]{3,6}/);
@@ -112,12 +113,103 @@ describe("Slice D9: Public ChatWidget & Grounded Proxy Helpers", () => {
     expect(cleaned).toContain("[REF]");
   });
 
+  it("formats Dish lists with ', ' spacing, strips stray leading dots, and enforces block structure", () => {
+    const bugBundle: WebGroundingBundle = {
+      ...SAMPLE_BUNDLE,
+      places: [
+        ...SAMPLE_BUNDLE.places,
+        {
+          slug: "saravana-bhavan-munnar",
+          destination_slug: "munnar",
+          destination: "Munnar",
+          name: "Saravana Bhavan Munnar",
+          place_type: "food_spot",
+          area: "Munnar",
+          cuisine: "South Indian Vegetarian",
+          signature_dishes: "Ghee Roast Dosa,Filter Coffee,Kerala Sadhya Thali",
+          price_band: "Budget (₹100–₹250)",
+          description: "Vegetarian eatery serving morning travellers. TODO(content): Verify menu."
+        }
+      ]
+    };
+    const res = buildLocalChatFallback("food spots in Munnar", bugBundle);
+    expect(res.reply).toContain("**Saravana Bhavan Munnar**");
+    expect(res.reply).toContain("Dishes: Ghee Roast Dosa, Filter Coffee, Kerala Sadhya Thali");
+    expect(res.reply).not.toContain(". Cuisine");
+    expect(res.reply).not.toContain("\n. ");
+    expect(res.reply).not.toContain("TODO(content)");
+    expect(res.reply).toContain("Editor estimate");
+  });
+
+  it("enforces intent-strict retrieval: (a) food spots only, (b) attractions only, (c) See & Eat groups, (d) 0 food spots shows WhatsApp with no padding", () => {
+    const strictBundle: WebGroundingBundle = {
+      ...SAMPLE_BUNDLE,
+      destinations: [
+        ...SAMPLE_BUNDLE.destinations,
+        { slug: "kovalam", name: "Kovalam", district: "Thiruvananthapuram", tagline: "Coastal bays" }
+      ],
+      places: [
+        ...SAMPLE_BUNDLE.places,
+        {
+          slug: "mattupetty-dam",
+          destination_slug: "munnar",
+          destination: "Munnar",
+          name: "Mattupetty Dam",
+          place_type: "attraction",
+          area: "Mattupetty Road",
+          description: "Gravity reservoir surrounded by tea plantations."
+        },
+        {
+          slug: "lighthouse-beach-kovalam",
+          destination_slug: "kovalam",
+          destination: "Kovalam",
+          name: "Vizhinjam Lighthouse",
+          place_type: "attraction",
+          area: "Lighthouse Beach",
+          description: "Coastal lighthouse above rocky cove."
+        }
+      ]
+    };
+
+    // (a) food spots in Munnar -> only food_spot rows (no attractions, stays, or transfers) + shortfall message
+    const aRes = buildLocalChatFallback("food spots in Munnar", strictBundle);
+    expect(aRes.reply).toContain("Cardamom Kitchen");
+    expect(aRes.reply).not.toContain("Eravikulam National Park");
+    expect(aRes.reply).not.toContain("Sample Tea Estate Cottage");
+    expect(aRes.reply).not.toContain("COK");
+    expect(aRes.reply).toContain("I have 1 food spot for Munnar so far");
+    expect(aRes.meta.whatsapp_handoff?.url).toContain("https://wa.me/");
+    expect(aRes.meta.sources).toHaveLength(1);
+
+    // (b) places to see in Munnar -> only attractions
+    const bRes = buildLocalChatFallback("places to see in Munnar", strictBundle);
+    expect(bRes.reply).toContain("Eravikulam National Park");
+    expect(bRes.reply).toContain("Mattupetty Dam");
+    expect(bRes.reply).not.toContain("Cardamom Kitchen");
+    expect(bRes.reply).not.toContain("Sample Tea Estate Cottage");
+
+    // (c) places to see and eat in Munnar -> See and Eat groups
+    const cRes = buildLocalChatFallback("places to see and eat in Munnar", strictBundle);
+    expect(cRes.reply).toContain("See\n");
+    expect(cRes.reply).toContain("Eat\n");
+    expect(cRes.reply).toContain("Eravikulam National Park");
+    expect(cRes.reply).toContain("Cardamom Kitchen");
+    expect(cRes.meta.sources.length).toBeLessThanOrEqual(4);
+
+    // (d) Kovalam has 0 food spots -> honest 0 message + WhatsApp button, zero padding with lighthouse/stays
+    const dRes = buildLocalChatFallback("food spots in Kovalam", strictBundle);
+    expect(dRes.reply).toContain("don't have any food spots for Kovalam");
+    expect(dRes.reply).not.toContain("Vizhinjam Lighthouse");
+    expect(dRes.meta.sources).toHaveLength(0);
+    expect(dRes.meta.whatsapp_handoff?.url).toContain("https://wa.me/");
+  });
+
   it("returns DB-grounded answers with Sample labels and source chips, and 'I don't have that yet' + WhatsApp when missing", () => {
     const stayRes = buildLocalChatFallback(
       "Show me stays in Munnar with prices",
       SAMPLE_BUNDLE
     );
-    expect(stayRes.reply).toContain("Sample Tea Estate Cottage");
+    expect(stayRes.reply).toContain("**Sample Tea Estate Cottage**");
     expect(stayRes.reply).toContain("5,500");
     expect(stayRes.reply).toContain("Sample");
     expect(stayRes.meta.sources[0]?.type).toBe("stay");

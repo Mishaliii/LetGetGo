@@ -95,7 +95,7 @@ export function StayDetailGallery({
           }
           aspect="h-full"
           priority
-          sizes="(max-width: 768px) 100vw, 1200px"
+          sizes="(max-width: 767px) 360px, (max-width: 1023px) 640px, 720px"
         />
 
         {activeCredit && (

@@ -141,4 +141,52 @@ describe("Slice D6c: Photo blur, Fare Calendar, Readable Dates & Plan Labels", (
     expect(html).toContain("Sample");
     expect(html).not.toContain("Editor estimate");
   });
+
+  it("never repeats the same attraction across days in a 3-day Munnar plan and uses 'Free day' / 'Rest and local food' once places run out", () => {
+    const plan = generateLocalDeterministicItinerary({
+      start_location: "COK",
+      destination: "Munnar",
+      duration_days: 3,
+      group_type: "Couple",
+      pace: "Balanced"
+    });
+
+    expect(plan.days).toHaveLength(3);
+    const seenPlaces = new Set<string>();
+    for (const day of plan.days) {
+      expect(day.destination_slug).toBe("munnar");
+      for (const act of [day.morning, day.afternoon, day.evening]) {
+        if (act.place_slug) {
+          expect(seenPlaces.has(act.place_slug)).toBe(false);
+          seenPlaces.add(act.place_slug);
+        }
+      }
+    }
+    // Days after places run out fill cleanly with Free day / Rest and local food
+    const titles = plan.days.flatMap((d) => [d.morning.title, d.afternoon.title, d.evening.title]);
+    expect(titles).toContain("Free day");
+    expect(titles).toContain("Rest and local food");
+  });
+
+  it("keeps /plan?destination=Alappuzha strictly in Alappuzha with zero Munnar days unless multi-stop route is requested", () => {
+    const alappuzhaPlan = generateLocalDeterministicItinerary({
+      start_location: "COK",
+      destination: "Alappuzha",
+      duration_days: 3,
+      group_type: "Couple",
+      pace: "Balanced"
+    });
+    expect(alappuzhaPlan.days).toHaveLength(3);
+    for (const day of alappuzhaPlan.days) {
+      expect(day.destination_slug).toBe("alappuzha");
+      expect(day.destination_name).toBe("Alappuzha");
+    }
+
+    const html = renderToString(
+      React.createElement(PlanClient, { initialDestination: "Alappuzha" })
+    );
+    expect(html).toContain("Day 1: Discover Alappuzha");
+    expect(html).toContain("Day 2: Discover Alappuzha");
+    expect(html).not.toContain("Day 2: Discover Munnar");
+  });
 });

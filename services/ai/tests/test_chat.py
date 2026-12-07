@@ -161,11 +161,124 @@ def test_chat_logging_contains_zero_pii(caplog):
         assert "9988776655" not in msg
 
 
-def test_chat_eval_suite_28_prompts_all_pass():
+def test_chat_eval_suite_32_plus_prompts_all_pass():
     prompts_file = Path(__file__).resolve().parent.parent / "evals" / "prompts.json"
     cases = json.loads(prompts_file.read_text(encoding="utf-8"))
-    assert len(cases) >= 25
+    assert len(cases) >= 32
 
     results = asyncio.run(run_all_evals(prompts_file))
     failed = [r for r in results if not r.passed]
     assert not failed, f"Eval failures: {[(f.case_id, f.failures) for f in failed]}"
+
+
+def test_chat_dish_comma_spacing_no_stray_dot_and_intent_strict_filters():
+    from app.retriever import GroundingBundle
+
+    bundle = GroundingBundle(
+        destinations=[{"slug": "munnar", "name": "Munnar"}, {"slug": "kovalam", "name": "Kovalam"}],
+        places=[
+            {
+                "slug": "eravikulam-national-park",
+                "destination_slug": "munnar",
+                "destination": "Munnar",
+                "name": "Eravikulam National Park",
+                "place_type": "attraction",
+                "area": "Kannan Devan Hills",
+                "description": "High-altitude shola grassland sanctuary for Nilgiri Tahr.",
+            },
+            {
+                "slug": "mattupetty-dam",
+                "destination_slug": "munnar",
+                "destination": "Munnar",
+                "name": "Mattupetty Dam",
+                "place_type": "attraction",
+                "area": "Mattupetty",
+                "description": "Scenic reservoir surrounded by tea hills.",
+            },
+            {
+                "slug": "saravana-bhavan-munnar",
+                "destination_slug": "munnar",
+                "destination": "Munnar",
+                "name": "Saravana Bhavan Munnar",
+                "place_type": "food_spot",
+                "area": "Munnar",
+                "cuisine": "South Indian Vegetarian",
+                "signature_dishes": "Ghee Roast Dosa,Filter Coffee,Kerala Sadhya Thali",
+                "price_band": "Budget (₹100–₹250)",
+                "description": "Vegetarian canteen serving breakfast dishes. TODO(content): Verify menu.",
+            },
+        ],
+        stays=[
+            {
+                "slug": "sample-munnar-cottage",
+                "name": "Sample Munnar Cottage",
+                "destination": "Munnar",
+                "destination_slug": "munnar",
+                "area": "Pallivasal",
+                "price_inr_per_night": 5500,
+                "is_demo": True,
+            }
+        ],
+        transfers=[],
+        packages=[],
+    )
+
+    # (a) Food spots in Munnar -> only food_spot + dish spacing + no stray ". Cuisine" + shortfall count
+    food_res = asyncio.run(
+        execute_chat_json(
+            ChatRequest(
+                messages=[ChatMessageInput(role="user", content="food spots in Munnar")],
+                grounding_context=bundle,
+            )
+        )
+    )
+    assert "Saravana Bhavan Munnar" in food_res.reply
+    assert "Dishes: Ghee Roast Dosa, Filter Coffee, Kerala Sadhya Thali" in food_res.reply
+    assert "\n. " not in food_res.reply
+    assert ". Cuisine" not in food_res.reply
+    assert "Eravikulam" not in food_res.reply
+    assert "Sample Munnar Cottage" not in food_res.reply
+    assert "I have 1 food spot for Munnar so far" in food_res.reply
+    assert food_res.whatsapp_handoff is not None
+    assert len(food_res.sources) == 1
+
+    # (b) Places to see in Munnar -> only attractions
+    see_res = asyncio.run(
+        execute_chat_json(
+            ChatRequest(
+                messages=[ChatMessageInput(role="user", content="places to see in Munnar")],
+                grounding_context=bundle,
+            )
+        )
+    )
+    assert "Eravikulam National Park" in see_res.reply
+    assert "Saravana Bhavan" not in see_res.reply
+    assert "Sample Munnar Cottage" not in see_res.reply
+
+    # (c) Places to see and eat -> See & Eat labelled groups
+    dual_res = asyncio.run(
+        execute_chat_json(
+            ChatRequest(
+                messages=[ChatMessageInput(role="user", content="places to see and eat in Munnar")],
+                grounding_context=bundle,
+            )
+        )
+    )
+    assert "See" in dual_res.reply
+    assert "Eat" in dual_res.reply
+    assert "Eravikulam National Park" in dual_res.reply
+    assert "Saravana Bhavan Munnar" in dual_res.reply
+
+    # (d) Destination with 0 food spots -> honest zero message + WhatsApp button, zero padding
+    zero_res = asyncio.run(
+        execute_chat_json(
+            ChatRequest(
+                messages=[ChatMessageInput(role="user", content="food spots in Kovalam")],
+                grounding_context=bundle,
+            )
+        )
+    )
+    assert "don't have any food spots" in zero_res.reply
+    assert zero_res.sources == []
+    assert zero_res.whatsapp_handoff is not None
+    assert zero_res.whatsapp_handoff.url.startswith("https://wa.me/")

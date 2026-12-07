@@ -151,7 +151,7 @@ export function FlightsGuideSections({
                   src={primaryBanner.path}
                   alt={primaryBanner.alt || "Munnar tea hills in Kerala"}
                   fill
-                  sizes="(max-width: 768px) 100vw, 66vw"
+                  sizes="(max-width: 767px) 360px, (max-width: 1023px) 600px, 720px"
                   className="object-cover transition-transform duration-500 motion-safe:hover:scale-105"
                   priority
                 />
@@ -169,7 +169,7 @@ export function FlightsGuideSections({
                   src={secondaryBanner.path}
                   alt={secondaryBanner.alt || "Backwaters canal in Alappuzha, Kerala"}
                   fill
-                  sizes="(max-width: 768px) 100vw, 33vw"
+                  sizes="(max-width: 767px) 360px, (max-width: 1023px) 480px, 420px"
                   className="object-cover transition-transform duration-500 motion-safe:hover:scale-105"
                 />
               ) : null}

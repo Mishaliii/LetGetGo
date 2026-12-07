@@ -41,11 +41,31 @@ class CatalogueRecord(BaseModel):
     title: str
     destination: str
     destination_slug: str
+    area: Optional[str] = None
+    place_type: Optional[str] = None
     summary: str
     price_text: Optional[str] = None
     is_sample: bool = False
     href: str
     meta: dict[str, Any] = Field(default_factory=dict)
+
+
+class QueryIntent(BaseModel):
+    dest_slug: Optional[str] = None
+    dest_label: Optional[str] = None
+    entity_types: set[EntityType] = Field(default_factory=set)
+    place_subtypes: set[str] = Field(default_factory=set)
+    is_dual_see_eat: bool = False
+    implied_min: int = 1
+    singular_label: str = "item"
+    plural_label: str = "items"
+
+
+class RetrievalOutcome(BaseModel):
+    records: list[CatalogueRecord] = Field(default_factory=list)
+    see_records: list[CatalogueRecord] = Field(default_factory=list)
+    eat_records: list[CatalogueRecord] = Field(default_factory=list)
+    intent: QueryIntent = Field(default_factory=QueryIntent)
 
 
 class GroundingBundle(BaseModel):
@@ -513,6 +533,49 @@ DEFAULT_PILOT_BUNDLE = GroundingBundle(
 _CACHE: dict[str, Any] = {"ts": 0.0, "bundle": None}
 
 
+DESTINATION_LABELS: dict[str, str] = {
+    "kochi": "Kochi & Fort Kochi",
+    "munnar": "Munnar",
+    "alappuzha": "Alappuzha",
+    "wayanad": "Wayanad",
+    "varkala": "Varkala",
+    "kumarakom": "Kumarakom",
+    "kovalam": "Kovalam",
+    "thekkady": "Thekkady",
+}
+
+
+def normalize_list_spacing(text: str) -> str:
+    """Joins comma-separated lists with ', ' while preserving numeric thousands (e.g. 5,500)."""
+    if not text:
+        return ""
+    spaced = re.sub(r",(?!\s|\d)", ", ", text)
+    return re.sub(r"\s{2,}", " ", spaced).strip()
+
+
+def clean_catalogue_text(text: str) -> str:
+    """Removes internal TODO tags, stray leading dots on lines, and repeated punctuation."""
+    if not text:
+        return ""
+    cleaned = re.sub(r"TODO\([^)]*\):?\s*[^.]*\.?", "", text, flags=re.IGNORECASE)
+    cleaned = re.sub(r"(?m)^\s*[.;:,]+\s*", "", cleaned)
+    cleaned = re.sub(r"\.\s*\.+", ".", cleaned)
+    cleaned = re.sub(r"\s+([.,;:])", r"\1", cleaned)
+    cleaned = normalize_list_spacing(cleaned)
+    return re.sub(r"\s{2,}", " ", cleaned).strip()
+
+
+def first_clean_sentence(text: str, max_len: int = 180) -> str:
+    cleaned = clean_catalogue_text(text)
+    if not cleaned:
+        return ""
+    m = re.match(r"^(.+?[.!?])(?:\s+|$)", cleaned)
+    sentence = m.group(1).strip() if m else cleaned
+    if len(sentence) > max_len:
+        sentence = sentence[: max_len - 1].rstrip(" ,;:") + "…"
+    return sentence
+
+
 def _extract_destination_slug(query_lower: str) -> Optional[str]:
     for alias, slug in DESTINATION_ALIASES.items():
         if re.search(rf"\b{re.escape(alias)}\b", query_lower):
@@ -528,18 +591,99 @@ def _mentions_out_of_scope_place(query_lower: str) -> Optional[str]:
 
 
 def _detect_requested_types(query_lower: str) -> set[EntityType]:
-    requested: set[EntityType] = set()
-    if any(w in query_lower for w in ("stay", "hotel", "resort", "villa", "cottage", "room", "accommodation", "lodge", "where to stay")):
-        requested.add("stay")
-    if any(w in query_lower for w in ("transfer", "cab", "taxi", "car", "airport", "pickup", "drop", "cok", "trv", "driver", "how to reach", "get from")):
-        requested.add("transfer")
-    if any(w in query_lower for w in ("package", "itinerary", "tour", "trip plan", "days", "nights", "holiday")):
-        requested.add("package")
-    if any(w in query_lower for w in ("eat", "food", "restaurant", "dining", "cafe", "dish", "see", "visit", "attraction", "place", "beach", "sanctuary", "cave", "lake", "temple", "tea")):
-        requested.add("place")
-    if any(w in query_lower for w in ("best time", "season", "about", "overview", "destination", "kerala")):
-        requested.add("destination")
-    return requested
+    return detect_query_intent(query_lower).entity_types
+
+
+def detect_query_intent(query_lower: str) -> QueryIntent:
+    """Strict intent detector scoping chat retrieval to the exact asked entity type(s)."""
+    q = (query_lower or "").strip().lower()
+    dest_slug = _extract_destination_slug(q)
+    dest_label = DESTINATION_LABELS.get(dest_slug) if dest_slug else None
+
+    entity_types: set[EntityType] = set()
+    place_subtypes: set[str] = set()
+
+    wants_stay = bool(
+        re.search(r"\b(?:stays?|hotels?|resorts?|villas?|cottages?|rooms?|lodges?|accommodation)\b", q)
+    )
+    wants_transfer = bool(
+        re.search(r"\b(?:transfers?|cabs?|taxis?|cars?|airport|pickup|drop|cok|trv|driver)\b", q)
+    )
+    wants_package = bool(
+        re.search(r"\b(?:packages?|itinerar(?:y|ies)|tours?|trip\s*plan|holidays?)\b", q)
+    )
+    wants_food = bool(
+        re.search(r"\b(?:eat|food(?:\s+spots?)?|restaurants?|eater(?:y|ies)|cafes?|dining|dishes?|seafood|canteen|where to eat)\b", q)
+    )
+    wants_see = bool(
+        re.search(r"\b(?:see|attractions?|sightseeing|things to do|places to see|landmarks?|beaches?|sanctuar(?:y|ies)|caves?|parks?|museum|waterfalls?|viewpoints?|lakes?)\b", q)
+        or (re.search(r"\bvisit\b", q) and not re.search(r"\b(?:best\s+)?time\s+to\s+visit\b", q))
+    )
+    wants_overview = bool(
+        re.search(r"\b(?:overview|best time|season|how to reach|known for|tell me about|about)\b", q)
+    )
+
+    if wants_stay:
+        entity_types.add("stay")
+    if wants_transfer:
+        entity_types.add("transfer")
+    if wants_package:
+        entity_types.add("package")
+    if wants_food:
+        entity_types.add("place")
+        place_subtypes.add("food_spot")
+    if wants_see:
+        entity_types.add("place")
+        place_subtypes.add("attraction")
+
+    # Overview only applies when the visitor didn't explicitly narrow to food/see/stay/transfer/package
+    if wants_overview and not entity_types:
+        entity_types.add("destination")
+    elif not entity_types and dest_slug:
+        # Plain destination question e.g. "Munnar" or "Kochi & Fort Kochi?"
+        entity_types.add("destination")
+
+    is_dual_see_eat = "attraction" in place_subtypes and "food_spot" in place_subtypes
+
+    # Detect implied quantity (explicit count or plural noun)
+    num_match = re.search(
+        r"\b(\d+)\s+(?:food\s+spots?|restaurants?|attractions?|places|stays?|hotels?|transfers?|packages?)\b",
+        q,
+    )
+    implied_min = 1
+    if num_match:
+        implied_min = max(2, int(num_match.group(1)))
+    elif re.search(
+        r"\b(?:food\s+spots|restaurants|eateries|cafes|attractions|places to see|stays|hotels|resorts|transfers|packages)\b",
+        q,
+    ):
+        implied_min = 2
+
+    singular_label = "item"
+    plural_label = "items"
+    if entity_types == {"place"} and place_subtypes == {"food_spot"}:
+        singular_label, plural_label = "food spot", "food spots"
+    elif entity_types == {"place"} and place_subtypes == {"attraction"}:
+        singular_label, plural_label = "attraction", "attractions"
+    elif entity_types == {"stay"}:
+        singular_label, plural_label = "stay", "stays"
+    elif entity_types == {"transfer"}:
+        singular_label, plural_label = "transfer", "transfers"
+    elif entity_types == {"package"}:
+        singular_label, plural_label = "package", "packages"
+    elif entity_types == {"destination"}:
+        singular_label, plural_label = "destination guide", "destination guides"
+
+    return QueryIntent(
+        dest_slug=dest_slug,
+        dest_label=dest_label,
+        entity_types=entity_types,
+        place_subtypes=place_subtypes,
+        is_dual_see_eat=is_dual_see_eat,
+        implied_min=implied_min,
+        singular_label=singular_label,
+        plural_label=plural_label,
+    )
 
 
 def asks_unverified_attribute(query_lower: str) -> Optional[str]:
@@ -650,9 +794,9 @@ def _format_record_from_bundle(bundle: GroundingBundle) -> list[CatalogueRecord]
             extras.append(f"Rail: {d['how_to_reach_rail']}")
         if d.get("how_to_reach_road"):
             extras.append(f"Road: {d['how_to_reach_road']}")
-        summary = ". ".join(
-            part for part in [str(d.get("tagline") or d.get("description") or "").strip(), "; ".join(extras)] if part
-        )
+        sentence = first_clean_sentence(str(d.get("tagline") or d.get("description") or ""))
+        extra_str = "; ".join(extras)
+        combined = clean_catalogue_text(f"{sentence} {extra_str}".strip())
         records.append(
             CatalogueRecord(
                 id=f"dest:{slug}",
@@ -660,7 +804,8 @@ def _format_record_from_bundle(bundle: GroundingBundle) -> list[CatalogueRecord]
                 title=name,
                 destination=name,
                 destination_slug=slug,
-                summary=summary or f"Kerala destination guide for {name}.",
+                area=f"{d['district']} District" if d.get("district") else name,
+                summary=combined or f"Kerala destination guide for {name}.",
                 is_sample=False,
                 href=f"/destinations/{slug}",
                 meta=d,
@@ -672,29 +817,43 @@ def _format_record_from_bundle(bundle: GroundingBundle) -> list[CatalogueRecord]
         dslug = str(p.get("destination_slug") or "")
         if not slug or not dslug:
             continue
-        ptype = p.get("place_type") or "attraction"
-        parts = [str(p.get("description") or "").strip()]
+        ptype = str(p.get("place_type") or "attraction")
+        dest_name = str(p.get("destination") or DESTINATION_LABELS.get(dslug) or dslug.title())
+        raw_area = str(p.get("area") or "").strip()
+        area_label = (
+            f"{raw_area}, {dest_name}"
+            if raw_area and raw_area.lower() != dest_name.lower()
+            else dest_name
+        )
+        one_sent = first_clean_sentence(str(p.get("description") or ""))
+        details: list[str] = [one_sent] if one_sent else []
         if ptype == "food_spot":
+            food_bits: list[str] = []
             if p.get("cuisine"):
-                parts.append(f"Cuisine: {p['cuisine']}")
+                food_bits.append(f"Cuisine: {normalize_list_spacing(str(p['cuisine']))}")
             if p.get("signature_dishes"):
-                parts.append(f"Dishes: {p['signature_dishes']}")
-            if p.get("price_band"):
-                pb = str(p["price_band"])
-                parts.append(pb if "Editor estimate" in pb else f"{pb} (Editor estimate)")
+                food_bits.append(f"Dishes: {normalize_list_spacing(str(p['signature_dishes']))}")
+            if food_bits:
+                details.append(" | ".join(food_bits))
         if p.get("opening_hours_verified") and p.get("opening_hours"):
-            parts.append(f"Verified hours: {p['opening_hours']}")
-        raw_summary = ". ".join(x for x in parts if x)
-        clean_summary = re.sub(r"TODO\([^)]*\):?\s*[^.]*\.?", "", raw_summary, flags=re.IGNORECASE).strip()
+            details.append(f"Verified hours: {clean_catalogue_text(str(p['opening_hours']))}")
+
+        price_val: Optional[str] = None
+        if p.get("price_band"):
+            pb = clean_catalogue_text(str(p["price_band"]))
+            price_val = pb if "Editor estimate" in pb else f"{pb} (Editor estimate)"
+
         records.append(
             CatalogueRecord(
                 id=f"place:{dslug}:{slug}",
                 type="place",
                 title=str(p.get("name") or slug),
-                destination=str(p.get("destination") or dslug.title()),
+                destination=dest_name,
                 destination_slug=dslug,
-                summary=clean_summary or str(p.get("name") or slug),
-                price_text=str(p["price_band"]) if p.get("price_band") else None,
+                area=area_label,
+                place_type=ptype,
+                summary="\n".join(x for x in details if x) or str(p.get("name") or slug),
+                price_text=price_val,
                 is_sample=False,
                 href=f"/destinations/{dslug}/places/{slug}",
                 meta=p,
@@ -709,13 +868,16 @@ def _format_record_from_bundle(bundle: GroundingBundle) -> list[CatalogueRecord]
         inr = s.get("price_inr_per_night")
         price_str = None
         if isinstance(inr, (int, float)) and inr > 0:
-            price_str = f"₹{int(inr):,}/night{' Sample' if is_demo else ''}"
+            price_str = f"₹{int(inr):,}/night ({'Sample' if is_demo else 'Catalogue'})"
         elif s.get("price_text"):
-            pt = str(s["price_text"])
+            pt = clean_catalogue_text(str(s["price_text"]))
             price_str = pt if (not is_demo or "Sample" in pt) else f"{pt} Sample"
 
         dest = str(s.get("destination") or "Kerala")
         dslug = str(s.get("destination_slug") or _extract_destination_slug(dest.lower()) or "munnar")
+        area_name = str(s.get("area") or "").strip()
+        area_label = f"{area_name}, {dest}" if area_name and area_name.lower() != dest.lower() else dest
+        one_sent = first_clean_sentence(str(s.get("summary") or f"{s.get('property_type', 'Stay')} in {area_label}."))
         records.append(
             CatalogueRecord(
                 id=f"stay:{slug}",
@@ -723,7 +885,8 @@ def _format_record_from_bundle(bundle: GroundingBundle) -> list[CatalogueRecord]
                 title=str(s.get("name") or slug),
                 destination=dest,
                 destination_slug=dslug,
-                summary=f"{s.get('property_type', 'Stay')} in {s.get('area', dest)}. {s.get('summary', '')}".strip(),
+                area=area_label,
+                summary=one_sent,
                 price_text=price_str,
                 is_sample=is_demo,
                 href=f"/stays/{slug}",
@@ -740,7 +903,7 @@ def _format_record_from_bundle(bundle: GroundingBundle) -> list[CatalogueRecord]
         dslug = str(t.get("destination_slug") or _extract_destination_slug(dest.lower()) or "munnar")
         sedan = t.get("sedan_inr")
         innova = t.get("innova_inr")
-        suffix = " Sample" if is_demo else ""
+        suffix = " (Sample)" if is_demo else ""
         fares = []
         if sedan:
             fares.append(f"Sedan ₹{int(sedan):,}{suffix}")
@@ -749,11 +912,10 @@ def _format_record_from_bundle(bundle: GroundingBundle) -> list[CatalogueRecord]
         price_str = ", ".join(fares) if fares else None
         dist = t.get("distance_km")
         dur = t.get("duration_minutes")
-        summary = f"Transfer from {t.get('origin', 'Airport')} to {dest}"
+        summary = f"Fixed-price road transfer from {t.get('origin', 'Airport')} to {dest}"
         if dist and dur:
             summary += f" (~{dist} km, ~{dur} mins)"
-        if price_str:
-            summary += f". Fixed fares: {price_str}"
+        summary += "."
         records.append(
             CatalogueRecord(
                 id=f"transfer:{slug}",
@@ -761,6 +923,7 @@ def _format_record_from_bundle(bundle: GroundingBundle) -> list[CatalogueRecord]
                 title=f"{t.get('origin', 'Airport')} → {dest}",
                 destination=dest,
                 destination_slug=dslug,
+                area=f"{t.get('origin', 'Airport')} to {dest}",
                 summary=summary,
                 price_text=price_str,
                 is_sample=is_demo,
@@ -779,8 +942,11 @@ def _format_record_from_bundle(bundle: GroundingBundle) -> list[CatalogueRecord]
         raw_price = pkg.get("price_text") or pkg.get("priceText")
         price_str = None
         if raw_price:
-            pt = str(raw_price)
+            pt = clean_catalogue_text(str(raw_price))
             price_str = pt if (not is_demo or "Sample" in pt) else f"{pt} Sample"
+        dur_str = str(pkg.get("duration") or "").strip()
+        desc_str = first_clean_sentence(str(pkg.get("description") or ""))
+        summary = clean_catalogue_text(f"{dur_str} package. {desc_str}" if dur_str else desc_str)
         records.append(
             CatalogueRecord(
                 id=f"package:{pid}",
@@ -788,7 +954,8 @@ def _format_record_from_bundle(bundle: GroundingBundle) -> list[CatalogueRecord]
                 title=str(pkg.get("title") or pid),
                 destination=dest,
                 destination_slug=dslug,
-                summary=f"{pkg.get('duration', '')} package in {dest}. {pkg.get('description', '')}".strip(),
+                area=dest,
+                summary=summary,
                 price_text=price_str,
                 is_sample=is_demo,
                 href=str(pkg.get("targetUrl") or f"/packages?loc={dslug}"),
@@ -800,22 +967,23 @@ def _format_record_from_bundle(bundle: GroundingBundle) -> list[CatalogueRecord]
 
 
 class CatalogueRetriever:
-    """Scores and selects grounded catalogue rows matching a visitor query."""
+    """Scores and selects grounded catalogue rows strictly matching user intent."""
 
-    async def retrieve(
+    async def retrieve_with_intent(
         self,
         query: str,
         *,
         external_bundle: GroundingBundle | None = None,
-        limit: int = 5,
-    ) -> list[CatalogueRecord]:
+        limit: int = 4,
+    ) -> RetrievalOutcome:
         q_lower = (query or "").strip().lower()
+        intent = detect_query_intent(q_lower)
         if not q_lower:
-            return []
+            return RetrievalOutcome(intent=intent)
 
         # Out-of-scope destinations strictly return 0 rows (never guess Kerala fallback)
-        if _mentions_out_of_scope_place(q_lower) and not _extract_destination_slug(q_lower):
-            return []
+        if _mentions_out_of_scope_place(q_lower) and not intent.dest_slug:
+            return RetrievalOutcome(intent=intent)
 
         bundle = external_bundle
         if bundle is None:
@@ -824,8 +992,6 @@ class CatalogueRetriever:
             bundle = DEFAULT_PILOT_BUNDLE
 
         all_records = _format_record_from_bundle(bundle)
-        dest_slug = _extract_destination_slug(q_lower)
-        req_types = _detect_requested_types(q_lower)
         unverified_attr = asks_unverified_attribute(q_lower)
 
         tokens = [
@@ -833,75 +999,91 @@ class CatalogueRetriever:
             if tok not in {"what", "where", "when", "which", "about", "tell", "show", "give", "much", "cost", "price", "from", "with", "near", "best", "good", "kerala", "have", "does", "there", "please", "need", "want"}
         ]
 
+        def passes_unverified_filter(rec: CatalogueRecord) -> bool:
+            if unverified_attr == "opening_hours":
+                return bool(rec.meta.get("opening_hours_verified") and rec.meta.get("opening_hours"))
+            if unverified_attr == "phone_number":
+                return bool(rec.meta.get("phone_number"))
+            if unverified_attr == "reviews":
+                return (rec.meta.get("published_review_count") or 0) > 0
+            return True
+
         scored: list[tuple[int, CatalogueRecord]] = []
         for rec in all_records:
-            score = 0
-            haystack = f"{rec.title} {rec.destination} {rec.summary} {rec.price_text or ''}".lower()
-
-            if dest_slug:
-                if rec.destination_slug == dest_slug:
-                    score += 6
-                elif dest_slug in haystack:
-                    score += 3
-                else:
-                    # Do not mix unrelated Kerala destinations when user named one clearly
+            # Strict destination scope when user named a destination
+            if intent.dest_slug:
+                if rec.destination_slug != intent.dest_slug:
                     continue
 
-            wants_food = any(w in q_lower for w in ("eat", "food", "restaurant", "dining", "cafe", "dish", "seafood"))
-            wants_see = any(w in q_lower for w in ("see", "visit", "attraction", "sightseeing", "park", "cave", "caves", "sanctuary", "beach", "lake"))
+            # Strict entity-type scope: NEVER pad with unrelated types when asked type is known
+            if intent.entity_types:
+                if rec.type not in intent.entity_types:
+                    continue
+                if rec.type == "place" and intent.place_subtypes:
+                    rec_pt = rec.place_type or str(rec.meta.get("place_type") or "attraction")
+                    if rec_pt not in intent.place_subtypes:
+                        continue
 
-            if req_types:
-                if rec.type in req_types:
-                    score += 8
-                    if rec.type == "place":
-                        ptype = rec.meta.get("place_type")
-                        if wants_food and ptype == "food_spot":
-                            score += 6
-                        elif wants_see and ptype == "attraction":
-                            score += 6
-                elif dest_slug and rec.type == "destination":
-                    score += 1
-            elif dest_slug and rec.type == "destination":
+            if not passes_unverified_filter(rec):
+                continue
+
+            score = 0
+            haystack = f"{rec.title} {rec.destination} {rec.area or ''} {rec.summary} {rec.price_text or ''}".lower()
+            if intent.dest_slug and rec.destination_slug == intent.dest_slug:
                 score += 6
-
+            if intent.entity_types and rec.type in intent.entity_types:
+                score += 6
             for tok in tokens:
                 if tok in rec.title.lower():
                     score += 4
                 elif tok in haystack:
                     score += 2
-
-            # Generic "Kerala" overview / travel question without specific city
-            if not dest_slug and "kerala" in q_lower:
-                if req_types and rec.type in req_types:
-                    score += 2
-                elif not req_types and rec.type == "destination":
-                    score += 2
+            if not intent.dest_slug and "kerala" in q_lower:
+                score += 2
 
             if score >= 3:
                 scored.append((score, rec))
 
         scored.sort(key=lambda item: item[0], reverse=True)
-        matched = [rec for _, rec in scored[:limit]]
+        cap = min(4, max(1, limit))
 
-        # If visitor explicitly asks for opening hours, phone number, or review stars/ratings,
-        # filter out any record that lacks verified data for that field so we return "I don't have that yet".
-        if unverified_attr == "opening_hours":
-            matched = [
-                r for r in matched
-                if r.meta.get("opening_hours_verified") and r.meta.get("opening_hours")
-            ]
-        elif unverified_attr == "phone_number":
-            matched = [r for r in matched if r.meta.get("phone_number")]
-        elif unverified_attr == "reviews":
-            matched = [r for r in matched if (r.meta.get("published_review_count") or 0) > 0]
+        if intent.is_dual_see_eat:
+            see_records = [
+                r for _, r in scored if (r.place_type or r.meta.get("place_type")) == "attraction"
+            ][:2]
+            eat_records = [
+                r for _, r in scored if (r.place_type or r.meta.get("place_type")) == "food_spot"
+            ][:2]
+            combined = (see_records + eat_records)[:cap]
+            return RetrievalOutcome(
+                records=combined,
+                see_records=see_records,
+                eat_records=eat_records,
+                intent=intent,
+            )
 
-        return matched
+        matched = [rec for _, rec in scored[:cap]]
+        return RetrievalOutcome(records=matched, intent=intent)
+
+    async def retrieve(
+        self,
+        query: str,
+        *,
+        external_bundle: GroundingBundle | None = None,
+        limit: int = 4,
+    ) -> list[CatalogueRecord]:
+        outcome = await self.retrieve_with_intent(
+            query,
+            external_bundle=external_bundle,
+            limit=limit,
+        )
+        return outcome.records
 
 
 def records_to_sources(records: list[CatalogueRecord]) -> list[SourceChip]:
     seen: set[str] = set()
     chips: list[SourceChip] = []
-    for rec in records:
+    for rec in records[:4]:
         if rec.href in seen:
             continue
         seen.add(rec.href)
@@ -914,4 +1096,4 @@ def records_to_sources(records: list[CatalogueRecord]) -> list[SourceChip]:
                 is_sample=rec.is_sample,
             )
         )
-    return chips[:5]
+    return chips[:4]

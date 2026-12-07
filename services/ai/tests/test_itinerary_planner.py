@@ -113,3 +113,47 @@ def test_plan_stream_endpoint():
     assert "event: start" in content
     assert "event: day" in content
     assert "event: done" in content
+
+
+def test_munnar_3_day_no_duplicate_attractions():
+    plan = generate_deterministic_itinerary(
+        PlanRequest(
+            start_location="COK",
+            destination="Munnar",
+            duration_days=3,
+            group_type="Couple",
+            pace="Balanced",
+        )
+    )
+    assert len(plan.days) == 3
+    seen_slugs = set()
+    for day in plan.days:
+        assert day.destination_slug == "munnar"
+        for act in (day.morning, day.afternoon, day.evening):
+            if act.place_slug:
+                assert act.place_slug not in seen_slugs
+                seen_slugs.add(act.place_slug)
+
+    all_titles = [
+        act.title
+        for d in plan.days
+        for act in (d.morning, d.afternoon, d.evening)
+    ]
+    assert "Free day" in all_titles
+    assert "Rest and local food" in all_titles
+
+
+def test_alappuzha_destination_scoping():
+    plan = generate_deterministic_itinerary(
+        PlanRequest(
+            start_location="COK",
+            destination="Alappuzha",
+            duration_days=4,
+            group_type="Family",
+            pace="Relaxed",
+        )
+    )
+    assert len(plan.days) == 4
+    for day in plan.days:
+        assert day.destination_slug == "alappuzha"
+        assert day.destination_name == "Alappuzha"

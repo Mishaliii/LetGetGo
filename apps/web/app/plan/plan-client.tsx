@@ -73,8 +73,14 @@ const INTEREST_TAGS = [
 export function PlanClient({ initialDestination, initialStart, initialBudget }: PlanClientProps) {
   const searchParams = useSearchParams();
   const resolvedBudget = initialBudget || searchParams?.get("budget") || "";
+  const resolvedDestination = (
+    initialDestination ||
+    searchParams?.get("destination") ||
+    ""
+  ).trim();
 
   const [startLocation, setStartLocation] = useState(initialStart || "COK");
+  const [selectedDestination, setSelectedDestination] = useState(resolvedDestination);
   const [durationDays, setDurationDays] = useState(5);
   const [groupType, setGroupType] = useState<"Solo" | "Couple" | "Family" | "Friends">("Couple");
   const [pace, setPace] = useState<"Relaxed" | "Balanced" | "Active">("Balanced");
@@ -85,28 +91,26 @@ export function PlanClient({ initialDestination, initialStart, initialBudget }: 
   const [budgetInput, setBudgetInput] = useState<string>(resolvedBudget);
 
   const [isLoading, setIsLoading] = useState(false);
-  const [planResult, setPlanResult] = useState<PlanResponse | null>(() => {
-    const defaultInterests = initialDestination
-      ? ["Backwaters", "Hills & Tea", initialDestination]
-      : ["Backwaters", "Hills & Tea"];
-    return generateLocalDeterministicItinerary({
+  const [planResult, setPlanResult] = useState<PlanResponse | null>(() =>
+    generateLocalDeterministicItinerary({
       start_location: initialStart || "COK",
+      destination: resolvedDestination || undefined,
+      multi_stop: !resolvedDestination,
       duration_days: 5,
       group_type: "Couple",
       pace: "Balanced",
-      interests: defaultInterests
-    });
-  });
+      interests: ["Backwaters", "Hills & Tea"]
+    })
+  );
   const [streamingDays, setStreamingDays] = useState<ItineraryDay[]>(() => {
-    const defaultInterests = initialDestination
-      ? ["Backwaters", "Hills & Tea", initialDestination]
-      : ["Backwaters", "Hills & Tea"];
     const init = generateLocalDeterministicItinerary({
       start_location: initialStart || "COK",
+      destination: resolvedDestination || undefined,
+      multi_stop: !resolvedDestination,
       duration_days: 5,
       group_type: "Couple",
       pace: "Balanced",
-      interests: defaultInterests
+      interests: ["Backwaters", "Hills & Tea"]
     });
     return init.days;
   });
@@ -136,6 +140,8 @@ export function PlanClient({ initialDestination, initialStart, initialBudget }: 
 
     const payload: PlanRequest = {
       start_location: startLocation,
+      destination: selectedDestination || undefined,
+      multi_stop: !selectedDestination,
       duration_days: durationDays,
       group_type: groupType,
       pace: pace,
@@ -236,6 +242,7 @@ export function PlanClient({ initialDestination, initialStart, initialBudget }: 
   };
 
   const applyQuickStarter = (days: number, gateway: string, tags: string[], paceChoice: "Relaxed" | "Balanced" | "Active") => {
+    setSelectedDestination("");
     setDurationDays(days);
     setStartLocation(gateway);
     setSelectedInterests(tags);
@@ -335,6 +342,29 @@ export function PlanClient({ initialDestination, initialStart, initialBudget }: 
                       {g.label}
                     </option>
                   ))}
+                </select>
+              </div>
+
+              {/* Destination Focus */}
+              <div className="space-y-1.5">
+                <label htmlFor="destination-focus-select" className="text-xs font-semibold text-navy flex items-center gap-1.5">
+                  <Compass className="w-3.5 h-3.5 text-navy" />
+                  Destination Scope
+                </label>
+                <select
+                  id="destination-focus-select"
+                  value={selectedDestination}
+                  onChange={(e) => setSelectedDestination(e.target.value)}
+                  className="w-full rounded-xl border border-line px-3.5 py-2.5 text-sm bg-white text-navy focus:outline-hidden focus:ring-2 focus:ring-navy transition-all"
+                >
+                  <option value="">Multi-stop Kerala route</option>
+                  <option value="munnar">Munnar</option>
+                  <option value="kochi">Kochi &amp; Fort Kochi</option>
+                  <option value="alappuzha">Alappuzha</option>
+                  <option value="wayanad">Wayanad</option>
+                  <option value="varkala">Varkala</option>
+                  <option value="kumarakom">Kumarakom</option>
+                  <option value="kovalam">Kovalam</option>
                 </select>
               </div>
 
