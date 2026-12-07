@@ -1,7 +1,9 @@
 import type {
   HotelProperty,
   HotelSearchParams,
-  StaySortOption
+  NearbyLandmark,
+  StaySortOption,
+  StayWellnessGroup
 } from "./types";
 
 const DESTINATION_CENTERS: Record<string, [number, number]> = {
@@ -18,6 +20,24 @@ const EARTH_RADIUS_KM = 6371;
 
 function toRadians(deg: number): number {
   return (deg * Math.PI) / 180;
+}
+
+export function calculateHaversineKm(
+  lat1Deg: number,
+  lng1Deg: number,
+  lat2Deg: number,
+  lng2Deg: number
+): number {
+  const dLat = toRadians(lat2Deg - lat1Deg);
+  const dLng = toRadians(lng2Deg - lng1Deg);
+  const lat1 = toRadians(lat1Deg);
+  const lat2 = toRadians(lat2Deg);
+
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return EARTH_RADIUS_KM * c;
 }
 
 export function resolveDestinationCoords(destination?: string | null): [number, number] | null {
@@ -40,16 +60,82 @@ export function getPropertyDistanceKm(
     resolveDestinationCoords(destinationQuery) ||
     DESTINATION_CENTERS[property.destination.toLowerCase()] ||
     [9.9312, 76.2673];
-  const dLat = toRadians(property.location.lat - center[0]);
-  const dLng = toRadians(property.location.lng - center[1]);
-  const lat1 = toRadians(center[0]);
-  const lat2 = toRadians(property.location.lat);
+  return calculateHaversineKm(
+    center[0],
+    center[1],
+    property.location.lat,
+    property.location.lng
+  );
+}
 
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return EARTH_RADIUS_KM * c;
+export interface PlaceCoordinateCandidate {
+  id: string;
+  name: string;
+  area?: string | null;
+  place_type?: string | null;
+  lat: number | null;
+  lng: number | null;
+}
+
+export function buildNearbyLandmarksFromCoordinates(
+  origin: { lat: number; lng: number },
+  places: PlaceCoordinateCandidate[],
+  limit = 5
+): NearbyLandmark[] {
+  if (
+    !Number.isFinite(origin.lat) ||
+    !Number.isFinite(origin.lng) ||
+    !Array.isArray(places)
+  ) {
+    return [];
+  }
+
+  return places
+    .filter(
+      (p) =>
+        typeof p.lat === "number" &&
+        typeof p.lng === "number" &&
+        Number.isFinite(p.lat) &&
+        Number.isFinite(p.lng) &&
+        !(p.lat === 0 && p.lng === 0)
+    )
+    .map((p) => {
+      const km = calculateHaversineKm(origin.lat, origin.lng, p.lat!, p.lng!);
+      return {
+        id: p.id,
+        name: p.name,
+        area: p.area ?? null,
+        placeType: p.place_type ?? null,
+        lat: p.lat!,
+        lng: p.lng!,
+        distanceKm: Math.round(km * 100) / 100
+      };
+    })
+    .sort((a, b) => a.distanceKm - b.distanceKm)
+    .slice(0, Math.max(0, limit));
+}
+
+export function extractStayWellnessGroups(
+  property: Pick<HotelProperty, "amenities" | "wellness">
+): StayWellnessGroup[] {
+  if (property.wellness && property.wellness.length > 0) {
+    return property.wellness.filter((g) => g.items.length > 0);
+  }
+
+  const groups: StayWellnessGroup[] = [];
+  if (property.amenities.includes("Ayurvedic Spa")) {
+    groups.push({
+      title: "Spa & Ayurveda",
+      items: ["Ayurvedic Spa"]
+    });
+  }
+  if (property.amenities.includes("Swimming Pool")) {
+    groups.push({
+      title: "Water & Pool",
+      items: ["Swimming Pool"]
+    });
+  }
+  return groups;
 }
 
 export function normalizeStaySort(raw?: string | null): StaySortOption {

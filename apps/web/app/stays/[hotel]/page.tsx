@@ -1,7 +1,12 @@
 import React from "react";
 import { notFound } from "next/navigation";
-import { getHotelProvider } from "@letgetgo/db";
+import {
+  addDaysToIsoDate,
+  getHotelProvider,
+  getKolkataTodayIsoDate
+} from "@letgetgo/db";
 import { RecentViewItem } from "../../../components/recent-view-tracker";
+import { getStayNearbyLandmarks } from "../../../lib/stays-detail";
 import { HotelDetailClient } from "./hotel-client";
 
 interface HotelDetailPageProps {
@@ -10,6 +15,7 @@ interface HotelDetailPageProps {
     checkin?: string;
     checkout?: string;
     guests?: string;
+    tab?: string;
   }>;
 }
 
@@ -18,7 +24,7 @@ export default async function HotelDetailPage({
   searchParams
 }: HotelDetailPageProps) {
   const { hotel: slug } = await params;
-  const { checkin, checkout, guests } = await searchParams;
+  const { checkin, checkout, guests, tab } = await searchParams;
 
   const provider = getHotelProvider();
   if (!provider) {
@@ -34,6 +40,23 @@ export default async function HotelDetailPage({
   if (!property) {
     notFound();
   }
+
+  const todayIst = getKolkataTodayIsoDate();
+  const safeCheckin =
+    checkin && /^\d{4}-\d{2}-\d{2}$/.test(checkin) && checkin >= todayIst
+      ? checkin
+      : addDaysToIsoDate(todayIst, 1);
+  const safeCheckout =
+    checkout && /^\d{4}-\d{2}-\d{2}$/.test(checkout) && checkout > safeCheckin
+      ? checkout
+      : addDaysToIsoDate(safeCheckin, 2);
+
+  const [destinationSearch, nearbyLandmarks] = await Promise.all([
+    provider.search({ destination: property.destination }),
+    getStayNearbyLandmarks(property)
+  ]);
+
+  const parsedGuests = Math.max(1, guests ? parseInt(guests, 10) || 2 : 2);
 
   return (
     <>
@@ -58,9 +81,12 @@ export default async function HotelDetailPage({
       )}
       <HotelDetailClient
         property={property}
-        checkin={checkin}
-        checkout={checkout}
-        guests={guests ? parseInt(guests, 10) : 2}
+        checkin={safeCheckin}
+        checkout={safeCheckout}
+        guests={parsedGuests}
+        destinationPropertyCount={destinationSearch.totalResults}
+        nearbyLandmarks={nearbyLandmarks}
+        initialTab={tab}
       />
     </>
   );

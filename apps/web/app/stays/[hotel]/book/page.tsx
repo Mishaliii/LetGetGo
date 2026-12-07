@@ -1,6 +1,10 @@
 import React from "react";
 import { notFound } from "next/navigation";
-import { getHotelProvider } from "@letgetgo/db";
+import {
+  addDaysToIsoDate,
+  getHotelProvider,
+  getKolkataTodayIsoDate
+} from "@letgetgo/db";
 import { getSignedInBookingPrefill } from "../../../../lib/account";
 import { StayBookClient } from "./book-client";
 
@@ -37,9 +41,16 @@ export default async function StayBookPage({
     notFound();
   }
 
-  const defaultCheckin = checkin || "2026-12-01";
-  const defaultCheckout = checkout || "2026-12-03";
-  const parsedGuests = guests ? parseInt(guests, 10) : 2;
+  const todayIst = getKolkataTodayIsoDate();
+  const defaultCheckin =
+    checkin && /^\d{4}-\d{2}-\d{2}$/.test(checkin) && checkin >= todayIst
+      ? checkin
+      : addDaysToIsoDate(todayIst, 1);
+  const defaultCheckout =
+    checkout && /^\d{4}-\d{2}-\d{2}$/.test(checkout) && checkout > defaultCheckin
+      ? checkout
+      : addDaysToIsoDate(defaultCheckin, 2);
+  const parsedGuests = Math.max(1, guests ? parseInt(guests, 10) || 2 : 2);
   const savedProfile = await getSignedInBookingPrefill();
 
   return (
@@ -53,7 +64,7 @@ export default async function StayBookPage({
             Provider: <strong>{provider.name}</strong>
           </span>
           <span>
-            {provider.isDemo ? "Demo Checkout (No Payment - AGENTS.md §3b)" : "Live Booking"}
+            {provider.isDemo ? "Demo Checkout (No Payment - AGENTS.md §3b)" : "Live Stay Request"}
           </span>
         </div>
       )}
