@@ -2,7 +2,11 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { getApprovedPhotoByPath, getPhotoAttribution } from "../lib/photo-manifest";
+import {
+  getApprovedPhotoByPath,
+  getPhotoAttribution,
+  PHOTO_BLUR_DATA_URL
+} from "../lib/photo-manifest";
 
 interface LabelledPlaceholderProps {
   title: string;
@@ -29,7 +33,11 @@ export function LabelledPlaceholder({
   caption,
   alt
 }: LabelledPlaceholderProps) {
-  const [imageError, setImageError] = useState(false);
+  const [erroredSrc, setErroredSrc] = useState<string | null>(null);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+
+  const imageError = Boolean(src && erroredSrc === src);
+  const isLoaded = Boolean(src && loadedSrc === src);
 
   // If a valid image URL is provided (not an SVG placeholder or demo URL) and has not errored:
   const hasRealPhoto = Boolean(
@@ -62,15 +70,25 @@ export function LabelledPlaceholder({
         style={containerStyle}
         className={`relative w-full overflow-hidden bg-ground flex flex-col ${aspect} ${className}`}
       >
-        <div className="relative flex-1 min-h-[108px] w-full">
+        <div className="relative flex-1 min-h-[108px] w-full bg-ground">
+          {!isLoaded && (
+            <div
+              data-testid="photo-skeleton"
+              aria-hidden="true"
+              className="absolute inset-0 bg-ground motion-safe:animate-pulse"
+            />
+          )}
           <Image
             src={src}
             alt={resolvedAlt}
             fill
             priority={priority}
             sizes={sizes}
+            placeholder="blur"
+            blurDataURL={PHOTO_BLUR_DATA_URL}
             className="object-cover"
-            onError={() => setImageError(true)}
+            onLoad={() => setLoadedSrc(src)}
+            onError={() => setErroredSrc(src)}
           />
           {(category || isDemo) && (
             <div className="absolute top-2 inset-x-2 z-10 flex items-start justify-between gap-1.5 pointer-events-none">

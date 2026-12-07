@@ -175,66 +175,72 @@ describe("Flights Journey UI & Demo Compliance (Slice C14c)", () => {
   });
 
   it("renders Return and Hide multi flight check-in filters ONLY when offers support them", () => {
-    const html = renderToString(
-      React.createElement(FlightsResultsClient, {
-        initialResult: {
-          origin: "DEL",
-          destination: "COK",
-          date: "2026-12-05",
-          isDemo: true,
-          providerName: "DemoFlightProvider",
-          totalCount: 1,
-          dateFares: { "2026-12-05": 5490 },
-          offers: [
-            {
-              id: "demo-sa-del-cok-sa-101-2026-12-05",
-              airline: "Sample Air",
-              airlineCode: "SA",
-              origin: "DEL",
-              destination: "COK",
-              departureTime: "06:05",
-              arrivalTime: "09:20",
-              duration: "3h 15m",
-              stops: 0,
-              segments: [],
-              price: {
-                baseFarePaise: 549000,
-                taxesPaise: 65900,
-                feesPaise: 35000,
-                totalPaise: 649900,
-                totalInr: 6499,
-                currency: "INR"
-              },
-              isDemo: true,
-              createdAt: "2026-12-01T00:00:00.000Z",
-              expiresAt: "2026-12-01T00:15:00.000Z",
-              seatsRemaining: 5,
-              baggage: { cabin: "", checkin: "" },
-              cancellationPolicy: {
-                refundable: false,
-                penaltyFeePaise: 0,
-                refundTerms: ""
-              },
-              sellerDisclosure: "",
-              multiFlightCheckIn: false,
-              returnDepartureTime: "14:00"
-            }
-          ]
-        },
-        searchParams: {
-          from: "DEL",
-          to: "COK",
-          date: "2026-12-05",
-          pax: 1,
-          trip: "roundtrip"
-        }
-      })
-    );
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-04T06:00:00.000Z"));
+    try {
+      const html = renderToString(
+        React.createElement(FlightsResultsClient, {
+          initialResult: {
+            origin: "DEL",
+            destination: "COK",
+            date: "2026-12-05",
+            isDemo: true,
+            providerName: "DemoFlightProvider",
+            totalCount: 1,
+            dateFares: { "2026-12-05": 5490 },
+            offers: [
+              {
+                id: "demo-sa-del-cok-sa-101-2026-12-05",
+                airline: "Sample Air",
+                airlineCode: "SA",
+                origin: "DEL",
+                destination: "COK",
+                departureTime: "06:05",
+                arrivalTime: "09:20",
+                duration: "3h 15m",
+                stops: 0,
+                segments: [],
+                price: {
+                  baseFarePaise: 549000,
+                  taxesPaise: 65900,
+                  feesPaise: 35000,
+                  totalPaise: 649900,
+                  totalInr: 6499,
+                  currency: "INR"
+                },
+                isDemo: true,
+                createdAt: "2026-12-01T00:00:00.000Z",
+                expiresAt: "2026-12-01T00:15:00.000Z",
+                seatsRemaining: 5,
+                baggage: { cabin: "", checkin: "" },
+                cancellationPolicy: {
+                  refundable: false,
+                  penaltyFeePaise: 0,
+                  refundTerms: ""
+                },
+                sellerDisclosure: "",
+                multiFlightCheckIn: false,
+                returnDepartureTime: "14:00"
+              }
+            ]
+          },
+          searchParams: {
+            from: "DEL",
+            to: "COK",
+            date: "2026-12-05",
+            pax: 1,
+            trip: "roundtrip"
+          }
+        })
+      );
 
-    expect(html).toContain("Fare Calendar");
-    expect(html).toContain("Hide multi flight check-in");
-    expect(html).toContain(">Return<");
-    expect(html).toContain("Flight Details");
+      expect(html).toContain("Fare Calendar");
+      expect(html).toContain("Hide multi flight check-in");
+      expect(html).toContain(">Return<");
+      expect(html).toContain("Flight Details");
+    } finally {
+      vi.useRealTimers();
+    }
 
     const cardHtml = renderToString(
       React.createElement(FlightResultCard, {

@@ -6,7 +6,12 @@ import Image from "next/image";
 import { PillButton } from "@letgetgo/ui";
 import type { SamplePackageItem } from "@letgetgo/db";
 import type { DestinationRow } from "../lib/catalogue";
-import { getApprovedPhoto, getApprovedPhotoByPath, getPhotoAttribution } from "../lib/photo-manifest";
+import {
+  getApprovedPhoto,
+  getApprovedPhotoByPath,
+  getPhotoAttribution,
+  PHOTO_BLUR_DATA_URL
+} from "../lib/photo-manifest";
 import { useCarouselScroll } from "../lib/use-carousel-scroll";
 import { KERALA_AIRPORT_GATEWAYS } from "../lib/flights-gateways";
 import { MapLibreOverview } from "./maplibre-overview";
@@ -323,11 +328,13 @@ export function FlightsGuideSections({
                         >
                           <div className="relative w-full h-40 bg-ground">
                             {cardPhoto?.path && (
-                              <Image
+                                <Image
                                 src={cardPhoto.path}
                                 alt={cardPhoto.alt || `${dest.name}, Kerala`}
                                 fill
                                 sizes="288px"
+                                placeholder="blur"
+                                blurDataURL={PHOTO_BLUR_DATA_URL}
                                 className="object-cover transition-transform duration-300 motion-safe:group-hover:scale-105"
                               />
                             )}
@@ -407,6 +414,8 @@ export function FlightsGuideSections({
                             alt={pkgMeta?.alt || pkg.title}
                             fill
                             sizes="288px"
+                            placeholder="blur"
+                            blurDataURL={PHOTO_BLUR_DATA_URL}
                             className="object-cover transition-transform duration-300 motion-safe:group-hover:scale-105"
                           />
                         )}

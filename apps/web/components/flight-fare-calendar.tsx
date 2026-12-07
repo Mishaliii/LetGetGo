@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Calendar } from "lucide-react";
+import { formatFlightDateReadable, getKolkataTodayIsoDate } from "@letgetgo/db";
 
 export interface FlightFareCalendarProps {
   dateFareEntries: Array<[string, number]>;
@@ -22,7 +23,9 @@ export function FlightFareCalendar({
   isPending,
   onSelectDate
 }: FlightFareCalendarProps) {
-  if (dateFareEntries.length === 0) return null;
+  const todayIso = getKolkataTodayIsoDate();
+  const validEntries = dateFareEntries.filter(([dateStr]) => dateStr >= todayIso);
+  if (validEntries.length === 0) return null;
 
   return (
     <section aria-label="Fare Calendar" className="space-y-2">
@@ -37,12 +40,9 @@ export function FlightFareCalendar({
       </div>
       <div className="bg-white rounded-md border border-line p-2.5 overflow-x-auto">
         <div className="flex items-center gap-2 min-w-max">
-          {dateFareEntries.map(([dateStr, fareInr]) => {
+          {validEntries.map(([dateStr, fareInr]) => {
             const isSelected = dateStr === selectedDate;
-            const dateObj = new Date(dateStr);
-            const dayName = dateObj.toLocaleDateString("en-IN", { weekday: "short" });
-            const dayNum = dateObj.getDate();
-            const monthName = dateObj.toLocaleDateString("en-IN", { month: "short" });
+            const readableDate = formatFlightDateReadable(dateStr);
 
             return (
               <button
@@ -50,6 +50,7 @@ export function FlightFareCalendar({
                 type="button"
                 disabled={isPending}
                 onClick={() => onSelectDate(dateStr)}
+                data-date={dateStr}
                 className={`px-3 py-1.5 rounded-md border transition-colors cursor-pointer flex flex-col items-center min-w-[88px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue ${
                   isSelected
                     ? "bg-navy text-white border-navy font-semibold"
@@ -57,7 +58,7 @@ export function FlightFareCalendar({
                 }`}
               >
                 <span className="text-[11px] uppercase tracking-wider">
-                  {dayName}, {dayNum} {monthName}
+                  {readableDate}
                 </span>
                 <span className="text-xs font-bold mt-0.5">
                   ₹{fareInr.toLocaleString("en-IN")}

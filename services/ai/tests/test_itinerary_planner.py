@@ -20,15 +20,15 @@ def test_itinerary_deterministic_generation_5_day():
     assert plan.duration_days == 5
     assert len(plan.days) == 5
     assert plan.ai_disclosure == MANDATORY_DISCLOSURE
-    assert plan.budget_label == "Editor estimate"
+    assert plan.budget_label == "Sample"
     assert plan.total_estimated_budget_inr > 0
     assert "Cochin International Airport" in plan.start_location
 
     for day in plan.days:
         assert day.destination_slug in PILOT_DESTINATIONS
-        assert day.morning.cost_label in ["Editor estimate", "Included", "Sample"]
-        assert day.afternoon.cost_label in ["Editor estimate", "Included", "Sample"]
-        assert day.evening.cost_label in ["Editor estimate", "Included", "Sample"]
+        assert day.morning.cost_label in ["Sample", "Included"]
+        assert day.afternoon.cost_label in ["Sample", "Included"]
+        assert day.evening.cost_label in ["Sample", "Included"]
         if day.stay:
             assert day.stay.price_label == "Sample"
             assert "Sample" in day.stay.stay_name
@@ -96,7 +96,7 @@ def test_plan_api_endpoint():
     assert data["duration_days"] == 3
     assert len(data["days"]) == 3
     assert data["ai_disclosure"] == MANDATORY_DISCLOSURE
-    assert data["budget_label"] == "Editor estimate"
+    assert data["budget_label"] == "Sample"
 
 
 def test_plan_stream_endpoint():

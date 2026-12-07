@@ -47,9 +47,11 @@ test.describe("Slice C8: Streaming AI Kerala Itinerary Planner (/plan)", () => {
     const placeLink = page.locator('a[href*="/kerala/"]').first();
     await expect(placeLink).toBeVisible();
 
-    // Verify sample transfer rates copy and budget warning when above typed budget
+    // Verify sample transfer rates copy, Sample labels (no Editor estimate on sample plan), and budget warning
     await expect(page.getByText(/sample transfer rates/i).first()).toBeVisible();
     await expect(page.getByText(/verified transfer rates/i)).toHaveCount(0);
+    await expect(page.getByText("Sample").first()).toBeVisible();
+    await expect(page.getByText(/Editor estimate/i)).toHaveCount(0);
 
     await page.getByLabel("Target budget in INR").fill("5000");
     await expect(page.getByText(/This plan is above your budget/i)).toBeVisible();

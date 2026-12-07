@@ -1,5 +1,5 @@
 import React from "react";
-import { DEMO_AIRPORTS, type FlightOffer } from "@letgetgo/db";
+import { DEMO_AIRPORTS, formatFlightDateReadable, type FlightOffer } from "@letgetgo/db";
 import { Plane, PlaneTakeoff, PlaneLanding, Briefcase } from "lucide-react";
 
 export interface FlightBookingTripCardProps {
@@ -14,14 +14,7 @@ function getCityName(code: string, fallback?: string): string {
 function extractTravelDateLabel(offerId: string): string {
   const match = offerId.match(/(\d{4}-\d{2}-\d{2})$/);
   if (!match) return "Scheduled departure";
-  const d = new Date(`${match[1]}T00:00:00`);
-  if (Number.isNaN(d.getTime())) return match[1]!;
-  return d.toLocaleDateString("en-IN", {
-    weekday: "long",
-    day: "2-digit",
-    month: "short",
-    year: "numeric"
-  });
+  return formatFlightDateReadable(match[1]!);
 }
 
 export function FlightBookingTripCard({
