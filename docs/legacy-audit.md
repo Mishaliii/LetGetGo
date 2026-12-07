@@ -19,6 +19,7 @@ This document classifies every legacy asset, logo, text snippet, and media eleme
 | Ritz-Carlton, OYO, eDreams references | `third-party (banned)` | **Strictly Banned.** Third-party hotel chain and OTA names/logos are completely removed. |
 | Airline logos (IndiGo, Air India, Emirates, etc.) | `third-party (banned)` | **Strictly Banned.** Per `AGENTS.md` §3b, airline names are rendered as clean text and IATA codes (e.g., `6E`, `AI`) unless a licensed partner API feed supplies logos. |
 | `legacy/.../images/icons/social/*` | `company-owned` | Generic social icons (Facebook, Instagram, Twitter, LinkedIn) implemented using standard inline SVGs or Lucide icons. |
+| OpenStreetMap place coordinates & map data (`scripts/import-osm-places.ts`, MapLibre map layers) | `licensed / ODbL 1.0` | **OpenStreetMap ODbL 1.0.** Draft place candidates imported from OpenStreetMap Overpass API include `source_note = "OpenStreetMap contributors, ODbL"` (no ratings, photos, or opening hours imported). Required public attribution on destination/place pages and map layers: `Map data OpenStreetMap contributors`. |
 
 ---
 

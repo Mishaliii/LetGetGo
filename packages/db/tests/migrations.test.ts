@@ -22,6 +22,27 @@ describe("Supabase SQL Migrations & RLS Policies Verification", () => {
     expect(files).toContain("0012_trip_space.sql");
     expect(files).toContain("0013_fix_trip_owner_role.sql");
     expect(files).toContain("0014_cleanup_test_rows.sql");
+    expect(files).toContain("0019_destination_detail_fields.sql");
+    expect(files).toContain("0020_fix_destinations_read_policy.sql");
+  });
+
+  it("verifies 0019_destination_detail_fields migration adds missing destination detail columns and 0020 preserves content-manager RLS", () => {
+    const m19Sql = fs.readFileSync(
+      path.join(migrationsDir, "0019_destination_detail_fields.sql"),
+      "utf-8"
+    );
+    const m20Sql = fs.readFileSync(
+      path.join(migrationsDir, "0020_fix_destinations_read_policy.sql"),
+      "utf-8"
+    );
+    expect(m19Sql).toContain("ALTER TABLE public.destinations");
+    expect(m19Sql).toContain("best_time_to_visit");
+    expect(m19Sql).toContain("how_to_reach_road");
+    expect(m19Sql).toContain("how_to_reach_rail");
+    expect(m19Sql).toContain("how_to_reach_air");
+    expect(m20Sql).toContain("destinations_read");
+    expect(m20Sql).toContain("status = 'published'");
+    expect(m20Sql).toContain("private.is_content_manager(auth.uid())");
   });
 
   it("verifies 0014_cleanup_test_rows migration deletes ops-dest- and ops-route test rows", () => {

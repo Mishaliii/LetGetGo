@@ -119,6 +119,10 @@ export interface Database {
           lat: number | null;
           lng: number | null;
           hero_image_url: string | null;
+          best_time_to_visit: string | null;
+          how_to_reach_road: string | null;
+          how_to_reach_rail: string | null;
+          how_to_reach_air: string | null;
           status: ContentStatus;
           published_at: string | null;
           created_at: string;
@@ -136,6 +140,10 @@ export interface Database {
           lat?: number | null;
           lng?: number | null;
           hero_image_url?: string | null;
+          best_time_to_visit?: string | null;
+          how_to_reach_road?: string | null;
+          how_to_reach_rail?: string | null;
+          how_to_reach_air?: string | null;
           status?: ContentStatus;
           published_at?: string | null;
           created_at?: string;
@@ -153,6 +161,10 @@ export interface Database {
           lat?: number | null;
           lng?: number | null;
           hero_image_url?: string | null;
+          best_time_to_visit?: string | null;
+          how_to_reach_road?: string | null;
+          how_to_reach_rail?: string | null;
+          how_to_reach_air?: string | null;
           status?: ContentStatus;
           published_at?: string | null;
           created_at?: string;

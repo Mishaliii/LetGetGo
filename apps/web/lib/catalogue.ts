@@ -4,13 +4,21 @@ import {
   createSupabaseBrowserClient,
   assertSupabaseConfigured,
   isSupabaseConfigured,
-  getMinReviewsForBest
+  getMinReviewsForBest,
+  getHotelProvider
 } from "@letgetgo/db";
-import type { Database, PlaceWithDetails, PlaceRatingRow, ReviewRow } from "@letgetgo/db";
+import type {
+  Database,
+  HotelProperty,
+  PlaceWithDetails,
+  PlaceRatingRow,
+  ReviewRow
+} from "@letgetgo/db";
 import {
   FALLBACK_HERO_DESTINATIONS,
   FALLBACK_PILOT_DESTINATIONS,
-  FALLBACK_PILOT_PLACES
+  FALLBACK_PILOT_PLACES,
+  SAMPLE_PACKAGE_CARDS
 } from "./demo-adapter";
 import type { NearbyDestinationItem } from "./nearby";
 import { getApprovedPhoto } from "./photo-manifest";
@@ -36,6 +44,22 @@ export interface HeroDestinationItem {
   fromPricePaise: number | null;
 }
 
+export interface DestinationPackageCard {
+  id: string;
+  title: string;
+  description: string;
+  duration: string;
+  priceText: string;
+  isDemo: boolean;
+  heroImageUrl: string | null;
+  targetUrl: string;
+}
+
+export interface DestinationPublishedReview extends ReviewRow {
+  place_name: string;
+  place_slug: string;
+}
+
 export interface DestinationWithPlaces extends DestinationRow {
   places: Array<PlaceWithDetails & { primaryMedia?: PlaceMediaRow | null }>;
   media: PlaceMediaRow[];
@@ -44,6 +68,10 @@ export interface DestinationWithPlaces extends DestinationRow {
     lowestPriceInr: number | null;
     vehicleType?: string | null;
   }>;
+  publishedReviews?: DestinationPublishedReview[];
+  stays?: HotelProperty[];
+  staysIsDemo?: boolean;
+  packages?: DestinationPackageCard[];
 }
 
 export interface PlaceDetailResult {
@@ -272,35 +300,155 @@ export async function getNearbyDestinations(): Promise<NearbyDestinationItem[]> 
   }
 }
 
+function resolveDestinationSlugAlias(slug: string): string {
+  const normalized = slug.trim().toLowerCase();
+  if (
+    normalized === "fort-kochi" ||
+    normalized === "kochi-fort-kochi" ||
+    normalized === "kochi-and-fort-kochi"
+  ) {
+    return "kochi";
+  }
+  return normalized;
+}
+
+function getDestinationMatchTerms(dest: { slug: string; name: string }): string[] {
+  const baseSlug = resolveDestinationSlugAlias(dest.slug);
+  const terms = new Set<string>([baseSlug, dest.slug.toLowerCase(), dest.name.toLowerCase()]);
+  if (baseSlug === "kochi") {
+    terms.add("kochi");
+    terms.add("fort kochi");
+  }
+  return Array.from(terms).filter(Boolean);
+}
+
+async function loadDestinationRelatedOfferings(dest: {
+  slug: string;
+  name: string;
+}): Promise<{
+  stays: HotelProperty[];
+  staysIsDemo: boolean;
+  packages: DestinationPackageCard[];
+}> {
+  const matchTerms = getDestinationMatchTerms(dest);
+
+  let stays: HotelProperty[] = [];
+  let staysIsDemo = false;
+  try {
+    const provider = getHotelProvider();
+    if (provider) {
+      staysIsDemo = provider.isDemo;
+      const searchQuery = resolveDestinationSlugAlias(dest.slug) === "kochi" ? "Kochi" : dest.name;
+      const result = await provider.search({ destination: searchQuery });
+      stays = result.properties;
+    }
+  } catch {
+    stays = [];
+  }
+
+  let packages: DestinationPackageCard[] = [];
+  try {
+    const supabase = await getWebSupabaseClient();
+    const { data: pkgRows } = await supabase
+      .from("packages" as unknown as "destinations")
+      .select("id, slug, title, destination, duration_days, base_price_paise, description, status, hero_image_url")
+      .eq("status", "published");
+
+    if (Array.isArray(pkgRows) && pkgRows.length > 0) {
+      const typed = pkgRows as unknown as Array<{
+        id: string;
+        slug: string;
+        title: string;
+        destination: string;
+        duration_days: number;
+        base_price_paise: number;
+        description: string;
+        hero_image_url?: string | null;
+      }>;
+      packages = typed
+        .filter((p) => matchTerms.some((t) => p.destination.toLowerCase().includes(t)))
+        .map((p) => ({
+          id: p.id,
+          title: p.title,
+          description: p.description,
+          duration: `${p.duration_days} Days`,
+          priceText: `₹ ${Math.round(p.base_price_paise / 100).toLocaleString("en-IN")}`,
+          isDemo: false,
+          heroImageUrl: p.hero_image_url || null,
+          targetUrl: `/packages?loc=${encodeURIComponent(dest.slug)}`
+        }));
+    }
+  } catch {
+    packages = [];
+  }
+
+  if (
+    packages.length === 0 &&
+    (process.env.FLIGHT_PROVIDER || "demo").toLowerCase() === "demo"
+  ) {
+    packages = SAMPLE_PACKAGE_CARDS.filter((pkg) =>
+      matchTerms.some((t) => pkg.category.toLowerCase().includes(t))
+    ).map((pkg) => ({
+      id: pkg.id,
+      title: pkg.title,
+      description: pkg.description,
+      duration: pkg.duration || "2 Nights / 3 Days",
+      priceText: pkg.priceText,
+      isDemo: pkg.isDemo,
+      heroImageUrl: pkg.imageUrl || null,
+      targetUrl: pkg.targetUrl
+    }));
+  }
+
+  return { stays, staysIsDemo, packages };
+}
+
 /**
  * Fetches single published destination by slug with source metadata.
  */
 export async function getDestinationBySlugWithSource(
   slug: string
 ): Promise<DestinationQueryResult<DestinationWithPlaces | null>> {
+  const canonicalSlug = resolveDestinationSlugAlias(slug);
   try {
     const supabase = await getWebSupabaseClient();
 
-    // 1. Destination
-    const { data: dest, error: destError } = await supabase
+    // 1. Destination (try exact slug first, then canonical alias e.g. fort-kochi -> kochi)
+    let { data: dest, error: destError } = await supabase
       .from("destinations")
       .select("*")
       .eq("slug", slug)
       .eq("status", "published")
       .maybeSingle();
 
+    if ((!dest || destError) && canonicalSlug !== slug.toLowerCase()) {
+      const aliasRes = await supabase
+        .from("destinations")
+        .select("*")
+        .eq("slug", canonicalSlug)
+        .eq("status", "published")
+        .maybeSingle();
+      dest = aliasRes.data;
+      destError = aliasRes.error;
+    }
+
     if (destError || !dest) {
       if (destError) {
         console.warn(`[Catalogue] Error fetching destination ${slug}:`, destError.message);
       }
-      const fallback = FALLBACK_PILOT_DESTINATIONS.find((d) => d.slug === slug);
+      const fallback =
+        FALLBACK_PILOT_DESTINATIONS.find((d) => d.slug === slug) ||
+        FALLBACK_PILOT_DESTINATIONS.find((d) => d.slug === canonicalSlug);
       if (fallback) {
+        const offerings = await loadDestinationRelatedOfferings(fallback);
         return {
           data: {
             ...fallback,
             places: [],
             media: [],
-            routes: []
+            routes: [],
+            publishedReviews: [],
+            ...offerings
           },
           source: "fallback"
         };
@@ -319,41 +467,73 @@ export async function getDestinationBySlugWithSource(
     const placeList = places || [];
     const placeIds = placeList.map((p) => p.id);
 
-    // 3. Place Media & Place Ratings
+    // 3. Place Media (destination + places, published only), Place Ratings & Published Reviews
     let mediaList: PlaceMediaRow[] = [];
     let ratingsList: PlaceRatingRow[] = [];
+    let publishedReviews: DestinationPublishedReview[] = [];
+
+    const mediaQuery =
+      placeIds.length > 0
+        ? supabase
+            .from("place_media")
+            .select("*")
+            .eq("status", "published")
+            .or(`destination_id.eq.${dest.id},place_id.in.(${placeIds.join(",")})`)
+            .order("sort_order", { ascending: true })
+        : supabase
+            .from("place_media")
+            .select("*")
+            .eq("status", "published")
+            .eq("destination_id", dest.id)
+            .order("sort_order", { ascending: true });
+
     if (placeIds.length > 0) {
-      const [{ data: media }, { data: ratings }] = await Promise.all([
-        supabase
-          .from("place_media")
-          .select("*")
-          .in("place_id", placeIds)
-          .order("sort_order", { ascending: true }),
+      const [{ data: media }, { data: ratings }, { data: revRows }] = await Promise.all([
+        mediaQuery,
         supabase
           .from("place_ratings")
           .select("*")
+          .in("place_id", placeIds),
+        supabase
+          .from("reviews")
+          .select("*")
+          .eq("status", "published")
           .in("place_id", placeIds)
+          .order("created_at", { ascending: false })
       ]);
       mediaList = media || [];
       ratingsList = (ratings as PlaceRatingRow[]) || [];
+      const placeById = new Map(placeList.map((p) => [p.id, p]));
+      publishedReviews = ((revRows as ReviewRow[]) || []).map((rev) => {
+        const matched = placeById.get(rev.place_id);
+        return {
+          ...rev,
+          place_name: matched?.name || dest.name,
+          place_slug: matched?.slug || ""
+        };
+      });
+    } else {
+      const { data: media } = await mediaQuery;
+      mediaList = media || [];
     }
 
     // Attach primary media and rating to each place
-    const enrichedPlaces: Array<PlaceWithDetails & { primaryMedia?: PlaceMediaRow | null }> = placeList.map((p) => {
-      const pMedia = mediaList.filter((m) => m.place_id === p.id);
-      const primaryMedia =
-        pMedia.find((m) => m.is_primary) ||
-        pMedia[0] ||
-        null;
-      const rating = ratingsList.find((r) => r.place_id === p.id) || null;
-      return {
-        ...p,
-        primaryMedia,
-        primary_media: primaryMedia,
-        media: pMedia,
-        rating
-      };
-    });
+    const enrichedPlaces: Array<PlaceWithDetails & { primaryMedia?: PlaceMediaRow | null }> =
+      placeList.map((p) => {
+        const pMedia = mediaList.filter((m) => m.place_id === p.id);
+        const primaryMedia =
+          pMedia.find((m) => m.is_primary) ||
+          pMedia[0] ||
+          null;
+        const rating = ratingsList.find((r) => r.place_id === p.id) || null;
+        return {
+          ...p,
+          primaryMedia,
+          primary_media: primaryMedia,
+          media: pMedia,
+          rating
+        };
+      });
 
     // 4. Relevant Published Transfer Routes and lowest active fare
     const { data: routes } = await supabase
@@ -361,11 +541,14 @@ export async function getDestinationBySlugWithSource(
       .select("*")
       .eq("published", true);
 
-    const relevantRoutes = (routes || []).filter(
-      (r) =>
-        r.destination_name.toLowerCase().includes(dest.name.toLowerCase()) ||
-        r.origin_name.toLowerCase().includes(dest.name.toLowerCase()) ||
-        r.slug.toLowerCase().includes(dest.slug.toLowerCase())
+    const destTerms = getDestinationMatchTerms(dest);
+    const relevantRoutes = (routes || []).filter((r) =>
+      destTerms.some(
+        (term) =>
+          r.destination_name.toLowerCase().includes(term) ||
+          r.origin_name.toLowerCase().includes(term) ||
+          r.slug.toLowerCase().includes(term)
+      )
     );
 
     const routeIds = relevantRoutes.map((r) => r.id);
@@ -388,26 +571,37 @@ export async function getDestinationBySlugWithSource(
       };
     });
 
+    const offerings = await loadDestinationRelatedOfferings(dest);
+
     return {
       data: {
         ...dest,
         places: enrichedPlaces,
         media: mediaList,
-        routes: routeItems
+        routes: routeItems,
+        publishedReviews,
+        ...offerings
       },
       source: "database"
     };
   } catch (err) {
     console.warn(`[Catalogue] Exception reading destination ${slug} from database:`, err);
-    const fallback = FALLBACK_PILOT_DESTINATIONS.find((d) => d.slug === slug);
+    const fallback =
+      FALLBACK_PILOT_DESTINATIONS.find((d) => d.slug === slug) ||
+      FALLBACK_PILOT_DESTINATIONS.find((d) => d.slug === canonicalSlug);
     if (fallback) {
-      const fallbackPlaces = FALLBACK_PILOT_PLACES.filter((p) => p.destination_slug === slug);
+      const fallbackPlaces = FALLBACK_PILOT_PLACES.filter(
+        (p) => p.destination_slug === fallback.slug
+      );
+      const offerings = await loadDestinationRelatedOfferings(fallback);
       return {
         data: {
           ...fallback,
           places: fallbackPlaces,
           media: [],
-          routes: []
+          routes: [],
+          publishedReviews: [],
+          ...offerings
         },
         source: "fallback"
       };
@@ -432,6 +626,7 @@ export async function getPlaceDetailWithSource(
   destinationSlug: string,
   placeSlug: string
 ): Promise<DestinationQueryResult<PlaceDetailResult | null>> {
+  const canonicalDestSlug = resolveDestinationSlugAlias(destinationSlug);
   // If not configured and not in demo mode, fail loudly
   if (!isSupabaseConfigured() && process.env.ALLOW_DEMO_IN_PRODUCTION !== "true") {
     // When demo mode is active or dev fallback allowed, proceed to fallback
@@ -443,19 +638,34 @@ export async function getPlaceDetailWithSource(
   try {
     const supabase = await getWebSupabaseClient();
 
-    // 1. Fetch published destination
-    const { data: dest, error: destError } = await supabase
+    // 1. Fetch published destination (exact slug or canonical alias e.g. fort-kochi -> kochi)
+    let { data: dest, error: destError } = await supabase
       .from("destinations")
       .select("*")
       .eq("slug", destinationSlug)
       .eq("status", "published")
       .maybeSingle();
 
+    if ((!dest || destError) && canonicalDestSlug !== destinationSlug.toLowerCase()) {
+      const aliasRes = await supabase
+        .from("destinations")
+        .select("*")
+        .eq("slug", canonicalDestSlug)
+        .eq("status", "published")
+        .maybeSingle();
+      dest = aliasRes.data;
+      destError = aliasRes.error;
+    }
+
     if (destError || !dest) {
-      const fallbackDest = FALLBACK_PILOT_DESTINATIONS.find((d) => d.slug === destinationSlug);
+      const fallbackDest =
+        FALLBACK_PILOT_DESTINATIONS.find((d) => d.slug === destinationSlug) ||
+        FALLBACK_PILOT_DESTINATIONS.find((d) => d.slug === canonicalDestSlug);
       if (fallbackDest) {
         const fallbackPlace = FALLBACK_PILOT_PLACES.find(
-          (p) => p.destination_slug === destinationSlug && p.slug === placeSlug
+          (p) =>
+            (p.destination_slug === destinationSlug || p.destination_slug === canonicalDestSlug) &&
+            p.slug === placeSlug
         );
         if (fallbackPlace) {
           return {
