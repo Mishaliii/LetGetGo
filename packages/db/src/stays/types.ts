@@ -42,6 +42,30 @@ export interface HotelPriceBreakdown {
   currency: "INR";
 }
 
+export interface NearbyLandmark {
+  id: string;
+  name: string;
+  area?: string | null;
+  placeType?: string | null;
+  lat: number;
+  lng: number;
+  distanceKm: number;
+}
+
+export interface StayReviewItem {
+  id: string;
+  authorName: string;
+  rating: number;
+  body: string;
+  visitedOn?: string | null;
+  verifiedVisit?: boolean;
+}
+
+export interface StayWellnessGroup {
+  title: string;
+  items: string[];
+}
+
 export interface HotelProperty {
   id: string;
   slug: string;
@@ -76,6 +100,12 @@ export interface HotelProperty {
   };
   ratingScore?: number;
   viewCount?: number;
+  landmarks?: NearbyLandmark[];
+  reviews?: StayReviewItem[];
+  wellness?: StayWellnessGroup[];
+  checkInTime?: string;
+  checkOutTime?: string;
+  guestPolicy?: string;
 }
 
 export type StaySortOption =

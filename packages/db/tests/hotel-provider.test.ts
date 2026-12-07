@@ -4,6 +4,9 @@ import {
   DemoHotelProvider,
   PartnerHotelProvider,
   calculateStayPrice,
+  calculateHaversineKm,
+  buildNearbyLandmarksFromCoordinates,
+  extractStayWellnessGroups,
   DEMO_STAYS_CATALOG
 } from "../src/stays";
 
@@ -145,5 +148,38 @@ describe("HotelProvider & DemoHotelProvider Specification", () => {
 
     const byTopViewed = await provider.search({ sort: "top_viewed" });
     expect(byTopViewed.properties.length).toBe(DEMO_STAYS_CATALOG.length);
+  });
+
+  it("computes Haversine nearby landmarks from real coordinates and skips zero/null coordinates", () => {
+    const origin = { lat: 9.5255, lng: 76.3578 };
+    const places = [
+      { id: "p-far", name: "Far Beach", area: "Alappuzha", place_type: "attraction", lat: 9.493, lng: 76.318 },
+      { id: "p-near", name: "Punnamada Jetty", area: "Punnamada", place_type: "attraction", lat: 9.506, lng: 76.345 },
+      { id: "p-null", name: "Unmapped Place", area: "Unknown", place_type: "attraction", lat: null, lng: 76.3 },
+      { id: "p-zero", name: "Zero Place", area: "Zero", place_type: "attraction", lat: 0, lng: 0 }
+    ];
+
+    const landmarks = buildNearbyLandmarksFromCoordinates(origin, places, 5);
+    expect(landmarks.length).toBe(2);
+    expect(landmarks[0]!.name).toBe("Punnamada Jetty");
+    expect(landmarks[1]!.name).toBe("Far Beach");
+    expect(landmarks[0]!.distanceKm).toBeCloseTo(
+      calculateHaversineKm(origin.lat, origin.lng, 9.506, 76.345),
+      2
+    );
+  });
+
+  it("extracts Wellness groups ONLY when stay carries wellness amenities or custom wellness blocks", () => {
+    const munnarNoWellness = DEMO_STAYS_CATALOG.find(
+      (p) => p.slug === "sample-tea-mist-bungalow"
+    )!;
+    expect(extractStayWellnessGroups(munnarNoWellness)).toEqual([]);
+
+    const alappuzhaWellness = DEMO_STAYS_CATALOG.find(
+      (p) => p.slug === "sample-backwater-heritage-retreat"
+    )!;
+    const groups = extractStayWellnessGroups(alappuzhaWellness);
+    expect(groups.length).toBe(2);
+    expect(groups.map((g) => g.title)).toEqual(["Spa & Ayurveda", "Water & Pool"]);
   });
 });
