@@ -3,6 +3,7 @@ import { Poppins, Quicksand, Noto_Sans_Malayalam } from "next/font/google";
 import React from "react";
 import "./globals.css";
 import { RouteHistoryRecorder } from "../components/recent-view-tracker";
+import { ChatWidget } from "../components/chat-widget";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -43,6 +44,7 @@ export default function RootLayout({
       <body className="min-h-screen bg-white text-ink font-poppins antialiased">
         <RouteHistoryRecorder />
         {children}
+        <ChatWidget />
       </body>
     </html>
   );
