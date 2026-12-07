@@ -12,6 +12,7 @@ import { FlightResultCard } from "../../../components/flight-result-card";
 import { FlightGatewaysSection } from "../../../components/flight-gateways-section";
 import { ContextualWhatsApp } from "../../../components/contextual-whatsapp";
 import {
+  formatFlightDateReadable,
   getTimeWindowForTime,
   matchesStopsFilter,
   normalizeFlightSort,
@@ -290,7 +291,7 @@ export function FlightsResultsClient({
                     <span>{initialResult.destination}</span>
                     <span className="text-xs font-normal text-muted ml-1">
                       &bull; {filteredOffers.length}{" "}
-                      {filteredOffers.length === 1 ? "flight" : "flights"} ({searchParams.date},{" "}
+                      {filteredOffers.length === 1 ? "flight" : "flights"} ({formatFlightDateReadable(searchParams.date)},{" "}
                       {searchParams.pax} {searchParams.pax === 1 ? "passenger" : "passengers"})
                     </span>
                   </h1>

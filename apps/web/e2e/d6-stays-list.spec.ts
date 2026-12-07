@@ -18,7 +18,8 @@ test.describe("Slice D6: Legacy /stays List & MapLibre Page", () => {
     });
 
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/stays", { waitUntil: "networkidle" });
+    await page.goto("/stays", { waitUntil: "domcontentloaded" });
+    await expect(page.getByText("Demo data:")).toBeVisible();
 
     // Demo banner + Navy-to-red Stays band
     await expect(page.getByText("Demo data:")).toBeVisible();
@@ -94,7 +95,8 @@ test.describe("Slice D6: Legacy /stays List & MapLibre Page", () => {
     page
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/stays", { waitUntil: "networkidle" });
+    await page.goto("/stays", { waitUntil: "domcontentloaded" });
+    await expect(page.getByText("Demo data:")).toBeVisible();
 
     const filterBar = page.locator('section[aria-label="Stays filters"]');
     const sortTabs = page.getByRole("tablist", { name: "Sort stays" });

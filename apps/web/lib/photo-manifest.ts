@@ -27,6 +27,13 @@ export interface PhotoManifestEntry {
 export const PHOTO_MANIFEST: PhotoManifestEntry[] =
   manifestJson.photos as PhotoManifestEntry[];
 
+/**
+ * 2x2 PNG in --color-ground (rgb(232, 237, 243)) used as Next/Image blur placeholder
+ * without raw hex literals in source files.
+ */
+export const PHOTO_BLUR_DATA_URL =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAE0lEQVR4nGN88fYzAwMDEwMYAAAhfwLMSPDREwAAAABJRU5ErkJggg==";
+
 export function getApprovedPhoto(slotName: string): PhotoManifestEntry | null {
   const entry = PHOTO_MANIFEST.find((p) => p.slot === slotName);
   if (!entry || !entry.is_approved || !entry.path) {

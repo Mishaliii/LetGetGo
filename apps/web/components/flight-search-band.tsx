@@ -9,6 +9,10 @@ import {
   Loader2,
   Clock
 } from "lucide-react";
+import {
+  getKolkataTodayIsoDate,
+  getKolkataTomorrowIsoDate
+} from "@letgetgo/db";
 
 export interface FlightSearchBandProps {
   initialOrigin?: string;
@@ -34,12 +38,6 @@ const AIRPORT_OPTIONS = [
   { code: "CNN", city: "Kannur", name: "Kannur (CNN)" }
 ];
 
-function getTomorrowIsoDate(): string {
-  const d = new Date();
-  d.setDate(d.getDate() + 1);
-  return d.toISOString().split("T")[0]!;
-}
-
 /**
  * Legacy-matched navy-to-red gradient flight search band (`legacy/letgetgo flight`).
  */
@@ -58,7 +56,9 @@ export function FlightSearchBand({
   const pathname = usePathname();
   const [isPending, startTransition] = useTransition();
 
-  const defaultDeparture = initialDate || getTomorrowIsoDate();
+  const todayIso = getKolkataTodayIsoDate();
+  const defaultDeparture =
+    initialDate && initialDate >= todayIso ? initialDate : getKolkataTomorrowIsoDate();
 
   const [tripType, setTripType] = useState<"oneway" | "roundtrip" | "multicity">(initialTripType);
   const [origin, setOrigin] = useState(initialOrigin);
@@ -95,7 +95,6 @@ export function FlightSearchBand({
     });
   };
 
-  const todayIso = new Date().toISOString().split("T")[0];
   const HeadingTag = headingAs;
 
   return (

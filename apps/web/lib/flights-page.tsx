@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import {
   getFlightProvider,
+  getKolkataTomorrowIsoDate,
   parseDepartureWindowParam,
   normalizeFlightSort,
   SAMPLE_PACKAGE_CARDS,
@@ -50,11 +51,9 @@ export function hasExplicitFlightSearchParams(params: RawFlightSearchParams): bo
   );
 }
 
-function getTomorrowIsoDate(): string {
-  const d = new Date();
-  d.setDate(d.getDate() + 1);
-  return d.toISOString().split("T")[0]!;
-}
+  // Legacy default tomorrow helper superseded by getKolkataTomorrowIsoDate
+  const getTomorrowIsoDate = getKolkataTomorrowIsoDate;
+  void getTomorrowIsoDate;
 
 export async function renderFlightsShellPage(
   params: RawFlightSearchParams,
@@ -62,7 +61,7 @@ export async function renderFlightsShellPage(
 ) {
   const from = (params.from || params.origin || "DEL").toUpperCase();
   const to = (params.to || params.destination || "COK").toUpperCase();
-  const date = params.date || getTomorrowIsoDate();
+  const date = params.date || getKolkataTomorrowIsoDate();
   const returnDate = params.returnDate || "";
   const rawPax = params.pax || params.passengers;
   const pax = Math.min(9, Math.max(1, rawPax ? parseInt(rawPax, 10) || 1 : 1));

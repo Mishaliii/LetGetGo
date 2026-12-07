@@ -15,7 +15,11 @@ import {
 import { FlightBookingFareOptions } from "../../../../components/flight-booking-fare-options";
 import { FlightBookingSummary } from "../../../../components/flight-booking-summary";
 import { ContextualWhatsApp } from "../../../../components/contextual-whatsapp";
-import type { FlightFareOption, FlightOffer } from "@letgetgo/db";
+import {
+  getKolkataTomorrowIsoDate,
+  type FlightFareOption,
+  type FlightOffer
+} from "@letgetgo/db";
 import { AlertCircle, ArrowRight, Loader2, Lock } from "lucide-react";
 
 const passengerSchema = z.object({
@@ -58,9 +62,7 @@ function createEmptyPassenger(): PassengerFormEntry {
 function extractOfferDate(offerId: string): string {
   const match = offerId.match(/(\d{4}-\d{2}-\d{2})$/);
   if (match?.[1]) return match[1];
-  const d = new Date();
-  d.setDate(d.getDate() + 1);
-  return d.toISOString().split("T")[0]!;
+  return getKolkataTomorrowIsoDate();
 }
 
 export function FlightBookClient({ offer, pax = 1 }: BookClientProps) {

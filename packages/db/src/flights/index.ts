@@ -3,6 +3,7 @@ import { DemoFlightProvider } from "./demo-provider";
 import { PartnerFlightProvider } from "./partner-provider";
 
 export * from "./types";
+export * from "./dates";
 export * from "./filters";
 export * from "./demo-provider";
 export * from "./partner-provider";

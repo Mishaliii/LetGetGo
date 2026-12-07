@@ -34,7 +34,7 @@ PILOT_DESTINATIONS = {
                 "name": "Mattancherry Palace (Dutch Palace)",
                 "type": "attraction",
                 "cost": 50,
-                "cost_label": "Editor estimate",
+                "cost_label": "Sample",
                 "desc": "Centuries-old palace featuring traditional Kerala murals depicting Hindu epics."
             },
             {
@@ -50,7 +50,7 @@ PILOT_DESTINATIONS = {
                 "name": "Fort Kochi Seafood & Syrian Christian Bistro",
                 "type": "food",
                 "cost": 650,
-                "cost_label": "Editor estimate",
+                "cost_label": "Sample",
                 "desc": "Authentic Kerala karimeen pollichathu and appam with stew."
             }
         ],
@@ -72,7 +72,7 @@ PILOT_DESTINATIONS = {
                 "name": "Eravikulam National Park (Rajamala)",
                 "type": "attraction",
                 "cost": 200,
-                "cost_label": "Editor estimate",
+                "cost_label": "Sample",
                 "desc": "High altitude shola-grassland sanctuary protecting endangered Nilgiri Tahr."
             },
             {
@@ -80,7 +80,7 @@ PILOT_DESTINATIONS = {
                 "name": "Mattupetty Dam & Lake",
                 "type": "attraction",
                 "cost": 150,
-                "cost_label": "Editor estimate",
+                "cost_label": "Sample",
                 "desc": "Scenic gravity storage reservoir surrounded by misty tea gardens and hills."
             },
             {
@@ -88,7 +88,7 @@ PILOT_DESTINATIONS = {
                 "name": "KDHP Tea Museum & Factory Tour",
                 "type": "attraction",
                 "cost": 125,
-                "cost_label": "Editor estimate",
+                "cost_label": "Sample",
                 "desc": "Century-old tea processing machinery demonstration and tea tasting session."
             },
             {
@@ -96,7 +96,7 @@ PILOT_DESTINATIONS = {
                 "name": "Top Station Mountain Crest",
                 "type": "attraction",
                 "cost": 50,
-                "cost_label": "Editor estimate",
+                "cost_label": "Sample",
                 "desc": "Highest point on Munnar-Kodaikanal road offering panoramic Western Ghats views."
             }
         ],
@@ -118,7 +118,7 @@ PILOT_DESTINATIONS = {
                 "name": "Kuttanad Canals Day Cruise",
                 "type": "leisure",
                 "cost": 1200,
-                "cost_label": "Editor estimate",
+                "cost_label": "Sample",
                 "desc": "Tranquil electric canoe cruise through below-sea-level paddy fields and backwaters."
             },
             {
@@ -156,7 +156,7 @@ PILOT_DESTINATIONS = {
                 "name": "Edakkal Caves & Petroglyphs",
                 "type": "attraction",
                 "cost": 100,
-                "cost_label": "Editor estimate",
+                "cost_label": "Sample",
                 "desc": "Prehistoric rock cleft engravings and steep hill climb with cloud views."
             },
             {
@@ -164,7 +164,7 @@ PILOT_DESTINATIONS = {
                 "name": "Banasura Sagar Earthen Dam",
                 "type": "attraction",
                 "cost": 80,
-                "cost_label": "Editor estimate",
+                "cost_label": "Sample",
                 "desc": "Largest earthen dam in India with scenic island clusters in the reservoir."
             },
             {
@@ -172,7 +172,7 @@ PILOT_DESTINATIONS = {
                 "name": "Pookode Natural Freshwater Lake",
                 "type": "leisure",
                 "cost": 50,
-                "cost_label": "Editor estimate",
+                "cost_label": "Sample",
                 "desc": "Idyllic forested lake surrounded by Western Ghats evergreen canopies."
             }
         ],
@@ -224,7 +224,7 @@ PILOT_DESTINATIONS = {
                 "name": "Kumarakom Bird Sanctuary",
                 "type": "attraction",
                 "cost": 100,
-                "cost_label": "Editor estimate",
+                "cost_label": "Sample",
                 "desc": "Vembanad lakeside sanctuary visited by migratory Siberian storks and native herons."
             },
             {
@@ -232,7 +232,7 @@ PILOT_DESTINATIONS = {
                 "name": "Vembanad Lake Sunset Cruise",
                 "type": "leisure",
                 "cost": 900,
-                "cost_label": "Editor estimate",
+                "cost_label": "Sample",
                 "desc": "Evening boat drift through Kerala's largest freshwater lake."
             }
         ],
@@ -254,7 +254,7 @@ PILOT_DESTINATIONS = {
                 "name": "Kovalam Lighthouse Beach",
                 "type": "attraction",
                 "cost": 30,
-                "cost_label": "Editor estimate",
+                "cost_label": "Sample",
                 "desc": "Curved crescent bay with landmark 30-metre striped marine lighthouse."
             },
             {
@@ -297,7 +297,7 @@ class ItineraryActivity(BaseModel):
     place_name: Optional[str] = Field(default=None, description="Name of linked place")
     activity_type: str = Field(default="attraction", description="attraction, food, leisure, or transit")
     estimated_cost_inr: int = Field(default=0, description="Estimated price in INR")
-    cost_label: str = Field(default="Editor estimate", description="Editor estimate, Sample, or Included")
+    cost_label: str = Field(default="Sample", description="Sample, Included, or admin Editor estimate")
 
 
 class ItineraryTransfer(BaseModel):
@@ -343,7 +343,7 @@ class PlanResponse(BaseModel):
     pace: str = Field(...)
     interests: List[str] = Field(default_factory=list)
     total_estimated_budget_inr: int = Field(...)
-    budget_label: str = Field(default="Editor estimate")
+    budget_label: str = Field(default="Sample")
     days: List[ItineraryDay] = Field(default_factory=list)
     sources_used: List[str] = Field(default_factory=list)
     ai_disclosure: str = Field(
@@ -521,7 +521,7 @@ def generate_deterministic_itinerary(request: PlanRequest) -> PlanResponse:
         pace=request.pace,
         interests=request.interests,
         total_estimated_budget_inr=total_budget,
-        budget_label="Editor estimate",
+        budget_label="Sample",
         days=days,
         sources_used=sorted(list(sources_used)),
         ai_disclosure="AI-generated itinerary draft — verify opening hours and live availability before booking",

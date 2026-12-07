@@ -17,7 +17,7 @@ export interface ItineraryActivity {
   place_name?: string;
   activity_type: "attraction" | "food" | "leisure" | "transit";
   estimated_cost_inr: number;
-  cost_label: "Editor estimate" | "Sample" | "Included";
+  cost_label: "Sample" | "Included" | "Editor estimate";
 }
 
 export interface ItineraryTransfer {
@@ -65,7 +65,7 @@ export interface PlanResponse {
   pace: string;
   interests: string[];
   total_estimated_budget_inr: number;
-  budget_label: "Editor estimate";
+  budget_label: "Sample" | "Editor estimate";
   days: ItineraryDay[];
   sources_used: string[];
   ai_disclosure: string;
@@ -85,7 +85,7 @@ export const PILOT_DESTINATION_DATA: Record<
       name: string;
       type: "attraction" | "food" | "leisure" | "transit";
       cost: number;
-      cost_label: "Editor estimate" | "Included";
+      cost_label: "Sample" | "Included" | "Editor estimate";
       desc: string;
     }[];
     stay: {
@@ -113,7 +113,7 @@ export const PILOT_DESTINATION_DATA: Record<
         name: "Mattancherry Palace (Dutch Palace)",
         type: "attraction",
         cost: 50,
-        cost_label: "Editor estimate",
+        cost_label: "Sample",
         desc: "Centuries-old palace featuring traditional Kerala murals depicting Hindu epics."
       },
       {
@@ -141,7 +141,7 @@ export const PILOT_DESTINATION_DATA: Record<
         name: "Eravikulam National Park (Rajamala)",
         type: "attraction",
         cost: 200,
-        cost_label: "Editor estimate",
+        cost_label: "Sample",
         desc: "High altitude shola-grassland sanctuary protecting endangered Nilgiri Tahr."
       },
       {
@@ -149,7 +149,7 @@ export const PILOT_DESTINATION_DATA: Record<
         name: "Mattupetty Dam & Lake",
         type: "attraction",
         cost: 150,
-        cost_label: "Editor estimate",
+        cost_label: "Sample",
         desc: "Scenic gravity storage reservoir surrounded by misty tea gardens and hills."
       },
       {
@@ -157,7 +157,7 @@ export const PILOT_DESTINATION_DATA: Record<
         name: "KDHP Tea Museum & Factory Tour",
         type: "attraction",
         cost: 125,
-        cost_label: "Editor estimate",
+        cost_label: "Sample",
         desc: "Century-old tea processing machinery demonstration and tea tasting session."
       }
     ],
@@ -177,7 +177,7 @@ export const PILOT_DESTINATION_DATA: Record<
         name: "Kuttanad Canals Day Cruise",
         type: "leisure",
         cost: 1200,
-        cost_label: "Editor estimate",
+        cost_label: "Sample",
         desc: "Tranquil electric canoe cruise through below-sea-level paddy fields and backwaters."
       },
       {
@@ -213,7 +213,7 @@ export const PILOT_DESTINATION_DATA: Record<
         name: "Edakkal Caves & Petroglyphs",
         type: "attraction",
         cost: 100,
-        cost_label: "Editor estimate",
+        cost_label: "Sample",
         desc: "Prehistoric rock cleft engravings and steep hill climb with cloud views."
       },
       {
@@ -221,7 +221,7 @@ export const PILOT_DESTINATION_DATA: Record<
         name: "Banasura Sagar Earthen Dam",
         type: "attraction",
         cost: 80,
-        cost_label: "Editor estimate",
+        cost_label: "Sample",
         desc: "Largest earthen dam in India with scenic island clusters in the reservoir."
       },
       {
@@ -229,7 +229,7 @@ export const PILOT_DESTINATION_DATA: Record<
         name: "Pookode Natural Freshwater Lake",
         type: "leisure",
         cost: 50,
-        cost_label: "Editor estimate",
+        cost_label: "Sample",
         desc: "Idyllic forested lake surrounded by Western Ghats evergreen canopies."
       }
     ],
@@ -285,7 +285,7 @@ export const PILOT_DESTINATION_DATA: Record<
         name: "Kumarakom Bird Sanctuary",
         type: "attraction",
         cost: 100,
-        cost_label: "Editor estimate",
+        cost_label: "Sample",
         desc: "Vembanad lakeside sanctuary visited by migratory Siberian storks and native herons."
       },
       {
@@ -293,7 +293,7 @@ export const PILOT_DESTINATION_DATA: Record<
         name: "Vembanad Lake Sunset Cruise",
         type: "leisure",
         cost: 900,
-        cost_label: "Editor estimate",
+        cost_label: "Sample",
         desc: "Evening boat drift through Kerala's largest freshwater lake."
       },
       {
@@ -301,7 +301,7 @@ export const PILOT_DESTINATION_DATA: Record<
         name: "Traditional Kerala Herbal Wellness Demo",
         type: "leisure",
         cost: 800,
-        cost_label: "Editor estimate",
+        cost_label: "Sample",
         desc: "Introduction to regional Ayurvedic botanical gardens and therapeutic traditions."
       }
     ],
@@ -321,7 +321,7 @@ export const PILOT_DESTINATION_DATA: Record<
         name: "Kovalam Lighthouse Beach",
         type: "attraction",
         cost: 30,
-        cost_label: "Editor estimate",
+        cost_label: "Sample",
         desc: "Curved crescent bay with landmark 30-metre striped marine lighthouse."
       },
       {
@@ -517,7 +517,7 @@ export function generateLocalDeterministicItinerary(request: PlanRequest): PlanR
     pace,
     interests,
     total_estimated_budget_inr: totalBudget,
-    budget_label: "Editor estimate",
+    budget_label: "Sample",
     days,
     sources_used: Array.from(sourcesSet).sort(),
     ai_disclosure: MANDATORY_AI_DISCLOSURE,

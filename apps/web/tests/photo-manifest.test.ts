@@ -93,7 +93,16 @@ describe("Slice C14e / C14f / C14h: Photo Intake & Governance Manifest", () => {
       expect(entry.path, `Missing path for manifest slot ${entry.slot}`).toBeTruthy();
       const diskPath = path.join(publicDir, entry.path!.replace(/^\//, ""));
       expect(fs.existsSync(diskPath), `Missing manifest photo file on disk: ${entry.path}`).toBe(true);
-      expect(fs.statSync(diskPath).size, `Empty manifest photo file: ${entry.path}`).toBeGreaterThan(1024);
+      const sizeBytes = fs.statSync(diskPath).size;
+      expect(sizeBytes, `Empty manifest photo file: ${entry.path}`).toBeGreaterThan(1024);
+      expect(sizeBytes, `Photo >= 300 KB: ${entry.path}`).toBeLessThan(300 * 1024);
+      expect(entry.dimensions?.width ?? 0, `Width > 1600px: ${entry.path}`).toBeLessThanOrEqual(1600);
+
+      // Verify JPEG header and zero EXIF APP1 markers (0xFFE1 + "Exif")
+      const buf = fs.readFileSync(diskPath);
+      expect(buf[0]).toBe(0xff);
+      expect(buf[1]).toBe(0xd8);
+      expect(buf.includes(Buffer.from("Exif\0\0")), `EXIF metadata found in ${entry.path}`).toBe(false);
 
       if (entry.licence && /^cc\s*by/i.test(entry.licence)) {
         const attr = getPhotoAttribution(entry);

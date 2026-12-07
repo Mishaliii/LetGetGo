@@ -1,7 +1,7 @@
 {
   "version": "2.0",
   "updated_at": "2026-12-03T07:35:00.000Z",
-  "policy": "AGENTS.md §0c & §3b: Verified Unsplash License and Wikimedia Commons assets downloaded from official endpoints, EXIF-stripped and resized <=2400px. Zero unknown-provenance files.",
+  "policy": "AGENTS.md \u00a70c & \u00a73b: Verified Unsplash License and Wikimedia Commons assets downloaded from official endpoints, EXIF-stripped and resized <=2400px. Zero unknown-provenance files.",
   "photos": [
     {
       "slot": "alappuzha-card",
@@ -14,7 +14,10 @@
       "verified_place": "Alappuzha, Kerala",
       "is_approved": true,
       "caption": "Alappuzha, Kerala",
-      "dimensions": { "width": 2230, "height": 2400 }
+      "dimensions": {
+        "width": 1189,
+        "height": 1280
+      }
     },
     {
       "slot": "alappuzha-hero",
@@ -27,7 +30,10 @@
       "verified_place": "Alappuzha, Kerala",
       "is_approved": true,
       "caption": "Alappuzha, Kerala",
-      "dimensions": { "width": 2400, "height": 1800 }
+      "dimensions": {
+        "width": 1280,
+        "height": 960
+      }
     },
     {
       "slot": "kumarakom-card",
@@ -40,7 +46,10 @@
       "verified_place": "Kumarakom, Kerala",
       "is_approved": true,
       "caption": "Kumarakom, Kerala",
-      "dimensions": { "width": 2400, "height": 1600 }
+      "dimensions": {
+        "width": 1600,
+        "height": 1067
+      }
     },
     {
       "slot": "kumarakom-hero",
@@ -53,7 +62,10 @@
       "verified_place": "Kumarakom, Kerala",
       "is_approved": true,
       "caption": "Kumarakom, Kerala",
-      "dimensions": { "width": 2400, "height": 1348 }
+      "dimensions": {
+        "width": 1600,
+        "height": 899
+      }
     },
     {
       "slot": "kochi-card",
@@ -66,7 +78,10 @@
       "verified_place": "Kochi, Kerala",
       "is_approved": true,
       "caption": "Kochi, Kerala",
-      "dimensions": { "width": 1597, "height": 2400 }
+      "dimensions": {
+        "width": 1065,
+        "height": 1600
+      }
     },
     {
       "slot": "fort-kochi-card",
@@ -79,7 +94,10 @@
       "verified_place": "Fort Kochi, Kochi, Kerala",
       "is_approved": true,
       "caption": "Fort Kochi, Kerala",
-      "dimensions": { "width": 2400, "height": 1800 }
+      "dimensions": {
+        "width": 1440,
+        "height": 1080
+      }
     },
     {
       "slot": "varkala-card",
@@ -92,7 +110,10 @@
       "verified_place": "Varkala, Kerala",
       "is_approved": true,
       "caption": "Varkala, Kerala",
-      "dimensions": { "width": 2400, "height": 1465 }
+      "dimensions": {
+        "width": 1600,
+        "height": 977
+      }
     },
     {
       "slot": "varkala-hero",
@@ -105,7 +126,10 @@
       "verified_place": "Varkala Cliff, Kerala",
       "is_approved": true,
       "caption": "Varkala, Kerala",
-      "dimensions": { "width": 2400, "height": 1600 }
+      "dimensions": {
+        "width": 1600,
+        "height": 1067
+      }
     },
     {
       "slot": "wayanad-card",
@@ -118,7 +142,10 @@
       "verified_place": "Wayanad, Kerala",
       "is_approved": true,
       "caption": "Wayanad, Kerala",
-      "dimensions": { "width": 2400, "height": 1591 }
+      "dimensions": {
+        "width": 1600,
+        "height": 1061
+      }
     },
     {
       "slot": "wayanad-hero",
@@ -131,7 +158,10 @@
       "verified_place": "Wayanad, Kerala",
       "is_approved": true,
       "caption": "Wayanad, Kerala",
-      "dimensions": { "width": 2400, "height": 1500 }
+      "dimensions": {
+        "width": 1600,
+        "height": 1000
+      }
     },
     {
       "slot": "munnar-card",
@@ -144,7 +174,10 @@
       "verified_place": "Munnar, Kerala",
       "is_approved": true,
       "caption": "Munnar, Kerala",
-      "dimensions": { "width": 2400, "height": 1467 }
+      "dimensions": {
+        "width": 1440,
+        "height": 880
+      }
     },
     {
       "slot": "munnar-hero",
@@ -157,7 +190,10 @@
       "verified_place": "Munnar, Kerala",
       "is_approved": true,
       "caption": "Munnar, Kerala",
-      "dimensions": { "width": 1601, "height": 2400 }
+      "dimensions": {
+        "width": 1067,
+        "height": 1600
+      }
     },
     {
       "slot": "kovalam-card",
@@ -170,7 +206,10 @@
       "verified_place": "Kovalam, Kerala",
       "is_approved": true,
       "caption": "Kovalam, Kerala",
-      "dimensions": { "width": 2400, "height": 1352 }
+      "dimensions": {
+        "width": 1600,
+        "height": 901
+      }
     },
     {
       "slot": "kovalam-hero",
@@ -183,7 +222,10 @@
       "verified_place": "Kovalam, Kerala",
       "is_approved": true,
       "caption": "Kovalam, Kerala",
-      "dimensions": { "width": 1615, "height": 2400 }
+      "dimensions": {
+        "width": 1077,
+        "height": 1600
+      }
     },
     {
       "slot": "houseboat-package",
@@ -196,7 +238,10 @@
       "verified_place": "Kumarakom, Kerala",
       "is_approved": true,
       "caption": "Kumarakom, Kerala",
-      "dimensions": { "width": 2400, "height": 1689 }
+      "dimensions": {
+        "width": 1600,
+        "height": 1126
+      }
     },
     {
       "slot": "houseboat-canal",
@@ -209,7 +254,10 @@
       "verified_place": "Alappuzha, Kerala",
       "is_approved": true,
       "caption": "Alappuzha, Kerala",
-      "dimensions": { "width": 2400, "height": 1602 }
+      "dimensions": {
+        "width": 1440,
+        "height": 961
+      }
     },
     {
       "slot": "sample-stay-image",
@@ -222,7 +270,10 @@
       "verified_place": "none",
       "is_approved": true,
       "caption": "Illustrative photo",
-      "dimensions": { "width": 2400, "height": 1600 }
+      "dimensions": {
+        "width": 1600,
+        "height": 1067
+      }
     },
     {
       "slot": "stay-suite-bedroom",
@@ -235,7 +286,10 @@
       "verified_place": "none",
       "is_approved": true,
       "caption": "Illustrative photo",
-      "dimensions": { "width": 2400, "height": 1600 }
+      "dimensions": {
+        "width": 1600,
+        "height": 1067
+      }
     },
     {
       "slot": "stay-resort-room",
@@ -248,20 +302,26 @@
       "verified_place": "none",
       "is_approved": true,
       "caption": "Illustrative photo",
-      "dimensions": { "width": 1350, "height": 2400 }
+      "dimensions": {
+        "width": 900,
+        "height": 1600
+      }
     },
     {
       "slot": "stay-wooden-room",
       "file": "stay-wooden-room.jpg",
       "path": "/photos/stay-wooden-room.jpg",
       "alt": "Guest bedroom featuring rustic timber headboard, woven throw pillows, and pendant reading lamps",
-      "credit": "Erick Chévez",
+      "credit": "Erick Ch\u00e9vez",
       "source_url": "https://unsplash.com/photos/5P7uJOTy_b8",
       "licence": "Unsplash License",
       "verified_place": "none",
       "is_approved": true,
       "caption": "Illustrative photo",
-      "dimensions": { "width": 1600, "height": 2400 }
+      "dimensions": {
+        "width": 1067,
+        "height": 1600
+      }
     },
     {
       "slot": "stay-villa-pool",
@@ -274,7 +334,10 @@
       "verified_place": "none",
       "is_approved": true,
       "caption": "Illustrative photo",
-      "dimensions": { "width": 1600, "height": 2400 }
+      "dimensions": {
+        "width": 1067,
+        "height": 1600
+      }
     },
     {
       "slot": "stay-cozy-bed",
@@ -287,7 +350,10 @@
       "verified_place": "none",
       "is_approved": true,
       "caption": "Illustrative photo",
-      "dimensions": { "width": 1601, "height": 2400 }
+      "dimensions": {
+        "width": 1067,
+        "height": 1600
+      }
     },
     {
       "slot": "car-sedan",
@@ -300,7 +366,10 @@
       "verified_place": "none",
       "is_approved": true,
       "caption": "Illustrative photo",
-      "dimensions": { "width": 1600, "height": 2400 }
+      "dimensions": {
+        "width": 1067,
+        "height": 1600
+      }
     },
     {
       "slot": "car-mpv",
@@ -313,7 +382,10 @@
       "verified_place": "none",
       "is_approved": true,
       "caption": "Illustrative photo",
-      "dimensions": { "width": 1600, "height": 2400 }
+      "dimensions": {
+        "width": 1067,
+        "height": 1600
+      }
     },
     {
       "slot": "car-traveller",
@@ -326,7 +398,10 @@
       "verified_place": "none",
       "is_approved": true,
       "caption": "Illustrative photo",
-      "dimensions": { "width": 2400, "height": 1597 }
+      "dimensions": {
+        "width": 1280,
+        "height": 852
+      }
     },
     {
       "slot": "kumarakom-canal",
@@ -339,7 +414,10 @@
       "verified_place": "Kumarakom, Kerala",
       "is_approved": true,
       "caption": "Kumarakom, Kerala",
-      "dimensions": { "width": 2400, "height": 1589 }
+      "dimensions": {
+        "width": 1600,
+        "height": 1059
+      }
     },
     {
       "slot": "kumarakom-lagoon",
@@ -352,7 +430,10 @@
       "verified_place": "Kumarakom, Kerala",
       "is_approved": true,
       "caption": "Kumarakom, Kerala",
-      "dimensions": { "width": 2400, "height": 1600 }
+      "dimensions": {
+        "width": 1600,
+        "height": 1067
+      }
     },
     {
       "slot": "munnar-slopes",
@@ -365,7 +446,10 @@
       "verified_place": "Munnar, Kerala",
       "is_approved": true,
       "caption": "Munnar, Kerala",
-      "dimensions": { "width": 2400, "height": 1600 }
+      "dimensions": {
+        "width": 1280,
+        "height": 853
+      }
     },
     {
       "slot": "munnar-lake",
@@ -378,7 +462,10 @@
       "verified_place": "Munnar, Kerala",
       "is_approved": true,
       "caption": "Munnar, Kerala",
-      "dimensions": { "width": 2400, "height": 1350 }
+      "dimensions": {
+        "width": 1440,
+        "height": 810
+      }
     },
     {
       "slot": "fort-kochi-waterfront",
@@ -391,7 +478,10 @@
       "verified_place": "Fort Kochi, Kochi, Kerala",
       "is_approved": true,
       "caption": "Fort Kochi, Kerala",
-      "dimensions": { "width": 2400, "height": 1589 }
+      "dimensions": {
+        "width": 1600,
+        "height": 1059
+      }
     },
     {
       "slot": "fort-kochi-beach",
@@ -404,7 +494,10 @@
       "verified_place": "Fort Kochi, Kochi, Kerala",
       "is_approved": true,
       "caption": "Fort Kochi, Kerala",
-      "dimensions": { "width": 2400, "height": 1600 }
+      "dimensions": {
+        "width": 1600,
+        "height": 1067
+      }
     },
     {
       "slot": "varkala-cliffs",
@@ -417,7 +510,10 @@
       "verified_place": "Varkala, Kerala",
       "is_approved": true,
       "caption": "Varkala, Kerala",
-      "dimensions": { "width": 2400, "height": 1600 }
+      "dimensions": {
+        "width": 1600,
+        "height": 1067
+      }
     },
     {
       "slot": "varkala-twilight",
@@ -430,7 +526,10 @@
       "verified_place": "Varkala, Kerala",
       "is_approved": true,
       "caption": "Varkala, Kerala",
-      "dimensions": { "width": 2400, "height": 1351 }
+      "dimensions": {
+        "width": 1600,
+        "height": 901
+      }
     },
     {
       "slot": "wayanad-lake",
@@ -443,7 +542,10 @@
       "verified_place": "Wayanad, Kerala",
       "is_approved": true,
       "caption": "Wayanad, Kerala",
-      "dimensions": { "width": 2400, "height": 1800 }
+      "dimensions": {
+        "width": 1440,
+        "height": 1080
+      }
     },
     {
       "slot": "wayanad-dam",
@@ -456,7 +558,10 @@
       "verified_place": "Wayanad, Kerala",
       "is_approved": true,
       "caption": "Wayanad, Kerala",
-      "dimensions": { "width": 2400, "height": 1800 }
+      "dimensions": {
+        "width": 1440,
+        "height": 1080
+      }
     },
     {
       "slot": "kovalam-headland",
@@ -469,7 +574,10 @@
       "verified_place": "Kovalam, Kerala",
       "is_approved": true,
       "caption": "Kovalam, Kerala",
-      "dimensions": { "width": 2400, "height": 1800 }
+      "dimensions": {
+        "width": 1600,
+        "height": 1200
+      }
     },
     {
       "slot": "stay-clean-double",
@@ -482,7 +590,10 @@
       "verified_place": "none",
       "is_approved": true,
       "caption": "Illustrative photo",
-      "dimensions": { "width": 2400, "height": 1800 }
+      "dimensions": {
+        "width": 1600,
+        "height": 1200
+      }
     },
     {
       "slot": "stay-bright-room",
@@ -495,7 +606,10 @@
       "verified_place": "none",
       "is_approved": true,
       "caption": "Illustrative photo",
-      "dimensions": { "width": 2400, "height": 1800 }
+      "dimensions": {
+        "width": 1600,
+        "height": 1200
+      }
     },
     {
       "slot": "car-hatchback",
@@ -508,7 +622,10 @@
       "verified_place": "none",
       "is_approved": true,
       "caption": "Illustrative photo",
-      "dimensions": { "width": 2400, "height": 1600 }
+      "dimensions": {
+        "width": 1280,
+        "height": 853
+      }
     }
   ]
 }

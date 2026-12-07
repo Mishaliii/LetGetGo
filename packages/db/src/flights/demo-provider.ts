@@ -15,6 +15,7 @@ import {
   parseStopsParam,
   sortFlightOffers
 } from "./filters";
+import { getFareCalendarDates, getKolkataTomorrowIsoDate } from "./dates";
 
 export class DemoFlightProvider implements FlightProvider {
   public readonly name = "DemoFlightProvider";
@@ -23,7 +24,7 @@ export class DemoFlightProvider implements FlightProvider {
   public async search(params: FlightSearchParams): Promise<FlightSearchResult> {
     const origin = (params.origin || "DEL").toUpperCase();
     const destination = (params.destination || "COK").toUpperCase();
-    const date = params.date || new Date().toISOString().split("T")[0]!;
+    const date = params.date || getKolkataTomorrowIsoDate();
     const passengers = Math.max(1, params.passengers || 1);
 
     // 1. Find matching seed schedules
@@ -134,7 +135,7 @@ export class DemoFlightProvider implements FlightProvider {
     const origin = (parts[2] || "del").toUpperCase();
     const destination = (parts[3] || "cok").toUpperCase();
     const flightNumber = `${(parts[4] || "sa").toUpperCase()}-${parts[5]}`;
-    const date = parts.slice(6).join("-") || new Date().toISOString().split("T")[0]!;
+    const date = parts.slice(6).join("-") || getKolkataTomorrowIsoDate();
 
     let schedule = DEMO_FLIGHT_SCHEDULES.find(
       (s) =>
@@ -164,10 +165,10 @@ export class DemoFlightProvider implements FlightProvider {
   public async getDateFares(
     origin: string,
     destination: string,
-    baseDate: string
+    baseDate: string,
+    now: Date = new Date()
   ): Promise<Record<string, number>> {
     const result: Record<string, number> = {};
-    const base = new Date(baseDate);
 
     // Baseline fare
     const baseSchedule =
@@ -177,14 +178,12 @@ export class DemoFlightProvider implements FlightProvider {
 
     const baseInr = baseSchedule.basePriceInr;
 
-    // Generate +/- 3 days with realistic fare variance
-    for (let offset = -3; offset <= 3; offset++) {
-      const d = new Date(base);
-      d.setDate(d.getDate() + offset);
-      const dateStr = d.toISOString().split("T")[0]!;
-
-      // Deterministic multiplier per day
-      const dayMultiplier = 1 + (Math.abs(offset * 7 + (d.getDate() % 5)) % 6) * 0.05;
+    // Next 7 days starting at selectedDate or today (Asia/Kolkata), whichever is later
+    const dates = getFareCalendarDates(baseDate, now);
+    for (let i = 0; i < dates.length; i++) {
+      const dateStr = dates[i]!;
+      const dayNum = parseInt(dateStr.split("-")[2] || "1", 10);
+      const dayMultiplier = 1 + (Math.abs(i * 7 + (dayNum % 5)) % 6) * 0.05;
       result[dateStr] = Math.round(baseInr * dayMultiplier);
     }
 

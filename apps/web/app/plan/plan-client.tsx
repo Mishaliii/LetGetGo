@@ -594,7 +594,10 @@ export function PlanClient({ initialDestination, initialStart, initialBudget }: 
                             Total Estimated Cost:
                           </span>
                           <span className="text-xs font-semibold bg-white border border-line px-2 py-0.5 rounded-full text-navy">
-                            {planResult.budget_label}
+                            {planResult.budget_label === "Editor estimate" &&
+                            planResult.generated_by === "deterministic-fallback"
+                              ? "Sample"
+                              : planResult.budget_label}
                           </span>
                         </div>
                         <p className="text-xl font-extrabold text-navy">
@@ -663,7 +666,7 @@ export function PlanClient({ initialDestination, initialStart, initialBudget }: 
                       <div className="flex items-center gap-3">
                         <span className="text-xs font-bold text-navy hidden sm:inline">
                           ₹ {day.daily_budget_estimate_inr.toLocaleString("en-IN")}{" "}
-                          <span className="text-muted font-normal">est.</span>
+                          <span className="text-muted font-normal">Sample</span>
                         </span>
                         {isExpanded ? (
                           <ChevronUp className="w-4 h-4 text-muted" />
