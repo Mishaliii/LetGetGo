@@ -44,7 +44,7 @@ test.describe("Slice C8: Streaming AI Kerala Itinerary Planner (/plan)", () => {
     await expect(page.getByText(/Day 1:/i).first()).toBeVisible();
 
     // Verify Pilot place links
-    const placeLink = page.locator('a[href*="/kerala/"]').first();
+    const placeLink = page.locator('a[href*="/destinations/"]').first();
     await expect(placeLink).toBeVisible();
 
     // Verify sample transfer rates copy, Sample labels (no Editor estimate on sample plan), and budget warning

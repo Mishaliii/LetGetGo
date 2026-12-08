@@ -40,7 +40,7 @@ test.describe("Slice C14b: Navigation, Section Structure, and Budget Intent Rout
       { text: "Stays", href: "/stays" },
       { text: "Cars", href: "/transfers" },
       { text: "Packages", href: "/packages" },
-      { text: "Destinations", href: "/kerala" },
+      { text: "Destinations", href: "/destinations" },
       { text: "Plan a trip", href: "/plan" },
       { text: "Trips", href: "/account?tab=trips" },
       { text: "Login", href: "/sign-in" } // guest state

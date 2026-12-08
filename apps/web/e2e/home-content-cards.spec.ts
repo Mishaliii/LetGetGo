@@ -346,7 +346,7 @@ test.describe("Slice C14a / C14f: Content Cards, Navigation & Footer Link Integr
       const firstStayCard = page.locator('[data-testid="stay-card"]').first();
       await expect(firstStayCard).toBeVisible();
 
-      const categoryBadge = firstStayCard.getByText("Heritage Bungalow");
+      const categoryBadge = firstStayCard.getByText("Heritage Bungalow").first();
       const sampleBadge = firstStayCard.getByText("Sample", { exact: true }).first();
       const catBox = await categoryBadge.boundingBox();
       const sampleBox = await sampleBadge.boundingBox();

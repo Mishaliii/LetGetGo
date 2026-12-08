@@ -337,7 +337,7 @@ export function DestinationBookablesSection({
         )}
       </section>
 
-      {/* Transfers */}
+      {/* Connecting Road Routes (Transfers) */}
       <section
         data-testid="section-transfers"
         className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 space-y-5"
@@ -345,7 +345,7 @@ export function DestinationBookablesSection({
         <div className="border-b border-line pb-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Car className="w-5 h-5 text-navy" aria-hidden="true" />
-            <h2 className="text-2xl font-bold text-navy">Transfers</h2>
+            <h2 className="text-2xl font-bold text-navy">Connecting Road Routes</h2>
           </div>
           <Link href="/transfers" className="text-xs font-semibold text-navy hover:underline">
             All transfers &rarr;
@@ -358,9 +358,10 @@ export function DestinationBookablesSection({
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {routes.map(({ route, lowestPriceInr }) => (
+            {routes.map(({ route, lowestPriceInr, priceIsDemo }) => (
               <article
                 key={route.id}
+                data-testid="transfer-route-card"
                 className="bg-white rounded-2xl border border-line p-6 shadow-xs flex flex-col justify-between space-y-4"
               >
                 <div>
@@ -376,13 +377,16 @@ export function DestinationBookablesSection({
                 </div>
                 <div className="pt-3 border-t border-line flex items-center justify-between">
                   <div>
-                    {lowestPriceInr ? (
-                      <>
+                    {lowestPriceInr !== null ? (
+                      <div>
                         <span className="text-xs text-muted">From </span>
                         <span className="text-lg font-bold text-navy">
                           &#8377;{lowestPriceInr.toLocaleString("en-IN")}
                         </span>
-                      </>
+                        {priceIsDemo && (
+                          <span className="ml-1.5 text-[10px] font-bold text-red">Sample</span>
+                        )}
+                      </div>
                     ) : (
                       <span className="text-xs text-muted font-mono">Ask for a quote</span>
                     )}

@@ -33,7 +33,7 @@ export default function NotFound() {
             <span>Plan with AI</span>
           </Link>
           <Link
-            href="/kerala"
+            href="/destinations"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-ground text-navy border border-line text-xs font-semibold hover:border-navy transition-colors"
           >
             <MapPin className="w-4 h-4 text-mid-blue" />

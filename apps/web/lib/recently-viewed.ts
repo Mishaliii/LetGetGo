@@ -102,7 +102,7 @@ export function deriveRouteMetadata(pathname: string): { title: string; subtitle
     return null;
   }
 
-  if (pathname.startsWith("/kerala/")) {
+  if (pathname.startsWith("/destinations/") || pathname.startsWith("/kerala/")) {
     const slug = pathname.split("/")[2] || "";
     const formatted = slug
       .split("-")
@@ -117,7 +117,7 @@ export function deriveRouteMetadata(pathname: string): { title: string; subtitle
     };
   }
 
-  if (pathname === "/kerala") {
+  if (pathname === "/destinations" || pathname === "/kerala") {
     return { title: "Kerala Destinations", subtitle: "Destination Directory" };
   }
   if (pathname.startsWith("/packages")) {

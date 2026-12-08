@@ -142,7 +142,7 @@ export default async function StayConfirmationPage({
                 Back to Stays Search
               </Link>
               <Link
-                href="/kerala"
+                href="/destinations"
                 className="px-5 py-2.5 rounded-full bg-ground text-navy text-xs font-bold hover:bg-line border border-line transition-colors inline-flex items-center gap-2"
               >
                 <MapPin className="w-3.5 h-3.5" aria-hidden="true" />

@@ -1,3 +1,12 @@
+export interface PlanPlaceInput {
+  slug: string;
+  name: string;
+  type: "attraction" | "food" | "leisure" | "transit";
+  cost: number;
+  cost_label: "Sample" | "Included" | "Editor estimate";
+  desc: string;
+}
+
 export interface PlanRequest {
   start_location?: string;
   destination?: string;
@@ -7,6 +16,8 @@ export interface PlanRequest {
   pace?: "Relaxed" | "Balanced" | "Active";
   interests?: string[];
   budget_inr?: number;
+  destination_places_count?: number;
+  destination_places?: PlanPlaceInput[];
 }
 
 export interface ItineraryActivity {
@@ -72,6 +83,9 @@ export interface PlanResponse {
   sources_used: string[];
   ai_disclosure: string;
   generated_by: string;
+  shortfall_note?: string;
+  whatsapp_handoff?: boolean;
+  available_place_count?: number;
 }
 
 export const MANDATORY_AI_DISCLOSURE =
@@ -381,15 +395,35 @@ export function resolvePlannerDestinationSlug(raw?: string | null): string | nul
   return null;
 }
 
+const DESTINATION_DEFAULT_INTERESTS: Record<string, string[]> = {
+  kovalam: ["Beaches"],
+  munnar: ["Hills & Tea"],
+  alappuzha: ["Backwaters"],
+  kumarakom: ["Backwaters"],
+  varkala: ["Beaches"],
+  wayanad: ["Hills & Tea", "Wildlife"],
+  kochi: ["Heritage & Food"]
+};
+
+export function defaultInterestsForDestination(raw?: string | null): string[] {
+  const slug = resolvePlannerDestinationSlug(raw);
+  if (slug && DESTINATION_DEFAULT_INTERESTS[slug]) {
+    return [...DESTINATION_DEFAULT_INTERESTS[slug]];
+  }
+  return ["Backwaters", "Hills & Tea"];
+}
+
 export function generateLocalDeterministicItinerary(request: PlanRequest): PlanResponse {
   const startCode = (request.start_location || "COK").toUpperCase().trim();
   const daysCount = Math.max(1, Math.min(14, request.duration_days || 5));
   const groupType = request.group_type || "Couple";
   const pace = request.pace || "Balanced";
-  const interests = request.interests || ["Backwaters", "Hills & Tea"];
-
   const explicitMultiStop = Boolean(request.multi_stop);
   let requestedDestSlug = resolvePlannerDestinationSlug(request.destination);
+  const interests =
+    request.interests && request.interests.length > 0
+      ? request.interests
+      : defaultInterestsForDestination(requestedDestSlug || request.destination);
   if (!requestedDestSlug && !explicitMultiStop && interests.length > 0) {
     for (const item of interests) {
       const candidate = resolvePlannerDestinationSlug(item);
@@ -423,8 +457,26 @@ export function generateLocalDeterministicItinerary(request: PlanRequest): PlanR
   }
 
   const destKeys: string[] = [];
+  const hasExplicitDbPlaces =
+    Boolean(requestedDestSlug && !explicitMultiStop) &&
+    (typeof request.destination_places_count === "number" || Array.isArray(request.destination_places));
+
+  const scopedDestInfo = requestedDestSlug ? PILOT_DESTINATION_DATA[requestedDestSlug] : null;
+  const scopedPlaces: PlanPlaceInput[] =
+    requestedDestSlug && Array.isArray(request.destination_places)
+      ? request.destination_places
+      : scopedDestInfo?.places || [];
+  const scopedPlaceCount =
+    typeof request.destination_places_count === "number"
+      ? request.destination_places_count
+      : scopedPlaces.length;
+  const isSparseSingleDest = Boolean(requestedDestSlug && !explicitMultiStop && scopedPlaceCount < 3);
+
   if (requestedDestSlug && !explicitMultiStop) {
-    for (let i = 0; i < daysCount; i++) {
+    const targetDayCount = isSparseSingleDest
+      ? Math.min(daysCount, Math.ceil(scopedPlaceCount / 3))
+      : daysCount;
+    for (let i = 0; i < targetDayCount; i++) {
       destKeys.push(requestedDestSlug);
     }
   } else {
@@ -450,8 +502,13 @@ export function generateLocalDeterministicItinerary(request: PlanRequest): PlanR
     }
     const usedSlugs = usedPlacesByDest[destKey]!;
 
+    const candidatePlaces =
+      hasExplicitDbPlaces && requestedDestSlug === destKey
+        ? scopedPlaces
+        : destInfo.places;
+
     const takeUnusedPlace = () => {
-      const next = destInfo.places.find((p) => !usedSlugs.has(p.slug));
+      const next = candidatePlaces.find((p) => !usedSlugs.has(p.slug));
       if (!next) return null;
       usedSlugs.add(next.slug);
       return next;
@@ -592,21 +649,42 @@ export function generateLocalDeterministicItinerary(request: PlanRequest): PlanR
     });
   }
 
-  const interestStr = interests.length ? interests.join(", ") : "Highlights";
+  const resolvedInterests =
+    interests.length > 0
+      ? interests
+      : defaultInterestsForDestination(requestedDestSlug || undefined);
+  const interestStr = resolvedInterests.join(", ");
+
+  const shortfallNote =
+    isSparseSingleDest && scopedDestInfo
+      ? `We have only ${scopedPlaceCount} ${scopedPlaceCount === 1 ? "place" : "places"} for ${scopedDestInfo.name} so far. Ask our local desk on WhatsApp for more`
+      : undefined;
+
+  const title =
+    requestedDestSlug && !explicitMultiStop && scopedDestInfo
+      ? `${days.length > 0 ? `${days.length}-Day ` : ""}${scopedDestInfo.name} ${interestStr} Itinerary`
+      : `${daysCount}-Day Kerala ${interestStr} Itinerary`;
 
   return {
-    title: `${daysCount}-Day Kerala ${interestStr} Itinerary`,
-    summary: `A personalized ${pace.toLowerCase()}-pace Kerala journey curated for a ${groupType.toLowerCase()} starting from ${originLabel}. Features verified pilot stops, sample stays, and fixed transfers.`,
-    duration_days: daysCount,
+    title,
+    summary: `A personalized ${pace.toLowerCase()}-pace ${
+      requestedDestSlug && !explicitMultiStop && scopedDestInfo
+        ? scopedDestInfo.name
+        : "Kerala"
+    } journey curated for a ${groupType.toLowerCase()} starting from ${originLabel}. Features verified pilot stops, sample stays, and fixed transfers.`,
+    duration_days: days.length > 0 ? days.length : daysCount,
     start_location: originLabel,
     group_type: groupType,
     pace,
-    interests,
+    interests: resolvedInterests,
     total_estimated_budget_inr: totalBudget,
     budget_label: "Sample",
     days,
     sources_used: Array.from(sourcesSet).sort(),
     ai_disclosure: MANDATORY_AI_DISCLOSURE,
-    generated_by: "deterministic-fallback"
+    generated_by: "deterministic-fallback",
+    shortfall_note: shortfallNote,
+    whatsapp_handoff: isSparseSingleDest,
+    available_place_count: requestedDestSlug && !explicitMultiStop ? scopedPlaceCount : undefined
   };
 }

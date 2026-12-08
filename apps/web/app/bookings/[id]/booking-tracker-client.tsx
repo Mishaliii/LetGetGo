@@ -169,7 +169,7 @@ export function BookingTrackerClient({
             </div>
 
             <Link
-              href={`/kerala/${destSlug}/places/${samplePlaceSlug}?booking_id=${currentBooking.id}`}
+              href={`/destinations/${destSlug}/places/${samplePlaceSlug}?booking_id=${currentBooking.id}`}
               className="shrink-0"
             >
               <PillButton

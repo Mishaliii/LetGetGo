@@ -293,26 +293,26 @@ export function classifyIntentLocally(query: string): IntentResponse {
   // 7. Destination Exploration
   if (/\b(visit|see|sightseeing|explore|guide|attractions|places in|about|weather|best time)\b/.test(q) && places.length >= 1) {
     const targetPlace = destination || places[0];
-    const destSlug = targetPlace ? targetPlace.toLowerCase() : "kerala";
+    const destSlug = targetPlace ? targetPlace.toLowerCase() : "";
     return {
       intent: "destination",
       confidence: 0.88,
       extracted_fields: fields,
       suggested_pages: [],
-      target_url: `/kerala/${destSlug}`,
+      target_url: destSlug && destSlug !== "kerala" ? `/destinations/${destSlug}` : "/destinations",
       reasoning: "Matched destination research or exploration intent."
     };
   }
 
   if (places.length === 1 && q.split(/\s+/).length <= 2) {
     const targetPlace = places[0];
-    const destSlug = targetPlace ? targetPlace.toLowerCase() : "kerala";
+    const destSlug = targetPlace ? targetPlace.toLowerCase() : "";
     return {
       intent: "destination",
       confidence: 0.85,
       extracted_fields: fields,
       suggested_pages: [],
-      target_url: `/kerala/${destSlug}`,
+      target_url: destSlug && destSlug !== "kerala" ? `/destinations/${destSlug}` : "/destinations",
       reasoning: "Query directly references a verified Kerala destination."
     };
   }
@@ -322,7 +322,7 @@ export function classifyIntentLocally(query: string): IntentResponse {
     intent: "unknown",
     confidence: 0.35,
     extracted_fields: fields,
-    suggested_pages: ["/transfers", "/flights", "/kerala", "/plan"],
+    suggested_pages: ["/transfers", "/flights", "/destinations", "/plan"],
     target_url: "/",
     reasoning: "Ambiguous or unrecognized intent. Presenting 2-3 page options."
   };

@@ -85,7 +85,7 @@ test.describe("Slice D2b: Landing, Packages & Flights Polish", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
 
     // Visit a specific destination
-    await page.goto("/kerala/munnar", { waitUntil: "domcontentloaded" });
+    await page.goto("/destinations/munnar", { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(300);
 
     // Visit a specific stay

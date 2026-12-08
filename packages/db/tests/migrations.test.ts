@@ -24,6 +24,19 @@ describe("Supabase SQL Migrations & RLS Policies Verification", () => {
     expect(files).toContain("0014_cleanup_test_rows.sql");
     expect(files).toContain("0019_destination_detail_fields.sql");
     expect(files).toContain("0020_fix_destinations_read_policy.sql");
+    expect(files).toContain("0021_audit_clear_unverified_sources_and_hours.sql");
+  });
+
+  it("verifies 0021_audit_clear_unverified_sources_and_hours clears unverified sources and opening_hours_verified", () => {
+    const m21Sql = fs.readFileSync(
+      path.join(migrationsDir, "0021_audit_clear_unverified_sources_and_hours.sql"),
+      "utf-8"
+    );
+    expect(m21Sql).toContain("UPDATE public.places");
+    expect(m21Sql).toContain("source_note = NULL");
+    expect(m21Sql).toContain("source_reference = NULL");
+    expect(m21Sql).toContain("opening_hours_verified = FALSE");
+    expect(m21Sql).toContain("admin_audit_logs");
   });
 
   it("verifies 0019_destination_detail_fields migration adds missing destination detail columns and 0020 preserves content-manager RLS", () => {

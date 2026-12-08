@@ -25,14 +25,18 @@ import {
   Header,
   Footer,
   CategoryPills,
-  Badge
+  Badge,
+  WhatsAppButton
 } from "@letgetgo/ui";
 import { ContextualWhatsApp } from "../../components/contextual-whatsapp";
 import {
   type PlanRequest,
   type PlanResponse,
+  type PlanPlaceInput,
   type ItineraryDay,
   MANDATORY_AI_DISCLOSURE,
+  defaultInterestsForDestination,
+  resolvePlannerDestinationSlug,
   generateLocalDeterministicItinerary
 } from "../../lib/itinerary-planner";
 
@@ -40,6 +44,7 @@ interface PlanClientProps {
   initialDestination?: string;
   initialStart?: string;
   initialBudget?: string;
+  publishedPlacesByDest?: Record<string, PlanPlaceInput[]>;
 }
 
 const GATEWAY_OPTIONS = [
@@ -70,7 +75,12 @@ const INTEREST_TAGS = [
   "Heritage & Food"
 ];
 
-export function PlanClient({ initialDestination, initialStart, initialBudget }: PlanClientProps) {
+export function PlanClient({
+  initialDestination,
+  initialStart,
+  initialBudget,
+  publishedPlacesByDest
+}: PlanClientProps) {
   const searchParams = useSearchParams();
   const resolvedBudget = initialBudget || searchParams?.get("budget") || "";
   const resolvedDestination = (
@@ -78,16 +88,27 @@ export function PlanClient({ initialDestination, initialStart, initialBudget }: 
     searchParams?.get("destination") ||
     ""
   ).trim();
+  const resolvedDestSlug = resolvePlannerDestinationSlug(resolvedDestination);
+  const initialInterests = defaultInterestsForDestination(resolvedDestination);
+
+  const buildScopedPayloadFields = (
+    destValue: string
+  ): Pick<PlanRequest, "destination_places" | "destination_places_count"> => {
+    const slug = resolvePlannerDestinationSlug(destValue);
+    if (!slug || !publishedPlacesByDest) return {};
+    const list = publishedPlacesByDest[slug] || [];
+    return {
+      destination_places: list,
+      destination_places_count: list.length
+    };
+  };
 
   const [startLocation, setStartLocation] = useState(initialStart || "COK");
   const [selectedDestination, setSelectedDestination] = useState(resolvedDestination);
   const [durationDays, setDurationDays] = useState(5);
   const [groupType, setGroupType] = useState<"Solo" | "Couple" | "Family" | "Friends">("Couple");
   const [pace, setPace] = useState<"Relaxed" | "Balanced" | "Active">("Balanced");
-  const [selectedInterests, setSelectedInterests] = useState<string[]>([
-    "Backwaters",
-    "Hills & Tea"
-  ]);
+  const [selectedInterests, setSelectedInterests] = useState<string[]>(initialInterests);
   const [budgetInput, setBudgetInput] = useState<string>(resolvedBudget);
 
   const [isLoading, setIsLoading] = useState(false);
@@ -95,22 +116,24 @@ export function PlanClient({ initialDestination, initialStart, initialBudget }: 
     generateLocalDeterministicItinerary({
       start_location: initialStart || "COK",
       destination: resolvedDestination || undefined,
-      multi_stop: !resolvedDestination,
+      multi_stop: !resolvedDestSlug,
       duration_days: 5,
       group_type: "Couple",
       pace: "Balanced",
-      interests: ["Backwaters", "Hills & Tea"]
+      interests: initialInterests,
+      ...buildScopedPayloadFields(resolvedDestination)
     })
   );
   const [streamingDays, setStreamingDays] = useState<ItineraryDay[]>(() => {
     const init = generateLocalDeterministicItinerary({
       start_location: initialStart || "COK",
       destination: resolvedDestination || undefined,
-      multi_stop: !resolvedDestination,
+      multi_stop: !resolvedDestSlug,
       duration_days: 5,
       group_type: "Couple",
       pace: "Balanced",
-      interests: ["Backwaters", "Hills & Tea"]
+      interests: initialInterests,
+      ...buildScopedPayloadFields(resolvedDestination)
     });
     return init.days;
   });
@@ -146,7 +169,8 @@ export function PlanClient({ initialDestination, initialStart, initialBudget }: 
       group_type: groupType,
       pace: pace,
       interests: selectedInterests,
-      budget_inr: budgetInput ? parseFloat(budgetInput) : undefined
+      budget_inr: budgetInput ? parseFloat(budgetInput) : undefined,
+      ...buildScopedPayloadFields(selectedDestination)
     };
 
     try {
@@ -354,7 +378,11 @@ export function PlanClient({ initialDestination, initialStart, initialBudget }: 
                 <select
                   id="destination-focus-select"
                   value={selectedDestination}
-                  onChange={(e) => setSelectedDestination(e.target.value)}
+                  onChange={(e) => {
+                    const nextDest = e.target.value;
+                    setSelectedDestination(nextDest);
+                    setSelectedInterests(defaultInterestsForDestination(nextDest));
+                  }}
                   className="w-full rounded-xl border border-line px-3.5 py-2.5 text-sm bg-white text-navy focus:outline-hidden focus:ring-2 focus:ring-navy transition-all"
                 >
                   <option value="">Multi-stop Kerala route</option>
@@ -777,7 +805,7 @@ export function PlanClient({ initialDestination, initialStart, initialBudget }: 
                                 <div>
                                   {act.place_slug ? (
                                     <Link
-                                      href={`/kerala/${act.destination_slug}/places/${act.place_slug}`}
+                                      href={`/destinations/${act.destination_slug}/places/${act.place_slug}`}
                                       className="text-blue-700 hover:underline inline-flex items-center gap-1 font-semibold"
                                     >
                                       <span>Explore Spot</span>
@@ -785,7 +813,7 @@ export function PlanClient({ initialDestination, initialStart, initialBudget }: 
                                     </Link>
                                   ) : (
                                     <Link
-                                      href={`/kerala/${act.destination_slug}`}
+                                      href={`/destinations/${act.destination_slug}`}
                                       className="text-blue-700 hover:underline inline-flex items-center gap-1 font-semibold"
                                     >
                                       <span>{act.destination_name}</span>
@@ -843,6 +871,27 @@ export function PlanClient({ initialDestination, initialStart, initialBudget }: 
                   </div>
                 );
               })}
+
+              {planResult?.shortfall_note && (
+                <div
+                  data-testid="plan-shortfall-note"
+                  className="bg-white rounded-2xl border border-line p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                >
+                  <p className="text-sm text-navy font-medium">
+                    {planResult.shortfall_note}
+                  </p>
+                  <WhatsAppButton
+                    options={{
+                      phoneNumber: "+919400000000",
+                      message: `Hello LetGetGo team, I am planning a trip to ${selectedDestination || "Kerala"} and would like more local place suggestions.`
+                    }}
+                    variant="primary"
+                    size="sm"
+                    label="Ask our local desk on WhatsApp"
+                    className="rounded-full px-4 py-2 font-semibold bg-red text-white hover:opacity-95 shrink-0"
+                  />
+                </div>
+              )}
             </div>
           </div>
         )}

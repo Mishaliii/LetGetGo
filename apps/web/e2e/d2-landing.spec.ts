@@ -179,7 +179,7 @@ test.describe("Slice D2: Legacy Home Page, Voice Search, Nearby/Recently Viewed 
     await expect(page.getByTestId("nearby-recent-panel").getByRole("alert")).toHaveCount(0);
 
     // Visit a real destination page so localStorage records browser history
-    await page.goto("/kerala/munnar", { waitUntil: "networkidle" });
+    await page.goto("/destinations/munnar", { waitUntil: "networkidle" });
     await page.goto("/", { waitUntil: "networkidle" });
 
     const recentSection = page.getByTestId("recently-viewed-section");

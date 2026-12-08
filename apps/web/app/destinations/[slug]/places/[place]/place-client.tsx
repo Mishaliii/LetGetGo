@@ -55,7 +55,7 @@ export function PlaceDetailClient({
   currentUser = null,
   userExistingReview = null,
   bookingId = null,
-  basePath = "/kerala"
+  basePath = "/destinations"
 }: PlaceDetailClientProps) {
   const [reviews] = useState<ReviewRow[]>(initialReviews);
 
@@ -237,7 +237,7 @@ export function PlaceDetailClient({
               </p>
             )}
 
-            {(place.source_note || place.source_reference) && (
+            {cleanPlaceText(place.source_note) || place.source_reference ? (
               <div
                 data-testid="place-source-note"
                 className="text-[11px] font-mono text-muted bg-ground px-3 py-2 rounded-xl border border-line inline-block"
@@ -250,6 +250,13 @@ export function PlaceDetailClient({
                     Map data OpenStreetMap contributors
                   </span>
                 )}
+              </div>
+            ) : (
+              <div
+                data-testid="place-source-note"
+                className="text-[11px] font-mono text-muted bg-ground px-3 py-2 rounded-xl border border-line inline-block"
+              >
+                <span>Source: Details coming soon</span>
               </div>
             )}
 
@@ -283,16 +290,24 @@ export function PlaceDetailClient({
               </div>
             )}
 
-            {/* Verified Opening Hours */}
-            {place.opening_hours_verified && (
+            {/* Verified Opening Hours (only when hours + verification date + verified flag are present) */}
+            {place.opening_hours_verified &&
+            place.opening_hours_verified_at &&
+            place.opening_hours ? (
               <div className="inline-flex items-center gap-2 text-xs font-mono text-emerald-900 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">
                 <Clock className="w-3.5 h-3.5 text-emerald-800" />
-                <span>Verified Operating Hours</span>
-                {place.opening_hours_verified_at && (
-                  <span className="text-emerald-700 text-[10px]">
-                    (checked {new Date(place.opening_hours_verified_at).toLocaleDateString("en-IN", { month: "short", year: "numeric" })})
-                  </span>
-                )}
+                <span>Verified Operating Hours: {place.opening_hours}</span>
+                <span className="text-emerald-700 text-[10px]">
+                  (checked {new Date(place.opening_hours_verified_at).toLocaleDateString("en-IN", { month: "short", year: "numeric" })})
+                </span>
+              </div>
+            ) : (
+              <div
+                data-testid="place-hours-coming-soon"
+                className="inline-flex items-center gap-2 text-xs font-mono text-muted bg-ground px-3 py-1.5 rounded-lg border border-line"
+              >
+                <Clock className="w-3.5 h-3.5 text-muted" />
+                <span>Operating hours: Details coming soon</span>
               </div>
             )}
           </div>

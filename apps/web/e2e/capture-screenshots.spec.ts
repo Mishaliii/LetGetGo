@@ -24,7 +24,7 @@ test.describe("Capture Responsive Realigned UI Screenshots for Slice C3", () => 
 
     test(`capture kerala guide at ${vp.width}px`, async ({ page }) => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
-      await page.goto("/kerala");
+      await page.goto("/destinations", { waitUntil: "networkidle" });
       await page.waitForTimeout(500);
 
       const fileName = `c3-kerala-index-${vp.width}px.png`;
@@ -34,7 +34,7 @@ test.describe("Capture Responsive Realigned UI Screenshots for Slice C3", () => 
 
     test(`capture kerala destination detail at ${vp.width}px`, async ({ page }) => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
-      await page.goto("/kerala/munnar");
+      await page.goto("/destinations/munnar", { waitUntil: "networkidle" });
       await page.waitForTimeout(500);
 
       const fileName = `c3-kerala-munnar-${vp.width}px.png`;
@@ -44,7 +44,7 @@ test.describe("Capture Responsive Realigned UI Screenshots for Slice C3", () => 
 
     test(`capture kerala place detail at ${vp.width}px`, async ({ page }) => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
-      await page.goto("/kerala/munnar/places/eravikulam-national-park");
+      await page.goto("/destinations/munnar/places/eravikulam-national-park", { waitUntil: "networkidle" });
       await page.waitForTimeout(500);
 
       const fileName = `c13b-place-eravikulam-${vp.width}px.png`;

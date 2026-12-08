@@ -3,7 +3,7 @@ import React from "react";
 import { renderToString } from "react-dom/server";
 import { HeroDestinationCrossfade } from "../components/hero-destination-crossfade";
 import { ContextualWhatsApp } from "../components/contextual-whatsapp";
-import { KeralaIndexClient } from "../app/kerala/kerala-client";
+import { DestinationGuideView } from "../components/destination-guide-view";
 import type { HeroDestinationItem } from "../lib/catalogue";
 
 describe("Slice 5: Home and Destinations Components", () => {
@@ -74,13 +74,45 @@ describe("Slice 5: Home and Destinations Components", () => {
     expect(html).toContain("Ask Local Desk");
   });
 
-  it("renders Page 3 empty state when destination directory is empty with TODO(content)", () => {
+  it("renders Page 3 empty sections when destination fields are empty with Details coming soon", () => {
     const html = renderToString(
-      React.createElement(KeralaIndexClient, { destinations: [] })
+      React.createElement(DestinationGuideView, {
+        destination: {
+          id: "dest-empty",
+          slug: "kochi",
+          name: "Kochi & Fort Kochi",
+          name_ml: null,
+          tagline: null,
+          description: null,
+          description_ml: null,
+          district: "Ernakulam",
+          lat: 9.9658,
+          lng: 76.2421,
+          hero_image_url: null,
+          best_time_to_visit: null,
+          how_to_reach_road: null,
+          how_to_reach_rail: null,
+          how_to_reach_air: null,
+          status: "published",
+          published_at: null,
+          created_at: "2026-12-01T00:00:00.000Z",
+          updated_at: "2026-12-01T00:00:00.000Z",
+          places: [],
+          media: [],
+          routes: [],
+          publishedReviews: [],
+          stays: [],
+          staysIsDemo: false,
+          packages: []
+        },
+        otherDestinations: [],
+        minReviewsForBest: 5,
+        basePath: "/destinations"
+      })
     );
 
-    expect(html).toContain("TODO(content)");
-    expect(html).toContain("No published destinations yet");
-    expect(html).toContain("Explore Verified Transfers");
+    expect(html).toContain("Kochi &amp; Fort Kochi");
+    expect(html).toContain("Details coming soon");
+    expect(html).toContain("No reviews yet");
   });
 });

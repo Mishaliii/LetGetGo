@@ -760,7 +760,7 @@ export function TripSpaceClient({
                           <MapPin className="w-3.5 h-3.5 text-navy" />
                           {item.destination_slug && item.place_slug ? (
                             <Link
-                              href={`/kerala/${item.destination_slug}/places/${item.place_slug}`}
+                              href={`/destinations/${item.destination_slug}/places/${item.place_slug}`}
                               className="hover:text-navy hover:underline transition-colors font-medium"
                             >
                               {item.location_name}

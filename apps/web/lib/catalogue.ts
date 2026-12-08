@@ -20,6 +20,7 @@ import {
   FALLBACK_PILOT_PLACES,
   SAMPLE_PACKAGE_CARDS
 } from "./demo-adapter";
+import { DEMO_TRANSFER_ROUTES, DEMO_TRANSFER_PRICES } from "@letgetgo/db";
 import type { NearbyDestinationItem } from "./nearby";
 import { getApprovedPhoto } from "./photo-manifest";
 
@@ -60,18 +61,139 @@ export interface DestinationPublishedReview extends ReviewRow {
   place_slug: string;
 }
 
+export interface DestinationRouteSummary {
+  route: TransferRouteRow;
+  lowestPriceInr: number | null;
+  priceIsDemo?: boolean;
+  vehicleType?: string | null;
+}
+
 export interface DestinationWithPlaces extends DestinationRow {
   places: Array<PlaceWithDetails & { primaryMedia?: PlaceMediaRow | null }>;
   media: PlaceMediaRow[];
-  routes: Array<{
-    route: TransferRouteRow;
-    lowestPriceInr: number | null;
-    vehicleType?: string | null;
-  }>;
+  routes: DestinationRouteSummary[];
   publishedReviews?: DestinationPublishedReview[];
   stays?: HotelProperty[];
   staysIsDemo?: boolean;
   packages?: DestinationPackageCard[];
+}
+
+function isSyntheticTestRouteSlug(slug: string | null | undefined): boolean {
+  if (!slug) return false;
+  return /^(?:c6-route-|c9-route-|ops-route-|rls-route-)/i.test(slug.trim());
+}
+
+function normalizeRouteEndpoint(value: string): string {
+  const lower = value.toLowerCase();
+  if (lower.includes("cok") || lower.includes("cochin")) return "cok";
+  if (lower.includes("trv") || lower.includes("trivandrum") || lower.includes("thiruvananthapuram")) return "trv";
+  if (lower.includes("ccj") || lower.includes("calicut") || lower.includes("kozhikode")) return "ccj";
+  if (lower.includes("cnn") || lower.includes("kannur")) return "cnn";
+  if (lower.includes("munnar")) return "munnar";
+  if (lower.includes("fort kochi") || lower.includes("kochi")) return "fort-kochi";
+  if (lower.includes("alappuzha") || lower.includes("alleppey")) return "alappuzha";
+  if (lower.includes("varkala")) return "varkala";
+  if (lower.includes("kovalam")) return "kovalam";
+  if (lower.includes("wayanad")) return "wayanad";
+  if (lower.includes("kumarakom")) return "kumarakom";
+  return lower.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+function routeCorridorKey(route: Pick<TransferRouteRow, "origin_name" | "destination_name">): string {
+  return `${normalizeRouteEndpoint(route.origin_name)}::${normalizeRouteEndpoint(route.destination_name)}`;
+}
+
+/**
+ * Deduplicates transfer routes per corridor, reads active INR prices from transfer_prices,
+ * excludes leftover synthetic test routes, and falls back cleanly to DEMO_TRANSFER_ROUTES
+ * when demo transfers are enabled and no real published routes exist for the destination.
+ */
+export function buildDestinationTransferRoutes(params: {
+  routes: TransferRouteRow[];
+  prices: TransferPriceRow[];
+  destination: Pick<DestinationRow, "slug" | "name" | "district">;
+  transferProvider?: string;
+}): DestinationRouteSummary[] {
+  const providerMode = (params.transferProvider || process.env.TRANSFER_PROVIDER || "demo").toLowerCase();
+  const destTerms = getDestinationMatchTerms(params.destination);
+
+  const nonSynthetic = (params.routes || []).filter(
+    (r) =>
+      r.published &&
+      !isSyntheticTestRouteSlug(r.slug) &&
+      destTerms.some(
+        (term) =>
+          r.destination_name.toLowerCase().includes(term) ||
+          r.origin_name.toLowerCase().includes(term) ||
+          r.slug.toLowerCase().includes(term)
+      )
+  );
+
+  const dedupedByCorridor = new Map<string, TransferRouteRow>();
+  for (const r of nonSynthetic) {
+    const key = routeCorridorKey(r);
+    if (!dedupedByCorridor.has(key)) {
+      dedupedByCorridor.set(key, r);
+    }
+  }
+
+  const activePrices = (params.prices || [])
+    .filter((p) => p.is_active)
+    .slice()
+    .sort((a, b) => a.base_fare_paise - b.base_fare_paise);
+
+  if (dedupedByCorridor.size > 0) {
+    return Array.from(dedupedByCorridor.values()).map((route) => {
+      const matchingPrice = activePrices.find((p) => p.route_id === route.id) || null;
+      return {
+        route,
+        lowestPriceInr: matchingPrice ? Math.round(matchingPrice.base_fare_paise / 100) : null,
+        priceIsDemo: Boolean(matchingPrice) && providerMode === "demo"
+      };
+    });
+  }
+
+  if (providerMode === "demo") {
+    const matchingDemoRoutes = DEMO_TRANSFER_ROUTES.filter((dr) =>
+      destTerms.some(
+        (term) =>
+          dr.destinationName.toLowerCase().includes(term) ||
+          dr.originName.toLowerCase().includes(term) ||
+          dr.slug.toLowerCase().includes(term)
+      )
+    );
+
+    return matchingDemoRoutes.map((dr) => {
+      const lowestDemoPrice = DEMO_TRANSFER_PRICES.filter((p) => p.routeSlug === dr.slug)
+        .slice()
+        .sort((a, b) => a.baseFarePaise - b.baseFarePaise)[0];
+
+      const row: TransferRouteRow = {
+        id: dr.id,
+        slug: dr.slug,
+        origin_name: dr.originName,
+        destination_name: dr.destinationName,
+        origin_lat: dr.originCoords[1],
+        origin_lng: dr.originCoords[0],
+        dest_lat: dr.destCoords[1],
+        dest_lng: dr.destCoords[0],
+        distance_km: dr.distanceKm,
+        typical_duration_minutes: dr.typicalDurationMinutes,
+        status: "published",
+        published: true,
+        created_at: "2026-11-20T00:00:00.000Z",
+        updated_at: "2026-11-20T00:00:00.000Z"
+      };
+
+      return {
+        route: row,
+        lowestPriceInr: lowestDemoPrice ? Math.round(lowestDemoPrice.baseFarePaise / 100) : null,
+        priceIsDemo: true
+      };
+    });
+  }
+
+  return [];
 }
 
 export interface PlaceDetailResult {
@@ -300,7 +422,7 @@ export async function getNearbyDestinations(): Promise<NearbyDestinationItem[]> 
   }
 }
 
-function resolveDestinationSlugAlias(slug: string): string {
+export function resolveDestinationSlugAlias(slug: string): string {
   const normalized = slug.trim().toLowerCase();
   if (
     normalized === "fort-kochi" ||
@@ -535,40 +657,31 @@ export async function getDestinationBySlugWithSource(
         };
       });
 
-    // 4. Relevant Published Transfer Routes and lowest active fare
+    // 4. Relevant Published Transfer Routes and lowest active fare (deduplicated + canonical)
     const { data: routes } = await supabase
       .from("transfer_routes")
       .select("*")
       .eq("published", true);
 
-    const destTerms = getDestinationMatchTerms(dest);
-    const relevantRoutes = (routes || []).filter((r) =>
-      destTerms.some(
-        (term) =>
-          r.destination_name.toLowerCase().includes(term) ||
-          r.origin_name.toLowerCase().includes(term) ||
-          r.slug.toLowerCase().includes(term)
-      )
-    );
+    const candidateRouteIds = (routes || [])
+      .filter((r) => !isSyntheticTestRouteSlug(r.slug))
+      .map((r) => r.id);
 
-    const routeIds = relevantRoutes.map((r) => r.id);
     let routePrices: TransferPriceRow[] = [];
-    if (routeIds.length > 0) {
+    if (candidateRouteIds.length > 0) {
       const { data: prices } = await supabase
         .from("transfer_prices")
         .select("*")
-        .in("route_id", routeIds)
+        .in("route_id", candidateRouteIds)
         .eq("is_active", true)
         .order("base_fare_paise", { ascending: true });
       routePrices = (prices as TransferPriceRow[]) || [];
     }
 
-    const routeItems = relevantRoutes.map((route) => {
-      const matchingPrice = routePrices.find((p) => p.route_id === route.id);
-      return {
-        route,
-        lowestPriceInr: matchingPrice ? Math.round(matchingPrice.base_fare_paise / 100) : null
-      };
+    const routeItems = buildDestinationTransferRoutes({
+      routes: routes || [],
+      prices: routePrices,
+      destination: dest
     });
 
     const offerings = await loadDestinationRelatedOfferings(dest);
@@ -599,7 +712,7 @@ export async function getDestinationBySlugWithSource(
           ...fallback,
           places: fallbackPlaces,
           media: [],
-          routes: [],
+          routes: buildDestinationTransferRoutes({ routes: [], prices: [], destination: fallback }),
           publishedReviews: [],
           ...offerings
         },

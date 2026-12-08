@@ -687,4 +687,41 @@ describe("Live Supabase Row Level Security (RLS) Verification", () => {
     expect(anonPublished?.how_to_reach_rail).toBe("Aluva Railway Station");
     expect(anonPublished?.how_to_reach_air).toBe("Cochin International Airport");
   });
+
+  it("Test 11: Seeded places without human admin audit entries have unverified source and opening_hours cleared and RLS blocks anon edits", async () => {
+    if (!isConfigured) return;
+
+    const { data: munnarPlaces, error: placesErr } = await anonClient
+      .from("places")
+      .select("slug, source_note, source_reference, opening_hours, opening_hours_verified, opening_hours_verified_at")
+      .in("slug", ["eravikulam-national-park", "mattupetty-dam-lake", "saravana-bhavan-munnar"]);
+
+    expect(placesErr).toBeNull();
+    for (const p of munnarPlaces || []) {
+      expect(p.source_note).toBeNull();
+      expect(p.source_reference).toBeNull();
+      expect(p.opening_hours).toBeNull();
+      expect(p.opening_hours_verified).toBe(false);
+      expect(p.opening_hours_verified_at).toBeNull();
+    }
+
+    // Confirm anon cannot mutate places metadata under RLS
+    const { error: anonUpdateErr } = await anonClient
+      .from("places")
+      .update({ opening_hours_verified: true, source_note: "Tampered Source" })
+      .eq("slug", "eravikulam-national-park");
+
+    const { data: verifyAfterAnon } = await anonClient
+      .from("places")
+      .select("opening_hours_verified, source_note")
+      .eq("slug", "eravikulam-national-park")
+      .maybeSingle();
+
+    if (verifyAfterAnon) {
+      expect(verifyAfterAnon.opening_hours_verified).toBe(false);
+      expect(verifyAfterAnon.source_note).toBeNull();
+    } else if (anonUpdateErr) {
+      expect(anonUpdateErr).toBeTruthy();
+    }
+  });
 });
