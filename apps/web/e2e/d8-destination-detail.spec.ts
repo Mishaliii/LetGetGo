@@ -47,8 +47,11 @@ test.describe("Slice D8: Full Destination & Place Detail Pages (/destinations/[s
     // Open a place page from a place card (fallback or DB)
     const firstPlaceLink = page.locator('a[href*="/destinations/munnar/places/"]').first();
     if ((await firstPlaceLink.count()) > 0) {
-      await firstPlaceLink.click();
-      await expect(page).toHaveURL(/\/destinations\/munnar\/places\//);
+      await firstPlaceLink.scrollIntoViewIfNeeded();
+      await Promise.all([
+        page.waitForURL(/\/destinations\/munnar\/places\//, { timeout: 15000 }),
+        firstPlaceLink.click()
+      ]);
       await expect(page.locator("h1")).toBeVisible();
     } else {
       await page.goto("/destinations/munnar/places/eravikulam-national-park", {

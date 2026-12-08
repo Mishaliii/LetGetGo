@@ -20,10 +20,13 @@ export class CatalogueTransferProvider implements TransferProvider {
     const rawDest = (params.destination || 'MUNNAR').toUpperCase().trim();
 
     try {
-      // Find published route
+      // Find published non-synthetic route
       const { data: routes, error: routeError } = await this.supabase
         .from('transfer_routes')
         .select('*')
+        .eq('published', true)
+        .not('slug', 'ilike', 'c6-route-%')
+        .not('slug', 'ilike', 'c9-route-%')
         .or(`slug.ilike.%${rawOrigin}%${rawDest}%,origin_name.ilike.%${rawOrigin}%,destination_name.ilike.%${rawDest}%`)
         .limit(1);
 

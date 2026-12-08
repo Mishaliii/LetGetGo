@@ -5,7 +5,7 @@ import { getPlaceDetailWithSource, getWebSupabaseClient } from "../../../../../l
 import { ContextualWhatsApp } from "../../../../../components/contextual-whatsapp";
 import {
   PlaceDetailClient
-} from "../../../../kerala/[slug]/places/[place]/place-client";
+} from "./place-client";
 import type { ReviewRow } from "../../../../../lib/catalogue";
 
 export const revalidate = 60;

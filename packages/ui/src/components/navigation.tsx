@@ -14,7 +14,7 @@ export const Navigation: React.FC<NavigationProps> = ({
     { label: "Flights", href: "/#flights" },
     { label: "Stays", href: "/#stays" },
     { label: "Transfers", href: "/#transfers" },
-    { label: "Destinations", href: "/kerala" }
+    { label: "Destinations", href: "/destinations" }
   ],
   action,
   className,

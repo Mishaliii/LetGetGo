@@ -710,7 +710,7 @@ export function Header({
                   <span>Packages</span>
                 </a>
                 <a
-                  href="/kerala"
+                  href="/destinations"
                   onClick={() => setMobileMenuOpen(false)}
                   className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-ink hover:bg-ground transition-colors"
                 >

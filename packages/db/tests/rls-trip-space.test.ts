@@ -146,7 +146,7 @@ describe("Slice C9: Shared Group Trip Space Live RLS Verification", () => {
         origin_lng: 76.3930,
         dest_lat: 10.0889,
         dest_lng: 77.0595,
-        distance_km: 125.0,
+        distance_km: 110.0,
         typical_duration_minutes: 240,
         status: "published",
         published: true

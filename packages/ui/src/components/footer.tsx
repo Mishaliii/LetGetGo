@@ -38,11 +38,11 @@ const FOOTER_COLUMNS: FooterColumn[] = [
   {
     heading: "Travel Resources",
     items: [
-      { label: "Destinations", href: "/kerala" },
-      { label: "Fort Kochi", href: "/kerala/fort-kochi" },
-      { label: "Munnar", href: "/kerala/munnar" },
-      { label: "Alappuzha", href: "/kerala/alappuzha" },
-      { label: "Wayanad", href: "/kerala/wayanad" }
+      { label: "Destinations", href: "/destinations" },
+      { label: "Fort Kochi", href: "/destinations/fort-kochi" },
+      { label: "Munnar", href: "/destinations/munnar" },
+      { label: "Alappuzha", href: "/destinations/alappuzha" },
+      { label: "Wayanad", href: "/destinations/wayanad" }
     ]
   },
   {
@@ -118,7 +118,7 @@ export function Footer({ className = "" }: FooterProps) {
           <nav aria-label="Footer Quick Links">
             <ul className="flex flex-wrap items-center justify-center sm:justify-start gap-x-5 gap-y-2 text-white/85">
               <li>
-                <a href="/kerala" className="hover:text-white transition-colors">
+                <a href="/destinations" className="hover:text-white transition-colors">
                   Destinations
                 </a>
               </li>

@@ -296,7 +296,7 @@ export function LandingTopBar() {
                   <span>Packages</span>
                 </Link>
                 <Link
-                  href="/kerala"
+                  href="/destinations"
                   onClick={() => setMobileMenuOpen(false)}
                   className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-ink hover:bg-ground transition-colors"
                 >

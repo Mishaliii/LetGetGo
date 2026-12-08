@@ -199,7 +199,7 @@ export function LandingAiSearch() {
             </Link>
 
             <Link
-              href="/kerala"
+              href="/destinations"
               className="p-3.5 rounded-xl border border-line hover:border-navy bg-ground hover:bg-white transition-all flex items-center gap-3 cursor-pointer"
             >
               <div className="w-9 h-9 rounded-full bg-red text-white flex items-center justify-center shrink-0">

@@ -118,9 +118,9 @@ test.describe("Slice C6: Transfers, Unified Bookings & Verified Review Linkage",
     await expect(reviewLink).toBeVisible();
   });
 
-  test("T4: /kerala/[slug]/places/[place] recognizes linked booking and verified visit badge", async ({ page }) => {
+  test("T4: /destinations/[slug]/places/[place] recognizes linked booking and verified visit badge", async ({ page }) => {
     // Test place page with booking_id
-    await page.goto("/kerala/munnar/places/eravikulam-national-park?booking_id=00000000-0000-0000-0000-000000000001");
+    await page.goto("/destinations/munnar/places/eravikulam-national-park?booking_id=00000000-0000-0000-0000-000000000001");
     await expect(page).toHaveTitle(/LetGetGo/);
 
     // Verify "No reviews yet" with 0 stars when no published reviews exist

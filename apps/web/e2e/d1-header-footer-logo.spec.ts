@@ -5,7 +5,7 @@ const SUB_PAGE_TYPES = [
   { name: "stays", path: "/stays", hasCategoryPills: true },
   { name: "transfers", path: "/transfers", hasCategoryPills: true },
   { name: "packages", path: "/packages", hasCategoryPills: true },
-  { name: "destinations", path: "/kerala", hasCategoryPills: true },
+  { name: "destinations", path: "/destinations", hasCategoryPills: true },
   { name: "plan", path: "/plan", hasCategoryPills: false },
   { name: "trips", path: "/trips", hasCategoryPills: false },
   { name: "sign-in", path: "/sign-in", hasCategoryPills: false },

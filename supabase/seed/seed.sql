@@ -68,8 +68,8 @@ VALUES
     'Fort Kochi, Kochi, Kerala 682001',
     'Historic promenade along the harbor mouth where huge cantilevered Chinese fishing nets have operated since the 14th century.',
     'published',
-    'Ernakulam District Heritage Survey / Archaeological Survey of India (ASI)',
-    NOW()
+    NULL,
+    NULL
   ),
   (
     '10101010-2020-4020-8020-202020202020',
@@ -82,8 +82,8 @@ VALUES
     'Synagogue Ln, Jew Town, Kappalandimukku, Mattancherry, Kochi 682002',
     '16th-century trading quarter lined with spice antique warehouses and the Commonwealth-era Paradesi Synagogue with hand-painted blue willow tiles.',
     'published',
-    'Kerala State Archaeological Dept & Ernakulam Heritage Trust',
-    NOW()
+    NULL,
+    NULL
   ),
 
   -- Munnar Places
@@ -98,8 +98,8 @@ VALUES
     'Kannan Devan Hills, Munnar, Kerala 685612',
     'Rolling shola grassland sanctuary protecting the largest wild population of the endangered Nilgiri Tahr beneath the slopes of Anamudi peak.',
     'published',
-    'Kerala Forest & Wildlife Department / Wildlife Warden Munnar Gazette 2026',
-    NOW()
+    NULL,
+    NULL
   ),
   (
     '20202020-2020-4020-8020-202020202020',
@@ -112,8 +112,8 @@ VALUES
     'Munnar - Top Station Highway, Mattupetty, Kerala 685616',
     'Concrete gravity storage dam nestled amidst tea garden slopes with tranquil speedboating waters and frequent wild elephant sightings.',
     'published',
-    'Idukki District Hydroelectric & Eco-Tourism Board Verification',
-    NOW()
+    NULL,
+    NULL
   ),
 
   -- Alappuzha Places
@@ -128,8 +128,8 @@ VALUES
     'Punnamada, Alappuzha, Kerala 688006',
     'Expansive backwater waterway home to the Nehru Trophy Snake Boat Race and the departure mooring for traditional thatched houseboats.',
     'published',
-    'Alappuzha District Tourism Promotion Council (DTPC)',
-    NOW()
+    NULL,
+    NULL
   ),
   (
     '30303030-2020-4020-8020-202020202020',
@@ -142,8 +142,8 @@ VALUES
     'Mararikulam North, Alappuzha, Kerala 688523',
     'Secluded palm-lined coastal shoreline where local fishermen launch traditional catamarans at sunrise away from commercial resorts.',
     'published',
-    'Kerala Coastal Zone Management Authority & DTPC Alappuzha',
-    NOW()
+    NULL,
+    NULL
   )
 ON CONFLICT (slug) DO UPDATE SET
   name = EXCLUDED.name,
@@ -202,8 +202,8 @@ VALUES
     76.3930,
     10.0889,
     77.0595,
-    130.00,
-    255,
+    110.00,
+    240,
     'published',
     TRUE
   ),

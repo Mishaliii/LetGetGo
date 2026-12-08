@@ -40,7 +40,7 @@ const TRAVEL_ADVICE_ITEMS: TravelAdviceItem[] = [
     id: "best-time",
     title: "Best time to visit",
     summary: "October to March brings clear skies across hills and backwaters; June to August brings monsoon greenery.",
-    href: "/kerala",
+    href: "/destinations",
     icon: "sun"
   },
   {
@@ -54,7 +54,7 @@ const TRAVEL_ADVICE_ITEMS: TravelAdviceItem[] = [
     id: "local-customs",
     title: "Local customs",
     summary: "Remove footwear at sacred sites and dress modestly outside beaches; Malayalam and English are widely spoken.",
-    href: "/kerala",
+    href: "/destinations",
     icon: "customs"
   },
   {
@@ -216,7 +216,7 @@ export function FlightsGuideSections({
                       </Link>
                     </li>
                     <li>
-                      <Link href="/kerala" className="inline-flex items-center gap-0.5 hover:underline">
+                      <Link href="/destinations" className="inline-flex items-center gap-0.5 hover:underline">
                         <span>Kerala field guide</span>
                         <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                       </Link>
@@ -236,7 +236,7 @@ export function FlightsGuideSections({
         <div className="max-w-7xl mx-auto space-y-4">
           <div className="flex items-baseline justify-between gap-2">
             <h2 className="text-xl sm:text-2xl font-semibold text-navy">Travel Advice</h2>
-            <Link href="/kerala" className="text-xs font-semibold text-navy hover:underline">
+            <Link href="/destinations" className="text-xs font-semibold text-navy hover:underline">
               See all
             </Link>
           </div>
@@ -323,7 +323,7 @@ export function FlightsGuideSections({
                       return (
                         <Link
                           key={dest.id}
-                          href={`/kerala/${dest.slug}`}
+                          href={`/destinations/${dest.slug}`}
                           className="shrink-0 w-64 sm:w-72 rounded-xl bg-white border border-line hover:border-navy transition-colors overflow-hidden snap-start group"
                         >
                           <div className="relative w-full h-40 bg-ground">

@@ -272,7 +272,7 @@ def classify_intent_rules(query: str) -> IntentResponse:
     # 7. Destination Exploration Intent
     if re.search(r"\b(visit|see|sightseeing|explore|guide|attractions|places in|about|weather|best time)\b", q) and len(places) >= 1:
         dest_slug = destination.lower() if destination else places[0].lower()
-        target_url = f"/kerala/{dest_slug}"
+        target_url = f"/destinations/{dest_slug}" if dest_slug and dest_slug != "kerala" else "/destinations"
         return IntentResponse(
             intent=IntentType.DESTINATION,
             confidence=0.88,
@@ -287,7 +287,7 @@ def classify_intent_rules(query: str) -> IntentResponse:
             intent=IntentType.DESTINATION,
             confidence=0.85,
             extracted_fields=fields,
-            target_url=f"/kerala/{dest_slug}",
+            target_url=f"/destinations/{dest_slug}" if dest_slug and dest_slug != "kerala" else "/destinations",
             reasoning="Query directly references a verified Kerala destination."
         )
 
@@ -296,7 +296,7 @@ def classify_intent_rules(query: str) -> IntentResponse:
         intent=IntentType.UNKNOWN,
         confidence=0.35,
         extracted_fields=fields,
-        suggested_pages=["/transfers", "/flights", "/kerala", "/plan"],
+        suggested_pages=["/transfers", "/flights", "/destinations", "/plan"],
         target_url="/",
         reasoning="Ambiguous or unrecognized intent. Presenting 2-3 page options."
     )

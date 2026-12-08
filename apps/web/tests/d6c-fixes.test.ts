@@ -4,7 +4,10 @@ import { renderToString } from "react-dom/server";
 import { FlightsResultsClient } from "../app/flights/results/results-client";
 import { FlightBookClient } from "../app/flights/[offer]/book/book-client";
 import { PlanClient } from "../app/plan/plan-client";
-import { generateLocalDeterministicItinerary } from "../lib/itinerary-planner";
+import {
+  defaultInterestsForDestination,
+  generateLocalDeterministicItinerary
+} from "../lib/itinerary-planner";
 import type { FlightSearchResult } from "@letgetgo/db";
 
 vi.mock("next/navigation", () => ({
@@ -188,5 +191,58 @@ describe("Slice D6c: Photo blur, Fare Calendar, Readable Dates & Plan Labels", (
     expect(html).toContain("Day 1: Discover Alappuzha");
     expect(html).toContain("Day 2: Discover Alappuzha");
     expect(html).not.toContain("Day 2: Discover Munnar");
+  });
+
+  it("D8b: stops sparse destinations (<3 places) without 5-day Free day padding, shows plain WhatsApp shortfall note, preselects interests, and names destination in title", () => {
+    expect(defaultInterestsForDestination("Kovalam")).toEqual(["Beaches"]);
+    expect(defaultInterestsForDestination("Munnar")).toEqual(["Hills & Tea"]);
+    expect(defaultInterestsForDestination("Alappuzha")).toEqual(["Backwaters"]);
+
+    const sparseKovalamPlan = generateLocalDeterministicItinerary({
+      start_location: "TRV",
+      destination: "Kovalam",
+      duration_days: 5,
+      destination_places_count: 2,
+      destination_places: [
+        {
+          slug: "lighthouse-beach",
+          name: "Lighthouse Beach",
+          type: "attraction",
+          cost: 0,
+          cost_label: "Sample",
+          desc: "Lighthouse crescent beach."
+        },
+        {
+          slug: "hawah-beach",
+          name: "Hawah Beach",
+          type: "attraction",
+          cost: 0,
+          cost_label: "Sample",
+          desc: "Hawah bay shoreline."
+        }
+      ]
+    });
+
+    expect(sparseKovalamPlan.title).toContain("Kovalam");
+    expect(sparseKovalamPlan.interests).toEqual(["Beaches"]);
+    expect(sparseKovalamPlan.days).toHaveLength(1);
+    expect(sparseKovalamPlan.shortfall_note).toBe(
+      "We have only 2 places for Kovalam so far. Ask our local desk on WhatsApp for more"
+    );
+    expect(sparseKovalamPlan.whatsapp_handoff).toBe(true);
+
+    const zeroKovalamHtml = renderToString(
+      React.createElement(PlanClient, {
+        initialDestination: "Kovalam",
+        publishedPlacesByDest: { kovalam: [] }
+      })
+    );
+    expect(zeroKovalamHtml).toContain("Kovalam Beaches Itinerary");
+    expect(zeroKovalamHtml).toContain(
+      "We have only 0 places for Kovalam so far. Ask our local desk on WhatsApp for more"
+    );
+    expect(zeroKovalamHtml).toContain("Ask our local desk on WhatsApp");
+    expect(zeroKovalamHtml).not.toContain("Day 2: Discover Kovalam");
+    expect(zeroKovalamHtml).not.toContain("Free day");
   });
 });

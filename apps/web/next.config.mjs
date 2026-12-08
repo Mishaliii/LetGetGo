@@ -14,13 +14,23 @@ const nextConfig = {
         permanent: true
       },
       {
+        source: "/kerala",
+        destination: "/destinations",
+        permanent: true
+      },
+      {
+        source: "/kerala/:path*",
+        destination: "/destinations/:path*",
+        permanent: true
+      },
+      {
         source: "/explore",
-        destination: "/kerala",
+        destination: "/destinations",
         permanent: true
       },
       {
         source: "/explore/:place*",
-        destination: "/kerala/:place*",
+        destination: "/destinations/:place*",
         permanent: true
       }
     ];

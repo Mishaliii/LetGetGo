@@ -26,7 +26,7 @@ export function HeroDestinationCrossfade({ destinations }: HeroDestinationCrossf
           <p className="font-body text-fluid-base text-ink/80 leading-relaxed mb-8">
             Kerala, planned around your kind of trip.
           </p>
-          <Link href="/kerala">
+          <Link href="/destinations">
             <Button variant="primary" className="bg-laterite hover:bg-laterite/90 text-paper px-8 py-3.5">
               Explore Kerala Roads
             </Button>
@@ -122,7 +122,7 @@ export function HeroDestinationCrossfade({ destinations }: HeroDestinationCrossf
 
           {/* Single Primary Action in Laterite #B8371F */}
           <div>
-            <Link href={`/kerala/${current.slug}`}>
+            <Link href={`/destinations/${current.slug}`}>
               <Button
                 variant="primary"
                 className="bg-laterite hover:bg-laterite/90 text-paper px-8 py-3.5 text-sm sm:text-base font-medium transition-transform active:scale-[0.98]"

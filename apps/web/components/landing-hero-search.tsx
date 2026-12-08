@@ -339,7 +339,7 @@ export function LandingHeroSearch({ nearbyDestinations }: LandingHeroSearchProps
                   return (
                     <Link
                       key={dest.id}
-                      href={`/kerala/${dest.slug}`}
+                      href={`/destinations/${dest.slug}`}
                       className="flex items-center gap-3 p-2 rounded-lg hover:bg-ground transition-colors group"
                     >
                       {approved?.path ? (

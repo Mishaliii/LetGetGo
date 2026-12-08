@@ -79,7 +79,7 @@ test.describe("Design System & UI Foundation Showcase", () => {
     expect(consoleErrors).toEqual([]);
   });
 
-  test("loads /kerala with legacy inner header, category pills, and directory", async ({ page }) => {
+  test("loads /destinations with legacy inner header, category pills, and directory", async ({ page }) => {
     const consoleErrors: string[] = [];
 
     page.on("console", (msg) => {
@@ -95,11 +95,11 @@ test.describe("Design System & UI Foundation Showcase", () => {
       consoleErrors.push(err.message);
     });
 
-    const response = await page.goto("/kerala");
+    const response = await page.goto("/destinations");
     expect(response?.status()).toBe(200);
 
-    await expect(page.locator("text=Where in Kerala next?")).toBeVisible();
-    await expect(page.locator("text=Pilot Destinations Directory")).toBeVisible();
+    await expect(page.locator("text=Explore Kerala by Destination")).toBeVisible();
+    await expect(page.locator("text=Kerala Destinations")).toBeVisible();
 
     expect(consoleErrors).toEqual([]);
   });

@@ -278,6 +278,15 @@ PILOT_DESTINATIONS = {
 
 # --- Pydantic Data Contracts ---
 
+class PlanPlaceInput(BaseModel):
+    slug: str
+    name: str
+    type: str = "attraction"
+    cost: int = 0
+    cost_label: str = "Sample"
+    desc: str = ""
+
+
 class PlanRequest(BaseModel):
     start_location: str = Field(default="COK", description="Starting airport or city (e.g. COK, TRV, CCJ, CNN)")
     destination: Optional[str] = Field(default=None, description="Optional single destination focus (e.g. alappuzha, munnar)")
@@ -287,6 +296,8 @@ class PlanRequest(BaseModel):
     pace: str = Field(default="Balanced", description="Relaxed, Balanced, or Active")
     interests: List[str] = Field(default_factory=lambda: ["Backwaters", "Hills & Tea"], description="User travel interests")
     budget_inr: Optional[float] = Field(default=None, description="Optional target budget in INR")
+    destination_places_count: Optional[int] = Field(default=None, description="Published DB place count for destination")
+    destination_places: Optional[List[PlanPlaceInput]] = Field(default=None, description="Published DB places for destination")
 
 
 class ItineraryActivity(BaseModel):
@@ -352,6 +363,9 @@ class PlanResponse(BaseModel):
         default="AI-generated itinerary draft — verify opening hours and live availability before booking"
     )
     generated_by: str = Field(default="deterministic-fallback")
+    shortfall_note: Optional[str] = Field(default=None)
+    whatsapp_handoff: bool = Field(default=False)
+    available_place_count: Optional[int] = Field(default=None)
 
 
 # --- Deterministic Plan Synthesis Engine ---
@@ -393,6 +407,24 @@ def resolve_planner_destination(raw: Optional[str]) -> Optional[str]:
     return None
 
 
+DESTINATION_DEFAULT_INTERESTS_PLAN = {
+    "kovalam": ["Beaches"],
+    "munnar": ["Hills & Tea"],
+    "alappuzha": ["Backwaters"],
+    "kumarakom": ["Backwaters"],
+    "varkala": ["Beaches"],
+    "wayanad": ["Hills & Tea", "Wildlife"],
+    "kochi": ["Heritage & Food"],
+}
+
+
+def default_interests_for_destination(raw: Optional[str]) -> List[str]:
+    slug = resolve_planner_destination(raw)
+    if slug and slug in DESTINATION_DEFAULT_INTERESTS_PLAN:
+        return list(DESTINATION_DEFAULT_INTERESTS_PLAN[slug])
+    return ["Backwaters", "Hills & Tea"]
+
+
 def generate_deterministic_itinerary(request: PlanRequest) -> PlanResponse:
     """
     Builds a realistic, geographically valid Kerala itinerary strictly mapped to pilot entities
@@ -421,8 +453,31 @@ def generate_deterministic_itinerary(request: PlanRequest) -> PlanResponse:
         sequence = ["kochi", "munnar", "alappuzha", "kumarakom", "varkala", "kovalam"]
         origin_label = "Cochin International Airport (COK)"
 
+    import math
+
+    has_explicit_db_places = bool(requested_dest and not request.multi_stop) and (
+        request.destination_places_count is not None or request.destination_places is not None
+    )
+    scoped_dest_info = PILOT_DESTINATIONS.get(requested_dest) if requested_dest else None
+    scoped_places = (
+        [p.model_dump() for p in request.destination_places]
+        if requested_dest and request.destination_places is not None
+        else (scoped_dest_info["places"] if scoped_dest_info else [])
+    )
+    scoped_place_count = (
+        request.destination_places_count
+        if request.destination_places_count is not None
+        else len(scoped_places)
+    )
+    is_sparse_single_dest = bool(requested_dest and not request.multi_stop and scoped_place_count < 3)
+
     if requested_dest and not request.multi_stop:
-        dest_keys = [requested_dest for _ in range(days_count)]
+        target_day_count = (
+            min(days_count, math.ceil(scoped_place_count / 3))
+            if is_sparse_single_dest
+            else days_count
+        )
+        dest_keys = [requested_dest for _ in range(target_day_count)]
     else:
         dest_keys = [sequence[i % len(sequence)] for i in range(days_count)]
 
@@ -436,9 +491,14 @@ def generate_deterministic_itinerary(request: PlanRequest) -> PlanResponse:
         dest_info = PILOT_DESTINATIONS[dest_key]
         sources_used.add(f"LetGetGo Verified Pilot Catalogue: {dest_info['name']}")
         used_slugs = used_places_by_dest.setdefault(dest_key, set())
+        candidate_list = (
+            scoped_places
+            if has_explicit_db_places and requested_dest == dest_key
+            else dest_info["places"]
+        )
 
         def take_unused_place():
-            for candidate in dest_info["places"]:
+            for candidate in candidate_list:
                 if candidate["slug"] not in used_slugs:
                     used_slugs.add(candidate["slug"])
                     return candidate
@@ -584,27 +644,47 @@ def generate_deterministic_itinerary(request: PlanRequest) -> PlanResponse:
         )
         days.append(day_obj)
 
-    interests_str = ", ".join(request.interests) if request.interests else "Highlights"
-    title = f"{days_count}-Day Kerala {interests_str} Itinerary"
+    resolved_interests = (
+        request.interests
+        if request.interests
+        else default_interests_for_destination(requested_dest)
+    )
+    interests_str = ", ".join(resolved_interests)
+    shortfall_note = (
+        f"We have only {scoped_place_count} {'place' if scoped_place_count == 1 else 'places'} for {scoped_dest_info['name']} so far. Ask our local desk on WhatsApp for more"
+        if is_sparse_single_dest and scoped_dest_info
+        else None
+    )
+    if requested_dest and not request.multi_stop and scoped_dest_info:
+        prefix = f"{len(days)}-Day " if days else ""
+        title = f"{prefix}{scoped_dest_info['name']} {interests_str} Itinerary"
+        region_label = scoped_dest_info["name"]
+    else:
+        title = f"{days_count}-Day Kerala {interests_str} Itinerary"
+        region_label = "Kerala"
+
     summary = (
-        f"A personalized {request.pace.lower()}-pace Kerala journey curated for a {request.group_type.lower()} "
+        f"A personalized {request.pace.lower()}-pace {region_label} journey curated for a {request.group_type.lower()} "
         f"starting from {origin_label}. Features verified pilot stops, sample stays, and fixed transfers."
     )
 
     return PlanResponse(
         title=title,
         summary=summary,
-        duration_days=days_count,
+        duration_days=len(days) if days else days_count,
         start_location=origin_label,
         group_type=request.group_type,
         pace=request.pace,
-        interests=request.interests,
+        interests=resolved_interests,
         total_estimated_budget_inr=total_budget,
         budget_label="Sample",
         days=days,
         sources_used=sorted(list(sources_used)),
         ai_disclosure="AI-generated itinerary draft — verify opening hours and live availability before booking",
-        generated_by="deterministic-fallback"
+        generated_by="deterministic-fallback",
+        shortfall_note=shortfall_note,
+        whatsapp_handoff=is_sparse_single_dest,
+        available_place_count=scoped_place_count if (requested_dest and not request.multi_stop) else None,
     )
 
 

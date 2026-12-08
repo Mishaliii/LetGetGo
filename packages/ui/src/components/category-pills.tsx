@@ -32,7 +32,7 @@ export interface CategoryPillsProps {
  * - Stays -> /stays
  * - Cars -> /transfers
  * - Packages -> /packages
- * - Destinations -> /kerala
+ * - Destinations -> /destinations
  * - Trains -> Coming soon (disabled)
  * - Cruise -> Coming soon (disabled)
  */
@@ -41,7 +41,7 @@ const CATEGORIES: CategoryItem[] = [
   { id: "stays", label: "Stays", href: "/stays", icon: <Building2 className="w-4 h-4" aria-hidden="true" /> },
   { id: "transfers", label: "Cars", href: "/transfers", icon: <Car className="w-4 h-4" aria-hidden="true" /> },
   { id: "packages", label: "Packages", href: "/packages", icon: <Luggage className="w-4 h-4" aria-hidden="true" /> },
-  { id: "destinations", label: "Destinations", href: "/kerala", icon: <MapPin className="w-4 h-4" aria-hidden="true" /> },
+  { id: "destinations", label: "Destinations", href: "/destinations", icon: <MapPin className="w-4 h-4" aria-hidden="true" /> },
   { id: "trains", label: "Trains", disabled: true, badge: "Coming soon", icon: <Train className="w-4 h-4" aria-hidden="true" /> },
   { id: "cruise", label: "Cruise", disabled: true, badge: "Coming soon", icon: <Ship className="w-4 h-4" aria-hidden="true" /> }
 ];

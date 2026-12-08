@@ -49,18 +49,18 @@ describe("Slice D2 helpers & data hygiene", () => {
 
     expect(readRecentlyViewed(mockStorage)).toEqual([]);
 
-    recordRecentlyViewed({ href: "/kerala/munnar", title: "Munnar", subtitle: "Kerala Destination" }, mockStorage);
-    recordRecentlyViewed({ href: "/kerala/kumarakom", title: "Kumarakom", subtitle: "Kerala Destination" }, mockStorage);
+    recordRecentlyViewed({ href: "/destinations/munnar", title: "Munnar", subtitle: "Kerala Destination" }, mockStorage);
+    recordRecentlyViewed({ href: "/destinations/kumarakom", title: "Kumarakom", subtitle: "Kerala Destination" }, mockStorage);
     const items = readRecentlyViewed(mockStorage);
     expect(items).toHaveLength(2);
-    expect(items[0]?.href).toBe("/kerala/kumarakom");
+    expect(items[0]?.href).toBe("/destinations/kumarakom");
 
     store.set("lgg:recently-viewed:v1", "not-json");
     expect(readRecentlyViewed(mockStorage)).toEqual([]);
 
     expect(deriveRouteMetadata("/")).toBeNull();
     expect(deriveRouteMetadata("/sign-in")).toBeNull();
-    expect(deriveRouteMetadata("/kerala/fort-kochi")).toEqual({
+    expect(deriveRouteMetadata("/destinations/fort-kochi")).toEqual({
       title: "Fort Kochi",
       subtitle: "Kerala Destination",
       imageUrl: "/photos/fort-kochi-card.jpg"
@@ -127,7 +127,7 @@ describe("Slice D2 helpers & data hygiene", () => {
       })
     ).toBe("Illustrative photo");
 
-    expect(hasItemLevelRecentTracker("/kerala/munnar")).toBe(true);
+    expect(hasItemLevelRecentTracker("/destinations/munnar")).toBe(true);
     expect(hasItemLevelRecentTracker("/stays/sample-tea-mist-bungalow")).toBe(true);
     expect(hasItemLevelRecentTracker("/packages")).toBe(true);
     expect(hasItemLevelRecentTracker("/flights")).toBe(false);

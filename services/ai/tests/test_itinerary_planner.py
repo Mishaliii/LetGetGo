@@ -157,3 +157,41 @@ def test_alappuzha_destination_scoping():
     for day in plan.days:
         assert day.destination_slug == "alappuzha"
         assert day.destination_name == "Alappuzha"
+
+
+def test_sparse_destination_stops_before_free_day_padding_and_names_title():
+    plan = generate_deterministic_itinerary(
+        PlanRequest(
+            start_location="TRV",
+            destination="Kovalam",
+            duration_days=5,
+            interests=[],
+            destination_places_count=2,
+            destination_places=[
+                {
+                    "slug": "lighthouse-beach",
+                    "name": "Lighthouse Beach",
+                    "type": "attraction",
+                    "cost": 0,
+                    "cost_label": "Sample",
+                    "desc": "Crescent bay lighthouse shoreline.",
+                },
+                {
+                    "slug": "hawah-beach",
+                    "name": "Hawah Beach",
+                    "type": "attraction",
+                    "cost": 0,
+                    "cost_label": "Sample",
+                    "desc": "Sandy cove near lighthouse.",
+                },
+            ],
+        )
+    )
+    assert "Kovalam" in plan.title
+    assert plan.interests == ["Beaches"]
+    assert len(plan.days) == 1
+    assert (
+        plan.shortfall_note
+        == "We have only 2 places for Kovalam so far. Ask our local desk on WhatsApp for more"
+    )
+    assert plan.whatsapp_handoff is True

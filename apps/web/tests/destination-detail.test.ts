@@ -2,7 +2,8 @@ import React from "react";
 import { describe, it, expect, vi } from "vitest";
 import { renderToString } from "react-dom/server";
 import { DestinationGuideView } from "../components/destination-guide-view";
-import { PlaceDetailClient } from "../app/kerala/[slug]/places/[place]/place-client";
+import { PlaceDetailClient } from "../app/destinations/[slug]/places/[place]/place-client";
+import { buildDestinationTransferRoutes } from "../lib/catalogue";
 import {
   OSM_TARGET_DESTINATIONS,
   OSM_SOURCE_NOTE,
@@ -71,7 +72,7 @@ describe("Slice D8: Full Destination Detail, Place Page & OSM Draft Importer", (
     expect(html).toContain("Where to eat");
     expect(html).toContain("Stays near here");
     expect(html).toContain("Packages");
-    expect(html).toContain("Transfers");
+    expect(html).toContain("Connecting Road Routes");
     expect(html).toContain("Photo gallery");
     expect(html).toContain("Details coming soon");
     expect(html).toContain("No reviews yet");
@@ -302,5 +303,165 @@ describe("Slice D8: Full Destination Detail, Place Page & OSM Draft Importer", (
     expect(mapped[0]?.name_ml).toBe("ഫോട്ടോ പോയിന്റ്");
     expect(mapped[1]?.place_type).toBe("food_spot");
     expect(mapped[1]?.cuisine).toBe("kerala;south_indian");
+  });
+
+  it("D8b: deduplicates Connecting Road Routes, shows Sample INR price from transfer_prices or Ask for a quote when missing, and unifies 110 km for COK->Munnar", () => {
+    const munnarDest = makeEmptyDestination();
+    const dedupedWithPrice = buildDestinationTransferRoutes({
+      routes: [
+        {
+          id: "c9-route-111",
+          slug: "c9-route-99999",
+          origin_name: "Cochin Airport (COK)",
+          destination_name: "Munnar Tea Hills",
+          origin_lat: 10.1518,
+          origin_lng: 76.393,
+          dest_lat: 10.0889,
+          dest_lng: 77.0595,
+          distance_km: 125,
+          typical_duration_minutes: 240,
+          status: "published",
+          published: true,
+          created_at: "2026-12-01T00:00:00.000Z",
+          updated_at: "2026-12-01T00:00:00.000Z"
+        },
+        {
+          id: "real-cok-munnar-1",
+          slug: "cochin-airport-to-munnar",
+          origin_name: "Cochin International Airport (COK)",
+          destination_name: "Munnar Town Center",
+          origin_lat: 10.1518,
+          origin_lng: 76.393,
+          dest_lat: 10.0889,
+          dest_lng: 77.0595,
+          distance_km: 110,
+          typical_duration_minutes: 240,
+          status: "published",
+          published: true,
+          created_at: "2026-12-01T00:00:00.000Z",
+          updated_at: "2026-12-01T00:00:00.000Z"
+        },
+        {
+          id: "real-cok-munnar-dup",
+          slug: "cok-munnar-dup",
+          origin_name: "Cochin Airport (COK)",
+          destination_name: "Munnar",
+          origin_lat: 10.1518,
+          origin_lng: 76.393,
+          dest_lat: 10.0889,
+          dest_lng: 77.0595,
+          distance_km: 110,
+          typical_duration_minutes: 240,
+          status: "published",
+          published: true,
+          created_at: "2026-12-01T00:00:00.000Z",
+          updated_at: "2026-12-01T00:00:00.000Z"
+        }
+      ],
+      prices: [
+        {
+          id: "pr-1",
+          route_id: "real-cok-munnar-1",
+          vehicle_type_id: "veh-1",
+          base_fare_paise: 280000,
+          toll_included: true,
+          night_surcharge_paise: 30000,
+          valid_from: "2026-12-01T00:00:00.000Z",
+          valid_until: null,
+          is_active: true,
+          included_items: [],
+          excluded_items: [],
+          cancellation_terms: "Free 24h",
+          created_at: "2026-12-01T00:00:00.000Z",
+          updated_at: "2026-12-01T00:00:00.000Z"
+        }
+      ],
+      destination: munnarDest,
+      transferProvider: "demo"
+    });
+
+    expect(dedupedWithPrice).toHaveLength(1);
+    expect(dedupedWithPrice[0]?.route.distance_km).toBe(110);
+    expect(dedupedWithPrice[0]?.lowestPriceInr).toBe(2800);
+    expect(dedupedWithPrice[0]?.priceIsDemo).toBe(true);
+
+    const renderedWithPrice = renderToString(
+      React.createElement(DestinationGuideView, {
+        destination: makeEmptyDestination({ routes: dedupedWithPrice }),
+        otherDestinations: [],
+        minReviewsForBest: 5,
+        basePath: "/destinations"
+      })
+    );
+    expect(renderedWithPrice).toContain("Connecting Road Routes");
+    expect(renderedWithPrice).toContain("2,800");
+    expect(renderedWithPrice).toContain("Sample");
+    expect(renderedWithPrice).not.toContain("Ask for a quote");
+
+    const withoutPrice = buildDestinationTransferRoutes({
+      routes: dedupedWithPrice.map((r) => r.route),
+      prices: [],
+      destination: munnarDest,
+      transferProvider: "catalogue"
+    });
+    expect(withoutPrice).toHaveLength(1);
+    expect(withoutPrice[0]?.lowestPriceInr).toBeNull();
+
+    const renderedNoPrice = renderToString(
+      React.createElement(DestinationGuideView, {
+        destination: makeEmptyDestination({ routes: withoutPrice }),
+        otherDestinations: [],
+        minReviewsForBest: 5,
+        basePath: "/destinations"
+      })
+    );
+    expect(renderedNoPrice).toContain("Ask for a quote");
+  });
+
+  it("D8b Step 3: PlaceDetailClient shows Details coming soon instead of invented source or unverified opening hours", () => {
+    const dest = makeEmptyDestination();
+    const html = renderToString(
+      React.createElement(PlaceDetailClient, {
+        destination: dest,
+        place: {
+          id: "pl-unverified",
+          destination_id: dest.id,
+          slug: "eravikulam-national-park",
+          name: "Eravikulam National Park (Rajamala)",
+          name_ml: null,
+          area: "Kannan Devan Hills",
+          description: "Rolling shola grassland sanctuary.",
+          description_ml: null,
+          category: "Nature & Wildlife",
+          place_type: "attraction",
+          lat: 10.15,
+          lng: 77.06,
+          address: null,
+          cuisine: null,
+          signature_dishes: null,
+          price_band: null,
+          opening_hours: null,
+          opening_hours_verified: false,
+          opening_hours_verified_at: null,
+          editors_pick: false,
+          source_note: null,
+          status: "published",
+          source_reference: null,
+          fact_checked_at: null,
+          created_at: "2026-12-01T00:00:00.000Z",
+          updated_at: "2026-12-01T00:00:00.000Z",
+          primary_media: null,
+          media: [],
+          rating: null
+        },
+        initialReviews: [],
+        basePath: "/destinations"
+      })
+    );
+
+    expect(html).toContain("Source: Details coming soon");
+    expect(html).toContain("Operating hours: Details coming soon");
+    expect(html).not.toContain("Verified Operating Hours");
+    expect(html).not.toContain("Kerala Forest Department Wildlife Gazette 2026");
   });
 });

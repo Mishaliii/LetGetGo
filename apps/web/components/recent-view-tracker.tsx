@@ -12,7 +12,7 @@ import { getApprovedPhoto } from "../lib/photo-manifest";
 export function hasItemLevelRecentTracker(pathname: string): boolean {
   if (!pathname) return false;
   const parts = pathname.split("/").filter(Boolean);
-  if (parts[0] === "kerala" && parts.length >= 2) return true;
+  if ((parts[0] === "destinations" || parts[0] === "kerala") && parts.length >= 2) return true;
   if (parts[0] === "stays" && parts.length === 2 && parts[1] !== "confirmation") return true;
   if (parts[0] === "packages") return true;
   return false;
@@ -55,7 +55,10 @@ export interface RecentViewItemProps {
 export function RecentViewItem({ href, title, subtitle, imageUrl = null }: RecentViewItemProps) {
   useEffect(() => {
     if (!href || !title) return;
-    const slug = href.startsWith("/kerala/") ? href.split("/")[2]?.split("?")[0] : null;
+    const slug =
+      href.startsWith("/destinations/") || href.startsWith("/kerala/")
+        ? href.split("/")[2]?.split("?")[0]
+        : null;
     const resolvedImage =
       imageUrl || (slug ? getApprovedPhoto(`${slug}-card`)?.path ?? getApprovedPhoto(`${slug}-hero`)?.path : null);
 
