@@ -1,54 +1,65 @@
-file,page_url,author,licence,date_downloaded,verified_place
-alappuzha-houseboat-canoe.jpg,unknown,unknown,unknown,unknown,unknown
-alappuzha-shikara-boat.jpg,unknown,unknown,unknown,unknown,unknown
-kovalam-palms-beach.jpg,unknown,unknown,unknown,unknown,unknown
-varkala-cliff-aerial.jpg,unknown,unknown,unknown,unknown,unknown
-kumarakom-houseboat-reflection.jpg,unknown,unknown,unknown,unknown,unknown
-fort-kochi-fishing-nets.jpg,unknown,unknown,unknown,unknown,unknown
-munnar-sunrise-valley.jpg,unknown,unknown,unknown,unknown,unknown
-munnar-tea-hairpin-bus.jpg,unknown,unknown,unknown,unknown,unknown
-houseboat-blue-sky.jpg,unknown,unknown,unknown,unknown,unknown
-backwater-sunset-boat.jpg,unknown,unknown,unknown,unknown,unknown
-backwater-kayak-aerial.jpg,unknown,unknown,unknown,unknown,unknown
-kerala-ghat-road-fog.jpg,unknown,unknown,unknown,unknown,unknown
-wayanad-misty-ghat-road.jpg,unknown (user named it wayanad_1),unknown,unknown,unknown,unknown
-coast-viewpoint-unverified-place.jpg,https://unsplash.com/photos/4UeDRhp2CWk,Eshwar,Unsplash License,2026-11-30,unverified (not Kerala - unused)
-stay-twin-room.jpg,https://unsplash.com/photos/iMnSqmT2RGE,Morgan Lane,Unsplash License,2026-11-27,none (illustrative hotel room)
-munnar-tea-stream.jpg,https://unsplash.com/photos/qHj0sGMZJF0,Gigin Krishnan,Unsplash License,2026-11-30,"Munnar, Kerala"
-kovalam-lighthouse-bay.jpg,https://unsplash.com/photos/C8Mz8FP_Zvc,Dream Holidays,Unsplash License,2026-11-30,"Kovalam, Kerala"
-houseboat-sunset-silhouette.jpg,https://unsplash.com/photos/Tp-kViKErbw,Anil Jose Xavier,Unsplash License,2026-11-30,"Kumarakom, Kerala"
-houseboat-palms-canal.jpg,https://unsplash.com/photos/ayFW56Rz5Cs,Abhishek Prasad,Unsplash License,2026-11-30,"Alappuzha, Kerala"
-alappuzha-palm-canal.jpg,https://unsplash.com/photos/YwiMfbiKFmY,Sarthak Veggalam,Unsplash License,2026-12-01,"Alappuzha, Kerala"
-alappuzha-backwater-boats.jpg,https://unsplash.com/photos/4JPav-oj83s,Anuranj MP,Unsplash License,2026-12-01,"Alappuzha, Kerala"
-kumarakom-lake-houseboat.jpg,https://unsplash.com/photos/x7Td4T4pTG4,Azhar P,Unsplash License,2026-12-01,"Kumarakom, Kerala"
-kumarakom-bird-field.jpg,https://unsplash.com/photos/9H_IlVB2LzY,Anil Jose Xavier,Unsplash License,2026-12-01,"Kumarakom, Kerala"
-kochi-fishing-nets.jpg,https://unsplash.com/photos/YEYVu0d5yA0,Avin CP,Unsplash License,2026-12-01,"Kochi, Kerala"
-fort-kochi-church.jpg,https://unsplash.com/photos/d6ar7QaEDTs,Sathyaraj Natarajan,Unsplash License,2026-12-01,"Fort Kochi, Kochi, Kerala"
-varkala-beach-waves.jpg,https://unsplash.com/photos/BZU_25MWpHM,Nakkeeran Raveendran,Unsplash License,2026-12-01,"Varkala, Kerala"
-varkala-cliff-shore.jpg,https://unsplash.com/photos/41AgvKjujtQ,Mohamed Adil,Unsplash License,2026-12-01,"Varkala Cliff, Kerala"
-wayanad-mist-forest.jpg,https://unsplash.com/photos/ONy6TFSW4y4,Nakkeeran Raveendran,Unsplash License,2026-12-01,"Wayanad, Kerala"
-wayanad-green-hills.jpg,https://unsplash.com/photos/rTiBFR2c99c,Niranjan V S,Unsplash License,2026-12-01,"Wayanad, Kerala"
-munnar-tea-hills.jpg,https://unsplash.com/photos/NFUGSv3SZV4,Rohit Dey,Unsplash License,2026-12-01,"Munnar, Kerala"
-kovalam-ocean-cliff.jpg,https://unsplash.com/photos/Z53dNF1BLK4,SAHAL FIDHU SAJEEB,Unsplash License,2026-12-01,"Kovalam, Kerala"
-stay-suite-bedroom.jpg,https://unsplash.com/photos/Yrxr3bsPdS0,Vojtech Bruzek,Unsplash License,2026-12-01,none (illustrative stay room)
-stay-resort-room.jpg,https://unsplash.com/photos/p3UWyaujtQo,Linus Mimietz,Unsplash License,2026-12-01,none (illustrative stay room)
-stay-wooden-room.jpg,https://unsplash.com/photos/5P7uJOTy_b8,Erick Chévez,Unsplash License,2026-12-01,none (illustrative stay room)
-stay-villa-pool.jpg,https://unsplash.com/photos/OaQ-p0lCmRs,Pepita Martasya,Unsplash License,2026-12-01,none (illustrative villa pool)
-stay-cozy-bed.jpg,https://unsplash.com/photos/qifUgNsrWmU,Lisha Riabinina,Unsplash License,2026-12-01,none (illustrative stay room)
-car-winding-road.jpg,https://unsplash.com/photos/pHjN2Z0rVxw,Gidon Wessner,Unsplash License,2026-12-01,none (illustrative plain car)
-car-grey-suv.jpg,https://unsplash.com/photos/CH48HIaiT88,Thomas Despeyroux,Unsplash License,2026-12-01,none (illustrative plain car)
-car-woods-road.jpg,https://unsplash.com/photos/jm5BnZ5BFds,Alex Kotomanov,Unsplash License,2026-12-01,none (illustrative plain car)
-kumarakom-canal-houseboat.jpg,https://commons.wikimedia.org/wiki/File:KumarakomHouseBoat.jpg,Lenish at English Wikipedia,CC BY-SA 3.0,2026-12-03,"Kumarakom, Kerala"
-kumarakom-backwater-sunset.jpg,"https://commons.wikimedia.org/wiki/File:A_House_Boat_At_Vembanattu_Lake,Kumarakom,Alleppy,Alleppy,Kerala,India_-_panoramio.jpg",Geyo John,CC BY-SA 3.0,2026-12-03,"Kumarakom, Kerala"
-munnar-tea-slopes.jpg,https://commons.wikimedia.org/wiki/File:Munnar_tea_garden_Nov-2026_1.jpg,Joydeep Chakraborty,CC BY-SA 4.0,2026-12-03,"Munnar, Kerala"
-munnar-kundala-lake.jpg,https://commons.wikimedia.org/wiki/File:Kundala_Lake_-_Ramprasad_T.jpg,Cegramprasad,CC BY-SA 4.0,2026-12-03,"Munnar, Kerala"
-fort-kochi-aspinwall.jpg,"https://commons.wikimedia.org/wiki/File:Aspinwall_House,_Fort_Kochi.jpg",Rangan Datta Wiki,CC BY-SA 4.0,2026-12-03,"Fort Kochi, Kochi, Kerala"
-fort-kochi-beach-sunset.jpg,"https://commons.wikimedia.org/wiki/File:Fort_Kochi_beach,_Kochi,_2026-09-07_(4).jpg",Galib Tufan,CC BY-SA 4.0,2026-12-03,"Fort Kochi, Kochi, Kerala"
-varkala-red-cliffs.jpg,https://commons.wikimedia.org/wiki/File:Varkala_beach_-_cliff_view.JPG,Lukas Vacovsky,CC BY-SA 3.0,2026-12-03,"Varkala, Kerala"
-varkala-sunset-shore.jpg,https://commons.wikimedia.org/wiki/File:Varkala_Cliff_Sunset_by_KS.jpg,Krissubh,CC BY-SA 4.0,2026-12-03,"Varkala, Kerala"
-wayanad-chembra-lake.jpg,https://commons.wikimedia.org/wiki/File:Chembra_Peak_Heart_Lake.jpg,Ravi Dwivedi,CC BY-SA 4.0,2026-12-03,"Wayanad, Kerala"
-wayanad-banasura-dam.jpg,https://commons.wikimedia.org/wiki/File:Banasura_sagar_dam_22.jpg,Athulvis,CC BY-SA 4.0,2026-12-03,"Wayanad, Kerala"
-kovalam-coast-lighthouse.jpg,"https://commons.wikimedia.org/wiki/File:Lighthouse_at_Kovalam_Beach,_Thiruvananthapuram.jpg",Amitbalani,CC0,2026-12-03,"Kovalam, Kerala"
-stay-clean-double.jpg,https://commons.wikimedia.org/wiki/File:Bed_in_hotel_room_2.jpg,Kurt Kaiser,CC0,2026-12-03,none (illustrative plain hotel room)
-stay-bright-room.jpg,https://commons.wikimedia.org/wiki/File:Bed_in_hotel_room_3.jpg,Kurt Kaiser,CC0,2026-12-03,none (illustrative plain hotel room)
-car-countryside-tour.jpg,https://commons.wikimedia.org/wiki/File:Car_countryside_road_Edinburgh_(Unsplash).jpg,Michael Lechner mlechner,CC0,2026-12-03,none (illustrative plain car)
+file,destination_or_place,title,author,source_page_url,licence_name,licence_url,date_checked
+alappuzha-palm-canal.jpg,"Alappuzha, Kerala","Lush coconut palms and paddy fields beside a calm backwater canal in Alappuzha, Kerala",Sarthak Veggalam,https://unsplash.com/photos/YwiMfbiKFmY,Unsplash License,https://unsplash.com/license,2026-12-01
+alappuzha-backwater-boats.jpg,"Alappuzha, Kerala","Traditional Kerala wooden houseboat moored along a palm-lined backwater canal in Alappuzha, Kerala",Anuranj MP,https://unsplash.com/photos/4JPav-oj83s,Unsplash License,https://unsplash.com/license,2026-12-01
+kumarakom-lake-houseboat.jpg,"Kumarakom, Kerala","Wooden Kerala houseboat cruising across tranquil Vembanad lagoon waters in Kumarakom, Kerala",Azhar P,https://unsplash.com/photos/x7Td4T4pTG4,Unsplash License,https://unsplash.com/license,2026-12-01
+kumarakom-bird-field.jpg,"Kumarakom, Kerala","Indian pond heron standing amidst bright green wetland paddy fields in Kumarakom, Kerala",Anil Jose Xavier,https://unsplash.com/photos/9H_IlVB2LzY,Unsplash License,https://unsplash.com/license,2026-12-01
+kochi-fishing-nets.jpg,"Kochi, Kerala","Cantilevered Chinese fishing nets silhouetted against twilight waters in Kochi, Kerala",Avin CP,https://unsplash.com/photos/YEYVu0d5yA0,Unsplash License,https://unsplash.com/license,2026-12-01
+fort-kochi-church.jpg,"Fort Kochi, Kochi, Kerala","Whitewashed colonial facade and timber shutters of St. Francis Church in Fort Kochi, Kerala",Sathyaraj Natarajan,https://unsplash.com/photos/d6ar7QaEDTs,Unsplash License,https://unsplash.com/license,2026-12-01
+varkala-beach-waves.jpg,"Varkala, Kerala","Golden sandy coastline and rolling Arabian Sea surf beneath vegetated cliffside in Varkala, Kerala",Nakkeeran Raveendran,https://unsplash.com/photos/BZU_25MWpHM,Unsplash License,https://unsplash.com/license,2026-12-01
+varkala-cliff-shore.jpg,"Varkala Cliff, Kerala","Red laterite coastal cliffs towering over dark and golden sands in Varkala, Kerala",Mohamed Adil,https://unsplash.com/photos/41AgvKjujtQ,Unsplash License,https://unsplash.com/license,2026-12-01
+wayanad-mist-forest.jpg,"Wayanad, Kerala","Cloud-shrouded Western Ghats mountain ridges and green slopes in Wayanad, Kerala",Nakkeeran Raveendran,https://unsplash.com/photos/ONy6TFSW4y4,Unsplash License,https://unsplash.com/license,2026-12-01
+wayanad-green-hills.jpg,"Wayanad, Kerala","Lush forested mountain peaks and rolling highland valleys in Wayanad, Kerala",Niranjan V S,https://unsplash.com/photos/rTiBFR2c99c,Unsplash License,https://unsplash.com/license,2026-12-01
+munnar-tea-stream.jpg,"Munnar, Kerala","Lush green rolling tea plantation hills with a gentle mountain stream flowing in Munnar, Kerala",Gigin Krishnan,https://unsplash.com/photos/qHj0sGMZJF0,Unsplash License,https://unsplash.com/license,2026-11-30
+munnar-tea-hills.jpg,"Munnar, Kerala","Sunlit emerald tea terraces cascading down misty highland valleys in Munnar, Kerala",Rohit Dey,https://unsplash.com/photos/NFUGSv3SZV4,Unsplash License,https://unsplash.com/license,2026-12-01
+kovalam-lighthouse-bay.jpg,"Kovalam, Kerala","Coastal shoreline and lighthouse bay with turquoise Arabian Sea waters in Kovalam, Kerala",Dream Holidays,https://unsplash.com/photos/C8Mz8FP_Zvc,Unsplash License,https://unsplash.com/license,2026-11-30
+kovalam-ocean-cliff.jpg,"Kovalam, Kerala","Palm-fringed rocky promontory overlooking crescent turquoise ocean bays in Kovalam, Kerala",SAHAL FIDHU SAJEEB,https://unsplash.com/photos/Z53dNF1BLK4,Unsplash License,https://unsplash.com/license,2026-12-01
+houseboat-sunset-silhouette.jpg,"Kumarakom, Kerala","Traditional wooden backwater houseboat silhouetted against a golden sunset sky in Kumarakom, Kerala",Anil Jose Xavier,https://unsplash.com/photos/Tp-kViKErbw,Unsplash License,https://unsplash.com/license,2026-11-30
+houseboat-palms-canal.jpg,"Alappuzha, Kerala","Traditional thatched wooden houseboat cruising a palm-fringed backwater canal in Alappuzha, Kerala",Abhishek Prasad,https://unsplash.com/photos/ayFW56Rz5Cs,Unsplash License,https://unsplash.com/license,2026-11-30
+stay-twin-room.jpg,none,"Modern hotel room with twin beds, crisp white linens, contemporary headboards, and bedside lighting",Morgan Lane,https://unsplash.com/photos/iMnSqmT2RGE,Unsplash License,https://unsplash.com/license,2026-11-27
+stay-suite-bedroom.jpg,none,Spacious king bedroom interior with warm bedside table lamps and draped curtains,Vojtech Bruzek,https://unsplash.com/photos/Yrxr3bsPdS0,Unsplash License,https://unsplash.com/license,2026-12-01
+stay-resort-room.jpg,none,"Cozy boutique room with timber bed frame, linen bedding, and corner armchair",Linus Mimietz,https://unsplash.com/photos/p3UWyaujtQo,Unsplash License,https://unsplash.com/license,2026-12-01
+stay-wooden-room.jpg,none,"Guest bedroom featuring rustic timber headboard, woven throw pillows, and pendant reading lamps",Erick Chévez,https://unsplash.com/photos/5P7uJOTy_b8,Unsplash License,https://unsplash.com/license,2026-12-01
+stay-villa-pool.jpg,none,Private resort villa courtyard with woven loungers beside a sunlit plunge pool and tropical foliage,Pepita Martasya,https://unsplash.com/photos/OaQ-p0lCmRs,Unsplash License,https://unsplash.com/license,2026-12-01
+stay-cozy-bed.jpg,none,Contemporary dark-panelled hotel room with brass pendant light and crisp white bedding,Lisha Riabinina,https://unsplash.com/photos/qifUgNsrWmU,Unsplash License,https://unsplash.com/license,2026-12-01
+car-winding-road.jpg,none,Sedan driving along a paved winding mountain highway beneath mist-draped hills,Gidon Wessner,https://unsplash.com/photos/pHjN2Z0rVxw,Unsplash License,https://unsplash.com/license,2026-12-01
+car-grey-suv.jpg,none,Silver-grey touring SUV cruising along a multi-lane highway at dusk,Thomas Despeyroux,https://unsplash.com/photos/CH48HIaiT88,Unsplash License,https://unsplash.com/license,2026-12-01
+car-woods-road.jpg,none,Passenger car travelling along a sunlit tree-lined forest road,Alex Kotomanov,https://unsplash.com/photos/jm5BnZ5BFds,Unsplash License,https://unsplash.com/license,2026-12-01
+kumarakom-canal-houseboat.jpg,"Kumarakom, Kerala","Traditional wooden kettuvallam houseboat moored along a palm-fringed canal in Kumarakom, Kerala",Lenish at English Wikipedia,https://commons.wikimedia.org/wiki/File:KumarakomHouseBoat.jpg,CC BY-SA 3.0,https://creativecommons.org/licenses/by-sa/3.0/,2026-12-03
+kumarakom-backwater-sunset.jpg,"Kumarakom, Kerala","Thatched backwater houseboat cruising on Vembanad Lake in Kumarakom, Kerala",Geyo John,"https://commons.wikimedia.org/wiki/File:A_House_Boat_At_Vembanattu_Lake,Kumarakom,Alleppy,Alleppy,Kerala,India_-_panoramio.jpg",CC BY-SA 3.0,https://creativecommons.org/licenses/by-sa/3.0/,2026-12-03
+munnar-tea-slopes.jpg,"Munnar, Kerala","Contoured green tea plantation slopes and misty mountain backdrop in Munnar, Kerala",Joydeep Chakraborty,https://commons.wikimedia.org/wiki/File:Munnar_tea_garden_Nov-2026_1.jpg,CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0/,2026-12-03
+munnar-kundala-lake.jpg,"Munnar, Kerala","Sunlight filtering through tall eucalyptus trees beside calm Kundala Lake and hills in Munnar, Kerala",Cegramprasad,https://commons.wikimedia.org/wiki/File:Kundala_Lake_-_Ramprasad_T.jpg,CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0/,2026-12-03
+fort-kochi-aspinwall.jpg,"Fort Kochi, Kochi, Kerala",Historic waterfront facade along the Fort Kochi harbour channel in Kerala,Rangan Datta Wiki,"https://commons.wikimedia.org/wiki/File:Aspinwall_House,_Fort_Kochi.jpg",CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0/,2026-12-03
+fort-kochi-beach-sunset.jpg,"Fort Kochi, Kochi, Kerala","Open Arabian Sea inlet and shoreline view from Fort Kochi Beach, Kerala",Galib Tufan,"https://commons.wikimedia.org/wiki/File:Fort_Kochi_beach,_Kochi,_2026-09-07_(4).jpg",CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0/,2026-12-03
+varkala-red-cliffs.jpg,"Varkala, Kerala","View from the red laterite cliff walkway over sandy beach and ocean waves in Varkala, Kerala",Lukas Vacovsky,https://commons.wikimedia.org/wiki/File:Varkala_beach_-_cliff_view.JPG,CC BY-SA 3.0,https://creativecommons.org/licenses/by-sa/3.0/,2026-12-03
+varkala-sunset-shore.jpg,"Varkala, Kerala","Twilight coastline along the vegetated sea cliff promenade in Varkala, Kerala",Krissubh,https://commons.wikimedia.org/wiki/File:Varkala_Cliff_Sunset_by_KS.jpg,CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0/,2026-12-03
+wayanad-chembra-lake.jpg,"Wayanad, Kerala","Natural heart-shaped highland tarn surrounded by green meadows at Chembra Peak in Wayanad, Kerala",Ravi Dwivedi,https://commons.wikimedia.org/wiki/File:Chembra_Peak_Heart_Lake.jpg,CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0/,2026-12-03
+wayanad-banasura-dam.jpg,"Wayanad, Kerala","Stone embankment wall of Banasura Sagar Dam set in highland Wayanad, Kerala",Athulvis,https://commons.wikimedia.org/wiki/File:Banasura_sagar_dam_22.jpg,CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0/,2026-12-03
+kovalam-coast-lighthouse.jpg,"Kovalam, Kerala","Red and white striped coastal lighthouse rising above coconut palms at Kovalam Beach, Kerala",Amitbalani,"https://commons.wikimedia.org/wiki/File:Lighthouse_at_Kovalam_Beach,_Thiruvananthapuram.jpg",CC0,https://creativecommons.org/publicdomain/zero/1.0/,2026-12-03
+stay-clean-double.jpg,none,"Warm hotel bedroom with timber headboard, crisp white king bed, bedside lamps, and reading chair",Kurt Kaiser,https://commons.wikimedia.org/wiki/File:Bed_in_hotel_room_2.jpg,CC0,https://creativecommons.org/publicdomain/zero/1.0/,2026-12-03
+stay-bright-room.jpg,none,"Clean twin-double hotel room with neutral walls, bedside lamp, and white bedding",Kurt Kaiser,https://commons.wikimedia.org/wiki/File:Bed_in_hotel_room_3.jpg,CC0,https://creativecommons.org/publicdomain/zero/1.0/,2026-12-03
+car-countryside-tour.jpg,none,Touring vehicle travelling along a winding paved highway through green hillsides,Michael Lechner mlechner,https://commons.wikimedia.org/wiki/File:Car_countryside_road_Edinburgh_(Unsplash).jpg,CC0,https://creativecommons.org/publicdomain/zero/1.0/,2026-12-03
+alappuzha-backwater-canal.jpg,"Alappuzha, Kerala",Backwater Canal in Alappuzha,Ingo Mehling,https://commons.wikimedia.org/wiki/File:Karala_Backwaters_-_Canal.jpg,CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0,2026-12-08
+alappuzha-champakulam-canal.jpg,"Alappuzha, Kerala","Canal near Champakulam, Alappuzha",Ingo Mehling,https://commons.wikimedia.org/wiki/File:Kerala_Backwaters_-_Canal_near_Chamabakulam.jpg,CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0,2026-12-08
+alappuzha-nedumudy-waters.jpg,"Alappuzha, Kerala","Nedumudy Backwater Channels, Alappuzha",Ingo Mehling,https://commons.wikimedia.org/wiki/File:Kerala_Backwaters_near_Nedumudy_-_1.jpg,CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0,2026-12-08
+kumarakom-bird-sanctuary-trail.jpg,"Kumarakom, Kerala",Kumarakom Bird Sanctuary Woodland Trail,Ganesh Mohan T,https://commons.wikimedia.org/wiki/File:Kumarakom_Bird_Sanctuary_01.jpg,CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0,2026-12-08
+kumarakom-bird-sanctuary-canopy.jpg,"Kumarakom, Kerala",Wetland Trees at Kumarakom Bird Sanctuary,Ganesh Mohan T,https://commons.wikimedia.org/wiki/File:Kumarakom_Bird_Sanctuary_2024.jpg,CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0,2026-12-08
+kochi-mattancherry-palace.jpg,"Kochi & Fort Kochi, Kerala","Mattancherry Palace Exterior, Kochi",Ranjith Siji,https://commons.wikimedia.org/wiki/File:Mattancherry_Palace_DSC_0895.JPG,CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0,2026-12-08
+kochi-mattancherry-courtyard.jpg,"Kochi & Fort Kochi, Kerala","Mattancherry Palace Historic Gallery, Kochi",BgbwikiV4,https://commons.wikimedia.org/wiki/File:Mattancherry_Palace_Interior.jpg,CC BY 4.0,https://creativecommons.org/licenses/by/4.0,2026-12-08
+varkala-temple-gate.jpg,"Varkala, Kerala","Janardanaswamy Temple Gopuram Gate, Varkala",Tuzanna,https://commons.wikimedia.org/wiki/File:Janardanaswamitemple-Gate.jpg,CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0,2026-12-08
+varkala-temple-pond.jpg,"Varkala, Kerala","Janardanaswamy Temple Tank, Varkala",Vinayaraj,https://commons.wikimedia.org/wiki/File:Varkala_Shree_Janardhana_Swamy_temple_pond_view.jpg,CC BY-SA 3.0,https://creativecommons.org/licenses/by-sa/3.0,2026-12-08
+wayanad-edakkal-interior.jpg,"Wayanad, Kerala","Natural Stone Cleft of Edakkal Caves, Wayanad",Ingo Mehling,https://commons.wikimedia.org/wiki/File:Edakkal_Caves_-_Interior.jpg,CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0,2026-12-08
+wayanad-edakkal-carvings.jpg,"Wayanad, Kerala","Ancient Petroglyphs at Edakkal Caves, Wayanad",Ingo Mehling,https://commons.wikimedia.org/wiki/File:Edakkal_Caves_-_Petroglyphs_-_2.jpg,CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0,2026-12-08
+munnar-top-station-ridge.jpg,"Munnar, Kerala","Mountain Valley Ridge from Top Station, Munnar","Bimal K C from Cochin, India",https://commons.wikimedia.org/wiki/File:Munnar_Top_station.jpg,CC BY 2.0,https://creativecommons.org/licenses/by/2.0,2026-12-08
+munnar-top-station-highway.jpg,"Munnar, Kerala","Top Station Highland Road Vista, Munnar",Rainer Halama,https://commons.wikimedia.org/wiki/File:Munnar_-_Top_Station_Highway-WUS07292.jpg,CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0,2026-12-08
+kovalam-hawah-beach.jpg,"Kovalam, Kerala","Hawah Beach Promenade and Bay, Kovalam",P.K.Niyogi,https://commons.wikimedia.org/wiki/File:Kovalam_Hawah_Beach.JPG,Public domain,https://creativecommons.org/publicdomain/mark/1.0/,2026-12-08
+kovalam-crescent-bay.jpg,"Kovalam, Kerala",Crescent Cove Along Kovalam Shore,Hellowikidoc,https://commons.wikimedia.org/wiki/File:Kovalam_beach(1).jpg,CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0,2026-12-08
+kovalam-shoreline-view.jpg,"Kovalam, Kerala",Kovalam Coastal Shoreline Panorama,Peter Fristedt,https://commons.wikimedia.org/wiki/File:Thiruvananthapuram_Kovalam_Beach.jpg,CC BY-SA 2.0,https://creativecommons.org/licenses/by-sa/2.0,2026-12-08
+place-eravikulam-grasslands.jpg,"Eravikulam National Park (Rajamala), Munnar",Eravikulam National Park Shola Grasslands,Rainer Halama,https://commons.wikimedia.org/wiki/File:Eravikulam_National_Park-WUS07186.jpg,CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0,2026-12-08
+place-eravikulam-shola-ridge.jpg,"Eravikulam National Park (Rajamala), Munnar",Rajamala Mountain Slopes in Eravikulam,Rainer Halama,https://commons.wikimedia.org/wiki/File:Eravikulam_National_Park-WUS07189.jpg,CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0,2026-12-08
+place-eravikulam-tahr-hills.jpg,"Eravikulam National Park (Rajamala), Munnar",Eravikulam National Park Entrance and Hills,Gannu03,https://commons.wikimedia.org/wiki/File:Eravikulam_national_park.jpg,CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0/,2026-12-08
+place-mattupetty-dam-wall.jpg,"Mattupetty Dam & Lake, Munnar","Mattupetty Dam Masonry Wall, Munnar",DdraconiandevilL,https://commons.wikimedia.org/wiki/File:Mattupetty_Dam.jpg,CC BY-SA 3.0,https://creativecommons.org/licenses/by-sa/3.0,2026-12-08
+place-mattupetty-reservoir.jpg,"Mattupetty Dam & Lake, Munnar",Mattupetty Reservoir Surrounded by Hills,Rohini,https://commons.wikimedia.org/wiki/File:Mattupetty_Dam_reservoir_in_2013.jpg,CC BY-SA 3.0,https://creativecommons.org/licenses/by-sa/3.0,2026-12-08
+place-mattupetty-lake-hills.jpg,"Mattupetty Dam & Lake, Munnar",Mattupetty Lake Calm Waters and Forest,Ingo Mehling,https://commons.wikimedia.org/wiki/File:Mattupetty_Lake_View.jpg,CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0,2026-12-08
+place-punnamada-vembanad.jpg,"Punnamada Lake, Alappuzha","Punnamada Stretch of Vembanad Lake, Alappuzha",Vyacheslav Argenberg,"https://commons.wikimedia.org/wiki/File:Kerala_backwaters,_Vembanad_Lake,_India.jpg",CC BY 4.0,https://creativecommons.org/licenses/by/4.0,2026-12-08
+place-punnamada-lake-boats.jpg,"Punnamada Lake, Alappuzha","Boats on Punnamada Backwaters, Alappuzha",Shijan Kaakkara,"https://commons.wikimedia.org/wiki/File:Life_in_Vembanad_Lake,_Alapuzha.jpg",CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0,2026-12-08
+place-punnamada-sunrise.jpg,"Punnamada Lake, Alappuzha","Sunrise Waters at Vembanad Backwaters, Alappuzha",Rahulrnath001,https://commons.wikimedia.org/wiki/File:Vembanad_lake_sunrise.jpg,CC BY 3.0,https://creativecommons.org/licenses/by/3.0,2026-12-08

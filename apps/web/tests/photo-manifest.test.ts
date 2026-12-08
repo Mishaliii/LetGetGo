@@ -1,15 +1,36 @@
 import { describe, it, expect } from "vitest";
 import fs from "fs";
 import path from "path";
-import { PHOTO_MANIFEST, getApprovedPhoto, getApprovedPhotoByPath, getPhotoAttribution } from "../lib/photo-manifest";
+import {
+  PHOTO_MANIFEST,
+  getApprovedPhoto,
+  getApprovedPhotoByPath,
+  getPhotoAttribution,
+  getDestinationManifestPhotos,
+  getPlaceManifestPhotos,
+  buildPlaceGalleryPhotos
+} from "../lib/photo-manifest";
 import { SAMPLE_PACKAGE_CARDS, DEMO_STAYS_CATALOG } from "@letgetgo/db";
 
-describe("Slice C14e / C14f / C14h: Photo Intake & Governance Manifest", () => {
-  it("docs/photo-log.csv exists and logs every public photo with verified Unsplash/Wikimedia/Pexels provenance", () => {
+const PILOT_SLUGS = [
+  "kochi",
+  "munnar",
+  "alappuzha",
+  "wayanad",
+  "varkala",
+  "kumarakom",
+  "kovalam"
+] as const;
+
+describe("Slice C14e / C14f / C14h / D11: Photo Intake, Galleries & Governance Manifest", () => {
+  it("docs/photo-log.csv exists and logs every public photo with author, source URL, licence name, licence URL, and date checked", () => {
     const csvPath = path.resolve(__dirname, "../../../docs/photo-log.csv");
     expect(fs.existsSync(csvPath)).toBe(true);
     const lines = fs.readFileSync(csvPath, "utf-8").trim().split(/\r?\n/);
-    expect(lines.length).toBeGreaterThanOrEqual(40);
+    expect(lines[0]).toBe(
+      "file,destination_or_place,title,author,source_page_url,licence_name,licence_url,date_checked"
+    );
+    expect(lines.length).toBeGreaterThanOrEqual(65);
 
     const photosDir = path.resolve(__dirname, "../public/photos");
     const jpgFiles = fs.readdirSync(photosDir).filter((f) => f.endsWith(".jpg") || f.endsWith(".jpeg"));
@@ -23,15 +44,16 @@ describe("Slice C14e / C14f / C14h: Photo Intake & Governance Manifest", () => {
           matchingRow?.includes("https://www.pexels.com/photo/")
       ).toBe(true);
       expect(
-        /Unsplash License|CC0|CC BY-SA 3\.0|CC BY-SA 4\.0|CC BY 3\.0|CC BY 4\.0|Public domain|Pexels License/.test(
+        /Unsplash License|CC0|CC BY-SA 2\.0|CC BY-SA 3\.0|CC BY-SA 4\.0|CC BY 2\.0|CC BY 3\.0|CC BY 4\.0|Public domain|Pexels License/.test(
           matchingRow || ""
         )
       ).toBe(true);
+      expect(matchingRow?.includes("https://creativecommons.org/") || matchingRow?.includes("https://unsplash.com/license") || matchingRow?.includes("https://www.pexels.com/license/")).toBe(true);
       expect(matchingRow?.toLowerCase()).not.toContain(",unknown,");
     }
   });
 
-  it("only approved verified photos exist in public/photos/ (zero unknown-provenance JPEGs)", () => {
+  it("every file on disk in public/photos/ is in manifest.json and vice versa (zero unknown files)", () => {
     const photosDir = path.resolve(__dirname, "../public/photos");
     expect(fs.existsSync(photosDir)).toBe(true);
     const files = fs.readdirSync(photosDir);
@@ -42,31 +64,47 @@ describe("Slice C14e / C14f / C14h: Photo Intake & Governance Manifest", () => {
     expect(files).not.toContain("wayanad-misty-ghat-road.jpg");
 
     const jpgFiles = files.filter((f) => f.endsWith(".jpg") || f.endsWith(".jpeg")).sort();
-    expect(jpgFiles.length).toBe(39);
+    expect(jpgFiles.length).toBeGreaterThanOrEqual(64);
 
     const manifestFiles = PHOTO_MANIFEST.map((p) => p.file).sort();
     expect(jpgFiles).toEqual(manifestFiles);
   });
 
-  it("manifest.json contains zero unknown or unapproved placeholder entries and meets category minimums", () => {
+  it("D11: every manifest entry has author, licence, licence_url, source_url, and all 7 pilot destinations + published places meet minimums", () => {
     const manifestPath = path.resolve(__dirname, "../public/photos/manifest.json");
     expect(fs.existsSync(manifestPath)).toBe(true);
     const json = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
     expect(json.photos.length).toBe(PHOTO_MANIFEST.length);
-    expect(PHOTO_MANIFEST.every((p) => p.is_approved && Boolean(p.file) && Boolean(p.path))).toBe(true);
 
-    // Verify category quotas
-    const files = PHOTO_MANIFEST.map((p) => p.file || "");
-    expect(files.filter((f) => f.startsWith("alappuzha-")).length).toBeGreaterThanOrEqual(2);
-    expect(files.filter((f) => f.startsWith("kumarakom-")).length).toBeGreaterThanOrEqual(4);
-    expect(files.filter((f) => f.includes("kochi")).length).toBeGreaterThanOrEqual(4);
-    expect(files.filter((f) => f.startsWith("varkala-")).length).toBeGreaterThanOrEqual(4);
-    expect(files.filter((f) => f.startsWith("wayanad-")).length).toBeGreaterThanOrEqual(4);
-    expect(files.filter((f) => f.startsWith("munnar-")).length).toBeGreaterThanOrEqual(4);
-    expect(files.filter((f) => f.startsWith("kovalam-")).length).toBeGreaterThanOrEqual(3);
-    expect(files.filter((f) => f.startsWith("stay-")).length).toBeGreaterThanOrEqual(8);
-    expect(files.filter((f) => f.startsWith("car-")).length).toBeGreaterThanOrEqual(4);
-    expect(files.filter((f) => f.startsWith("houseboat-")).length).toBeGreaterThanOrEqual(2);
+    for (const entry of PHOTO_MANIFEST) {
+      expect(entry.is_approved).toBe(true);
+      expect(Boolean(entry.file), `Missing file on ${entry.slot}`).toBe(true);
+      expect(Boolean(entry.path), `Missing path on ${entry.slot}`).toBe(true);
+      expect(Boolean(entry.credit && entry.credit.trim().length > 0), `Missing author/credit on ${entry.slot}`).toBe(true);
+      expect(Boolean(entry.licence && entry.licence.trim().length > 0), `Missing licence on ${entry.slot}`).toBe(true);
+      expect(Boolean(entry.licence_url && entry.licence_url.startsWith("https://")), `Missing licence_url on ${entry.slot}`).toBe(true);
+      expect(Boolean(entry.source_url && entry.source_url.startsWith("https://")), `Missing source_url on ${entry.slot}`).toBe(true);
+      expect(Boolean(entry.date_checked), `Missing date_checked on ${entry.slot}`).toBe(true);
+    }
+
+    for (const slug of PILOT_SLUGS) {
+      const photos = getDestinationManifestPhotos(slug);
+      expect(photos.length, `Expected >= 6 photos for ${slug}`).toBeGreaterThanOrEqual(6);
+    }
+
+    expect(getPlaceManifestPhotos("eravikulam-national-park").length).toBeGreaterThanOrEqual(3);
+    expect(getPlaceManifestPhotos("mattupetty-dam-lake").length).toBeGreaterThanOrEqual(3);
+    expect(getPlaceManifestPhotos("fort-kochi-beach").length).toBeGreaterThanOrEqual(3);
+    expect(getPlaceManifestPhotos("punnamada-lake").length).toBeGreaterThanOrEqual(3);
+
+    const saravanaFallback = buildPlaceGalleryPhotos({
+      destinationSlug: "munnar",
+      destinationName: "Munnar",
+      placeSlug: "saravana-bhavan-munnar",
+      placeName: "Saravana Bhavan Munnar"
+    });
+    expect(saravanaFallback.length).toBe(1);
+    expect(saravanaFallback[0]?.isDestinationFallback).toBe(true);
   });
 
   it("getApprovedPhoto and getApprovedPhotoByPath resolve verified records cleanly", () => {

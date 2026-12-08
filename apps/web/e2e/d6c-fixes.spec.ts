@@ -179,9 +179,35 @@ async function runStrictThrottledImageCheck(page: Page, baseOrigin?: string) {
     await assertContainerImagesLoaded(page.locator("main"), `/destinations`);
     await waitForInFlightImages();
 
-    // /destinations/[slug]
-    await page.goto(gotoTarget("/destinations/munnar"), { waitUntil: "domcontentloaded" });
-    await assertContainerImagesLoaded(page.locator("main"), `/destinations/munnar`);
+    // All 7 pilot /destinations/[slug] pages
+    const pilotSlugs = [
+      "kochi",
+      "munnar",
+      "alappuzha",
+      "wayanad",
+      "varkala",
+      "kumarakom",
+      "kovalam"
+    ];
+    for (const slug of pilotSlugs) {
+      await page.goto(gotoTarget(`/destinations/${slug}`), {
+        waitUntil: "domcontentloaded"
+      });
+      await assertContainerImagesLoaded(page.locator("main"), `/destinations/${slug}`);
+      await waitForInFlightImages();
+    }
+
+    // Published place detail pages
+    const placePaths = [
+      "/destinations/munnar/places/eravikulam-national-park",
+      "/destinations/munnar/places/mattupetty-dam-lake",
+      "/destinations/munnar/places/saravana-bhavan-munnar"
+    ];
+    for (const placePath of placePaths) {
+      await page.goto(gotoTarget(placePath), { waitUntil: "domcontentloaded" });
+      await assertContainerImagesLoaded(page.locator("main"), placePath);
+      await waitForInFlightImages();
+    }
 
     // Wait for every tracked /_next/image response to finish cleanly
     await waitForInFlightImages();

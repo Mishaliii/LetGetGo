@@ -2,6 +2,7 @@ import React from "react";
 import { describe, it, expect, vi } from "vitest";
 import { renderToString } from "react-dom/server";
 import { DestinationGuideView } from "../components/destination-guide-view";
+import { SwipeablePhotoGallery } from "../components/photo-gallery";
 import { PlaceDetailClient } from "../app/destinations/[slug]/places/[place]/place-client";
 import { buildDestinationTransferRoutes } from "../lib/catalogue";
 import {
@@ -73,7 +74,7 @@ describe("Slice D8: Full Destination Detail, Place Page & OSM Draft Importer", (
     expect(html).toContain("Stays near here");
     expect(html).toContain("Packages");
     expect(html).toContain("Connecting Road Routes");
-    expect(html).toContain("Photo gallery");
+    expect(html).toContain("Photos");
     expect(html).toContain("Details coming soon");
     expect(html).toContain("No reviews yet");
     expect(html).toContain("Map data OpenStreetMap contributors");
@@ -463,5 +464,43 @@ describe("Slice D8: Full Destination Detail, Place Page & OSM Draft Importer", (
     expect(html).toContain("Operating hours: Details coming soon");
     expect(html).not.toContain("Verified Operating Hours");
     expect(html).not.toContain("Kerala Forest Department Wildlife Gazette 2026");
+  });
+
+  it("D11: SwipeablePhotoGallery renders counter, arrows, dots & credit for multiple photos and hides arrows/dots for a single photo", () => {
+    const multiHtml = renderToString(
+      React.createElement(SwipeablePhotoGallery, {
+        title: "Munnar",
+        photos: [
+          { id: "p1", src: "/photos/munnar-tea-hills.jpg", alt: "Tea Hills", credit: "Rohit Dey", licence: "Unsplash License" },
+          { id: "p2", src: "/photos/munnar-tea-slopes.jpg", alt: "Tea Slopes", credit: "Joydeep Chakraborty", licence: "CC BY-SA 4.0" }
+        ]
+      })
+    );
+    expect(multiHtml).toContain("1 / 2");
+    expect(multiHtml).toContain('data-testid="gallery-prev"');
+    expect(multiHtml).toContain('data-testid="gallery-next"');
+    expect(multiHtml).toContain('data-testid="gallery-dots"');
+    expect(multiHtml).toContain("Photo: Rohit Dey • Unsplash License");
+
+    const singleHtml = renderToString(
+      React.createElement(SwipeablePhotoGallery, {
+        title: "Saravana Bhavan Munnar",
+        photos: [
+          {
+            id: "single-1",
+            src: "/photos/munnar-tea-hills.jpg",
+            alt: "Munnar tea terraces",
+            credit: "Rohit Dey",
+            licence: "Unsplash License",
+            isDestinationFallback: true
+          }
+        ]
+      })
+    );
+    expect(singleHtml).toContain("1 / 1");
+    expect(singleHtml).toContain("Destination photo");
+    expect(singleHtml).not.toContain('data-testid="gallery-prev"');
+    expect(singleHtml).not.toContain('data-testid="gallery-next"');
+    expect(singleHtml).not.toContain('data-testid="gallery-dots"');
   });
 });

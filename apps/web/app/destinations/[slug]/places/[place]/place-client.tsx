@@ -2,10 +2,11 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import dynamic from "next/dynamic";
 import { PillButton } from "@letgetgo/ui";
-import { PHOTO_BLUR_DATA_URL } from "../../../../../lib/photo-manifest";
+import { buildPlaceGalleryPhotos } from "../../../../../lib/photo-manifest";
+import { SwipeablePhotoGallery } from "../../../../../components/photo-gallery";
+import { PhotoGalleryLightboxModal } from "../../../../../components/photo-gallery-section";
 import {
   Compass,
   MapPin,
@@ -76,16 +77,19 @@ export function PlaceDetailClient({
   const [reportDetails, setReportDetails] = useState<string>("");
   const [reporting, setReporting] = useState<boolean>(false);
   const [reportStatus, setReportStatus] = useState<{ [reviewId: string]: string }>({});
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const reviewCount = place.rating?.published_review_count || reviews.length || 0;
   const showBayesian = reviewCount >= 5 && place.rating?.bayesian_score;
   const showEditorsPick = place.editors_pick && reviewCount < 5;
 
-  const primaryPhoto =
-    place.primary_media ||
-    place.media?.find((m) => m.is_primary) ||
-    place.media?.[0] ||
-    null;
+  const placeGalleryPhotos = buildPlaceGalleryPhotos({
+    destinationSlug: destination.slug,
+    destinationName: destination.name,
+    placeSlug: place.slug,
+    placeName: place.name,
+    dbMedia: place.media
+  });
 
   const todayStr = new Date().toISOString().split("T")[0];
 
@@ -312,66 +316,21 @@ export function PlaceDetailClient({
             )}
           </div>
 
-          {/* Primary Editorial Media Container */}
-          <div className="lg:col-span-5 w-full space-y-4">
-            <div className="relative w-full h-64 sm:h-80 rounded-2xl overflow-hidden bg-ground border border-line shadow-xs">
-              {primaryPhoto ? (
-                <>
-                  <Image
-                    src={primaryPhoto.storage_path}
-                    alt={primaryPhoto.alt_text || primaryPhoto.caption || place.name}
-                    fill
-                    priority
-                    placeholder="blur"
-                    blurDataURL={PHOTO_BLUR_DATA_URL}
-                    sizes="(max-width: 1024px) 100vw, 42vw"
-                    className="object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-navy/85 via-transparent to-transparent" />
-                  <div className="absolute bottom-3 left-3 right-3 text-white text-xs space-y-1">
-                    <span className="font-semibold block text-sm">
-                      {primaryPhoto.caption || place.name}
-                    </span>
-                    <span className="text-[10px] text-white/85 font-mono block">
-                      {primaryPhoto.source_note ||
-                        primaryPhoto.photographer_credit ||
-                        "Verified place photo"}
-                    </span>
-                  </div>
-                </>
-              ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center space-y-2 bg-ground">
-                  <span className="text-[10px] uppercase tracking-widest text-muted font-mono font-semibold">
-                    Editorial Photography
-                  </span>
-                  <p className="text-xs text-muted max-w-xs">
-                    Details coming soon
-                  </p>
-                </div>
-              )}
-            </div>
-
-            {/* Thumbnail Gallery (Editorial Only) */}
-            {place.media && place.media.length > 1 && (
-              <div className="grid grid-cols-4 gap-2">
-                {place.media.slice(0, 4).map((m) => (
-                  <div
-                    key={m.id}
-                    className="relative h-16 rounded-lg overflow-hidden bg-ground border border-line"
-                  >
-                    <Image
-                      src={m.storage_path}
-                      alt={m.alt_text || m.caption || place.name}
-                      fill
-                      placeholder="blur"
-                      blurDataURL={PHOTO_BLUR_DATA_URL}
-                      sizes="120px"
-                      className="object-cover"
-                    />
-                  </div>
-                ))}
-              </div>
-            )}
+          {/* Primary Swipeable Gallery Container */}
+          <div className="lg:col-span-5 w-full">
+            <SwipeablePhotoGallery
+              photos={placeGalleryPhotos}
+              title={place.name}
+              testId="place-hero-gallery"
+              onExpandIndex={setLightboxIndex}
+            />
+            <PhotoGalleryLightboxModal
+              photos={placeGalleryPhotos}
+              title={place.name}
+              activeIndex={lightboxIndex}
+              onClose={() => setLightboxIndex(null)}
+              onSelectIndex={setLightboxIndex}
+            />
           </div>
         </div>
       </section>
