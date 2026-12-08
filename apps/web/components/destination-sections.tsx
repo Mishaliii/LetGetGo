@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   Compass,
   UtensilsCrossed,
@@ -13,8 +14,12 @@ import {
 import { PillButton } from "@letgetgo/ui";
 import { LabelledPlaceholder } from "./labelled-placeholder";
 import {
+  buildPlaceGalleryPhotos,
+  formatGalleryCredit,
   getApprovedPhotoByPath,
-  getPhotoAttribution
+  getDestinationManifestPhotos,
+  getPhotoAttribution,
+  PHOTO_BLUR_DATA_URL
 } from "../lib/photo-manifest";
 import type { DestinationWithPlaces, PlaceWithDetails } from "../lib/catalogue";
 
@@ -40,6 +45,7 @@ export function DestinationPlacesSection({
   emptyTitle,
   kind,
   destinationSlug,
+  destinationName,
   places,
   minReviewsForBest,
   basePath = "/destinations"
@@ -48,6 +54,7 @@ export function DestinationPlacesSection({
   emptyTitle: string;
   kind: "attraction" | "food_spot";
   destinationSlug: string;
+  destinationName?: string;
   places: PlaceWithDetails[];
   minReviewsForBest: number;
   basePath?: string;
@@ -88,13 +95,46 @@ export function DestinationPlacesSection({
             const { count, bayesian, qualifiesForBest, showEditorsPick } =
               renderPlaceRatingBadge(place, minReviewsForBest);
             const cleanDesc = stripDestinationTodo(place.description);
+            const cardPhoto = buildPlaceGalleryPhotos({
+              destinationSlug,
+              destinationName: destinationName || destinationSlug,
+              placeSlug: place.slug,
+              placeName: place.name,
+              dbMedia: place.media
+            })[0];
+            const cardCredit = cardPhoto ? formatGalleryCredit(cardPhoto) : null;
 
             return (
               <article
                 key={place.id}
                 data-testid={`place-card-${place.slug}`}
-                className="bg-white rounded-2xl border border-line p-6 shadow-xs flex flex-col justify-between space-y-4 hover:border-navy/40 transition-colors"
+                className="bg-white rounded-2xl border border-line overflow-hidden shadow-xs flex flex-col justify-between hover:border-navy/40 transition-colors"
               >
+                {cardPhoto && (
+                  <div className="relative h-44 w-full bg-ground border-b border-line shrink-0">
+                    <Image
+                      src={cardPhoto.src}
+                      alt={cardPhoto.alt || place.name}
+                      fill
+                      placeholder="blur"
+                      blurDataURL={PHOTO_BLUR_DATA_URL}
+                      sizes="(max-width: 767px) 360px, 420px"
+                      className="object-cover"
+                    />
+                    {cardPhoto.isDestinationFallback && (
+                      <span
+                        data-testid="destination-photo-badge"
+                        className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-white/95 text-navy border border-line text-[10px] font-mono font-semibold"
+                      >
+                        Destination photo
+                      </span>
+                    )}
+                    {cardCredit && (
+                      <span className="sr-only">{cardCredit}</span>
+                    )}
+                  </div>
+                )}
+                <div className="p-6 flex flex-col justify-between flex-1 space-y-4">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] uppercase tracking-wider font-semibold text-muted font-mono">
@@ -178,6 +218,12 @@ export function DestinationPlacesSection({
                   <span>View place details</span>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </Link>
+                {cardCredit && (
+                  <p className="text-[10px] font-mono text-muted pt-1 truncate">
+                    {cardCredit}
+                  </p>
+                )}
+                </div>
               </article>
             );
           })}
@@ -223,23 +269,35 @@ export function DestinationBookablesSection({
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {stays.slice(0, 3).map((stay) => {
-              const photoManifest = getApprovedPhotoByPath(stay.heroImage);
-              const credit = getPhotoAttribution(photoManifest);
+              const hasStayHero =
+                Boolean(stay.heroImage) &&
+                !stay.heroImage.startsWith("/images/placeholders/");
+              const fallbackDest = getDestinationManifestPhotos(destination.slug)[0];
+              const staySrc = hasStayHero ? stay.heroImage : fallbackDest?.path || stay.heroImage;
+              const isDestFallback = !hasStayHero && Boolean(fallbackDest?.path);
+              const photoManifest = getApprovedPhotoByPath(staySrc) || fallbackDest || null;
+              const credit = getPhotoAttribution(photoManifest) || photoManifest?.credit || null;
               return (
                 <article
                   key={stay.id}
                   className="bg-white rounded-2xl border border-line overflow-hidden shadow-xs flex flex-col justify-between"
                 >
-                  <div className="h-44 bg-ground">
+                  <div className="relative h-44 bg-ground">
                     <LabelledPlaceholder
                       title={stay.name}
                       category={stay.propertyType}
-                      src={stay.heroImage}
+                      src={staySrc}
                       alt={photoManifest?.alt || stay.name}
                       isDemo={stay.isDemo}
-                      caption={credit ? `Photo: ${credit}` : undefined}
+                      caption={
+                        isDestFallback
+                          ? "Destination photo"
+                          : credit
+                            ? `Photo: ${credit}`
+                            : undefined
+                      }
                       aspect="h-full"
-                      sizes="(max-width: 768px) 100vw, 33vw"
+                      sizes="(max-width: 767px) 360px, 420px"
                     />
                   </div>
                   <div className="p-5 space-y-3 flex-1 flex flex-col justify-between">
@@ -299,8 +357,11 @@ export function DestinationBookablesSection({
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {packages.slice(0, 4).map((pkg) => {
-              const photoManifest = getApprovedPhotoByPath(pkg.heroImageUrl);
-              const credit = getPhotoAttribution(photoManifest);
+              const fallbackDest = getDestinationManifestPhotos(destination.slug)[0];
+              const pkgSrc = pkg.heroImageUrl || fallbackDest?.path || null;
+              const isDestFallback = !pkg.heroImageUrl && Boolean(fallbackDest?.path);
+              const photoManifest = getApprovedPhotoByPath(pkgSrc) || fallbackDest || null;
+              const credit = getPhotoAttribution(photoManifest) || photoManifest?.credit || null;
               return (
                 <article
                   key={pkg.id}
@@ -310,12 +371,18 @@ export function DestinationBookablesSection({
                     <LabelledPlaceholder
                       title={pkg.title}
                       category={pkg.duration}
-                      src={pkg.heroImageUrl}
+                      src={pkgSrc}
                       alt={photoManifest?.alt || pkg.title}
                       isDemo={pkg.isDemo}
-                      caption={credit ? `Photo: ${credit}` : undefined}
+                      caption={
+                        isDestFallback
+                          ? "Destination photo"
+                          : credit
+                            ? `Photo: ${credit}`
+                            : undefined
+                      }
                       aspect="h-full"
-                      sizes="(max-width: 768px) 100vw, 25vw"
+                      sizes="(max-width: 767px) 360px, 420px"
                     />
                   </div>
                   <div className="p-4 space-y-2 flex-1 flex flex-col justify-between">

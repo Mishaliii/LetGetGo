@@ -1,6 +1,5 @@
 import React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { PillButton } from "@letgetgo/ui";
 import {
   Calendar,
@@ -8,17 +7,17 @@ import {
   Train,
   Plane,
   Compass,
-  ImageIcon,
   MessageSquare,
   Star,
   CheckCircle2,
   MapPin
 } from "lucide-react";
+import { buildDestinationGalleryPhotos } from "../lib/photo-manifest";
 import {
-  getApprovedPhoto,
-  getPhotoAttribution,
-  PHOTO_BLUR_DATA_URL
-} from "../lib/photo-manifest";
+  DestinationHeroGallery,
+  DestinationGuideTabs
+} from "./destination-gallery-shell";
+import { PhotoGalleryGridSection } from "./photo-gallery-section";
 import {
   DestinationPlacesSection,
   DestinationBookablesSection,
@@ -40,29 +39,11 @@ export function DestinationGuideView({
   minReviewsForBest,
   basePath = "/destinations"
 }: DestinationGuideViewProps) {
-  const heroMedia =
-    destination.media.find((m) => m.is_primary) || destination.media[0] || null;
-  const manifestHero =
-    getApprovedPhoto(`${destination.slug}-hero`) ||
-    getApprovedPhoto(`${destination.slug}-card`);
-  const manifestCredit = getPhotoAttribution(manifestHero);
-
-  const rawHeroUrl = destination.hero_image_url || "";
-  const isLegacyMissingPath = rawHeroUrl.startsWith("/images/destinations/");
-  const verifiedHeroUrl =
-    !isLegacyMissingPath && rawHeroUrl
-      ? rawHeroUrl
-      : null;
-
-  const heroImageSrc =
-    heroMedia?.storage_path || verifiedHeroUrl || manifestHero?.path || null;
-  const heroImageAlt =
-    heroMedia?.alt_text ||
-    heroMedia?.caption ||
-    manifestHero?.alt ||
-    `${destination.name}, Kerala`;
-  const heroImageCredit =
-    heroMedia?.photographer_credit || manifestCredit || manifestHero?.credit || null;
+  const galleryPhotos = buildDestinationGalleryPhotos({
+    destinationSlug: destination.slug,
+    destinationName: destination.name,
+    dbMedia: destination.media
+  });
 
   const attractions = destination.places.filter(
     (p) =>
@@ -80,14 +61,13 @@ export function DestinationGuideView({
 
   const overviewText = stripDestinationTodo(destination.description);
   const overviewMlText = stripDestinationTodo(destination.description_ml);
-  const galleryPhotos = destination.media.filter((m) => m.kind === "photo" && m.storage_path);
   const publishedReviews = destination.publishedReviews || [];
   const hasOsmPlaces = destination.places.some((p) =>
     (p.source_note || "").toLowerCase().includes("openstreetmap")
   );
 
   return (
-    <div className="w-full space-y-12 pb-16">
+    <div className="w-full pb-16">
       {/* 1. Hero Photo + English & Malayalam Name */}
       <section
         data-testid="section-hero"
@@ -133,40 +113,16 @@ export function DestinationGuideView({
           </div>
 
           <div className="lg:col-span-5 w-full">
-            <div className="relative w-full h-64 sm:h-72 rounded-2xl overflow-hidden bg-ground border border-line shadow-xs flex flex-col">
-              {heroImageSrc ? (
-                <>
-                  <div className="relative flex-1 w-full bg-ground">
-                    <Image
-                      src={heroImageSrc}
-                      alt={heroImageAlt}
-                      fill
-                      priority
-                      placeholder="blur"
-                      blurDataURL={PHOTO_BLUR_DATA_URL}
-                      sizes="(max-width: 767px) 360px, (max-width: 1023px) 640px, 520px"
-                      className="object-cover"
-                    />
-                  </div>
-                  <div className="bg-navy text-white px-4 py-2 text-xs flex items-center justify-between gap-2 shrink-0">
-                    <span className="font-semibold truncate">{destination.name}</span>
-                    {heroImageCredit && (
-                      <span className="text-[10px] text-white/85 shrink-0">
-                        Photo: {heroImageCredit}
-                      </span>
-                    )}
-                  </div>
-                </>
-              ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center space-y-2 bg-ground">
-                  <ImageIcon className="w-8 h-8 text-muted" aria-hidden="true" />
-                  <p className="text-xs font-medium text-muted">Details coming soon</p>
-                </div>
-              )}
-            </div>
+            <DestinationHeroGallery
+              destinationName={destination.name}
+              photos={galleryPhotos}
+            />
           </div>
         </div>
       </section>
+
+      <DestinationGuideTabs destinationName={destination.name} photos={galleryPhotos}>
+        <div className="space-y-12">
 
       {/* 2 & 3. Overview + Best Time to Visit */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -253,6 +209,7 @@ export function DestinationGuideView({
         emptyTitle={`Attractions in ${destination.name}`}
         kind="attraction"
         destinationSlug={destination.slug}
+        destinationName={destination.name}
         places={attractions}
         minReviewsForBest={minReviewsForBest}
         basePath={basePath}
@@ -264,6 +221,7 @@ export function DestinationGuideView({
         emptyTitle={`Food spots in ${destination.name}`}
         kind="food_spot"
         destinationSlug={destination.slug}
+        destinationName={destination.name}
         places={foodSpots}
         minReviewsForBest={minReviewsForBest}
         basePath={basePath}
@@ -308,52 +266,7 @@ export function DestinationGuideView({
       </section>
 
       {/* 11. Photo gallery */}
-      <section
-        data-testid="section-gallery"
-        className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 space-y-5"
-      >
-        <div className="border-b border-line pb-3 flex items-center gap-2">
-          <ImageIcon className="w-5 h-5 text-navy" aria-hidden="true" />
-          <h2 className="text-2xl font-bold text-navy">Photo gallery</h2>
-        </div>
-
-        {galleryPhotos.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-line p-8 text-center text-xs text-muted shadow-xs">
-            Details coming soon
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {galleryPhotos.map((m) => (
-              <figure
-                key={m.id}
-                className="bg-white rounded-2xl border border-line overflow-hidden shadow-xs flex flex-col"
-              >
-                <div className="relative h-52 w-full bg-ground">
-                  <Image
-                    src={m.storage_path}
-                    alt={m.alt_text || m.caption || `${destination.name} photograph`}
-                    fill
-                    placeholder="blur"
-                    blurDataURL={PHOTO_BLUR_DATA_URL}
-                    sizes="(max-width: 768px) 100vw, 33vw"
-                    className="object-cover"
-                  />
-                </div>
-                <figcaption className="px-4 py-2.5 text-xs text-ink flex items-center justify-between gap-2 border-t border-line">
-                  <span className="truncate font-medium">
-                    {m.caption || destination.name}
-                  </span>
-                  {m.photographer_credit && (
-                    <span className="text-[10px] text-muted shrink-0">
-                      {m.photographer_credit}
-                    </span>
-                  )}
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        )}
-      </section>
+      <PhotoGalleryGridSection photos={galleryPhotos} title={destination.name} />
 
       {/* 12. Reviews (strictly real DB rows; "No reviews yet" and zero stars when none) */}
       <section
@@ -424,6 +337,8 @@ export function DestinationGuideView({
           </div>
         </section>
       )}
+        </div>
+      </DestinationGuideTabs>
     </div>
   );
 }

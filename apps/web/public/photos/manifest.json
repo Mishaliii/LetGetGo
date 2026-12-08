@@ -1,7 +1,7 @@
 {
-  "version": "2.0",
-  "updated_at": "2026-12-03T07:35:00.000Z",
-  "policy": "AGENTS.md \u00a70c & \u00a73b: Verified Unsplash License and Wikimedia Commons assets downloaded from official endpoints, EXIF-stripped and resized <=2400px. Zero unknown-provenance files.",
+  "version": "2.1",
+  "updated_at": "2026-12-08T08:30:00.000Z",
+  "policy": "AGENTS.md §0c & §3b: Verified Unsplash License and Wikimedia Commons CC0/Public Domain/CC BY/CC BY-SA assets; EXIF-stripped, max 1600px width, JPEG quality ~80, <300KB.",
   "photos": [
     {
       "slot": "alappuzha-card",
@@ -17,7 +17,11 @@
       "dimensions": {
         "width": 1189,
         "height": 1280
-      }
+      },
+      "title": "Lush coconut palms and paddy fields beside a calm backwater canal in Alappuzha, Kerala",
+      "licence_url": "https://unsplash.com/license",
+      "date_checked": "2026-12-01",
+      "destination_slug": "alappuzha"
     },
     {
       "slot": "alappuzha-hero",
@@ -33,7 +37,11 @@
       "dimensions": {
         "width": 1280,
         "height": 960
-      }
+      },
+      "title": "Traditional Kerala wooden houseboat moored along a palm-lined backwater canal in Alappuzha, Kerala",
+      "licence_url": "https://unsplash.com/license",
+      "date_checked": "2026-12-01",
+      "destination_slug": "alappuzha"
     },
     {
       "slot": "kumarakom-card",
@@ -49,7 +57,11 @@
       "dimensions": {
         "width": 1600,
         "height": 1067
-      }
+      },
+      "title": "Wooden Kerala houseboat cruising across tranquil Vembanad lagoon waters in Kumarakom, Kerala",
+      "licence_url": "https://unsplash.com/license",
+      "date_checked": "2026-12-01",
+      "destination_slug": "kumarakom"
     },
     {
       "slot": "kumarakom-hero",
@@ -65,7 +77,11 @@
       "dimensions": {
         "width": 1600,
         "height": 899
-      }
+      },
+      "title": "Indian pond heron standing amidst bright green wetland paddy fields in Kumarakom, Kerala",
+      "licence_url": "https://unsplash.com/license",
+      "date_checked": "2026-12-01",
+      "destination_slug": "kumarakom"
     },
     {
       "slot": "kochi-card",
@@ -81,7 +97,12 @@
       "dimensions": {
         "width": 1065,
         "height": 1600
-      }
+      },
+      "title": "Cantilevered Chinese fishing nets silhouetted against twilight waters in Kochi, Kerala",
+      "licence_url": "https://unsplash.com/license",
+      "date_checked": "2026-12-01",
+      "destination_slug": "kochi",
+      "place_slug": "fort-kochi-beach"
     },
     {
       "slot": "fort-kochi-card",
@@ -97,7 +118,11 @@
       "dimensions": {
         "width": 1440,
         "height": 1080
-      }
+      },
+      "title": "Whitewashed colonial facade and timber shutters of St. Francis Church in Fort Kochi, Kerala",
+      "licence_url": "https://unsplash.com/license",
+      "date_checked": "2026-12-01",
+      "destination_slug": "kochi"
     },
     {
       "slot": "varkala-card",
@@ -113,7 +138,11 @@
       "dimensions": {
         "width": 1600,
         "height": 977
-      }
+      },
+      "title": "Golden sandy coastline and rolling Arabian Sea surf beneath vegetated cliffside in Varkala, Kerala",
+      "licence_url": "https://unsplash.com/license",
+      "date_checked": "2026-12-01",
+      "destination_slug": "varkala"
     },
     {
       "slot": "varkala-hero",
@@ -129,7 +158,11 @@
       "dimensions": {
         "width": 1600,
         "height": 1067
-      }
+      },
+      "title": "Red laterite coastal cliffs towering over dark and golden sands in Varkala, Kerala",
+      "licence_url": "https://unsplash.com/license",
+      "date_checked": "2026-12-01",
+      "destination_slug": "varkala"
     },
     {
       "slot": "wayanad-card",
@@ -145,7 +178,11 @@
       "dimensions": {
         "width": 1600,
         "height": 1061
-      }
+      },
+      "title": "Cloud-shrouded Western Ghats mountain ridges and green slopes in Wayanad, Kerala",
+      "licence_url": "https://unsplash.com/license",
+      "date_checked": "2026-12-01",
+      "destination_slug": "wayanad"
     },
     {
       "slot": "wayanad-hero",
@@ -161,7 +198,11 @@
       "dimensions": {
         "width": 1600,
         "height": 1000
-      }
+      },
+      "title": "Lush forested mountain peaks and rolling highland valleys in Wayanad, Kerala",
+      "licence_url": "https://unsplash.com/license",
+      "date_checked": "2026-12-01",
+      "destination_slug": "wayanad"
     },
     {
       "slot": "munnar-card",
@@ -177,7 +218,11 @@
       "dimensions": {
         "width": 1440,
         "height": 880
-      }
+      },
+      "title": "Lush green rolling tea plantation hills with a gentle mountain stream flowing in Munnar, Kerala",
+      "licence_url": "https://unsplash.com/license",
+      "date_checked": "2026-11-30",
+      "destination_slug": "munnar"
     },
     {
       "slot": "munnar-hero",
@@ -193,7 +238,11 @@
       "dimensions": {
         "width": 1067,
         "height": 1600
-      }
+      },
+      "title": "Sunlit emerald tea terraces cascading down misty highland valleys in Munnar, Kerala",
+      "licence_url": "https://unsplash.com/license",
+      "date_checked": "2026-12-01",
+      "destination_slug": "munnar"
     },
     {
       "slot": "kovalam-card",
@@ -209,7 +258,11 @@
       "dimensions": {
         "width": 1600,
         "height": 901
-      }
+      },
+      "title": "Coastal shoreline and lighthouse bay with turquoise Arabian Sea waters in Kovalam, Kerala",
+      "licence_url": "https://unsplash.com/license",
+      "date_checked": "2026-11-30",
+      "destination_slug": "kovalam"
     },
     {
       "slot": "kovalam-hero",
@@ -225,7 +278,11 @@
       "dimensions": {
         "width": 1077,
         "height": 1600
-      }
+      },
+      "title": "Palm-fringed rocky promontory overlooking crescent turquoise ocean bays in Kovalam, Kerala",
+      "licence_url": "https://unsplash.com/license",
+      "date_checked": "2026-12-01",
+      "destination_slug": "kovalam"
     },
     {
       "slot": "houseboat-package",
@@ -241,7 +298,11 @@
       "dimensions": {
         "width": 1600,
         "height": 1126
-      }
+      },
+      "title": "Traditional wooden backwater houseboat silhouetted against a golden sunset sky in Kumarakom, Kerala",
+      "licence_url": "https://unsplash.com/license",
+      "date_checked": "2026-11-30",
+      "destination_slug": "kumarakom"
     },
     {
       "slot": "houseboat-canal",
@@ -257,7 +318,11 @@
       "dimensions": {
         "width": 1440,
         "height": 961
-      }
+      },
+      "title": "Traditional thatched wooden houseboat cruising a palm-fringed backwater canal in Alappuzha, Kerala",
+      "licence_url": "https://unsplash.com/license",
+      "date_checked": "2026-11-30",
+      "destination_slug": "alappuzha"
     },
     {
       "slot": "sample-stay-image",
@@ -273,7 +338,10 @@
       "dimensions": {
         "width": 1600,
         "height": 1067
-      }
+      },
+      "title": "Modern hotel room with twin beds, crisp white linens, contemporary headboards, and bedside lighting",
+      "licence_url": "https://unsplash.com/license",
+      "date_checked": "2026-11-27"
     },
     {
       "slot": "stay-suite-bedroom",
@@ -289,7 +357,10 @@
       "dimensions": {
         "width": 1600,
         "height": 1067
-      }
+      },
+      "title": "Spacious king bedroom interior with warm bedside table lamps and draped curtains",
+      "licence_url": "https://unsplash.com/license",
+      "date_checked": "2026-12-01"
     },
     {
       "slot": "stay-resort-room",
@@ -305,14 +376,17 @@
       "dimensions": {
         "width": 900,
         "height": 1600
-      }
+      },
+      "title": "Cozy boutique room with timber bed frame, linen bedding, and corner armchair",
+      "licence_url": "https://unsplash.com/license",
+      "date_checked": "2026-12-01"
     },
     {
       "slot": "stay-wooden-room",
       "file": "stay-wooden-room.jpg",
       "path": "/photos/stay-wooden-room.jpg",
       "alt": "Guest bedroom featuring rustic timber headboard, woven throw pillows, and pendant reading lamps",
-      "credit": "Erick Ch\u00e9vez",
+      "credit": "Erick Chévez",
       "source_url": "https://unsplash.com/photos/5P7uJOTy_b8",
       "licence": "Unsplash License",
       "verified_place": "none",
@@ -321,7 +395,10 @@
       "dimensions": {
         "width": 1067,
         "height": 1600
-      }
+      },
+      "title": "Guest bedroom featuring rustic timber headboard, woven throw pillows, and pendant reading lamps",
+      "licence_url": "https://unsplash.com/license",
+      "date_checked": "2026-12-01"
     },
     {
       "slot": "stay-villa-pool",
@@ -337,7 +414,10 @@
       "dimensions": {
         "width": 1067,
         "height": 1600
-      }
+      },
+      "title": "Private resort villa courtyard with woven loungers beside a sunlit plunge pool and tropical foliage",
+      "licence_url": "https://unsplash.com/license",
+      "date_checked": "2026-12-01"
     },
     {
       "slot": "stay-cozy-bed",
@@ -353,7 +433,10 @@
       "dimensions": {
         "width": 1067,
         "height": 1600
-      }
+      },
+      "title": "Contemporary dark-panelled hotel room with brass pendant light and crisp white bedding",
+      "licence_url": "https://unsplash.com/license",
+      "date_checked": "2026-12-01"
     },
     {
       "slot": "car-sedan",
@@ -369,7 +452,10 @@
       "dimensions": {
         "width": 1067,
         "height": 1600
-      }
+      },
+      "title": "Sedan driving along a paved winding mountain highway beneath mist-draped hills",
+      "licence_url": "https://unsplash.com/license",
+      "date_checked": "2026-12-01"
     },
     {
       "slot": "car-mpv",
@@ -385,7 +471,10 @@
       "dimensions": {
         "width": 1067,
         "height": 1600
-      }
+      },
+      "title": "Silver-grey touring SUV cruising along a multi-lane highway at dusk",
+      "licence_url": "https://unsplash.com/license",
+      "date_checked": "2026-12-01"
     },
     {
       "slot": "car-traveller",
@@ -401,7 +490,10 @@
       "dimensions": {
         "width": 1280,
         "height": 852
-      }
+      },
+      "title": "Passenger car travelling along a sunlit tree-lined forest road",
+      "licence_url": "https://unsplash.com/license",
+      "date_checked": "2026-12-01"
     },
     {
       "slot": "kumarakom-canal",
@@ -417,7 +509,11 @@
       "dimensions": {
         "width": 1600,
         "height": 1059
-      }
+      },
+      "title": "Traditional wooden kettuvallam houseboat moored along a palm-fringed canal in Kumarakom, Kerala",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "date_checked": "2026-12-03",
+      "destination_slug": "kumarakom"
     },
     {
       "slot": "kumarakom-lagoon",
@@ -433,7 +529,11 @@
       "dimensions": {
         "width": 1600,
         "height": 1067
-      }
+      },
+      "title": "Thatched backwater houseboat cruising on Vembanad Lake in Kumarakom, Kerala",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "date_checked": "2026-12-03",
+      "destination_slug": "kumarakom"
     },
     {
       "slot": "munnar-slopes",
@@ -449,7 +549,11 @@
       "dimensions": {
         "width": 1280,
         "height": 853
-      }
+      },
+      "title": "Contoured green tea plantation slopes and misty mountain backdrop in Munnar, Kerala",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "date_checked": "2026-12-03",
+      "destination_slug": "munnar"
     },
     {
       "slot": "munnar-lake",
@@ -465,7 +569,11 @@
       "dimensions": {
         "width": 1440,
         "height": 810
-      }
+      },
+      "title": "Sunlight filtering through tall eucalyptus trees beside calm Kundala Lake and hills in Munnar, Kerala",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "date_checked": "2026-12-03",
+      "destination_slug": "munnar"
     },
     {
       "slot": "fort-kochi-waterfront",
@@ -481,7 +589,12 @@
       "dimensions": {
         "width": 1600,
         "height": 1059
-      }
+      },
+      "title": "Historic waterfront facade along the Fort Kochi harbour channel in Kerala",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "date_checked": "2026-12-03",
+      "destination_slug": "kochi",
+      "place_slug": "fort-kochi-beach"
     },
     {
       "slot": "fort-kochi-beach",
@@ -497,7 +610,12 @@
       "dimensions": {
         "width": 1600,
         "height": 1067
-      }
+      },
+      "title": "Open Arabian Sea inlet and shoreline view from Fort Kochi Beach, Kerala",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "date_checked": "2026-12-03",
+      "destination_slug": "kochi",
+      "place_slug": "fort-kochi-beach"
     },
     {
       "slot": "varkala-cliffs",
@@ -513,7 +631,11 @@
       "dimensions": {
         "width": 1600,
         "height": 1067
-      }
+      },
+      "title": "View from the red laterite cliff walkway over sandy beach and ocean waves in Varkala, Kerala",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "date_checked": "2026-12-03",
+      "destination_slug": "varkala"
     },
     {
       "slot": "varkala-twilight",
@@ -529,7 +651,11 @@
       "dimensions": {
         "width": 1600,
         "height": 901
-      }
+      },
+      "title": "Twilight coastline along the vegetated sea cliff promenade in Varkala, Kerala",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "date_checked": "2026-12-03",
+      "destination_slug": "varkala"
     },
     {
       "slot": "wayanad-lake",
@@ -545,7 +671,11 @@
       "dimensions": {
         "width": 1440,
         "height": 1080
-      }
+      },
+      "title": "Natural heart-shaped highland tarn surrounded by green meadows at Chembra Peak in Wayanad, Kerala",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "date_checked": "2026-12-03",
+      "destination_slug": "wayanad"
     },
     {
       "slot": "wayanad-dam",
@@ -561,7 +691,11 @@
       "dimensions": {
         "width": 1440,
         "height": 1080
-      }
+      },
+      "title": "Stone embankment wall of Banasura Sagar Dam set in highland Wayanad, Kerala",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "date_checked": "2026-12-03",
+      "destination_slug": "wayanad"
     },
     {
       "slot": "kovalam-headland",
@@ -577,7 +711,11 @@
       "dimensions": {
         "width": 1600,
         "height": 1200
-      }
+      },
+      "title": "Red and white striped coastal lighthouse rising above coconut palms at Kovalam Beach, Kerala",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_checked": "2026-12-03",
+      "destination_slug": "kovalam"
     },
     {
       "slot": "stay-clean-double",
@@ -593,7 +731,10 @@
       "dimensions": {
         "width": 1600,
         "height": 1200
-      }
+      },
+      "title": "Warm hotel bedroom with timber headboard, crisp white king bed, bedside lamps, and reading chair",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_checked": "2026-12-03"
     },
     {
       "slot": "stay-bright-room",
@@ -609,7 +750,10 @@
       "dimensions": {
         "width": 1600,
         "height": 1200
-      }
+      },
+      "title": "Clean twin-double hotel room with neutral walls, bedside lamp, and white bedding",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_checked": "2026-12-03"
     },
     {
       "slot": "car-hatchback",
@@ -625,6 +769,518 @@
       "dimensions": {
         "width": 1280,
         "height": 853
+      },
+      "title": "Touring vehicle travelling along a winding paved highway through green hillsides",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_checked": "2026-12-03"
+    },
+    {
+      "slot": "alappuzha-backwater-canal",
+      "file": "alappuzha-backwater-canal.jpg",
+      "path": "/photos/alappuzha-backwater-canal.jpg",
+      "title": "Backwater Canal in Alappuzha",
+      "alt": "Backwater Canal in Alappuzha, Kerala",
+      "credit": "Ingo Mehling",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Karala_Backwaters_-_Canal.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "date_checked": "2026-12-08",
+      "destination_slug": "alappuzha",
+      "verified_place": "Alappuzha, Kerala",
+      "is_approved": true,
+      "caption": "Alappuzha, Kerala",
+      "dimensions": {
+        "width": 1156,
+        "height": 771
+      }
+    },
+    {
+      "slot": "alappuzha-champakulam-canal",
+      "file": "alappuzha-champakulam-canal.jpg",
+      "path": "/photos/alappuzha-champakulam-canal.jpg",
+      "title": "Canal near Champakulam, Alappuzha",
+      "alt": "Canal near Champakulam, Alappuzha, Kerala",
+      "credit": "Ingo Mehling",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Kerala_Backwaters_-_Canal_near_Chamabakulam.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "date_checked": "2026-12-08",
+      "destination_slug": "alappuzha",
+      "verified_place": "Alappuzha, Kerala",
+      "is_approved": true,
+      "caption": "Alappuzha, Kerala",
+      "dimensions": {
+        "width": 1156,
+        "height": 771
+      }
+    },
+    {
+      "slot": "alappuzha-nedumudy-waters",
+      "file": "alappuzha-nedumudy-waters.jpg",
+      "path": "/photos/alappuzha-nedumudy-waters.jpg",
+      "title": "Nedumudy Backwater Channels, Alappuzha",
+      "alt": "Nedumudy Backwater Channels, Alappuzha, Kerala",
+      "credit": "Ingo Mehling",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Kerala_Backwaters_near_Nedumudy_-_1.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "date_checked": "2026-12-08",
+      "destination_slug": "alappuzha",
+      "verified_place": "Alappuzha, Kerala",
+      "is_approved": true,
+      "caption": "Alappuzha, Kerala",
+      "dimensions": {
+        "width": 1360,
+        "height": 907
+      }
+    },
+    {
+      "slot": "kumarakom-bird-sanctuary-trail",
+      "file": "kumarakom-bird-sanctuary-trail.jpg",
+      "path": "/photos/kumarakom-bird-sanctuary-trail.jpg",
+      "title": "Kumarakom Bird Sanctuary Woodland Trail",
+      "alt": "Kumarakom Bird Sanctuary Woodland Trail, Kerala",
+      "credit": "Ganesh Mohan T",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Kumarakom_Bird_Sanctuary_01.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "date_checked": "2026-12-08",
+      "destination_slug": "kumarakom",
+      "verified_place": "Kumarakom, Kerala",
+      "is_approved": true,
+      "caption": "Kumarakom, Kerala",
+      "dimensions": {
+        "width": 834,
+        "height": 626
+      }
+    },
+    {
+      "slot": "kumarakom-bird-sanctuary-canopy",
+      "file": "kumarakom-bird-sanctuary-canopy.jpg",
+      "path": "/photos/kumarakom-bird-sanctuary-canopy.jpg",
+      "title": "Wetland Trees at Kumarakom Bird Sanctuary",
+      "alt": "Wetland Trees at Kumarakom Bird Sanctuary, Kerala",
+      "credit": "Ganesh Mohan T",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Kumarakom_Bird_Sanctuary_2024.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "date_checked": "2026-12-08",
+      "destination_slug": "kumarakom",
+      "verified_place": "Kumarakom, Kerala",
+      "is_approved": true,
+      "caption": "Kumarakom, Kerala",
+      "dimensions": {
+        "width": 982,
+        "height": 736
+      }
+    },
+    {
+      "slot": "kochi-mattancherry-palace",
+      "file": "kochi-mattancherry-palace.jpg",
+      "path": "/photos/kochi-mattancherry-palace.jpg",
+      "title": "Mattancherry Palace Exterior, Kochi",
+      "alt": "Mattancherry Palace Exterior, Kochi, Kerala",
+      "credit": "Ranjith Siji",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Mattancherry_Palace_DSC_0895.JPG",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "date_checked": "2026-12-08",
+      "destination_slug": "kochi",
+      "verified_place": "Kochi & Fort Kochi, Kerala",
+      "is_approved": true,
+      "caption": "Kochi & Fort Kochi, Kerala",
+      "dimensions": {
+        "width": 1600,
+        "height": 1067
+      }
+    },
+    {
+      "slot": "kochi-mattancherry-courtyard",
+      "file": "kochi-mattancherry-courtyard.jpg",
+      "path": "/photos/kochi-mattancherry-courtyard.jpg",
+      "title": "Mattancherry Palace Historic Gallery, Kochi",
+      "alt": "Mattancherry Palace Historic Gallery, Kochi, Kerala",
+      "credit": "BgbwikiV4",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Mattancherry_Palace_Interior.jpg",
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0",
+      "date_checked": "2026-12-08",
+      "destination_slug": "kochi",
+      "verified_place": "Kochi & Fort Kochi, Kerala",
+      "is_approved": true,
+      "caption": "Kochi & Fort Kochi, Kerala",
+      "dimensions": {
+        "width": 834,
+        "height": 1112
+      }
+    },
+    {
+      "slot": "varkala-temple-gate",
+      "file": "varkala-temple-gate.jpg",
+      "path": "/photos/varkala-temple-gate.jpg",
+      "title": "Janardanaswamy Temple Gopuram Gate, Varkala",
+      "alt": "Janardanaswamy Temple Gopuram Gate, Varkala, Kerala",
+      "credit": "Tuzanna",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Janardanaswamitemple-Gate.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "date_checked": "2026-12-08",
+      "destination_slug": "varkala",
+      "verified_place": "Varkala, Kerala",
+      "is_approved": true,
+      "caption": "Varkala, Kerala",
+      "dimensions": {
+        "width": 942,
+        "height": 1256
+      }
+    },
+    {
+      "slot": "varkala-temple-pond",
+      "file": "varkala-temple-pond.jpg",
+      "path": "/photos/varkala-temple-pond.jpg",
+      "title": "Janardanaswamy Temple Tank, Varkala",
+      "alt": "Janardanaswamy Temple Tank, Varkala, Kerala",
+      "credit": "Vinayaraj",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Varkala_Shree_Janardhana_Swamy_temple_pond_view.jpg",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "date_checked": "2026-12-08",
+      "destination_slug": "varkala",
+      "verified_place": "Varkala, Kerala",
+      "is_approved": true,
+      "caption": "Varkala, Kerala",
+      "dimensions": {
+        "width": 982,
+        "height": 1108
+      }
+    },
+    {
+      "slot": "wayanad-edakkal-interior",
+      "file": "wayanad-edakkal-interior.jpg",
+      "path": "/photos/wayanad-edakkal-interior.jpg",
+      "title": "Natural Stone Cleft of Edakkal Caves, Wayanad",
+      "alt": "Natural Stone Cleft of Edakkal Caves, Wayanad, Kerala",
+      "credit": "Ingo Mehling",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Edakkal_Caves_-_Interior.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "date_checked": "2026-12-08",
+      "destination_slug": "wayanad",
+      "verified_place": "Wayanad, Kerala",
+      "is_approved": true,
+      "caption": "Wayanad, Kerala",
+      "dimensions": {
+        "width": 982,
+        "height": 1036
+      }
+    },
+    {
+      "slot": "wayanad-edakkal-carvings",
+      "file": "wayanad-edakkal-carvings.jpg",
+      "path": "/photos/wayanad-edakkal-carvings.jpg",
+      "title": "Ancient Petroglyphs at Edakkal Caves, Wayanad",
+      "alt": "Ancient Petroglyphs at Edakkal Caves, Wayanad, Kerala",
+      "credit": "Ingo Mehling",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Edakkal_Caves_-_Petroglyphs_-_2.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "date_checked": "2026-12-08",
+      "destination_slug": "wayanad",
+      "verified_place": "Wayanad, Kerala",
+      "is_approved": true,
+      "caption": "Wayanad, Kerala",
+      "dimensions": {
+        "width": 834,
+        "height": 1251
+      }
+    },
+    {
+      "slot": "munnar-top-station-ridge",
+      "file": "munnar-top-station-ridge.jpg",
+      "path": "/photos/munnar-top-station-ridge.jpg",
+      "title": "Mountain Valley Ridge from Top Station, Munnar",
+      "alt": "Mountain Valley Ridge from Top Station, Munnar, Kerala",
+      "credit": "Bimal K C from Cochin, India",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Munnar_Top_station.jpg",
+      "licence": "CC BY 2.0",
+      "licence_url": "https://creativecommons.org/licenses/by/2.0",
+      "date_checked": "2026-12-08",
+      "destination_slug": "munnar",
+      "verified_place": "Munnar, Kerala",
+      "is_approved": true,
+      "caption": "Munnar, Kerala",
+      "dimensions": {
+        "width": 1246,
+        "height": 769
+      }
+    },
+    {
+      "slot": "munnar-top-station-highway",
+      "file": "munnar-top-station-highway.jpg",
+      "path": "/photos/munnar-top-station-highway.jpg",
+      "title": "Top Station Highland Road Vista, Munnar",
+      "alt": "Top Station Highland Road Vista, Munnar, Kerala",
+      "credit": "Rainer Halama",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Munnar_-_Top_Station_Highway-WUS07292.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "date_checked": "2026-12-08",
+      "destination_slug": "munnar",
+      "verified_place": "Munnar, Kerala",
+      "is_approved": true,
+      "caption": "Munnar, Kerala",
+      "dimensions": {
+        "width": 1156,
+        "height": 771
+      }
+    },
+    {
+      "slot": "kovalam-hawah-beach",
+      "file": "kovalam-hawah-beach.jpg",
+      "path": "/photos/kovalam-hawah-beach.jpg",
+      "title": "Hawah Beach Promenade and Bay, Kovalam",
+      "alt": "Hawah Beach Promenade and Bay, Kovalam, Kerala",
+      "credit": "P.K.Niyogi",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Kovalam_Hawah_Beach.JPG",
+      "licence": "Public domain",
+      "licence_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "date_checked": "2026-12-08",
+      "destination_slug": "kovalam",
+      "verified_place": "Kovalam, Kerala",
+      "is_approved": true,
+      "caption": "Kovalam, Kerala",
+      "dimensions": {
+        "width": 1600,
+        "height": 1200
+      }
+    },
+    {
+      "slot": "kovalam-crescent-bay",
+      "file": "kovalam-crescent-bay.jpg",
+      "path": "/photos/kovalam-crescent-bay.jpg",
+      "title": "Crescent Cove Along Kovalam Shore",
+      "alt": "Crescent Cove Along Kovalam Shore, Kerala",
+      "credit": "Hellowikidoc",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Kovalam_beach(1).jpg",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "date_checked": "2026-12-08",
+      "destination_slug": "kovalam",
+      "verified_place": "Kovalam, Kerala",
+      "is_approved": true,
+      "caption": "Kovalam, Kerala",
+      "dimensions": {
+        "width": 1156,
+        "height": 871
+      }
+    },
+    {
+      "slot": "kovalam-shoreline-view",
+      "file": "kovalam-shoreline-view.jpg",
+      "path": "/photos/kovalam-shoreline-view.jpg",
+      "title": "Kovalam Coastal Shoreline Panorama",
+      "alt": "Kovalam Coastal Shoreline Panorama, Kerala",
+      "credit": "Peter Fristedt",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Thiruvananthapuram_Kovalam_Beach.jpg",
+      "licence": "CC BY-SA 2.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+      "date_checked": "2026-12-08",
+      "destination_slug": "kovalam",
+      "verified_place": "Kovalam, Kerala",
+      "is_approved": true,
+      "caption": "Kovalam, Kerala",
+      "dimensions": {
+        "width": 1024,
+        "height": 771
+      }
+    },
+    {
+      "slot": "place-eravikulam-grasslands",
+      "file": "place-eravikulam-grasslands.jpg",
+      "path": "/photos/place-eravikulam-grasslands.jpg",
+      "title": "Eravikulam National Park Shola Grasslands",
+      "alt": "Eravikulam National Park Shola Grasslands, Kerala",
+      "credit": "Rainer Halama",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Eravikulam_National_Park-WUS07186.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "date_checked": "2026-12-08",
+      "destination_slug": "munnar",
+      "place_slug": "eravikulam-national-park",
+      "verified_place": "Eravikulam National Park (Rajamala), Munnar",
+      "is_approved": true,
+      "caption": "Eravikulam National Park (Rajamala), Munnar",
+      "dimensions": {
+        "width": 1156,
+        "height": 771
+      }
+    },
+    {
+      "slot": "place-eravikulam-shola-ridge",
+      "file": "place-eravikulam-shola-ridge.jpg",
+      "path": "/photos/place-eravikulam-shola-ridge.jpg",
+      "title": "Rajamala Mountain Slopes in Eravikulam",
+      "alt": "Rajamala Mountain Slopes in Eravikulam, Kerala",
+      "credit": "Rainer Halama",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Eravikulam_National_Park-WUS07189.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "date_checked": "2026-12-08",
+      "destination_slug": "munnar",
+      "place_slug": "eravikulam-national-park",
+      "verified_place": "Eravikulam National Park (Rajamala), Munnar",
+      "is_approved": true,
+      "caption": "Eravikulam National Park (Rajamala), Munnar",
+      "dimensions": {
+        "width": 1156,
+        "height": 771
+      }
+    },
+    {
+      "slot": "place-eravikulam-tahr-hills",
+      "file": "place-eravikulam-tahr-hills.jpg",
+      "path": "/photos/place-eravikulam-tahr-hills.jpg",
+      "title": "Eravikulam National Park Entrance and Hills",
+      "alt": "Eravikulam National Park Entrance and Hills, Kerala",
+      "credit": "Gannu03",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Eravikulam_national_park.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "date_checked": "2026-12-08",
+      "destination_slug": "munnar",
+      "place_slug": "eravikulam-national-park",
+      "verified_place": "Eravikulam National Park (Rajamala), Munnar",
+      "is_approved": true,
+      "caption": "Eravikulam National Park (Rajamala), Munnar",
+      "dimensions": {
+        "width": 982,
+        "height": 736
+      }
+    },
+    {
+      "slot": "place-mattupetty-dam-wall",
+      "file": "place-mattupetty-dam-wall.jpg",
+      "path": "/photos/place-mattupetty-dam-wall.jpg",
+      "title": "Mattupetty Dam Masonry Wall, Munnar",
+      "alt": "Mattupetty Dam Masonry Wall, Munnar, Kerala",
+      "credit": "DdraconiandevilL",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Mattupetty_Dam.jpg",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "date_checked": "2026-12-08",
+      "destination_slug": "munnar",
+      "place_slug": "mattupetty-dam-lake",
+      "verified_place": "Mattupetty Dam & Lake, Munnar",
+      "is_approved": true,
+      "caption": "Mattupetty Dam & Lake, Munnar",
+      "dimensions": {
+        "width": 1360,
+        "height": 1020
+      }
+    },
+    {
+      "slot": "place-mattupetty-reservoir",
+      "file": "place-mattupetty-reservoir.jpg",
+      "path": "/photos/place-mattupetty-reservoir.jpg",
+      "title": "Mattupetty Reservoir Surrounded by Hills",
+      "alt": "Mattupetty Reservoir Surrounded by Hills, Kerala",
+      "credit": "Rohini",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Mattupetty_Dam_reservoir_in_2013.jpg",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "date_checked": "2026-12-08",
+      "destination_slug": "munnar",
+      "place_slug": "mattupetty-dam-lake",
+      "verified_place": "Mattupetty Dam & Lake, Munnar",
+      "is_approved": true,
+      "caption": "Mattupetty Dam & Lake, Munnar",
+      "dimensions": {
+        "width": 800,
+        "height": 600
+      }
+    },
+    {
+      "slot": "place-mattupetty-lake-hills",
+      "file": "place-mattupetty-lake-hills.jpg",
+      "path": "/photos/place-mattupetty-lake-hills.jpg",
+      "title": "Mattupetty Lake Calm Waters and Forest",
+      "alt": "Mattupetty Lake Calm Waters and Forest, Kerala",
+      "credit": "Ingo Mehling",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Mattupetty_Lake_View.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "date_checked": "2026-12-08",
+      "destination_slug": "munnar",
+      "place_slug": "mattupetty-dam-lake",
+      "verified_place": "Mattupetty Dam & Lake, Munnar",
+      "is_approved": true,
+      "caption": "Mattupetty Dam & Lake, Munnar",
+      "dimensions": {
+        "width": 1600,
+        "height": 575
+      }
+    },
+    {
+      "slot": "place-punnamada-vembanad",
+      "file": "place-punnamada-vembanad.jpg",
+      "path": "/photos/place-punnamada-vembanad.jpg",
+      "title": "Punnamada Stretch of Vembanad Lake, Alappuzha",
+      "alt": "Punnamada Stretch of Vembanad Lake, Alappuzha, Kerala",
+      "credit": "Vyacheslav Argenberg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Kerala_backwaters,_Vembanad_Lake,_India.jpg",
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0",
+      "date_checked": "2026-12-08",
+      "destination_slug": "alappuzha",
+      "place_slug": "punnamada-lake",
+      "verified_place": "Punnamada Lake, Alappuzha",
+      "is_approved": true,
+      "caption": "Punnamada Lake, Alappuzha",
+      "dimensions": {
+        "width": 1600,
+        "height": 1067
+      }
+    },
+    {
+      "slot": "place-punnamada-lake-boats",
+      "file": "place-punnamada-lake-boats.jpg",
+      "path": "/photos/place-punnamada-lake-boats.jpg",
+      "title": "Boats on Punnamada Backwaters, Alappuzha",
+      "alt": "Boats on Punnamada Backwaters, Alappuzha, Kerala",
+      "credit": "Shijan Kaakkara",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Life_in_Vembanad_Lake,_Alapuzha.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "date_checked": "2026-12-08",
+      "destination_slug": "alappuzha",
+      "place_slug": "punnamada-lake",
+      "verified_place": "Punnamada Lake, Alappuzha",
+      "is_approved": true,
+      "caption": "Punnamada Lake, Alappuzha",
+      "dimensions": {
+        "width": 1156,
+        "height": 867
+      }
+    },
+    {
+      "slot": "place-punnamada-sunrise",
+      "file": "place-punnamada-sunrise.jpg",
+      "path": "/photos/place-punnamada-sunrise.jpg",
+      "title": "Sunrise Waters at Vembanad Backwaters, Alappuzha",
+      "alt": "Sunrise Waters at Vembanad Backwaters, Alappuzha, Kerala",
+      "credit": "Rahulrnath001",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Vembanad_lake_sunrise.jpg",
+      "licence": "CC BY 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by/3.0",
+      "date_checked": "2026-12-08",
+      "destination_slug": "alappuzha",
+      "place_slug": "punnamada-lake",
+      "verified_place": "Punnamada Lake, Alappuzha",
+      "is_approved": true,
+      "caption": "Punnamada Lake, Alappuzha",
+      "dimensions": {
+        "width": 1280,
+        "height": 1920
       }
     }
   ]
