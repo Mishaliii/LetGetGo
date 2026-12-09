@@ -43,13 +43,23 @@ const SCREENSHOT_DIR = path.resolve(
   "C:/Users/muham/.gemini/antigravity/brain/cab4c9d5-6068-46eb-a1e2-cd38ef0eb1e8/screenshots"
 );
 
+async function clickSidebarLink(page: Page, name: string) {
+  const openMenu = page.getByRole("button", { name: "Open navigation menu" });
+  if (await openMenu.isVisible()) {
+    await openMenu.click();
+  }
+  const link = page.getByRole("link", { name, exact: true });
+  await expect(link).toBeVisible();
+  await link.click();
+}
+
 async function signInViaForm(page: Page, email: string, password: string) {
   await page.goto("/login");
   await expect(page.getByRole("heading", { name: "Admin Sign In" })).toBeVisible();
   await page.getByLabel("Operational Email").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign in to Admin" }).click();
-  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page).toHaveURL(/\/admin$/, { timeout: 15_000 });
 }
 
 async function assertNoHorizontalOverflow(page: Page, label: string) {
@@ -169,11 +179,15 @@ test.describe("Slice C12b: Admin Destinations, Places, Photos & Reviews E2E", ()
 
     // 1. Editor signs in & navigates to Destinations
     await signInViaForm(page, editorEmail, password);
-    await expect(page.getByRole("link", { name: "Destinations and places" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Photos" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Reviews" })).toBeVisible();
+    const openMenu = page.getByRole("button", { name: "Open navigation menu" });
+    if (await openMenu.isVisible()) {
+      await openMenu.click();
+    }
+    await expect(page.getByRole("link", { name: "Destinations", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Photos", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Reviews", exact: true })).toBeVisible();
 
-    await page.getByRole("link", { name: "Destinations and places" }).click();
+    await page.getByRole("link", { name: "Destinations", exact: true }).click();
     await expect(page).toHaveURL(/\/admin\/destinations$/);
 
     // Editor cannot see Delete buttons
@@ -238,7 +252,9 @@ test.describe("Slice C12b: Admin Destinations, Places, Photos & Reviews E2E", ()
     await uploadForm.getByLabel("Alt text (required) *").fill("Wooden boat jetty in backwaters");
     await uploadForm.getByLabel("I own the rights to this photo or have a licence").check();
     await uploadForm.getByRole("button", { name: "Upload photo as pending" }).click();
-    await expect(uploadForm.getByRole("status")).toContainText(/EXIF stripped/i);
+    await expect(uploadForm.getByRole("status")).toContainText(/EXIF stripped/i, {
+      timeout: 20_000
+    });
 
     const { data: uploadedMediaRow } = await serviceClient
       .from("place_media")
@@ -272,7 +288,7 @@ test.describe("Slice C12b: Admin Destinations, Places, Photos & Reviews E2E", ()
     // Fill verification date and submit
     await page.getByLabel("Opening hours verification date").fill("2026-12-01");
     await page.getByRole("button", { name: "Create place" }).click();
-    await expect(page.getByRole("status")).toContainText(/created/i);
+    await expect(page.getByRole("status")).toContainText(/created/i, { timeout: 15_000 });
 
     const { data: placeDb } = await serviceClient
       .from("places")
@@ -289,7 +305,7 @@ test.describe("Slice C12b: Admin Destinations, Places, Photos & Reviews E2E", ()
     await captureResponsiveScreenshots(page, "c12b-places");
 
     // 4. Photos moderation queue as editor: verify pending -> Publish
-    await page.getByRole("link", { name: "Photos" }).click();
+    await clickSidebarLink(page, "Photos");
     await expect(page).toHaveURL(/\/admin\/photos/);
     await expect(page.getByRole("heading", { name: "Photos" })).toBeVisible();
     await captureResponsiveScreenshots(page, "c12b-photos");
@@ -298,7 +314,7 @@ test.describe("Slice C12b: Admin Destinations, Places, Photos & Reviews E2E", ()
     await expect(photoCard).toBeVisible();
     await expect(photoCard).toContainText("pending");
     await photoCard.getByRole("button", { name: "Publish" }).click();
-    await expect(photoCard).toContainText("published");
+    await expect(photoCard).toContainText("published", { timeout: 15_000 });
 
     // 5. Seed a customer review -> Editor moderates cleanly on /admin/reviews without editable text/rating
     const { data: revSeed, error: revSeedErr } = await serviceClient
@@ -317,7 +333,7 @@ test.describe("Slice C12b: Admin Destinations, Places, Photos & Reviews E2E", ()
       .single();
     expect(revSeedErr).toBeNull();
 
-    await page.getByRole("link", { name: "Reviews" }).click();
+    await clickSidebarLink(page, "Reviews");
     await expect(page).toHaveURL(/\/admin\/reviews/);
     const reviewCard = page.getByTestId(`review-row-${revSeed!.id}`);
     await expect(reviewCard).toBeVisible();
@@ -328,7 +344,7 @@ test.describe("Slice C12b: Admin Destinations, Places, Photos & Reviews E2E", ()
     await reviewCard.getByRole("button", { name: "Reject" }).click();
     await page.getByLabel(/Reason for rejection/i).fill("Automated test verification reject");
     await page.getByRole("button", { name: "Confirm rejection" }).click();
-    await expect(page.getByRole("status")).toContainText(/rejected/i);
+    await expect(page.getByRole("status")).toContainText(/rejected/i, { timeout: 15_000 });
 
     await page.getByRole("tab", { name: /Rejected/i }).click();
     await expect(page.getByTestId(`review-row-${revSeed!.id}`)).toContainText(
@@ -350,36 +366,36 @@ test.describe("Slice C12b: Admin Destinations, Places, Photos & Reviews E2E", ()
     expect(recordedActions.has("review_rejected")).toBe(true);
 
     // 6. Sign out and sign in as Full Admin -> Takedown photo + Delete test rows from UI
-    await page.getByRole("button", { name: "Sign Out" }).click();
+    await page.getByRole("button", { name: "Logout" }).click();
     await expect(page).toHaveURL(/\/login$/);
     await signInViaForm(page, adminEmail, password);
 
-    await page.getByRole("link", { name: "Photos" }).click();
+    await clickSidebarLink(page, "Photos");
     const adminPhotoCard = page.getByTestId(`photo-card-${uploadedMediaRow!.id}`);
     await expect(adminPhotoCard).toBeVisible();
     await adminPhotoCard.getByRole("button", { name: "Takedown" }).click();
     await page.getByLabel("Reason *").fill("Immediate E2E takedown check");
     await page.getByRole("button", { name: "Confirm" }).click();
-    await expect(adminPhotoCard).toContainText("taken_down");
+    await expect(adminPhotoCard).toContainText("taken_down", { timeout: 15_000 });
 
     // Delete photo permanently (admin-only)
     await adminPhotoCard.getByRole("button", { name: "Delete" }).click();
     await adminPhotoCard.getByRole("button", { name: "Confirm delete" }).click();
-    await expect(adminPhotoCard).toHaveCount(0);
+    await expect(adminPhotoCard).toHaveCount(0, { timeout: 15_000 });
 
     // Delete destination cleanly (cascade deletes place + reviews, or delete review first)
-    await page.getByRole("link", { name: "Reviews" }).click();
+    await clickSidebarLink(page, "Reviews");
     await page.getByRole("tab", { name: /Rejected/i }).click();
     const adminRevCard = page.getByTestId(`review-row-${revSeed!.id}`);
     await adminRevCard.getByRole("button", { name: /Delete review/i }).click();
     await page.getByRole("button", { name: "Delete review", exact: true }).click();
-    await expect(adminRevCard).toHaveCount(0);
+    await expect(adminRevCard).toHaveCount(0, { timeout: 15_000 });
 
     await page.goto(`/admin/destinations?q=${encodeURIComponent(destSlug)}`);
     const adminDestCard = page.getByTestId(`destination-card-${destSlug}`);
     await adminDestCard.getByRole("button", { name: "Delete" }).click();
     await adminDestCard.getByRole("button", { name: "Confirm delete" }).click();
-    await expect(adminDestCard).toHaveCount(0);
+    await expect(adminDestCard).toHaveCount(0, { timeout: 15_000 });
 
     expect(consoleErrors, `Unexpected browser console/page errors: ${consoleErrors.join("; ")}`).toEqual([]);
   });

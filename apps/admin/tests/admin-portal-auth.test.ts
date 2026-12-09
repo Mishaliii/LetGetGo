@@ -1,11 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-const { mockRedirect, mockGetUser, mockRpc } = vi.hoisted(() => ({
+const { mockRedirect, mockGetUser, mockRpc, mockServiceFrom } = vi.hoisted(() => ({
   mockRedirect: vi.fn((path: string): never => {
     throw new Error(`NEXT_REDIRECT:${path}`);
   }),
   mockGetUser: vi.fn(),
-  mockRpc: vi.fn()
+  mockRpc: vi.fn(),
+  mockServiceFrom: vi.fn()
 }));
 
 vi.mock("next/headers", () => ({
@@ -25,16 +26,53 @@ vi.mock("@letgetgo/db", () => ({
       getUser: mockGetUser
     },
     rpc: mockRpc
+  })),
+  createSupabaseServiceClient: vi.fn(() => ({
+    from: mockServiceFrom
   }))
 }));
 
 import {
   getAdminPortalUser,
   requireAdminPortalUser,
-  requireFullAdmin
+  requireFullAdmin,
+  getSupplierPortalUser,
+  requireSupplierPortalUser
 } from "../lib/auth";
 
-describe("Admin Portal Auth & Role Guards", () => {
+function mockSupplierLookup(options: { role: string | null; isDisabled?: boolean }) {
+  mockServiceFrom.mockImplementation((table: string) => {
+    if (table === "profiles") {
+      return {
+        select: () => ({
+          eq: () => ({
+            maybeSingle: async () => ({
+              data: { is_disabled: options.isDisabled ?? false },
+              error: null
+            })
+          })
+        })
+      };
+    }
+    if (table === "user_roles") {
+      return {
+        select: () => ({
+          eq: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({
+                data: options.role === "supplier" ? { role: "supplier" } : null,
+                error: null
+              })
+            })
+          })
+        })
+      };
+    }
+    throw new Error(`Unexpected table lookup: ${table}`);
+  });
+}
+
+describe("Admin & Supplier Portal Auth & Role Guards", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -44,6 +82,8 @@ describe("Admin Portal Auth & Role Guards", () => {
 
     expect(await getAdminPortalUser()).toBeNull();
     await expect(requireAdminPortalUser()).rejects.toThrow("NEXT_REDIRECT:/login");
+    expect(await getSupplierPortalUser()).toBeNull();
+    await expect(requireSupplierPortalUser()).rejects.toThrow("NEXT_REDIRECT:/login");
   });
 
   it("grants portal entry to active admin and editor roles via get_my_admin_role", async () => {
@@ -91,5 +131,36 @@ describe("Admin Portal Auth & Role Guards", () => {
 
     expect(await getAdminPortalUser()).toBeNull();
     await expect(requireAdminPortalUser()).rejects.toThrow("NEXT_REDIRECT:/unauthorized");
+  });
+
+  it("blocks suppliers from /admin and grants active suppliers access to /supplier", async () => {
+    mockGetUser.mockResolvedValue({
+      data: { user: { id: "u-sup", email: "supplier@letgetgo.com" } },
+      error: null
+    });
+    mockRpc.mockResolvedValue({ data: null, error: null });
+    mockSupplierLookup({ role: "supplier", isDisabled: false });
+
+    await expect(requireAdminPortalUser()).rejects.toThrow("NEXT_REDIRECT:/unauthorized");
+    const supSession = await requireSupplierPortalUser();
+    expect(supSession).toEqual({
+      userId: "u-sup",
+      email: "supplier@letgetgo.com",
+      role: "supplier"
+    });
+  });
+
+  it("blocks disabled suppliers and non-supplier accounts from /supplier", async () => {
+    mockGetUser.mockResolvedValue({
+      data: { user: { id: "u-disabled-sup", email: "disabled-sup@letgetgo.com" } },
+      error: null
+    });
+    mockSupplierLookup({ role: "supplier", isDisabled: true });
+
+    expect(await getSupplierPortalUser()).toBeNull();
+    await expect(requireSupplierPortalUser()).rejects.toThrow("NEXT_REDIRECT:/unauthorized");
+
+    mockSupplierLookup({ role: "customer", isDisabled: false });
+    await expect(requireSupplierPortalUser()).rejects.toThrow("NEXT_REDIRECT:/unauthorized");
   });
 });

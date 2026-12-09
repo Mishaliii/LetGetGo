@@ -1,13 +1,12 @@
 import Link from "next/link";
 import {
-  Users,
-  MapPin,
-  Package,
-  Building2,
-  CarFront,
-  CalendarCheck2,
   AlertTriangle,
-  ArrowRight
+  ArrowRight,
+  Compass,
+  ImageIcon,
+  MapPin,
+  Star,
+  Users
 } from "lucide-react";
 import { requireAdminPortalUser } from "../../lib/auth";
 import { getSupabaseServiceClient } from "../../lib/supabase-admin";
@@ -20,25 +19,23 @@ interface MetricResult {
   value: number | null;
   note: string;
   href?: string;
-  icon: "users" | "destinations" | "packages" | "stays" | "routes" | "bookings";
+  icon: "destinations" | "places" | "photos" | "reviews" | "users";
   error?: string;
 }
 
 function MetricIcon({ name }: { name: MetricResult["icon"] }) {
   const cls = "w-5 h-5 text-navy";
   switch (name) {
-    case "users":
-      return <Users className={cls} aria-hidden="true" />;
     case "destinations":
       return <MapPin className={cls} aria-hidden="true" />;
-    case "packages":
-      return <Package className={cls} aria-hidden="true" />;
-    case "stays":
-      return <Building2 className={cls} aria-hidden="true" />;
-    case "routes":
-      return <CarFront className={cls} aria-hidden="true" />;
-    case "bookings":
-      return <CalendarCheck2 className={cls} aria-hidden="true" />;
+    case "places":
+      return <Compass className={cls} aria-hidden="true" />;
+    case "photos":
+      return <ImageIcon className={cls} aria-hidden="true" />;
+    case "reviews":
+      return <Star className={cls} aria-hidden="true" />;
+    case "users":
+      return <Users className={cls} aria-hidden="true" />;
   }
 }
 
@@ -54,7 +51,6 @@ async function fetchAuthUserCount(): Promise<{ count: number | null; error?: str
       return { count: null, error: error.message };
     }
 
-    // Supabase GoTrue includes `total` on listUsers response when available
     const totalValue =
       typeof (data as { total?: unknown }).total === "number"
         ? (data as { total: number }).total
@@ -79,95 +75,86 @@ export default async function AdminDashboardPage() {
   try {
     const service = getSupabaseServiceClient();
 
-    const [usersRes, destinationsRes, staysRes, routesRes, bookingsRes] = await Promise.all([
-      fetchAuthUserCount(),
-      service.from("destinations").select("id", { count: "exact", head: true }),
-      service
-        .from("supplier_listings")
-        .select("id", { count: "exact", head: true })
-        .eq("listing_type", "stay"),
-      service.from("transfer_routes").select("id", { count: "exact", head: true }),
-      service.from("bookings").select("id", { count: "exact", head: true })
-    ]);
+    const [destinationsRes, placesRes, photosWaitingRes, reviewsWaitingRes, usersRes] =
+      await Promise.all([
+        service.from("destinations").select("id", { count: "exact", head: true }),
+        service.from("places").select("id", { count: "exact", head: true }),
+        service
+          .from("place_media")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "pending"),
+        service
+          .from("reviews")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "pending"),
+        fetchAuthUserCount()
+      ]);
 
     metrics = [
-      {
-        key: "users",
-        label: "Users",
-        value: usersRes.count,
-        note:
-          usersRes.error
-            ? "Failed to load"
-            : usersRes.count === 0
-              ? "No registered users yet"
-              : "Total registered accounts",
-        href: session.role === "admin" ? "/admin/users" : undefined,
-        icon: "users",
-        error: usersRes.error
-      },
       {
         key: "destinations",
         label: "Destinations",
         value: destinationsRes.error ? null : (destinationsRes.count ?? 0),
-        note:
-          destinationsRes.error
-            ? "Failed to load"
-            : (destinationsRes.count ?? 0) === 0
-              ? "No destinations in database"
-              : "Active & draft destinations",
+        note: destinationsRes.error
+          ? "Failed to load"
+          : (destinationsRes.count ?? 0) === 0
+            ? "No destinations in database"
+            : "Published and draft destinations",
         href: "/admin/destinations",
         icon: "destinations",
         error: destinationsRes.error?.message
       },
       {
-        key: "packages",
-        label: "Packages",
-        value: 0,
-        note: "No packages table yet (next slice)",
-        href: "/admin/section/packages",
-        icon: "packages"
+        key: "places",
+        label: "Places",
+        value: placesRes.error ? null : (placesRes.count ?? 0),
+        note: placesRes.error
+          ? "Failed to load"
+          : (placesRes.count ?? 0) === 0
+            ? "No places in database"
+            : "Attractions and food spots",
+        href: "/admin/destinations",
+        icon: "places",
+        error: placesRes.error?.message
       },
       {
-        key: "stays",
-        label: "Stays",
-        value: staysRes.error ? null : (staysRes.count ?? 0),
-        note:
-          staysRes.error
-            ? "Failed to load"
-            : (staysRes.count ?? 0) === 0
-              ? "No stays in database yet"
-              : "Supplier stay listings",
-        href: "/admin/section/stays",
-        icon: "stays",
-        error: staysRes.error?.message
+        key: "photos-waiting",
+        label: "Photos waiting",
+        value: photosWaitingRes.error ? null : (photosWaitingRes.count ?? 0),
+        note: photosWaitingRes.error
+          ? "Failed to load"
+          : (photosWaitingRes.count ?? 0) === 0
+            ? "No photos waiting for review"
+            : "Pending photo moderation",
+        href: "/admin/photos",
+        icon: "photos",
+        error: photosWaitingRes.error?.message
       },
       {
-        key: "routes",
-        label: "Transfer routes",
-        value: routesRes.error ? null : (routesRes.count ?? 0),
-        note:
-          routesRes.error
-            ? "Failed to load"
-            : (routesRes.count ?? 0) === 0
-              ? "No transfer routes in database"
-              : "Configured transfer routes",
-        href: "/admin/section/cars-and-transfers",
-        icon: "routes",
-        error: routesRes.error?.message
+        key: "reviews-waiting",
+        label: "Reviews waiting",
+        value: reviewsWaitingRes.error ? null : (reviewsWaitingRes.count ?? 0),
+        note: reviewsWaitingRes.error
+          ? "Failed to load"
+          : (reviewsWaitingRes.count ?? 0) === 0
+            ? "No reviews waiting for review"
+            : "Pending review moderation",
+        href: "/admin/reviews",
+        icon: "reviews",
+        error: reviewsWaitingRes.error?.message
       },
       {
-        key: "bookings",
-        label: "Bookings",
-        value: bookingsRes.error ? null : (bookingsRes.count ?? 0),
-        note:
-          bookingsRes.error
-            ? "Failed to load"
-            : (bookingsRes.count ?? 0) === 0
-              ? "No bookings yet"
-              : "Total booking requests",
-        href: "/admin/section/bookings",
-        icon: "bookings",
-        error: bookingsRes.error?.message
+        key: "users",
+        label: "Users",
+        value: usersRes.count,
+        note: usersRes.error
+          ? "Failed to load"
+          : usersRes.count === 0
+            ? "No registered users yet"
+            : "Total registered accounts",
+        href: session.role === "admin" ? "/admin/users" : undefined,
+        icon: "users",
+        error: usersRes.error
       }
     ];
   } catch (err) {
@@ -179,32 +166,88 @@ export default async function AdminDashboardPage() {
   }
 
   const metricErrors = metrics.filter((m) => Boolean(m.error));
+  const greeting = session.role === "admin" ? "Hi Admin!" : "Hi Editor!";
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-line pb-5">
-        <div>
-          <h1 className="font-display text-2xl sm:text-3xl text-navy font-semibold">
-            Dashboard
-          </h1>
-          <p className="text-sm text-muted mt-1">
-            Live database counts across users, Kerala destinations, transfers, and bookings.
-          </p>
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <h1 className="font-display text-xl sm:text-2xl font-semibold text-navy">
+          Dashboard
+        </h1>
+        <p className="text-xs text-muted">
+          Signed in as <span className="font-medium text-ink">{session.email}</span>
+        </p>
+      </div>
+
+      {/* Legacy 2-card overview row */}
+      <section aria-label="Welcome and tools" className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-8 bg-white border border-line p-6 flex flex-col justify-between gap-5">
+          <div>
+            <h2 className="font-display text-lg font-bold text-ink">{greeting}</h2>
+            <p className="text-sm text-muted mt-2 leading-relaxed">
+              Manage Kerala destinations, attractions, food spots, traveller photo approvals, review moderation, and fixed-price transfers from this workspace.
+            </p>
+          </div>
+
+          <div className="pt-3 border-t border-line flex flex-wrap gap-3">
+            <Link
+              href="/admin/destinations"
+              className="inline-flex items-center gap-2 bg-ink text-white px-4 py-2 text-xs font-medium hover:bg-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+            >
+              Open Destinations
+            </Link>
+            <Link
+              href="/admin/photos"
+              className="inline-flex items-center gap-2 border border-line bg-white text-ink px-4 py-2 text-xs font-medium hover:bg-ground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+            >
+              Moderation Queues
+            </Link>
+          </div>
         </div>
 
-        <div className="text-xs text-muted bg-white border border-line rounded-full px-3.5 py-1.5 self-start sm:self-auto">
-          Signed in as <span className="font-medium text-ink">{session.email}</span> ({session.role})
+        <div className="lg:col-span-4 bg-white border border-line p-6 flex flex-col justify-between gap-4">
+          <div>
+            <h2 className="font-display text-lg font-semibold text-ink">Management Tools</h2>
+            <p className="text-xs text-muted mt-2 leading-relaxed">
+              Quick links to active modules backed by Supabase. Unbuilt legacy sections remain greyed in the sidebar until their slice ships.
+            </p>
+          </div>
+
+          <ul className="space-y-2 text-xs border-t border-line pt-3">
+            <li>
+              <Link href="/admin/photos" className="text-blue hover:underline font-medium">
+                Photos moderation queue
+              </Link>
+            </li>
+            <li>
+              <Link href="/admin/reviews" className="text-blue hover:underline font-medium">
+                Reviews moderation queue
+              </Link>
+            </li>
+            <li>
+              <Link href="/admin/transfers" className="text-blue hover:underline font-medium">
+                Cars and Transfers pricing
+              </Link>
+            </li>
+            {session.role === "admin" ? (
+              <li>
+                <Link href="/admin/users" className="text-blue hover:underline font-medium">
+                  Users and Roles directory
+                </Link>
+              </li>
+            ) : null}
+          </ul>
         </div>
-      </div>
+      </section>
 
       {!serviceAvailable && (
         <div
           role="alert"
-          className="bg-red/10 border border-red text-red rounded-xl p-5 flex items-start gap-3"
+          className="bg-red/10 border border-red text-red p-5 flex items-start gap-3"
         >
           <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
           <div>
-            <p className="text-sm font-semibold">Unable to load dashboard metrics</p>
+            <p className="text-sm font-semibold">Unable to load dashboard counts</p>
             <p className="text-xs mt-1">{serviceErrorMessage}</p>
           </div>
         </div>
@@ -213,7 +256,7 @@ export default async function AdminDashboardPage() {
       {serviceAvailable && metricErrors.length > 0 && (
         <div
           role="alert"
-          className="bg-red/10 border border-red text-red rounded-xl p-4 flex items-start gap-3"
+          className="bg-red/10 border border-red text-red p-4 flex items-start gap-3"
         >
           <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
           <div className="text-xs">
@@ -226,12 +269,12 @@ export default async function AdminDashboardPage() {
       )}
 
       {serviceAvailable && (
-        <section aria-label="Platform database counts">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <section aria-label="Live database counts">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             {metrics.map((item) => (
               <div
                 key={item.key}
-                className="bg-white border border-line rounded-xl p-5 flex flex-col justify-between gap-4"
+                className="bg-white border border-line p-5 flex flex-col justify-between gap-4"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -245,12 +288,12 @@ export default async function AdminDashboardPage() {
                       {item.value === null ? "—" : item.value}
                     </p>
                   </div>
-                  <div className="w-10 h-10 rounded-lg bg-ground border border-line flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded bg-ground border border-line flex items-center justify-center shrink-0">
                     <MetricIcon name={item.icon} />
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 pt-3 border-t border-line/70">
+                <div className="flex items-center justify-between gap-2 pt-3 border-t border-line">
                   <span className={`text-xs ${item.error ? "text-red" : "text-muted"}`}>
                     {item.note}
                   </span>

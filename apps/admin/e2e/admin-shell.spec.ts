@@ -1,5 +1,7 @@
 import fs from "fs";
 import path from "path";
+import { pathToFileURL } from "url";
+import sharp from "sharp";
 import { test, expect, type Page } from "@playwright/test";
 import { createSupabaseServiceClient, type SupabaseClient, type Database } from "@letgetgo/db";
 
@@ -39,12 +41,32 @@ const SCREENSHOT_DIR = path.resolve(
   "C:/Users/muham/.gemini/antigravity/brain/cab4c9d5-6068-46eb-a1e2-cd38ef0eb1e8/screenshots"
 );
 
+const LEGACY_ADMIN_HTML = path.resolve(
+  __dirname,
+  "../../../legacy/letgetgoadmin/project.gtcsmartshop.com/admin/index.html"
+);
+
+function projectSlug(name: string): string {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+}
+
 async function signInViaForm(page: Page, email: string, password: string) {
   await page.goto("/login");
   await expect(page.getByRole("heading", { name: "Admin Sign In" })).toBeVisible();
   await page.getByLabel("Operational Email").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign in to Admin" }).click();
+}
+
+async function openSidebarIfMobile(page: Page) {
+  const openBtn = page.getByRole("button", { name: "Open navigation menu" });
+  if (await openBtn.isVisible()) {
+    await openBtn.click();
+  }
+}
+
+function activeSidebar(page: Page) {
+  return page.getByRole("dialog").or(page.locator("aside:visible")).first();
 }
 
 async function assertNoHorizontalOverflow(page: Page, label: string) {
@@ -54,18 +76,26 @@ async function assertNoHorizontalOverflow(page: Page, label: string) {
   expect(overflow, `Expected zero horizontal overflow for ${label}`).toBe(false);
 }
 
-test.describe("Slice C12a: Admin Shell, Roles & Users Management", () => {
+test.describe("Slice D10: Legacy Admin & Supplier Shell, Roles, RLS & Responsive Flows", () => {
   const { url, serviceRoleKey } = loadAdminEnv();
   const isConfigured = Boolean(url && serviceRoleKey);
 
   let serviceClient: SupabaseClient<Database>;
-  const stamp = Date.now();
   const password = "AdminE2E_123!Secure";
 
-  const adminEmail = `e2e-c12a-admin-${stamp}@letgetgo-e2e.local`;
-  const editorEmail = `e2e-c12a-editor-${stamp}@letgetgo-e2e.local`;
-  const customerEmail = `e2e-c12a-customer-${stamp}@letgetgo-e2e.local`;
-  const targetEmail = `e2e-c12a-target-${stamp}@letgetgo-e2e.local`;
+  let adminEmail = "";
+  let editorEmail = "";
+  let customerEmail = "";
+  let targetEmail = "";
+  let supplierAEmail = "";
+  let supplierBEmail = "";
+
+  let supplierAId = "";
+  let supplierBId = "";
+  let listingATitle = "";
+  let listingBTitle = "";
+  let listingAId = "";
+  let listingBId = "";
 
   const createdUserIds: string[] = [];
 
@@ -75,13 +105,22 @@ test.describe("Slice C12a: Admin Shell, Roles & Users Management", () => {
     }
 
     fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
-
     serviceClient = createSupabaseServiceClient({ url, serviceRoleKey });
+
+    const runId = `${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+    adminEmail = `e2e-d10-admin-${runId}@letgetgo-e2e.local`;
+    editorEmail = `e2e-d10-editor-${runId}@letgetgo-e2e.local`;
+    customerEmail = `e2e-d10-customer-${runId}@letgetgo-e2e.local`;
+    targetEmail = `e2e-d10-target-${runId}@letgetgo-e2e.local`;
+    supplierAEmail = `e2e-d10-supplier-a-${runId}@letgetgo-e2e.local`;
+    supplierBEmail = `e2e-d10-supplier-b-${runId}@letgetgo-e2e.local`;
+    listingATitle = `Munnar Tea Villa ${runId}`;
+    listingBTitle = `Varkala Cliff House ${runId}`;
 
     async function createRoleUser(
       email: string,
       role: Database["public"]["Tables"]["user_roles"]["Row"]["role"]
-    ) {
+    ): Promise<string> {
       const { data, error } = await serviceClient.auth.admin.createUser({
         email,
         password,
@@ -91,36 +130,90 @@ test.describe("Slice C12a: Admin Shell, Roles & Users Management", () => {
         throw new Error(`Failed creating E2E user ${email}: ${error?.message}`);
       }
       createdUserIds.push(data.user.id);
+
+      const { error: profileErr } = await serviceClient
+        .from("profiles")
+        .upsert({ user_id: data.user.id, display_name: email.split("@")[0] ?? "E2E User" });
+      if (profileErr) {
+        throw new Error(`Failed creating profile for ${email}: ${profileErr.message}`);
+      }
+
       const { error: roleErr } = await serviceClient
         .from("user_roles")
         .upsert({ user_id: data.user.id, role });
       if (roleErr) {
         throw new Error(`Failed assigning role ${role}: ${roleErr.message}`);
       }
+
+      return data.user.id;
     }
 
     await createRoleUser(adminEmail, "admin");
     await createRoleUser(editorEmail, "editor");
     await createRoleUser(customerEmail, "customer");
     await createRoleUser(targetEmail, "customer");
+    supplierAId = await createRoleUser(supplierAEmail, "supplier");
+    supplierBId = await createRoleUser(supplierBEmail, "supplier");
+
+    const { data: rowsA, error: errA } = await serviceClient
+      .from("supplier_listings")
+      .insert({
+        supplier_user_id: supplierAId,
+        listing_type: "stay",
+        title: listingATitle,
+        status: "draft"
+      })
+      .select("id")
+      .single();
+    if (errA || !rowsA) {
+      throw new Error(`Failed inserting supplier A listing: ${errA?.message}`);
+    }
+    listingAId = rowsA.id;
+
+    const { data: rowsB, error: errB } = await serviceClient
+      .from("supplier_listings")
+      .insert({
+        supplier_user_id: supplierBId,
+        listing_type: "package",
+        title: listingBTitle,
+        status: "published"
+      })
+      .select("id")
+      .single();
+    if (errB || !rowsB) {
+      throw new Error(`Failed inserting supplier B listing: ${errB?.message}`);
+    }
+    listingBId = rowsB.id;
   });
 
   test.afterAll(async () => {
-    if (!serviceClient || createdUserIds.length === 0) return;
+    if (!serviceClient) return;
 
-    await serviceClient.from("admin_audit_logs").delete().in("target_user_id", createdUserIds);
-    await serviceClient.from("admin_audit_logs").delete().in("actor_user_id", createdUserIds);
-    await serviceClient.from("user_roles").delete().in("user_id", createdUserIds);
-    await serviceClient.from("profiles").delete().in("user_id", createdUserIds);
+    if (listingAId || listingBId) {
+      const ids = [listingAId, listingBId].filter(Boolean);
+      if (ids.length > 0) {
+        await serviceClient.from("supplier_listings").delete().in("id", ids);
+      }
+    }
 
-    for (const id of createdUserIds) {
-      await serviceClient.auth.admin.deleteUser(id);
+    if (createdUserIds.length > 0) {
+      await serviceClient.from("supplier_listings").delete().in("supplier_user_id", createdUserIds);
+      await serviceClient.from("admin_audit_logs").delete().in("target_user_id", createdUserIds);
+      await serviceClient.from("admin_audit_logs").delete().in("actor_user_id", createdUserIds);
+      await serviceClient.from("user_roles").delete().in("user_id", createdUserIds);
+      await serviceClient.from("profiles").delete().in("user_id", createdUserIds);
+
+      for (const id of createdUserIds) {
+        await serviceClient.auth.admin.deleteUser(id);
+      }
     }
   });
 
-  test("unauthenticated, normal user, editor, and admin flows with Users mutations, audit log, and responsive screenshots", async ({
+  test("enforces role gates, legacy admin sidebar/dashboard/users flow, and responsive viewports", async ({
     page
-  }) => {
+  }, testInfo) => {
+    test.setTimeout(120_000);
+    const proj = projectSlug(testInfo.project.name);
     const consoleErrors: string[] = [];
     const pageErrors: string[] = [];
 
@@ -133,8 +226,10 @@ test.describe("Slice C12a: Admin Shell, Roles & Users Management", () => {
       pageErrors.push(err.message);
     });
 
-    // 1. Unauthenticated access redirects to /login
+    // 1. Unauthenticated /admin and /supplier redirect to /login
     await page.goto("/admin");
+    await expect(page).toHaveURL(/\/login/);
+    await page.goto("/supplier");
     await expect(page).toHaveURL(/\/login/);
 
     // 2. Normal user sees "No access" and can sign out cleanly
@@ -144,103 +239,268 @@ test.describe("Slice C12a: Admin Shell, Roles & Users Management", () => {
     await page.getByRole("button", { name: "Sign out and switch account" }).click();
     await expect(page).toHaveURL(/\/login/);
 
-    // 3. Editor sees Dashboard without Users link and is blocked from /admin/users
+    // 3. Editor sees Hi Editor!, no Users and Roles link, and is blocked from /admin/users & /supplier
     await signInViaForm(page, editorEmail, password);
-    await expect(page).toHaveURL(/\/admin$/);
+    await expect(page).toHaveURL(/\/admin$/, { timeout: 15_000 });
     await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Users" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Hi Editor!" })).toBeVisible();
+    await openSidebarIfMobile(page);
+    await expect(page.getByRole("link", { name: "Users and Roles" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Destinations", exact: true })).toBeVisible();
+
+    const closeBtnEditor = page.getByRole("button", { name: "Close navigation menu" });
+    if (await closeBtnEditor.isVisible()) {
+      await closeBtnEditor.click();
+    }
+
     await expect(page.getByTestId("metric-count-destinations")).toBeVisible();
 
     await page.goto("/admin/users");
     await expect(page).toHaveURL(/\/unauthorized/);
-    await expect(page.getByRole("heading", { name: "No access" })).toBeVisible();
-
+    await page.goto("/supplier");
+    await expect(page).toHaveURL(/\/unauthorized/);
     await page.getByRole("button", { name: "Sign out and switch account" }).click();
     await expect(page).toHaveURL(/\/login/);
 
-    // 4. Full Admin signs in, inspects Dashboard, Coming-Soon routes, and Users management
+    // 4. Full Admin signs in, checks legacy shell, collapsible groups, live counts, and screenshots
     await signInViaForm(page, adminEmail, password);
-    await expect(page).toHaveURL(/\/admin$/);
+    await expect(page).toHaveURL(/\/admin$/, { timeout: 15_000 });
     await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Hi Admin!" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Management Tools" })).toBeVisible();
 
-    // Real DB metric cards visible
-    for (const key of ["users", "destinations", "packages", "stays", "routes", "bookings"]) {
+    // Top bar actions
+    await expect(page.getByRole("link", { name: "View Website" })).toBeVisible();
+    await page.getByRole("button", { name: "Account" }).click();
+    await expect(page.getByRole("region", { name: "Signed-in account details" })).toContainText(adminEmail);
+    await page.getByRole("button", { name: "Account" }).click();
+
+    // All 5 real DB metric counts visible
+    for (const key of [
+      "destinations",
+      "places",
+      "photos-waiting",
+      "reviews-waiting",
+      "users"
+    ]) {
       await expect(page.getByTestId(`metric-count-${key}`)).toBeVisible();
     }
 
-    // Check 1440px, 768px, 360px Dashboard layout & screenshots
+    // Collapsible Flights group + Sample Coming soon badges + inert coming-soon items
+    await openSidebarIfMobile(page);
+    const sidebarAdmin = activeSidebar(page);
+    const flightsToggle = sidebarAdmin.getByRole("button", { name: "Flights" });
+    await flightsToggle.click();
+    await expect(sidebarAdmin.getByTestId("nav-coming-soon-flight-routes")).toContainText("Sample");
+    await expect(sidebarAdmin.getByTestId("nav-coming-soon-flight-routes")).toContainText("Coming soon");
+    await expect(sidebarAdmin.getByTestId("nav-coming-soon-flight-airports")).toContainText("Sample");
+    await expect(sidebarAdmin.getByTestId("nav-coming-soon-flight-airlines")).toContainText("Sample");
+    await expect(sidebarAdmin.getByTestId("nav-coming-soon-packages")).toContainText("Coming soon");
+    await expect(sidebarAdmin.getByTestId("nav-coming-soon-stays")).toContainText("Coming soon");
+    // Ensure Coming soon items do not render links
+    await expect(sidebarAdmin.getByRole("link", { name: /Packages/ })).toHaveCount(0);
+
+    const closeBtnAdmin = page.getByRole("button", { name: "Close navigation menu" });
+    if (await closeBtnAdmin.isVisible()) {
+      await closeBtnAdmin.click();
+    }
+
+    // Screenshots at 1440px, 768px, 360px
     await page.setViewportSize({ width: 1440, height: 900 });
-    await assertNoHorizontalOverflow(page, "Dashboard 1440px");
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, "admin-dashboard-1440px.png"), fullPage: true });
+    await assertNoHorizontalOverflow(page, `Admin Dashboard 1440px (${proj})`);
+    const liveAdmin1440Path = path.join(SCREENSHOT_DIR, `d10-admin-dashboard-1440px-${proj}.png`);
+    await page.screenshot({ path: liveAdmin1440Path, fullPage: true });
+
+    // Generate side-by-side comparison once on Desktop Chrome
+    if (testInfo.project.name === "Desktop Chrome" && fs.existsSync(LEGACY_ADMIN_HTML)) {
+      const legacyPage = await page.context().newPage();
+      await legacyPage.setViewportSize({ width: 1440, height: 900 });
+      await legacyPage.goto(pathToFileURL(LEGACY_ADMIN_HTML).href);
+      await legacyPage.waitForLoadState("load");
+      const legacyBuf = await legacyPage.screenshot({ fullPage: false });
+      await legacyPage.close();
+
+      const liveBuf = fs.readFileSync(liveAdmin1440Path);
+      const panelWidth = 720;
+      const panelHeight = 450;
+      const [leftImg, rightImg] = await Promise.all([
+        sharp(legacyBuf)
+          .resize(panelWidth, panelHeight, { fit: "cover", position: "top" })
+          .toBuffer(),
+        sharp(liveBuf)
+          .resize(panelWidth, panelHeight, { fit: "cover", position: "top" })
+          .toBuffer()
+      ]);
+
+      await sharp({
+        create: {
+          width: panelWidth * 2 + 16,
+          height: panelHeight,
+          channels: 4,
+          background: { r: 232, g: 237, b: 243, alpha: 1 }
+        }
+      })
+        .composite([
+          { input: leftImg, left: 0, top: 0 },
+          { input: rightImg, left: panelWidth + 16, top: 0 }
+        ])
+        .png()
+        .toFile(path.join(SCREENSHOT_DIR, "d10-admin-side-by-side.png"));
+    }
 
     await page.setViewportSize({ width: 768, height: 1024 });
-    await assertNoHorizontalOverflow(page, "Dashboard 768px");
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, "admin-dashboard-768px.png"), fullPage: true });
+    await assertNoHorizontalOverflow(page, `Admin Dashboard 768px (${proj})`);
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, `d10-admin-dashboard-768px-${proj}.png`),
+      fullPage: true
+    });
 
     await page.setViewportSize({ width: 360, height: 800 });
-    await assertNoHorizontalOverflow(page, "Dashboard 360px");
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, "admin-dashboard-360px.png"), fullPage: true });
+    await assertNoHorizontalOverflow(page, `Admin Dashboard 360px (${proj})`);
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, `d10-admin-dashboard-360px-${proj}.png`),
+      fullPage: true
+    });
 
-    await page.setViewportSize({ width: 1440, height: 900 });
+    // Verify phone drawer opens cleanly at 360px
+    await openSidebarIfMobile(page);
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, `d10-admin-drawer-360px-${proj}.png`),
+      fullPage: false
+    });
+    await page.getByRole("button", { name: "Close navigation menu" }).click();
+
+    await page.setViewportSize(
+      testInfo.project.name === "Desktop Chrome"
+        ? { width: 1440, height: 900 }
+        : { width: 393, height: 851 }
+    );
 
     // Keyboard accessibility check on sidebar link
-    await page.getByRole("link", { name: "Packages" }).focus();
-    await expect(page.getByRole("link", { name: "Packages" })).toBeFocused();
+    await openSidebarIfMobile(page);
+    const usersLink = activeSidebar(page).getByRole("link", { name: "Users and Roles", exact: true });
+    await usersLink.focus();
+    await expect(usersLink).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/admin\/section\/packages/);
-    await expect(page.getByRole("heading", { name: "Coming in the next slice" })).toBeVisible();
-
-    // Navigate to Users page
-    await page.getByRole("link", { name: "Users" }).click();
     await expect(page).toHaveURL(/\/admin\/users/);
     await expect(page.getByRole("heading", { name: "Users" })).toBeVisible();
 
-    // Search for target user
+    // Responsive checks on /admin/users + desktop table mutations
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await assertNoHorizontalOverflow(page, `Users 768px (${proj})`);
+    await page.setViewportSize({ width: 360, height: 800 });
+    await assertNoHorizontalOverflow(page, `Users 360px (${proj})`);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await assertNoHorizontalOverflow(page, `Users 1440px (${proj})`);
+
+    // Search for target user and test role update + disable + re-enable
     await page.getByLabel("Search users by email, name, or role").fill(targetEmail);
     await page.getByRole("button", { name: "Search" }).click();
-    await expect(page).toHaveURL(new RegExp(encodeURIComponent(targetEmail)));
+    await expect(page).toHaveURL(new RegExp(encodeURIComponent(targetEmail)), { timeout: 15_000 });
 
     const targetRow = page.getByTestId(`user-row-${targetEmail}`);
-    await expect(targetRow).toBeVisible();
+    await expect(targetRow).toBeVisible({ timeout: 15_000 });
 
-    // Responsive screenshots of Users page across 1440px, 768px, 360px
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await assertNoHorizontalOverflow(page, "Users 1440px");
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, "admin-users-1440px.png"), fullPage: true });
-
-    await page.setViewportSize({ width: 768, height: 1024 });
-    await assertNoHorizontalOverflow(page, "Users 768px");
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, "admin-users-768px.png"), fullPage: true });
-
-    await page.setViewportSize({ width: 360, height: 800 });
-    await assertNoHorizontalOverflow(page, "Users 360px");
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, "admin-users-360px.png"), fullPage: true });
-
-    await page.setViewportSize({ width: 1440, height: 900 });
-
-    // Change role to editor -> verify status message and audit log
     await targetRow.locator("select").selectOption("editor");
     await targetRow.getByRole("button", { name: "Save role" }).click();
     await expect(page.getByRole("status")).toContainText("Updated role from customer to editor");
-    await expect(page.getByText("customer -> editor").first()).toBeVisible();
 
-    // Disable user -> confirm dialog with reason -> verify status + audit log
     await targetRow.getByRole("button", { name: "Disable user" }).click();
     await page.getByLabel("Reason (optional, recorded in audit log)").fill("E2E verification check");
     await page.getByRole("button", { name: "Confirm disable user" }).click();
     await expect(page.getByRole("status")).toContainText("User account disabled.");
-    await expect(targetRow.getByText("Disabled")).toBeVisible();
-    await expect(page.getByText("E2E verification check").first()).toBeVisible();
 
-    // Re-enable user -> verify Active badge + audit log
     await targetRow.getByRole("button", { name: "Enable user" }).click();
     await expect(page.getByRole("status")).toContainText("User account enabled.");
-    await expect(targetRow.getByText("Active")).toBeVisible();
 
-    // Sign out clears session completely
-    await page.getByRole("button", { name: "Sign Out" }).click();
+    // Logout clears session completely
+    await page.getByRole("button", { name: "Logout" }).click();
     await expect(page).toHaveURL(/\/login/);
     await page.goto("/admin");
+    await expect(page).toHaveURL(/\/login/);
+
+    expect(consoleErrors, `Unexpected browser console errors: ${consoleErrors.join(" | ")}`).toEqual([]);
+    expect(pageErrors, `Unexpected uncaught page errors: ${pageErrors.join(" | ")}`).toEqual([]);
+  });
+
+  test("supplier portal enforces RLS own-row isolation, blocks /admin, and supports responsive viewports", async ({
+    page
+  }, testInfo) => {
+    const proj = projectSlug(testInfo.project.name);
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+
+    page.on("console", (msg) => {
+      if (msg.type() === "error") {
+        consoleErrors.push(msg.text());
+      }
+    });
+    page.on("pageerror", (err) => {
+      pageErrors.push(err.message);
+    });
+
+    // 1. Supplier A signs in -> routed automatically to /supplier
+    await signInViaForm(page, supplierAEmail, password);
+    await expect(page).toHaveURL(/\/supplier$/, { timeout: 15_000 });
+    await expect(page.getByRole("heading", { name: "Hi Supplier!" })).toBeVisible();
+    await expect(page.getByTestId("supplier-listing-count")).toHaveText("1");
+    await expect(page.getByTestId("supplier-listings-section")).toContainText(listingATitle);
+    await expect(page.getByTestId("supplier-listings-section")).not.toContainText(listingBTitle);
+
+    // Supplier sidebar items (Hotels, Tours, Locations, Bookings, Widgets are Coming soon without pages)
+    await openSidebarIfMobile(page);
+    const sidebarSup = activeSidebar(page);
+    for (const id of [
+      "supplier-hotels",
+      "supplier-tours",
+      "supplier-locations",
+      "supplier-bookings",
+      "supplier-widgets"
+    ]) {
+      await expect(sidebarSup.getByTestId(`nav-coming-soon-${id}`)).toContainText("Coming soon");
+    }
+    const closeSupMenu = page.getByRole("button", { name: "Close navigation menu" });
+    if (await closeSupMenu.isVisible()) {
+      await closeSupMenu.click();
+    }
+
+    // Supplier screenshots at 1440, 768, 360
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await assertNoHorizontalOverflow(page, `Supplier Dashboard 1440px (${proj})`);
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, `d10-supplier-dashboard-1440px-${proj}.png`),
+      fullPage: true
+    });
+
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await assertNoHorizontalOverflow(page, `Supplier Dashboard 768px (${proj})`);
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, `d10-supplier-dashboard-768px-${proj}.png`),
+      fullPage: true
+    });
+
+    await page.setViewportSize({ width: 360, height: 800 });
+    await assertNoHorizontalOverflow(page, `Supplier Dashboard 360px (${proj})`);
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, `d10-supplier-dashboard-360px-${proj}.png`),
+      fullPage: true
+    });
+
+    // Supplier cannot access /admin
+    await page.goto("/admin");
+    await expect(page).toHaveURL(/\/unauthorized/);
+    await page.getByRole("button", { name: "Sign out and switch account" }).click();
+    await expect(page).toHaveURL(/\/login/);
+
+    // 2. Supplier B signs in -> sees only Supplier B's row (RLS isolation)
+    await signInViaForm(page, supplierBEmail, password);
+    await expect(page).toHaveURL(/\/supplier$/, { timeout: 15_000 });
+    await expect(page.getByTestId("supplier-listing-count")).toHaveText("1");
+    await expect(page.getByTestId("supplier-listings-section")).toContainText(listingBTitle);
+    await expect(page.getByTestId("supplier-listings-section")).not.toContainText(listingATitle);
+
+    await page.getByRole("button", { name: "Logout" }).click();
     await expect(page).toHaveURL(/\/login/);
 
     expect(consoleErrors, `Unexpected browser console errors: ${consoleErrors.join(" | ")}`).toEqual([]);

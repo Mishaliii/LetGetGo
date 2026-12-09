@@ -20,7 +20,7 @@ export default function UnauthorizedPage() {
             No access
           </h1>
           <p className="font-body text-sm text-muted mb-6">
-            Your account does not have permission to open this section. Only active administrators or authorized editors may enter.
+            Your account does not have permission to open this section. Only authorized administrators, editors, or suppliers may enter their assigned workspace.
           </p>
 
           <div className="flex flex-col gap-3">

@@ -34,20 +34,35 @@ function LoginForm() {
       }
 
       if (data.user) {
-        const { data: portalRole, error: roleError } = await supabase.rpc("get_my_admin_role");
+        const { data: adminRole, error: roleError } = await supabase.rpc("get_my_admin_role");
 
-        if (roleError || (portalRole !== "admin" && portalRole !== "editor")) {
-          router.push("/unauthorized");
+        if (!roleError && (adminRole === "admin" || adminRole === "editor")) {
+          const safeDestination =
+            redirectedFrom.startsWith("/supplier") ||
+            (adminRole === "editor" && redirectedFrom.startsWith("/admin/users"))
+              ? "/admin"
+              : redirectedFrom;
+
+          router.push(safeDestination);
           router.refresh();
           return;
         }
 
-        const safeDestination =
-          portalRole === "editor" && redirectedFrom.startsWith("/admin/users")
-            ? "/admin"
-            : redirectedFrom;
+        const roleRes = await fetch("/api/auth/portal-role", { cache: "no-store" });
+        const roleJson = roleRes.ok
+          ? ((await roleRes.json()) as { role?: string | null })
+          : { role: null };
 
-        router.push(safeDestination);
+        if (roleJson.role === "supplier") {
+          const safeDestination = redirectedFrom.startsWith("/supplier")
+            ? redirectedFrom
+            : "/supplier";
+          router.push(safeDestination);
+          router.refresh();
+          return;
+        }
+
+        router.push("/unauthorized");
         router.refresh();
       }
     } catch (err: unknown) {
@@ -100,7 +115,7 @@ function LoginForm() {
       </Button>
 
       <p className="text-xs text-muted text-center pt-2">
-        Role-based access enforced. Only active administrators and editors may enter.
+        Role-based access enforced. Authorized administrators, editors, and suppliers only.
       </p>
     </form>
   );
