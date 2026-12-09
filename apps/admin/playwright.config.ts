@@ -21,6 +21,13 @@ export default defineConfig({
         channel: "chrome",
         viewport: { width: 1440, height: 900 }
       }
+    },
+    {
+      name: "Mobile Chrome",
+      use: {
+        ...devices["Pixel 5"],
+        channel: "chrome"
+      }
     }
   ],
   webServer: {

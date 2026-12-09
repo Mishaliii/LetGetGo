@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { createSupabaseServerClient } from "@letgetgo/db";
+import { createSupabaseServerClient, createSupabaseServiceClient } from "@letgetgo/db";
 
 export interface AdminAuthResult {
   authorized: boolean;
@@ -126,4 +126,95 @@ export async function checkOpsAdmin(userId: string): Promise<boolean> {
     .maybeSingle();
 
   return !!data;
+}
+
+export interface SupplierPortalUser {
+  userId: string;
+  email: string;
+  role: "supplier";
+}
+
+async function hasActiveSupplierRole(userId: string): Promise<boolean> {
+  try {
+    const service = createSupabaseServiceClient();
+    const [profileRes, roleRes] = await Promise.all([
+      service
+        .from("profiles")
+        .select("is_disabled")
+        .eq("user_id", userId)
+        .maybeSingle(),
+      service
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", userId)
+        .eq("role", "supplier")
+        .maybeSingle()
+    ]);
+
+    if (profileRes.error || roleRes.error) {
+      return false;
+    }
+
+    if (profileRes.data?.is_disabled === true) {
+      return false;
+    }
+
+    return roleRes.data?.role === "supplier";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Returns the signed-in portal user if they hold an active 'supplier' role.
+ * Admins, editors, and customers return null here so supplier and admin portals stay isolated.
+ */
+export async function getSupplierPortalUser(): Promise<SupplierPortalUser | null> {
+  const supabase = await getAdminServerClient();
+  const {
+    data: { user },
+    error: authError
+  } = await supabase.auth.getUser();
+
+  if (authError || !user) {
+    return null;
+  }
+
+  const isSupplier = await hasActiveSupplierRole(user.id);
+  if (!isSupplier) {
+    return null;
+  }
+
+  return {
+    userId: user.id,
+    email: user.email ?? "",
+    role: "supplier"
+  };
+}
+
+/**
+ * Requires an active 'supplier' portal role.
+ * Redirects unauthenticated users to /login and non-suppliers or disabled users to /unauthorized.
+ */
+export async function requireSupplierPortalUser(): Promise<SupplierPortalUser> {
+  const supabase = await getAdminServerClient();
+  const {
+    data: { user },
+    error: authError
+  } = await supabase.auth.getUser();
+
+  if (authError || !user) {
+    redirect("/login");
+  }
+
+  const isSupplier = await hasActiveSupplierRole(user.id);
+  if (!isSupplier) {
+    redirect("/unauthorized");
+  }
+
+  return {
+    userId: user.id,
+    email: user.email ?? "",
+    role: "supplier"
+  };
 }

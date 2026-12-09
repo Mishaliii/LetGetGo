@@ -10,9 +10,10 @@ export default async function AdminLayout({
   children: React.ReactNode;
 }) {
   const session = await requireAdminPortalUser();
+  const websiteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
   return (
-    <AdminShell role={session.role} email={session.email}>
+    <AdminShell role={session.role} email={session.email} websiteUrl={websiteUrl}>
       {children}
     </AdminShell>
   );

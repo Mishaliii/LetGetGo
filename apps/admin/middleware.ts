@@ -35,8 +35,11 @@ export async function middleware(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
 
-  // Protect /admin and root dashboard routes
-  const isProtectedPath = pathname === "/" || pathname.startsWith("/admin");
+  // Protect /admin, /supplier, and root dashboard routes
+  const isProtectedPath =
+    pathname === "/" ||
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/supplier");
   const isPublicAuthPath =
     pathname.startsWith("/login") ||
     pathname.startsWith("/unauthorized") ||
@@ -55,6 +58,7 @@ export async function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     "/admin/:path*",
+    "/supplier/:path*",
     "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"
   ]
 };
