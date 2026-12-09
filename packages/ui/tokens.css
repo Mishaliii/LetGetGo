@@ -13,6 +13,7 @@
   --color-muted: #545f6c;     /* Muted secondary text (AA contrast compliant on white and ground) */
   --color-line: #e6e6e6;      /* Borders and hairlines */
   --color-ground: #e8edf3;    /* Grey-blue section / card background */
+  --color-skeleton: #cfd8e3;  /* Visibly darker card image loading skeleton */
   --color-white: #ffffff;
 
   /* Legacy Notice Surface Tokens */

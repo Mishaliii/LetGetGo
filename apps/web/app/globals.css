@@ -4,13 +4,17 @@
 @tailwind components;
 @tailwind utilities;
 
+html {
+  scrollbar-gutter: stable;
+}
+
 html,
 body {
   background-color: var(--color-white, #ffffff);
   color: var(--color-ink, #212529);
   font-family: var(--font-poppins, sans-serif);
-  max-width: 100vw;
-  overflow-x: hidden;
+  width: 100%;
+  overflow-x: clip;
 }
 
 .no-scrollbar,

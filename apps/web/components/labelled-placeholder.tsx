@@ -68,14 +68,14 @@ export function LabelledPlaceholder({
     return (
       <div
         style={containerStyle}
-        className={`relative w-full overflow-hidden bg-ground flex flex-col ${aspect} ${className}`}
+        className={`relative w-full overflow-hidden bg-skeleton flex flex-col ${aspect} ${className}`}
       >
-        <div className="relative flex-1 min-h-[108px] w-full bg-ground">
+        <div className="relative flex-1 min-h-[108px] w-full bg-skeleton">
           {!isLoaded && (
             <div
               data-testid="photo-skeleton"
               aria-hidden="true"
-              className="absolute inset-0 bg-ground motion-safe:animate-pulse"
+              className="absolute inset-0 z-[5] bg-skeleton motion-safe:animate-pulse"
             />
           )}
           <Image

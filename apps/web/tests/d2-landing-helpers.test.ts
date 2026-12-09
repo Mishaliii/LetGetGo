@@ -1,5 +1,15 @@
-import { describe, it, expect } from "vitest";
+import React from "react";
+import { describe, it, expect, vi } from "vitest";
+import { renderToString } from "react-dom/server";
 import { SAMPLE_PACKAGE_CARDS, DEMO_STAYS_CATALOG } from "@letgetgo/db";
+import { LandingTopBar } from "../components/landing-top-bar";
+import { LabelledPlaceholder } from "../components/labelled-placeholder";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(""),
+  usePathname: () => "/"
+}));
 import { sortDestinationsByDistance, haversineDistanceKm } from "../lib/nearby";
 import {
   readRecentlyViewed,
@@ -136,5 +146,25 @@ describe("Slice D2 helpers & data hygiene", () => {
       tileUrl: DEFAULT_MAP_TILE_URL,
       attribution: DEFAULT_MAP_TILE_ATTRIBUTION
     });
+  });
+
+  it("D2c: LandingTopBar shows Create Trip with AI pill linking to /plan alongside INR, EN, Login and LabelledPlaceholder uses darker bg-skeleton", () => {
+    const topBarHtml = renderToString(React.createElement(LandingTopBar));
+    expect(topBarHtml).toContain("Create Trip with AI");
+    expect(topBarHtml).toContain('href="/plan"');
+    expect(topBarHtml).toContain("INR");
+    expect(topBarHtml).toContain("EN");
+    expect(topBarHtml).toContain("Login");
+
+    const cardHtml = renderToString(
+      React.createElement(LabelledPlaceholder, {
+        title: "Sample Stay",
+        category: "Honeymoon",
+        src: "/photos/stay-twin-room.jpg",
+        isDemo: true
+      })
+    );
+    expect(cardHtml).toContain('data-testid="photo-skeleton"');
+    expect(cardHtml).toContain("bg-skeleton");
   });
 });
