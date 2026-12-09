@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { Header, CategoryPills, Footer, PillButton } from "@letgetgo/ui";
+import { ResponsivePhoto } from "../../components/responsive-photo";
 import { getPublishedDestinationsWithSource } from "../../lib/catalogue";
 import {
   getApprovedPhoto,
@@ -74,7 +74,7 @@ export default async function DestinationsIndexPage() {
                         href={`/destinations/${d.slug}`}
                         className="relative w-full h-44 bg-ground block overflow-hidden group"
                       >
-                        <Image
+                        <ResponsivePhoto
                           src={imgSrc}
                           alt={photo?.alt || `${d.name}, Kerala`}
                           fill

@@ -2,8 +2,8 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { PillButton, Badge } from "@letgetgo/ui";
+import { ResponsivePhoto } from "../../components/responsive-photo";
 import {
   Users,
   Briefcase,
@@ -296,7 +296,7 @@ export function TransfersClient({
               <div className="space-y-4">
                 {vehiclePhoto?.path && (
                   <div className="relative w-full h-40 rounded-2xl overflow-hidden bg-ground border border-line">
-                    <Image
+                    <ResponsivePhoto
                       src={vehiclePhoto.path}
                       alt={vehiclePhoto.alt || `${offer.vehicle.name} illustrative transfer photo`}
                       fill

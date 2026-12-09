@@ -17,6 +17,7 @@ export interface DeckCardItem {
   targetUrl: string;
   isDemo?: boolean;
   caption?: string;
+  ctaLabel?: string;
 }
 
 const DESTINATION_CATEGORIES = new Set([
@@ -108,14 +109,17 @@ function LandingSectionDeckView({
       className={`w-full ${surface === "ground" ? "bg-ground" : "bg-white"} border-b border-line py-12 md:py-16`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        {/* Header Row: Title on Left, Chips + View More + Carousel Prev/Next Arrows on Right */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-4 mb-6">
-          <h2 className="text-xl sm:text-2xl font-bold text-ink shrink-0">
+        {/* Header Row: Title on Left, Single-Row Chips + View More + Carousel Prev/Next Arrows on Right */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 border-b border-line pb-4 mb-6">
+          <h2 className="text-xl sm:text-2xl font-bold text-ink md:shrink-0">
             {title}
           </h2>
 
-          <div className="flex flex-wrap items-center gap-2 sm:gap-4">
-            <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex items-center justify-between md:justify-end gap-2 sm:gap-4 min-w-0 flex-1">
+            <div
+              data-testid="section-chips"
+              className="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 py-0.5"
+            >
               {chips.map((chip) => {
                 const isActive = activeChip.toLowerCase() === chip.toLowerCase();
                 const inactiveClass =
@@ -128,7 +132,7 @@ function LandingSectionDeckView({
                     type="button"
                     data-testid={`chip-${chip.toLowerCase()}`}
                     onClick={() => onChipClick?.(chip)}
-                    className={`px-3 py-1 rounded-full text-xs font-medium transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy ${
+                    className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap shrink-0 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy ${
                       isActive ? "bg-navy text-white shadow-2xs" : inactiveClass
                     }`}
                   >
@@ -140,7 +144,7 @@ function LandingSectionDeckView({
 
             <Link
               href={viewMoreUrl}
-              className="text-xs font-semibold text-navy hover:text-red transition-colors whitespace-nowrap ml-1"
+              className="text-xs font-semibold text-navy hover:text-red transition-colors whitespace-nowrap shrink-0 ml-1"
             >
               View more &rarr;
             </Link>
@@ -220,12 +224,23 @@ function LandingSectionDeckView({
                   </div>
 
                   <div className="pt-1">
-                    <Link
-                      href={card.targetUrl}
-                      className="inline-block border border-line rounded-full px-4 py-1.5 text-xs font-semibold text-navy hover:bg-navy hover:text-white transition-colors"
-                    >
-                      Book now
-                    </Link>
+                    {card.targetUrl.startsWith("https://") ? (
+                      <a
+                        href={card.targetUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-block border border-line rounded-full px-4 py-1.5 text-xs font-semibold text-navy hover:bg-navy hover:text-white transition-colors"
+                      >
+                        {card.ctaLabel || "Book now"}
+                      </a>
+                    ) : (
+                      <Link
+                        href={card.targetUrl}
+                        className="inline-block border border-line rounded-full px-4 py-1.5 text-xs font-semibold text-navy hover:bg-navy hover:text-white transition-colors"
+                      >
+                        {card.ctaLabel || "Book now"}
+                      </Link>
+                    )}
                   </div>
                 </div>
               </div>

@@ -49,9 +49,9 @@ test.describe("Slice D6b: Review Fixes Verification", () => {
 
     // Click EVERY tab of EVERY home carousel and verify every card renders a loaded <img>
     const sectionTitles = [
-      "Explore Our Packages By Location",
+      "Explore Our Packages from Thrillworth.com",
       "Explore Our Hotel By Category",
-      "Explore Our Car Services"
+      "Explore Our Medical Packages"
     ];
 
     for (const title of sectionTitles) {
@@ -75,7 +75,7 @@ test.describe("Slice D6b: Review Fixes Verification", () => {
     }
 
     // Verify Kochi CC BY-SA credits are visible on Kochi and Fort Kochi package tab
-    const pkgSection = page.locator('section:has(h2:text-is("Explore Our Packages By Location"))');
+    const pkgSection = page.locator('section:has(h2:text-is("Explore Our Packages from Thrillworth.com"))');
     await pkgSection.getByRole("button", { name: "Kochi and Fort Kochi" }).click();
     await expect(pkgSection.getByText(/Rangan Datta Wiki.*CC BY-SA 4\.0/)).toBeVisible();
     await expect(pkgSection.getByText(/Galib Tufan.*CC BY-SA 4\.0/)).toBeVisible();
@@ -137,9 +137,9 @@ test.describe("Slice D6b: Review Fixes Verification", () => {
     await page.goto("/", { waitUntil: "networkidle" });
 
     // 4-card desktop row fits completely -> arrows are hidden
-    const packagesSection = page.locator('section:has(h2:text-is("Explore Our Packages By Location"))');
+    const packagesSection = page.locator('section:has(h2:text-is("Explore Our Packages from Thrillworth.com"))');
     await expect(
-      packagesSection.getByRole("button", { name: "Next items in Explore Our Packages By Location" })
+      packagesSection.getByRole("button", { name: "Next items in Explore Our Packages from Thrillworth.com" })
     ).toHaveCount(0);
 
     // 5-card Honeymoon row overflows -> arrows appear on right of title row, Prev disabled at start
@@ -168,10 +168,10 @@ test.describe("Slice D6b: Review Fixes Verification", () => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.waitForTimeout(200);
     await expect(
-      packagesSection.getByRole("button", { name: "Next items in Explore Our Packages By Location" })
+      packagesSection.getByRole("button", { name: "Next items in Explore Our Packages from Thrillworth.com" })
     ).toBeVisible();
     await expect(
-      packagesSection.getByRole("button", { name: "Previous items in Explore Our Packages By Location" })
+      packagesSection.getByRole("button", { name: "Previous items in Explore Our Packages from Thrillworth.com" })
     ).toBeDisabled();
   });
 

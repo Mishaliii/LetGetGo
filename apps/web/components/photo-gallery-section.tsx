@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Image from "next/image";
 import { ImageIcon, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ResponsivePhoto } from "./responsive-photo";
 import {
   formatGalleryCredit,
   GALLERY_HERO_SIZES,
@@ -79,7 +79,7 @@ export function PhotoGalleryLightboxModal({
         </div>
 
         <div className="relative w-full h-[52vh] min-h-[260px] max-h-[540px] bg-ground">
-          <Image
+          <ResponsivePhoto
             src={active.src}
             alt={active.alt || active.title || `${title} photograph`}
             fill
@@ -187,7 +187,7 @@ export function PhotoGalleryGridSection({
                   data-testid={`gallery-grid-item-${index}`}
                   className="relative h-52 w-full bg-ground text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue group"
                 >
-                  <Image
+                  <ResponsivePhoto
                     src={photo.src}
                     alt={photo.alt || photo.title || `${title} photograph`}
                     fill

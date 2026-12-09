@@ -2,8 +2,8 @@
 
 import React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { PillButton } from "@letgetgo/ui";
+import { ResponsivePhoto } from "./responsive-photo";
 import type { SamplePackageItem } from "@letgetgo/db";
 import type { DestinationRow } from "../lib/catalogue";
 import {
@@ -147,7 +147,7 @@ export function FlightsGuideSections({
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
             <div className="md:col-span-8 relative h-56 sm:h-72 lg:h-80 rounded-xl overflow-hidden bg-ground border border-line">
               {primaryBanner?.path ? (
-                <Image
+                <ResponsivePhoto
                   src={primaryBanner.path}
                   alt={primaryBanner.alt || "Munnar tea hills in Kerala"}
                   fill
@@ -165,7 +165,7 @@ export function FlightsGuideSections({
 
             <div className="md:col-span-4 relative h-56 sm:h-72 lg:h-80 rounded-xl overflow-hidden bg-ground border border-line">
               {secondaryBanner?.path ? (
-                <Image
+                <ResponsivePhoto
                   src={secondaryBanner.path}
                   alt={secondaryBanner.alt || "Backwaters canal in Alappuzha, Kerala"}
                   fill
@@ -328,7 +328,7 @@ export function FlightsGuideSections({
                         >
                           <div className="relative w-full h-40 bg-ground">
                             {cardPhoto?.path && (
-                                <Image
+                                <ResponsivePhoto
                                 src={cardPhoto.path}
                                 alt={cardPhoto.alt || `${dest.name}, Kerala`}
                                 fill
@@ -409,7 +409,7 @@ export function FlightsGuideSections({
                     >
                       <div className="relative w-full h-40 bg-ground">
                         {pkg.imageUrl && (
-                          <Image
+                          <ResponsivePhoto
                             src={pkg.imageUrl}
                             alt={pkgMeta?.alt || pkg.title}
                             fill

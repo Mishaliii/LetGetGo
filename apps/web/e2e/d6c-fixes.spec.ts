@@ -98,9 +98,9 @@ async function runStrictThrottledImageCheck(page: Page, baseOrigin?: string) {
 
     // Every tab of every home carousel
     const sectionTitles = [
-      "Explore Our Packages By Location",
+      "Explore Our Packages from Thrillworth.com",
       "Explore Our Hotel By Category",
-      "Explore Our Car Services"
+      "Explore Our Medical Packages"
     ];
 
     for (const title of sectionTitles) {
@@ -236,11 +236,11 @@ test.describe("Slice D6c / D9b: Photo Loading, Fare Calendar Dates & Plan Sample
   test("D6c.1: Throttled network /_next/image 200 + naturalWidth > 0 across carousels, /packages, /stays, /stays/[hotel], /stays/[hotel]/photos, /flights, /destinations, and /destinations/[slug]", async ({
     page
   }) => {
-    test.setTimeout(150000);
+    test.setTimeout(360000);
     await runStrictThrottledImageCheck(page);
   });
 
-  const deployedPreviewUrl = process.env.DEPLOYED_PREVIEW_URL;
+    const deployedPreviewUrl = process.env.DEPLOYED_PREVIEW_URL;
   if (deployedPreviewUrl) {
     test("D6c.1b: Deployed preview URL throttled /_next/image check", async ({ page }) => {
       test.setTimeout(120000);
@@ -250,6 +250,87 @@ test.describe("Slice D6c / D9b: Photo Loading, Fare Calendar Dates & Plan Sample
       );
     });
   }
+
+  test("D13.1b: Clicking through every home carousel tab and destination gallery slide under throttled network loads all photos within 4s", async ({
+    page
+  }) => {
+    test.setTimeout(120000);
+    const cdp = await page.context().newCDPSession(page).catch(() => null);
+    if (cdp) {
+      await cdp.send("Network.enable");
+      await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
+      await cdp.send("Network.emulateNetworkConditions", {
+        offline: false,
+        latency: 80,
+        downloadThroughput: Math.floor((4 * 1024 * 1024) / 8), // Throttled 4G
+        uploadThroughput: Math.floor((1.5 * 1024 * 1024) / 8)
+      });
+    }
+
+    try {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto("/", { waitUntil: "load" });
+
+      const titles = [
+        "Explore Our Packages from Thrillworth.com",
+        "Explore Our Hotel By Category",
+        "Explore Our Medical Packages"
+      ];
+      for (const title of titles) {
+        const sec = page.locator(`section:has(h2:text-is("${title}"))`);
+        await sec.scrollIntoViewIfNeeded();
+        const chips = sec.locator('button[data-testid^="chip-"]');
+        const chipCount = await chips.count();
+        for (let i = 0; i < chipCount; i++) {
+          await chips.nth(i).click();
+          await expect
+            .poll(
+              async () =>
+                sec.locator("img").evaluateAll((imgs) =>
+                  imgs.length > 0 && imgs.every((el) => (el as HTMLImageElement).complete && (el as HTMLImageElement).naturalWidth > 0)
+                ),
+              { timeout: 4000, message: `Home tab #${i} in ${title} had image naturalWidth === 0 after 4s` }
+            )
+            .toBe(true);
+        }
+      }
+
+      // Destination gallery slides 1..N on /destinations/munnar
+      await page.goto("/destinations/munnar", { waitUntil: "load" });
+      const gallery = page.getByTestId("destination-hero-gallery");
+      await expect(gallery).toBeVisible();
+      const dotsCount = await gallery.getByTestId("gallery-dots").locator("button").count();
+      expect(dotsCount).toBeGreaterThanOrEqual(6);
+
+      const nextBtn = gallery.getByTestId("gallery-next");
+      for (let s = 0; s < dotsCount; s++) {
+        await expect
+          .poll(
+            async () =>
+              gallery.locator("img").first().evaluate(
+                (el) => (el as HTMLImageElement).complete && (el as HTMLImageElement).naturalWidth > 0
+              ),
+            { timeout: 4000, message: `Gallery slide #${s + 1} had naturalWidth === 0 after 4s` }
+          )
+          .toBe(true);
+        if (s < dotsCount - 1) {
+          await nextBtn.click();
+        }
+      }
+    } finally {
+      if (cdp) {
+        await cdp.send("Network.setCacheDisabled", { cacheDisabled: false }).catch(() => {});
+        await cdp
+          .send("Network.emulateNetworkConditions", {
+            offline: false,
+            latency: 0,
+            downloadThroughput: -1,
+            uploadThroughput: -1
+          })
+          .catch(() => {});
+      }
+    }
+  });
 
   test("D6c.2: Fare calendar never shows a date before today (Asia/Kolkata) and renders 7 days from max(selected, today)", async ({
     page

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import Image from "next/image";
+import { ResponsivePhoto } from "./responsive-photo";
 import {
   getApprovedPhotoByPath,
   getPhotoAttribution,
@@ -78,11 +78,12 @@ export function LabelledPlaceholder({
               className="absolute inset-0 z-[5] bg-skeleton motion-safe:animate-pulse"
             />
           )}
-          <Image
+          <ResponsivePhoto
             src={src}
             alt={resolvedAlt}
             fill
             priority={priority}
+            loading={priority ? undefined : "eager"}
             sizes={sizes}
             placeholder="blur"
             blurDataURL={PHOTO_BLUR_DATA_URL}
