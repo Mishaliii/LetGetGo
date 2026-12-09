@@ -166,7 +166,7 @@ test.describe("Slice C14b: Navigation, Section Structure, and Budget Intent Rout
     await page.goto("/", { waitUntil: "networkidle" });
 
     // Inspect the packages section header
-    const sectionHeader = page.locator('section:has-text("Explore Our Packages By Location") > div > div').first();
+    const sectionHeader = page.locator('section:has-text("Explore Our Packages from Thrillworth.com") > div > div').first();
     await expect(sectionHeader).toBeVisible();
 
     // Header container should use flex items-center justify-between
@@ -176,8 +176,8 @@ test.describe("Slice C14b: Navigation, Section Structure, and Budget Intent Rout
     expect(headerClass).toContain("border-line");
 
     // Title and first chip vertical centers should be closely aligned on desktop (within 20px)
-    const titleBox = await page.locator('h2:has-text("Explore Our Packages By Location")').boundingBox();
-    const firstChipBox = await page.locator('section:has-text("Explore Our Packages By Location") button[data-testid^="chip-"]').first().boundingBox();
+    const titleBox = await page.locator('h2:has-text("Explore Our Packages from Thrillworth.com")').boundingBox();
+    const firstChipBox = await page.locator('section:has-text("Explore Our Packages from Thrillworth.com") button[data-testid^="chip-"]').first().boundingBox();
 
     expect(titleBox).not.toBeNull();
     expect(firstChipBox).not.toBeNull();
@@ -195,7 +195,7 @@ test.describe("Slice C14b: Navigation, Section Structure, and Budget Intent Rout
     const searchInput = page.locator('input[aria-label="Search destination or service"]');
     await searchInput.fill("trip to munnar under 15000");
 
-    const goBtn = page.locator('button[aria-label="Go - submit search"]');
+    const goBtn = page.locator('button[aria-label="Search"]');
     await goBtn.click();
 
     // Verify URL navigation to /plan with destination and budget parameters

@@ -1,6 +1,10 @@
 import React from "react";
+import { buildWhatsAppUrl } from "@letgetgo/ui";
 import { getNearbyDestinations, getPublishedDestinations } from "../lib/catalogue";
-import { SAMPLE_PACKAGE_CARDS } from "../lib/demo-adapter";
+import {
+  SAMPLE_MEDICAL_PACKAGE_CARDS,
+  SAMPLE_PACKAGE_CARDS
+} from "@letgetgo/db";
 import { LandingTopBar } from "../components/landing-top-bar";
 import { DemoBanner } from "../components/demo-banner";
 import { LandingHeroSearch } from "../components/landing-hero-search";
@@ -147,129 +151,20 @@ const HOTEL_CARDS: DeckCardItem[] = [
   }
 ];
 
-// Fixed-Price Transfers as Car Services (AGENTS.md §0b.3 & §3b; 4 distinct vehicle images per category)
-const CAR_CARDS: DeckCardItem[] = [
-  {
-    id: "car-1",
-    title: "Airport to Munnar Sedan",
-    priceText: "₹ 2,800",
-    description: "Cochin Airport to Munnar with tolls and ghat parking included.",
-    category: "Trip Booking",
-    imageUrl: "/photos/car-winding-road.jpg",
-    targetUrl: "/transfers?origin=kochi&destination=munnar",
-    isDemo: false
-  },
-  {
-    id: "car-2",
-    title: "Airport to Alappuzha Jetty",
-    priceText: "₹ 2,400",
-    description: "Direct airport transfer to Alappuzha houseboat boarding points.",
-    category: "Trip Booking",
-    imageUrl: "/photos/car-grey-suv.jpg",
-    targetUrl: "/transfers?origin=kochi&destination=alappuzha",
-    isDemo: false
-  },
-  {
-    id: "car-3",
-    title: "Kochi City 8-Hour Rental",
-    priceText: "₹ 2,200 Sample",
-    description: "80 km / 8 hours chauffeured hatchback for city errands.",
-    category: "Hourly",
-    imageUrl: "/photos/car-woods-road.jpg",
-    targetUrl: "/transfers",
-    isDemo: true
-  },
-  {
-    id: "car-4",
-    title: "Inter-District SUV Rental",
-    priceText: "₹ 4,500/day Sample",
-    description: "7-seater SUV for Kerala hill and coastal circuits.",
-    category: "Rental",
-    imageUrl: "/photos/car-grey-suv.jpg",
-    targetUrl: "/transfers",
-    isDemo: true
-  },
-  {
-    id: "car-5",
-    title: "Munnar Tea Plantation 4x4",
-    priceText: "₹ 3,800/day Sample",
-    description: "High-clearance vehicle for scenic hill-station roads.",
-    category: "Rental",
-    imageUrl: "/photos/car-winding-road.jpg",
-    targetUrl: "/transfers",
-    isDemo: true
-  },
-  {
-    id: "car-6",
-    title: "Trivandrum 4-Hour Executive Car",
-    priceText: "₹ 1,400 Sample",
-    description: "Chauffeured sedan for short city hops in Trivandrum.",
-    category: "Hourly",
-    imageUrl: "/photos/car-grey-suv.jpg",
-    targetUrl: "/transfers",
-    isDemo: true
-  },
-  {
-    id: "car-7",
-    title: "Cochin Airport to Kovalam Beach",
-    priceText: "₹ 4,200",
-    description: "Direct highway transfer via NH 66 bypass with tolls included.",
-    category: "Trip Booking",
-    imageUrl: "/photos/car-woods-road.jpg",
-    targetUrl: "/transfers?origin=kochi&destination=kovalam",
-    isDemo: false
-  },
-  {
-    id: "car-8",
-    title: "Calicut to Wayanad Ghat Sedan",
-    priceText: "₹ 2,600",
-    description: "Comfortable sedan transfer via Thamarassery Churam.",
-    category: "Trip Booking",
-    imageUrl: "/photos/car-countryside-tour.jpg",
-    targetUrl: "/transfers?origin=calicut&destination=wayanad",
-    isDemo: false
-  },
-  {
-    id: "car-9",
-    title: "Wayanad 4x4 Mountain Jeep",
-    priceText: "₹ 4,000/day Sample",
-    description: "All-terrain vehicle for Wayanad forest hill routes.",
-    category: "Rental",
-    imageUrl: "/photos/car-countryside-tour.jpg",
-    targetUrl: "/transfers",
-    isDemo: true
-  },
-  {
-    id: "car-10",
-    title: "Kochi Self-Drive Hatchback",
-    priceText: "₹ 2,500/day Sample",
-    description: "Compact 5-seater for coastal scenic road drives.",
-    category: "Rental",
-    imageUrl: "/photos/car-woods-road.jpg",
-    targetUrl: "/transfers",
-    isDemo: true
-  },
-  {
-    id: "car-11",
-    title: "Kochi 4-Hour City Sedan",
-    priceText: "₹ 1,200 Sample",
-    description: "40 km / 4 hours chauffeured sedan for Fort Kochi visits.",
-    category: "Hourly",
-    imageUrl: "/photos/car-winding-road.jpg",
-    targetUrl: "/transfers",
-    isDemo: true
-  },
-  {
-    id: "car-12",
-    title: "Calicut Airport 6-Hour City Cab",
-    priceText: "₹ 1,900 Sample",
-    description: "60 km / 6 hours city transfer and sightseeing car.",
-    category: "Hourly",
-    imageUrl: "/photos/car-countryside-tour.jpg",
-    targetUrl: "/transfers",
-    isDemo: true
-  }
-];
+// Sample Medical & Wellness Packages (AGENTS.md §3b & §0c; TODO(content): lead to review)
+const MEDICAL_CARDS: DeckCardItem[] = SAMPLE_MEDICAL_PACKAGE_CARDS.map((item) => ({
+  id: item.id,
+  title: item.title,
+  priceText: item.priceText,
+  description: item.description,
+  category: item.category,
+  imageUrl: item.imageUrl,
+  targetUrl: buildWhatsAppUrl({
+    message: `Hello LetGetGo, I would like to enquire about the medical package: ${item.title} (${item.priceText}).`
+  }),
+  isDemo: true,
+  ctaLabel: "Enquire"
+}));
 
 export default async function HomePage(props: {
   searchParams?: Promise<{ loc?: string }>;
@@ -321,7 +216,7 @@ export default async function HomePage(props: {
 
         {/* 4. Legacy Card Rows & Carousels with Working Prev/Next Controls */}
         <LandingSectionDeck
-          title="Explore Our Packages By Location"
+          title="Explore Our Packages from Thrillworth.com"
           chips={packageLocationChips}
           cards={SAMPLE_PACKAGE_CARDS}
           viewMoreUrl="/packages"
@@ -338,10 +233,10 @@ export default async function HomePage(props: {
         />
 
         <LandingSectionDeck
-          title="Explore Our Car Services"
-          chips={["Rental", "Hourly", "Trip Booking"]}
-          cards={CAR_CARDS}
-          viewMoreUrl="/transfers"
+          title="Explore Our Medical Packages"
+          chips={["Health Checkup", "Ayurveda", "Wellness Stay"]}
+          cards={MEDICAL_CARDS}
+          viewMoreUrl="/packages"
           surface="ground"
         />
 

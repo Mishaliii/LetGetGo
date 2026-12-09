@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { ResponsivePhoto } from "./responsive-photo";
 import {
   Compass,
   UtensilsCrossed,
@@ -18,7 +18,6 @@ import {
   formatGalleryCredit,
   getApprovedPhotoByPath,
   getDestinationManifestPhotos,
-  getPhotoAttribution,
   PHOTO_BLUR_DATA_URL
 } from "../lib/photo-manifest";
 import type { DestinationWithPlaces, PlaceWithDetails } from "../lib/catalogue";
@@ -112,7 +111,7 @@ export function DestinationPlacesSection({
               >
                 {cardPhoto && (
                   <div className="relative h-44 w-full bg-ground border-b border-line shrink-0">
-                    <Image
+                    <ResponsivePhoto
                       src={cardPhoto.src}
                       alt={cardPhoto.alt || place.name}
                       fill
@@ -276,7 +275,6 @@ export function DestinationBookablesSection({
               const staySrc = hasStayHero ? stay.heroImage : fallbackDest?.path || stay.heroImage;
               const isDestFallback = !hasStayHero && Boolean(fallbackDest?.path);
               const photoManifest = getApprovedPhotoByPath(staySrc) || fallbackDest || null;
-              const credit = getPhotoAttribution(photoManifest) || photoManifest?.credit || null;
               return (
                 <article
                   key={stay.id}
@@ -289,13 +287,7 @@ export function DestinationBookablesSection({
                       src={staySrc}
                       alt={photoManifest?.alt || stay.name}
                       isDemo={stay.isDemo}
-                      caption={
-                        isDestFallback
-                          ? "Destination photo"
-                          : credit
-                            ? `Photo: ${credit}`
-                            : undefined
-                      }
+                      caption={isDestFallback ? "Destination photo" : undefined}
                       aspect="h-full"
                       sizes="(max-width: 767px) 360px, 420px"
                     />
@@ -361,7 +353,6 @@ export function DestinationBookablesSection({
               const pkgSrc = pkg.heroImageUrl || fallbackDest?.path || null;
               const isDestFallback = !pkg.heroImageUrl && Boolean(fallbackDest?.path);
               const photoManifest = getApprovedPhotoByPath(pkgSrc) || fallbackDest || null;
-              const credit = getPhotoAttribution(photoManifest) || photoManifest?.credit || null;
               return (
                 <article
                   key={pkg.id}
@@ -374,13 +365,7 @@ export function DestinationBookablesSection({
                       src={pkgSrc}
                       alt={photoManifest?.alt || pkg.title}
                       isDemo={pkg.isDemo}
-                      caption={
-                        isDestFallback
-                          ? "Destination photo"
-                          : credit
-                            ? `Photo: ${credit}`
-                            : undefined
-                      }
+                      caption={isDestFallback ? "Destination photo" : undefined}
                       aspect="h-full"
                       sizes="(max-width: 767px) 360px, 420px"
                     />

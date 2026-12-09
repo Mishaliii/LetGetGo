@@ -72,3 +72,6 @@ blob-report/
 
 # Incoming raw photos (unprocessed intake)
 incoming-photos/
+
+# Pre-generated build-time responsive photo variants (regenerated in predev/prebuild)
+apps/web/public/photos/_responsive/

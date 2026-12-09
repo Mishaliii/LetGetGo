@@ -1,5 +1,5 @@
 import React from "react";
-import Image from "next/image";
+import { ResponsivePhoto } from "./responsive-photo";
 import {
   getApprovedPhotoByPath,
   PHOTO_BLUR_DATA_URL
@@ -16,7 +16,7 @@ export function LandingCollage({ surface = "ground" }: { surface?: "white" | "gr
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left: 1 Tall Image - Licensed Kumarakom Backwaters */}
           <div className="lg:col-span-5 bg-white rounded-2xl border border-line min-h-[360px] lg:min-h-[460px] flex flex-col justify-end p-6 relative overflow-hidden shadow-xs group">
-            <Image
+            <ResponsivePhoto
               src={houseboatPhoto?.path || "/photos/houseboat-sunset-silhouette.jpg"}
               alt={houseboatPhoto?.alt || "Houseboat silhouette along Kumarakom backwaters at sunset"}
               fill
@@ -50,7 +50,7 @@ export function LandingCollage({ surface = "ground" }: { surface?: "white" | "gr
           <div className="lg:col-span-7 flex flex-col gap-6">
             {/* Top Wide: Licensed Munnar Tea Plantation Stream */}
             <div className="bg-white rounded-2xl border border-line min-h-[170px] lg:min-h-[218px] flex flex-col justify-end p-5 relative overflow-hidden shadow-xs group">
-              <Image
+              <ResponsivePhoto
                 src={munnarPhoto?.path || "/photos/munnar-tea-stream.jpg"}
                 alt={munnarPhoto?.alt || "High-range tea plantation estate with stream in Munnar, Kerala"}
                 fill
@@ -82,7 +82,7 @@ export function LandingCollage({ surface = "ground" }: { surface?: "white" | "gr
 
             {/* Bottom Wide: Licensed Kovalam Lighthouse Bay */}
             <div className="bg-white rounded-2xl border border-line min-h-[170px] lg:min-h-[218px] flex flex-col justify-end p-5 relative overflow-hidden shadow-xs group">
-              <Image
+              <ResponsivePhoto
                 src={kovalamPhoto?.path || "/photos/kovalam-lighthouse-bay.jpg"}
                 alt={kovalamPhoto?.alt || "Kovalam lighthouse and beach shoreline in Kerala"}
                 fill

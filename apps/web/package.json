@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "predev": "node -e \"const fs = require('fs'); const path = require('path'); const src = path.dirname(require.resolve('maplibre-gl/dist/maplibre-gl.mjs', { paths: [process.cwd()] })); fs.mkdirSync('public/maplibre', { recursive: true }); fs.copyFileSync(path.join(src, 'maplibre-gl-worker.mjs'), 'public/maplibre/maplibre-gl-worker.mjs'); fs.copyFileSync(path.join(src, 'maplibre-gl-shared.mjs'), 'public/maplibre/maplibre-gl-shared.mjs');\"",
+    "predev": "node ../../scripts/generate-responsive-photos.mjs && node -e \"const fs = require('fs'); const path = require('path'); const src = path.dirname(require.resolve('maplibre-gl/dist/maplibre-gl.mjs', { paths: [process.cwd()] })); fs.mkdirSync('public/maplibre', { recursive: true }); fs.copyFileSync(path.join(src, 'maplibre-gl-worker.mjs'), 'public/maplibre/maplibre-gl-worker.mjs'); fs.copyFileSync(path.join(src, 'maplibre-gl-shared.mjs'), 'public/maplibre/maplibre-gl-shared.mjs');\"",
     "dev": "next dev --port 3000",
-    "prebuild": "node -e \"const fs = require('fs'); const path = require('path'); const src = path.dirname(require.resolve('maplibre-gl/dist/maplibre-gl.mjs', { paths: [process.cwd()] })); fs.mkdirSync('public/maplibre', { recursive: true }); fs.copyFileSync(path.join(src, 'maplibre-gl-worker.mjs'), 'public/maplibre/maplibre-gl-worker.mjs'); fs.copyFileSync(path.join(src, 'maplibre-gl-shared.mjs'), 'public/maplibre/maplibre-gl-shared.mjs');\"",
+    "prebuild": "node ../../scripts/generate-responsive-photos.mjs && node -e \"const fs = require('fs'); const path = require('path'); const src = path.dirname(require.resolve('maplibre-gl/dist/maplibre-gl.mjs', { paths: [process.cwd()] })); fs.mkdirSync('public/maplibre', { recursive: true }); fs.copyFileSync(path.join(src, 'maplibre-gl-worker.mjs'), 'public/maplibre/maplibre-gl-worker.mjs'); fs.copyFileSync(path.join(src, 'maplibre-gl-shared.mjs'), 'public/maplibre/maplibre-gl-shared.mjs');\"",
     "build": "next build",
     "start": "next start --port 3000",
     "lint": "eslint .",

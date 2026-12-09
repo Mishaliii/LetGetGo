@@ -37,9 +37,9 @@ test.describe("Slice C2c — Landing Page Realignment to 01-home reference", () 
     expect(await allTextboxes.count()).toBeLessThanOrEqual(2);
 
     // 3. Sections: Packages, Hotel, Car Services, Flight trips
-    await expect(page.getByRole("heading", { name: "Explore Our Packages By Location" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Explore Our Packages from Thrillworth.com" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Explore Our Hotel By Category" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Explore Our Car Services" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Explore Our Medical Packages" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Explore Our Flight Trips" })).toBeVisible();
 
     // 4. Verify Trains and Cruise are HIDDEN

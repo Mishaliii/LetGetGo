@@ -30,7 +30,7 @@ test.describe("Slice D2b: Landing, Packages & Flights Polish", () => {
     expect(hasHiddenScrollbar).toBe(true);
 
     // Munnar chip shows 4 distinct photos including munnar-kundala-lake.jpg
-    const pkgSection = page.locator('section:has-text("Explore Our Packages By Location")');
+    const pkgSection = page.locator('section:has-text("Explore Our Packages from Thrillworth.com")');
     await pkgSection.getByTestId("chip-munnar").click();
     const munnarImgs = await pkgSection.locator('[data-testid="deck-card"] img').evaluateAll((imgs) =>
       imgs.map((img) => (img as HTMLImageElement).getAttribute("src") || "")

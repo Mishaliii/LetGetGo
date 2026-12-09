@@ -169,9 +169,10 @@ describe("Slice C14e / C14f / C14h / D11: Photo Intake, Galleries & Governance M
       }
     }
 
-    // Scan raw demo seed source files (packages.ts, stays.ts, transfers.ts) for any /photos/ or /images/ references
+    // Scan raw demo seed source files (packages.ts, medical-packages.ts, stays.ts, transfers.ts) for any /photos/ or /images/ references
     const seedFiles = [
       path.resolve(__dirname, "../../../packages/db/src/seed/demo/packages.ts"),
+      path.resolve(__dirname, "../../../packages/db/src/seed/demo/medical-packages.ts"),
       path.resolve(__dirname, "../../../packages/db/src/seed/demo/stays.ts"),
       path.resolve(__dirname, "../../../packages/db/src/seed/demo/transfers.ts")
     ];
@@ -186,6 +187,27 @@ describe("Slice C14e / C14f / C14h / D11: Photo Intake, Galleries & Governance M
           expect(getApprovedPhotoByPath(ref), `Seed asset not approved in manifest: ${ref}`).not.toBeNull();
         }
       }
+    }
+  });
+
+  it("D13: every photo in public/photos/ has pre-generated 640px (<= 150 KB) and 1280px (<= 300 KB) responsive variants", () => {
+    const photosDir = path.resolve(__dirname, "../public/photos");
+    const responsiveDir = path.join(photosDir, "_responsive");
+    expect(fs.existsSync(responsiveDir)).toBe(true);
+
+    const sourceFiles = fs
+      .readdirSync(photosDir, { withFileTypes: true })
+      .filter((entry) => entry.isFile() && /\.(jpe?g|png|webp)$/i.test(entry.name))
+      .map((entry) => entry.name);
+
+    for (const file of sourceFiles) {
+      const stem = file.replace(/\.[^.]+$/, "");
+      const p640 = path.join(responsiveDir, `${stem}-640w.jpg`);
+      const p1280 = path.join(responsiveDir, `${stem}-1280w.jpg`);
+      expect(fs.existsSync(p640), `Missing 640w variant for ${file}`).toBe(true);
+      expect(fs.existsSync(p1280), `Missing 1280w variant for ${file}`).toBe(true);
+      expect(fs.statSync(p640).size, `640w exceeds 150 KB for ${file}`).toBeLessThanOrEqual(150 * 1024);
+      expect(fs.statSync(p1280).size, `1280w exceeds 300 KB for ${file}`).toBeLessThanOrEqual(300 * 1024);
     }
   });
 });

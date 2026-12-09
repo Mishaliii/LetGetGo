@@ -30,6 +30,7 @@ import {
   subscribeRecentlyViewed
 } from "../lib/recently-viewed";
 import { getApprovedPhotoByPath } from "../lib/photo-manifest";
+import { ResponsivePhoto } from "./responsive-photo";
 
 interface LandingHeroSearchProps {
   nearbyDestinations: NearbyDestinationItem[];
@@ -209,17 +210,24 @@ export function LandingHeroSearch({ nearbyDestinations }: LandingHeroSearchProps
               </div>
             )}
 
-            {/* Round 'go' Button */}
+            {/* Search submit 'go' SVG image button */}
             <button
               type="submit"
               disabled={isLoading}
-              className="w-10 h-10 rounded-full text-white font-bold text-xs flex items-center justify-center shrink-0 cursor-pointer shadow-xs hover:opacity-90 active:scale-95 transition-all bg-red focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"
-              aria-label="Go - submit search"
+              className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 cursor-pointer hover:opacity-90 active:scale-95 transition-all overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"
+              aria-label="Search"
             >
               {isLoading ? (
-                <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" />
+                <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none text-navy" />
               ) : (
-                <span>go</span>
+                <Image
+                  src="/brand/go-button.svg"
+                  alt=""
+                  width={40}
+                  height={40}
+                  unoptimized
+                  className="w-10 h-10 object-contain"
+                />
               )}
             </button>
           </form>
@@ -344,7 +352,7 @@ export function LandingHeroSearch({ nearbyDestinations }: LandingHeroSearchProps
                     >
                       {approved?.path ? (
                         <div className="w-12 h-12 rounded-md relative overflow-hidden border border-line shrink-0">
-                          <Image
+                          <ResponsivePhoto
                             src={approved.path}
                             alt={approved.alt || dest.name}
                             fill
@@ -391,7 +399,7 @@ export function LandingHeroSearch({ nearbyDestinations }: LandingHeroSearchProps
                     >
                       {approved?.path ? (
                         <div className="w-12 h-12 rounded-md relative overflow-hidden border border-line shrink-0">
-                          <Image
+                          <ResponsivePhoto
                             src={approved.path}
                             alt={approved.alt || item.title}
                             fill

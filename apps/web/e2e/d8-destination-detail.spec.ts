@@ -108,6 +108,18 @@ test.describe("Slice D8: Full Destination & Place Detail Pages (/destinations/[s
 
       await page.goto("/destinations/munnar", { waitUntil: "networkidle" });
       await waitImagesReady();
+
+      // Verify package cards show photo credit at most once (never duplicated)
+      const pkgSection = page.getByTestId("section-packages");
+      const pkgArticles = pkgSection.locator("article");
+      const pkgCount = await pkgArticles.count();
+      for (let p = 0; p < pkgCount; p++) {
+        const creditsCount = await pkgArticles.nth(p).getByTestId("photo-attribution").count();
+        expect(creditsCount).toBeLessThanOrEqual(1);
+        const cardText = await pkgArticles.nth(p).innerText();
+        const photoMatches = cardText.match(/Photo:/g) || [];
+        expect(photoMatches.length, `Duplicate Photo credit in package card #${p}: ${cardText}`).toBeLessThanOrEqual(1);
+      }
       const destOverflow = await page.evaluate(
         () => document.documentElement.scrollWidth > window.innerWidth + 2
       );

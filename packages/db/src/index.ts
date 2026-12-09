@@ -23,5 +23,6 @@ export * from "./places";
 export * from "./transfers";
 export * from "./trips";
 export * from "./seed/demo/packages";
+export * from "./seed/demo/medical-packages";
 
 export type * from "./types/database";

@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { ChevronLeft, ChevronRight, Expand } from "lucide-react";
 import {
   formatGalleryCredit,
@@ -9,6 +8,10 @@ import {
   PHOTO_BLUR_DATA_URL,
   type GalleryPhotoItem
 } from "../lib/photo-manifest";
+import {
+  getResponsivePhotoSrcSet,
+  ResponsivePhoto
+} from "./responsive-photo";
 
 interface SwipeablePhotoGalleryProps {
   photos: GalleryPhotoItem[];
@@ -53,6 +56,28 @@ export function SwipeablePhotoGallery({
     };
   }, []);
 
+  const safeIndex = photos.length > 0 ? Math.min(activeIndex, photos.length - 1) : 0;
+
+  // Preload next and previous gallery photos so slide transitions do not stall
+  useEffect(() => {
+    if (typeof window === "undefined" || photos.length <= 1) return;
+    const neighborIndices = [
+      (safeIndex + 1) % photos.length,
+      (safeIndex - 1 + photos.length) % photos.length
+    ];
+    for (const idx of neighborIndices) {
+      const target = photos[idx];
+      if (!target?.src) continue;
+      const preloader = new window.Image();
+      const srcSet = getResponsivePhotoSrcSet(target.src);
+      if (srcSet) {
+        preloader.sizes = GALLERY_HERO_SIZES;
+        preloader.srcset = srcSet;
+      }
+      preloader.src = target.src;
+    }
+  }, [photos, safeIndex]);
+
   if (photos.length === 0) {
     return (
       <div
@@ -67,7 +92,6 @@ export function SwipeablePhotoGallery({
     );
   }
 
-  const safeIndex = Math.min(activeIndex, photos.length - 1);
   const activePhoto = photos[safeIndex]!;
   const hasMultiple = photos.length > 1;
   const creditText = formatGalleryCredit(activePhoto);
@@ -140,7 +164,7 @@ export function SwipeablePhotoGallery({
         onTouchEnd={handleTouchEnd}
       >
         <div key={`${activePhoto.id}-${safeIndex}`} className={`relative w-full h-full ${animClass}`}>
-          <Image
+          <ResponsivePhoto
             src={activePhoto.src}
             alt={activePhoto.alt || activePhoto.title || `${title} photograph`}
             fill
@@ -269,7 +293,7 @@ export function SwipeablePhotoGallery({
                 idx === safeIndex ? "border-navy ring-2 ring-navy/40" : "border-line opacity-80 hover:opacity-100"
               }`}
             >
-              <Image
+              <ResponsivePhoto
                 src={photo.src}
                 alt=""
                 fill

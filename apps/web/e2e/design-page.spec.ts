@@ -73,7 +73,7 @@ test.describe("Design System & UI Foundation Showcase", () => {
     expect(response?.status()).toBe(200);
 
     await expect(page.getByTestId("nearby-recent-panel")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Explore Our Packages By Location" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Explore Our Packages from Thrillworth.com" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Explore Our Flight Trips" })).toBeVisible();
 
     expect(consoleErrors).toEqual([]);

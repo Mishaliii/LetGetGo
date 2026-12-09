@@ -14,7 +14,7 @@ test.describe("Slice C14a / C14f: Content Cards, Navigation & Footer Link Integr
     expect(consoleErrors).toHaveLength(0);
 
     // 2. Locate chips dynamically from the database-driven rendered DOM
-    const packagesDeck = page.locator('section:has-text("Explore Our Packages By Location")');
+    const packagesDeck = page.locator('section:has-text("Explore Our Packages from Thrillworth.com")');
     await expect(packagesDeck).toBeVisible();
 
     const chips = packagesDeck.locator('button[data-testid^="chip-"]');
@@ -29,7 +29,7 @@ test.describe("Slice C14a / C14f: Content Cards, Navigation & Footer Link Integr
     const initialHotelCards = hotelsDeck.locator('[data-testid="deck-card"]');
     expect(await initialHotelCards.count()).toBeGreaterThanOrEqual(4);
 
-    const carsDeck = page.locator('section:has-text("Explore Our Car Services")');
+    const carsDeck = page.locator('section:has-text("Explore Our Medical Packages")');
     const initialCarCards = carsDeck.locator('[data-testid="deck-card"]');
     expect(await initialCarCards.count()).toBeGreaterThanOrEqual(4);
 
@@ -74,7 +74,7 @@ test.describe("Slice C14a / C14f: Content Cards, Navigation & Footer Link Integr
 
     // b. Cars -> /transfers
     await page.goto("/", { waitUntil: "networkidle" });
-    const carSection = page.locator('section:has-text("Explore Our Car Services")');
+    const carSection = page.locator('section:has-text("Explore Our Medical Packages")');
     await expect(carSection).toBeVisible();
     const carViewMore = carSection.locator('a:has-text("View more")');
     await carViewMore.click();
@@ -272,8 +272,8 @@ test.describe("Slice C14a / C14f: Content Cards, Navigation & Footer Link Integr
   }) => {
     await page.goto("/", { waitUntil: "networkidle" });
 
-    // 1. Check rendered chips under Explore Our Packages By Location
-    const pkgSection = page.locator('section:has-text("Explore Our Packages By Location")');
+    // 1. Check rendered chips under Explore Our Packages from Thrillworth.com
+    const pkgSection = page.locator('section:has-text("Explore Our Packages from Thrillworth.com")');
     await expect(pkgSection).toBeVisible();
 
     const chips = pkgSection.locator('button[data-testid^="chip-"]');

@@ -1282,6 +1282,60 @@
         "width": 1280,
         "height": 1920
       }
+    },
+    {
+      "slot": "medical-health-checkup",
+      "file": "medical-health-checkup.jpg",
+      "path": "/photos/medical-health-checkup.jpg",
+      "title": "Diagnostic Stethoscopes for Health Checkup Screening",
+      "alt": "Diagnostic medical stethoscopes arranged on a clinic table",
+      "credit": "melvil",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Stethoscope-ja-2019.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "date_checked": "2026-12-09",
+      "is_approved": true,
+      "caption": "Health Checkup",
+      "dimensions": {
+        "width": 1280,
+        "height": 960
+      }
+    },
+    {
+      "slot": "medical-ayurveda",
+      "file": "medical-ayurveda.jpg",
+      "path": "/photos/medical-ayurveda.jpg",
+      "title": "Traditional Kerala Herbal Spices in Glass Bottles",
+      "alt": "Glass jars filled with traditional Kerala botanical herbs and dried spices",
+      "credit": "Vis M",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Spices_of_Kerala_in_bottles.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "date_checked": "2026-12-09",
+      "is_approved": true,
+      "caption": "Ayurveda",
+      "dimensions": {
+        "width": 1280,
+        "height": 960
+      }
+    },
+    {
+      "slot": "medical-wellness-stay",
+      "file": "medical-wellness-stay.jpg",
+      "path": "/photos/medical-wellness-stay.jpg",
+      "title": "Calm Kerala Resort Courtyard and Poolside Wellness Stay",
+      "alt": "Palm-shaded Kerala courtyard resort beside a calm swimming pool",
+      "credit": "John Johnston",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Resort_calicut_kerala.jpg",
+      "licence": "CC BY 2.0",
+      "licence_url": "https://creativecommons.org/licenses/by/2.0",
+      "date_checked": "2026-12-09",
+      "is_approved": true,
+      "caption": "Wellness Stay",
+      "dimensions": {
+        "width": 1600,
+        "height": 1200
+      }
     }
   ]
 }

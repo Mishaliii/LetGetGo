@@ -25,9 +25,17 @@ test.describe("Slice D2 / D2c: Legacy Home Page, Top Corner Pill, Tab Stability 
     await expect(heroLogo).toBeVisible();
     expect(await heroLogo.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
 
-    // Search input and round go button
+    // Search input and go SVG image button across widths
     await expect(page.getByPlaceholder("Where to?")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Go - submit search" })).toContainText("go");
+    for (const width of [360, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const searchBtn = page.getByRole("button", { name: "Search", exact: true });
+      await expect(searchBtn).toBeVisible();
+      const goImg = searchBtn.locator('img[src="/brand/go-button.svg"]');
+      await expect(goImg).toBeVisible();
+      expect(await goImg.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
 
     // Removed elements per D2 item 1
     await expect(page.getByText("Plan Kerala trips and book fixed-price transfers in one place.")).toHaveCount(0);
@@ -229,9 +237,9 @@ test.describe("Slice D2 / D2c: Legacy Home Page, Top Corner Pill, Tab Stability 
     await page.goto("/", { waitUntil: "networkidle" });
 
     const sectionTitles = [
-      "Explore Our Packages By Location",
+      "Explore Our Packages from Thrillworth.com",
       "Explore Our Hotel By Category",
-      "Explore Our Car Services"
+      "Explore Our Medical Packages"
     ];
 
     for (const title of sectionTitles) {
@@ -433,5 +441,92 @@ test.describe("Slice D2 / D2c: Legacy Home Page, Top Corner Pill, Tab Stability 
       releaseHold.pop()?.();
     }
     await expect(hotelsSection.getByTestId("photo-skeleton")).toHaveCount(0, { timeout: 10000 });
+  });
+
+  test("9. D13: Packages header aligns chips vertically with heading at 360, 768, and 1440 px matching Hotel header", async ({
+    page
+  }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    const pkgSection = page.locator('section:has(h2:text-is("Explore Our Packages from Thrillworth.com"))');
+    const hotelSection = page.locator('section:has(h2:text-is("Explore Our Hotel By Category"))');
+
+    for (const width of [360, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(pkgSection).toBeVisible();
+
+      const pkgH2 = pkgSection.locator("h2");
+      const pkgChips = pkgSection.getByTestId("section-chips");
+      const hotelH2 = hotelSection.locator("h2");
+      const hotelChips = hotelSection.getByTestId("section-chips");
+
+      const pkgH2Box = await pkgH2.boundingBox();
+      const pkgChipsBox = await pkgChips.boundingBox();
+      const hotelH2Box = await hotelH2.boundingBox();
+      const hotelChipsBox = await hotelChips.boundingBox();
+
+      expect(pkgH2Box && pkgChipsBox && hotelH2Box && hotelChipsBox).toBeTruthy();
+
+      const pkgChipCenters = await pkgChips.locator("button").evaluateAll((els) =>
+        els.map((el) => {
+          const r = el.getBoundingClientRect();
+          return r.top + r.height / 2;
+        })
+      );
+      const maxChipSpread = Math.max(...pkgChipCenters) - Math.min(...pkgChipCenters);
+      expect(maxChipSpread, `Packages chips wrapped onto multiple rows at ${width}px`).toBeLessThanOrEqual(2);
+
+      if (width >= 768) {
+        const pkgH2Center = pkgH2Box!.y + pkgH2Box!.height / 2;
+        const pkgChipsCenter = pkgChipsBox!.y + pkgChipsBox!.height / 2;
+        const hotelH2Center = hotelH2Box!.y + hotelH2Box!.height / 2;
+        const hotelChipsCenter = hotelChipsBox!.y + hotelChipsBox!.height / 2;
+
+        expect(
+          Math.abs(pkgH2Center - pkgChipsCenter),
+          `Packages h2 & chips not vertically centered at ${width}px`
+        ).toBeLessThanOrEqual(6);
+        expect(
+          Math.abs(hotelH2Center - hotelChipsCenter),
+          `Hotel h2 & chips not vertically centered at ${width}px`
+        ).toBeLessThanOrEqual(6);
+      } else {
+        // At 360px stacked mobile, chips and View more remain vertically centered in the same row matching Hotel
+        const viewMoreBox = await pkgSection.getByRole("link", { name: /View more/i }).boundingBox();
+        expect(viewMoreBox).not.toBeNull();
+        const pkgChipsCenter = pkgChipsBox!.y + pkgChipsBox!.height / 2;
+        const viewMoreCenter = viewMoreBox!.y + viewMoreBox!.height / 2;
+        expect(Math.abs(pkgChipsCenter - viewMoreCenter)).toBeLessThanOrEqual(6);
+      }
+    }
+  });
+
+  test("10. D13: Medical Packages section has Health Checkup, Ayurveda, Wellness Stay tabs, 4 Sample cards each, INR prices, and Enquire WhatsApp links", async ({
+    page
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    const medicalSection = page.locator('section:has(h2:text-is("Explore Our Medical Packages"))');
+    await expect(medicalSection).toBeVisible();
+
+    for (const tab of ["Health Checkup", "Ayurveda", "Wellness Stay"]) {
+      const chip = medicalSection.getByTestId(`chip-${tab.toLowerCase()}`);
+      await expect(chip).toBeVisible();
+      await chip.click();
+
+      const cards = medicalSection.getByTestId("deck-card");
+      await expect(cards).toHaveCount(4);
+
+      for (let i = 0; i < 4; i++) {
+        const card = cards.nth(i);
+        await expect(card).toContainText("Sample");
+        await expect(card).toContainText("₹");
+        const enquireLink = card.getByRole("link", { name: "Enquire" });
+        await expect(enquireLink).toBeVisible();
+        const href = (await enquireLink.getAttribute("href")) || "";
+        expect(href).toContain("https://wa.me/");
+      }
+    }
   });
 });
