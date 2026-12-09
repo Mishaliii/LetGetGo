@@ -145,8 +145,8 @@ function LandingSectionDeckView({
               View more &rarr;
             </Link>
 
-            {displayCards.length > 0 && canScroll && (
-              <div className="flex items-center gap-1.5 ml-auto md:ml-0">
+            {displayCards.length > 0 && canScroll ? (
+              <div className="flex items-center gap-1.5 ml-auto md:ml-0 shrink-0">
                 <button
                   type="button"
                   disabled={!canScrollPrev}
@@ -166,6 +166,11 @@ function LandingSectionDeckView({
                   <ChevronRight className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
+            ) : (
+              <div
+                aria-hidden="true"
+                className="hidden md:block w-[62px] h-7 shrink-0"
+              />
             )}
           </div>
         </div>

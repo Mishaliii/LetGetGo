@@ -45,6 +45,9 @@ export function useCarouselScroll(depsKey?: string | number): CarouselScrollStat
     const el = railRef.current;
     if (!el) return;
 
+    if (el.scrollLeft > 0) {
+      el.scrollLeft = 0;
+    }
     refresh();
     const rafId = window.requestAnimationFrame(refresh);
 

@@ -1,7 +1,13 @@
+import fs from "fs";
+import path from "path";
 import { test, expect } from "@playwright/test";
 
-test.describe("Slice D2: Legacy Home Page, Voice Search, Nearby/Recently Viewed & Carousel Hygiene", () => {
-  test("1. First screen: white hero, shared Logo, 'Where to?', round 'go', no tagline, no Popular in Kerala, no AI top pill", async ({
+const SCREENSHOT_DIR = path.resolve(
+  "C:/Users/muham/.gemini/antigravity/brain/cab4c9d5-6068-46eb-a1e2-cd38ef0eb1e8/screenshots"
+);
+
+test.describe("Slice D2 / D2c: Legacy Home Page, Top Corner Pill, Tab Stability & Skeleton", () => {
+  test("1. First screen: white hero, shared Logo, top corner 'Create Trip with AI' + INR/EN/Login, 'Where to?', round 'go'", async ({
     page
   }) => {
     const consoleErrors: string[] = [];
@@ -24,9 +30,36 @@ test.describe("Slice D2: Legacy Home Page, Voice Search, Nearby/Recently Viewed 
     await expect(page.getByRole("button", { name: "Go - submit search" })).toContainText("go");
 
     // Removed elements per D2 item 1
-    await expect(page.getByRole("link", { name: "Create Trip with AI" })).toHaveCount(0);
     await expect(page.getByText("Plan Kerala trips and book fixed-price transfers in one place.")).toHaveCount(0);
     await expect(page.getByText("Popular in Kerala")).toHaveCount(0);
+
+    // D2c item 1: Create Trip with AI pill on the left; INR, EN, Login on the right without overlap across widths
+    for (const width of [360, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const topPill = page.getByRole("link", { name: "Create Trip with AI" }).first();
+      await expect(topPill).toBeVisible();
+      await expect(topPill).toHaveAttribute("href", "/plan");
+
+      const inr = page.getByText("INR", { exact: true }).first();
+      const en = page.getByText("EN", { exact: true }).first();
+      const login = page.getByRole("link", { name: "Login", exact: true }).first();
+      await expect(inr).toBeVisible();
+      await expect(en).toBeVisible();
+      await expect(login).toBeVisible();
+
+      const pillBox = await topPill.boundingBox();
+      const inrBox = await inr.boundingBox();
+      const enBox = await en.boundingBox();
+      const loginBox = await login.boundingBox();
+      expect(pillBox).not.toBeNull();
+      expect(inrBox).not.toBeNull();
+      expect(enBox).not.toBeNull();
+      expect(loginBox).not.toBeNull();
+      expect(pillBox!.x + pillBox!.width, `Pill overlaps INR at ${width}px`).toBeLessThanOrEqual(inrBox!.x);
+      expect(inrBox!.x + inrBox!.width).toBeLessThanOrEqual(enBox!.x);
+      expect(enBox!.x + enBox!.width).toBeLessThanOrEqual(loginBox!.x);
+      expect(loginBox!.x + loginBox!.width, `Login overflows viewport at ${width}px`).toBeLessThanOrEqual(width);
+    }
 
     // Fixed grammar & removed unprovable claims
     await expect(page.getByText("Experience Flights and Hotel Booking with")).toBeVisible();
@@ -258,9 +291,12 @@ test.describe("Slice D2: Legacy Home Page, Voice Search, Nearby/Recently Viewed 
     expect(afterScroll).toBeGreaterThan(beforeScroll);
   });
 
-  test("6. Home responsive check at 360px, 768px, and 1440px with zero horizontal overflow", async ({
+  test("6. Home responsive check and full-load screenshots at 360px, 768px, and 1440px with zero horizontal overflow", async ({
     page
-  }) => {
+  }, testInfo) => {
+    fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+    const browserTag = testInfo.project.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+
     for (const vp of [
       { width: 360, height: 800 },
       { width: 768, height: 1024 },
@@ -268,8 +304,134 @@ test.describe("Slice D2: Legacy Home Page, Voice Search, Nearby/Recently Viewed 
     ]) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto("/", { waitUntil: "networkidle" });
+      await expect
+        .poll(
+          () =>
+            page.evaluate(() => {
+              const vh = window.innerHeight;
+              const imgs = (Array.from(document.querySelectorAll("img")) as HTMLImageElement[]).filter(
+                (img) => {
+                  const r = img.getBoundingClientRect();
+                  return r.width > 0 && r.height > 0 && r.top < vh + 100;
+                }
+              );
+              return imgs.length > 0 && imgs.every((img) => img.complete && img.naturalWidth > 0);
+            }),
+          { timeout: 15000 }
+        )
+        .toBe(true);
+
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
       expect(overflow, `Overflow at ${vp.width}px`).toBe(false);
+
+      await page.screenshot({
+        path: path.join(SCREENSHOT_DIR, `d2c-home-${vp.width}px-${browserTag}.png`),
+        fullPage: false
+      });
     }
+  });
+
+  test("7. D2c: Hotel category tabs keep section and tab group left edge fixed across Honeymoon, Group, and Pilgrim", async ({
+    page
+  }) => {
+    for (const width of [360, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/", { waitUntil: "networkidle" });
+
+      const section = page.locator('section:has(h2:text-is("Explore Our Hotel By Category"))');
+      await expect(section).toBeVisible();
+
+      const measureEdges = async () =>
+        section.evaluate((el) => {
+          const secRect = el.getBoundingClientRect();
+          const containerRect = el.querySelector(".max-w-7xl")!.getBoundingClientRect();
+          const h2Rect = el.querySelector("h2")!.getBoundingClientRect();
+          const chipsWrapRect = el
+            .querySelector('button[data-testid^="chip-"]')!
+            .parentElement!.getBoundingClientRect();
+          const viewMoreRect = el.querySelector("a")!.getBoundingClientRect();
+          const railRect = el.querySelector('[data-testid="carousel-rail"]')!.getBoundingClientRect();
+          return {
+            secLeft: secRect.left,
+            containerLeft: containerRect.left,
+            h2Left: h2Rect.left,
+            chipsLeft: chipsWrapRect.left,
+            viewMoreLeft: viewMoreRect.left,
+            railLeft: railRect.left
+          };
+        });
+
+      const baseline = await measureEdges();
+
+      for (const chipId of ["chip-group", "chip-pilgrim", "chip-honeymoon"]) {
+        await section.getByTestId(chipId).click();
+        await page.waitForTimeout(150);
+        const after = await measureEdges();
+        expect(after.secLeft, `Section left shifted after ${chipId} at ${width}px`).toBe(baseline.secLeft);
+        expect(after.containerLeft, `Container left shifted after ${chipId} at ${width}px`).toBe(
+          baseline.containerLeft
+        );
+        expect(after.h2Left, `Heading left shifted after ${chipId} at ${width}px`).toBe(baseline.h2Left);
+        expect(after.chipsLeft, `Chips group left shifted after ${chipId} at ${width}px`).toBe(
+          baseline.chipsLeft
+        );
+        expect(after.viewMoreLeft, `View more left shifted after ${chipId} at ${width}px`).toBe(
+          baseline.viewMoreLeft
+        );
+        expect(after.railLeft, `Rail left shifted after ${chipId} at ${width}px`).toBe(baseline.railLeft);
+      }
+    }
+  });
+
+  test("8. D2c: Switching carousel tabs renders a darker loading skeleton than --color-ground before photos finish loading", async ({
+    page
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    // Hold new image requests cleanly so the loading skeleton is captured deterministically
+    const releaseHold: Array<() => void> = [];
+    await page.route(
+      (url) => url.pathname.startsWith("/_next/image") || url.pathname.startsWith("/photos/"),
+      async (route) => {
+        await new Promise<void>((resolve) => {
+          releaseHold.push(resolve);
+        });
+        await route.continue();
+      }
+    );
+
+    const hotelsSection = page.locator('section:has(h2:text-is("Explore Our Hotel By Category"))');
+    await hotelsSection.getByTestId("chip-group").click();
+
+    const skeleton = hotelsSection.getByTestId("photo-skeleton").first();
+    await expect(skeleton).toBeVisible({ timeout: 5000 });
+
+    const skelBg = await skeleton.evaluate((el) => getComputedStyle(el).backgroundColor);
+    const groundBg = await page.evaluate(() => {
+      const rootStyles = getComputedStyle(document.documentElement);
+      const probe = document.createElement("div");
+      probe.style.backgroundColor = rootStyles.getPropertyValue("--color-ground").trim();
+      document.body.appendChild(probe);
+      const bg = getComputedStyle(probe).backgroundColor;
+      document.body.removeChild(probe);
+      return bg;
+    });
+    const colors = { skelBg, groundBg };
+
+    const parseRgbLum = (rgb: string) => {
+      const m = rgb.match(/\d+/g)?.map(Number) || [255, 255, 255];
+      return 0.2126 * (m[0] || 0) + 0.7152 * (m[1] || 0) + 0.0722 * (m[2] || 0);
+    };
+    expect(parseRgbLum(colors.skelBg), `Skeleton (${colors.skelBg}) must be darker than ground (${colors.groundBg})`).toBeLessThan(
+      parseRgbLum(colors.groundBg)
+    );
+
+    // Release intercepted image requests & verify loaded photos unmount the skeleton
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+    while (releaseHold.length > 0) {
+      releaseHold.pop()?.();
+    }
+    await expect(hotelsSection.getByTestId("photo-skeleton")).toHaveCount(0, { timeout: 10000 });
   });
 });

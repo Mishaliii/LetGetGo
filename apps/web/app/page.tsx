@@ -305,7 +305,7 @@ export default async function HomePage(props: {
     .filter((chip, idx, arr): chip is string => Boolean(chip) && arr.indexOf(chip) === idx);
 
   return (
-    <div className="min-h-screen bg-white text-ink flex flex-col justify-between selection:bg-navy selection:text-white w-full overflow-x-hidden font-poppins">
+    <div className="min-h-screen bg-white text-ink flex flex-col justify-between selection:bg-navy selection:text-white w-full overflow-x-clip font-poppins">
       {/* 1. Minimal Top Bar matching legacy .header-strip */}
       <LandingTopBar />
 
