@@ -350,13 +350,34 @@ function SignInContent() {
         </span>
       </div>
 
-      <div className="text-center">
+      <div className="text-center space-y-3">
         <Link
           href="/sign-up"
-          className="text-xs font-semibold text-navy hover:underline"
+          className="text-xs font-semibold text-navy hover:underline block"
         >
           Create an account with minimal details &rarr;
         </Link>
+
+        <div className="pt-3 border-t border-line flex flex-wrap items-center justify-center gap-2">
+          <Link
+            href="/admin/login"
+            className="inline-flex items-center px-3 py-1.5 rounded-full border border-line bg-ground text-[11px] font-medium text-navy hover:bg-white transition-colors"
+          >
+            Login as Admin
+          </Link>
+          <Link
+            href="/supplier/login"
+            className="inline-flex items-center px-3 py-1.5 rounded-full border border-line bg-ground text-[11px] font-medium text-navy hover:bg-white transition-colors"
+          >
+            Login as Supplier
+          </Link>
+          <Link
+            href="/supplier/apply"
+            className="inline-flex items-center px-3 py-1.5 rounded-full border border-navy/20 bg-white text-[11px] font-semibold text-navy hover:bg-ground transition-colors"
+          >
+            Become a supplier
+          </Link>
+        </div>
       </div>
     </div>
   );

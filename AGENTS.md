@@ -36,6 +36,9 @@ The lead supplied six screenshots of the target site: home, package detail, trai
 ## 0d. Lead decision of 3 Dec 2026, overrides 0, 0b and 0c where they conflict.
 The new site matches the old site in legacy/ exactly: no redesign, no improvements. Where a lead reference screenshot and the old page differ, the old page wins. Old pages are layout references only. Content stays real or labelled sample. The home page is white: logo, one search field with a voice button and the round go button, and a Nearby panel. There is no Home button in the header. The logo links to /. The admin and supplier panels use the old admin look: dark left sidebar with collapsible groups, white top bar with logo, View Website, Account and Logout. A chatbot is in scope. Destination pages carry full detail. Each section is built in its own branch from its own prompt.
 
+## 0e. Owner decision of 10 Dec 2026 (overrides section 2 where it lists apps/admin)
+The admin and supplier panels move into `apps/web` under `/admin` and `/supplier`, and there is no separate Vercel project. This overrides section 2 where it lists `apps/admin`.
+
 Read this file completely before every task. These rules override your defaults.
 If a task conflicts with a rule here, stop and say so instead of working around it.
 

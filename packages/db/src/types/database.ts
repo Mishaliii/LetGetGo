@@ -1390,6 +1390,39 @@ export interface Database {
         };
         Relationships: [];
       };
+      supplier_applications: {
+        Row: {
+          id: string;
+          user_id: string;
+          business_name: string;
+          phone: string;
+          type: 'hotel' | 'tour';
+          location: string;
+          status: 'pending' | 'approved' | 'rejected';
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          business_name: string;
+          phone: string;
+          type: 'hotel' | 'tour';
+          location: string;
+          status?: 'pending' | 'approved' | 'rejected';
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          business_name?: string;
+          phone?: string;
+          type?: 'hotel' | 'tour';
+          location?: string;
+          status?: 'pending' | 'approved' | 'rejected';
+          created_at?: string;
+        };
+        Relationships: [];
+      };
       supplier_listings: {
         Row: {
           id: string;

@@ -25,6 +25,21 @@ describe("Supabase SQL Migrations & RLS Policies Verification", () => {
     expect(files).toContain("0019_destination_detail_fields.sql");
     expect(files).toContain("0020_fix_destinations_read_policy.sql");
     expect(files).toContain("0021_audit_clear_unverified_sources_and_hours.sql");
+    expect(files).toContain("0022_supplier_applications.sql");
+    expect(files).toContain("0023_grant_update_supplier_applications.sql");
+  });
+
+  it("verifies 0022_supplier_applications enables RLS for applicants and admins", () => {
+    const m22Sql = fs.readFileSync(
+      path.join(migrationsDir, "0022_supplier_applications.sql"),
+      "utf-8"
+    );
+    expect(m22Sql).toContain("CREATE TABLE IF NOT EXISTS public.supplier_applications");
+    expect(m22Sql).toContain("ENABLE ROW LEVEL SECURITY");
+    expect(m22Sql).toContain("supplier_applications_select_own");
+    expect(m22Sql).toContain("supplier_applications_insert_own");
+    expect(m22Sql).toContain("supplier_applications_admin_select");
+    expect(m22Sql).toContain("supplier_applications_admin_update");
   });
 
   it("verifies 0021_audit_clear_unverified_sources_and_hours clears unverified sources and opening_hours_verified", () => {

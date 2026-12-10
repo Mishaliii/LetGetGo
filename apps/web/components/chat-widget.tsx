@@ -148,6 +148,10 @@ async function streamChatAnswer(params: {
 
 export function ChatWidget() {
   const pathname = usePathname() || "/";
+  const isPortalRoute =
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/supplier") ||
+    pathname.startsWith("/unauthorized");
   const panelId = useId();
   const titleId = useId();
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -334,6 +338,10 @@ export function ChatWidget() {
   function handleFormSubmit(event: React.FormEvent) {
     event.preventDefault();
     void sendQuestion(inputValue);
+  }
+
+  if (isPortalRoute) {
+    return null;
   }
 
   return (
