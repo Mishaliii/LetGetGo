@@ -1,6 +1,6 @@
 import React from "react";
-import { requireSupplierPortalUser } from "../../lib/auth";
-import { SupplierShell } from "../../components/supplier-shell";
+import { requireSupplierPortalUser } from "../../../lib/auth";
+import { SupplierShell } from "../../../components/supplier-shell";
 
 export const dynamic = "force-dynamic";
 

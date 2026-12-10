@@ -41,3 +41,23 @@ export const usersQuerySchema = z.object({
   q: z.string().trim().max(100).optional().default(""),
   page: z.coerce.number().int().min(1).max(500).optional().default(1)
 });
+
+export const createSupplierSchema = z
+  .object({
+    name: z.string().trim().min(2, "Supplier name must be at least 2 characters").max(120),
+    email: z.string().trim().email("Enter a valid email address"),
+    mode: z.enum(["password", "invite"]).default("password"),
+    temporaryPassword: z.string().optional().default("")
+  })
+  .refine(
+    (data) => data.mode === "invite" || data.temporaryPassword.length >= 8,
+    {
+      message: "Temporary password must be at least 8 characters",
+      path: ["temporaryPassword"]
+    }
+  );
+
+export const resetUserPasswordSchema = z.object({
+  targetUserId: z.string().uuid("Invalid user identifier"),
+  newPassword: z.string().min(8, "Temporary password must be at least 8 characters").max(128)
+});

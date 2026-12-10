@@ -169,10 +169,10 @@ export function LandingTopBar() {
         });
 
         setMobileMenuOpen(false);
-        router.push("/sign-in");
+        router.push("/sign-in?signedOut=1");
       }
     } catch {
-      router.push("/sign-in");
+      router.push("/sign-in?signedOut=1");
     }
   };
 

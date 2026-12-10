@@ -290,6 +290,23 @@ describe("Live Supabase Admin, Editor, Supplier & User Roles RLS", () => {
       .eq("id", ownListing!.id)
       .select("id");
     expect(bUpdated).toEqual([]);
+
+    const { data: bDeleted } = await supplierBClient
+      .from("supplier_listings")
+      .delete()
+      .eq("id", ownListing!.id)
+      .select("id");
+    expect(bDeleted).toEqual([]);
+
+    // Supplier A can update & delete own listing cleanly
+    const { data: aUpdated, error: aUpdErr } = await supplierAClient
+      .from("supplier_listings")
+      .update({ title: "Supplier A Updated Stay" })
+      .eq("id", ownListing!.id)
+      .select("title")
+      .single();
+    expect(aUpdErr).toBeNull();
+    expect(aUpdated?.title).toBe("Supplier A Updated Stay");
   });
 
   it("admin can read/update user_roles, disable users, write immutable audit logs, and loses access when disabled", async () => {

@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient, createSupabaseServiceClient } from "@letgetgo/db";
+import { getAdminCookieOptions } from "./cookie-config";
 
 export interface AdminAuthResult {
   authorized: boolean;
@@ -11,20 +12,23 @@ export interface AdminAuthResult {
 
 export async function getAdminServerClient() {
   const cookieStore = await cookies();
-  return createSupabaseServerClient({
-    getAll() {
-      return cookieStore.getAll();
-    },
-    setAll(cookiesToSet) {
-      try {
-        for (const { name, value, options } of cookiesToSet) {
-          cookieStore.set(name, value, options);
+  return createSupabaseServerClient(
+    {
+      getAll() {
+        return cookieStore.getAll();
+      },
+      setAll(cookiesToSet) {
+        try {
+          for (const { name, value, options } of cookiesToSet) {
+            cookieStore.set(name, value, options);
+          }
+        } catch {
+          // Can fail if called inside a Server Component instead of Server Action
         }
-      } catch {
-        // Can fail if called inside a Server Component instead of Server Action
       }
-    }
-  });
+    },
+    { cookieOptions: getAdminCookieOptions() }
+  );
 }
 
 export type AdminPortalRole = "admin" | "editor";
@@ -204,7 +208,7 @@ export async function requireSupplierPortalUser(): Promise<SupplierPortalUser> {
   } = await supabase.auth.getUser();
 
   if (authError || !user) {
-    redirect("/login");
+    redirect("/supplier/login");
   }
 
   const isSupplier = await hasActiveSupplierRole(user.id);

@@ -29,7 +29,8 @@ function SignInContent() {
   const nextUrl = sanitizeRedirectUrl(
     searchParams?.get("next") ?? searchParams?.get("redirectedFrom")
   );
-  const initialEmail = searchParams?.get("email") || "";
+  const signedOut = searchParams?.get("signedOut") === "1";
+  const initialEmail = signedOut ? "" : searchParams?.get("email") || "";
   const verifiedParam = searchParams?.get("verified");
   const errorParam = searchParams?.get("error");
 
@@ -70,6 +71,18 @@ function SignInContent() {
       router.prefetch(nextUrl);
     }
   };
+
+  useEffect(() => {
+    const {
+      data: { subscription }
+    } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") {
+        setEmail("");
+        setPassword("");
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [supabase]);
 
   useEffect(() => {
     let timer: NodeJS.Timeout;

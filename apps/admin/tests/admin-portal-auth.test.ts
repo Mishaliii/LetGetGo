@@ -83,7 +83,7 @@ describe("Admin & Supplier Portal Auth & Role Guards", () => {
     expect(await getAdminPortalUser()).toBeNull();
     await expect(requireAdminPortalUser()).rejects.toThrow("NEXT_REDIRECT:/login");
     expect(await getSupplierPortalUser()).toBeNull();
-    await expect(requireSupplierPortalUser()).rejects.toThrow("NEXT_REDIRECT:/login");
+    await expect(requireSupplierPortalUser()).rejects.toThrow("NEXT_REDIRECT:/supplier/login");
   });
 
   it("grants portal entry to active admin and editor roles via get_my_admin_role", async () => {

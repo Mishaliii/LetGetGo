@@ -1,9 +1,10 @@
-import { createBrowserClient } from "@supabase/ssr";
+import { createBrowserClient, type CookieOptionsWithName } from "@supabase/ssr";
 import type { Database } from "./types/database";
 
 export interface SupabaseConfig {
   url?: string;
   publishableKey?: string;
+  cookieOptions?: CookieOptionsWithName;
 }
 
 /**
@@ -81,7 +82,9 @@ export function createSupabaseBrowserClient(config?: SupabaseConfig) {
   const url = config?.url ?? fallback.url;
   const key = config?.publishableKey ?? fallback.publishableKey;
 
-  return createBrowserClient<Database>(url, key);
+  return createBrowserClient<Database>(url, key, {
+    ...(config?.cookieOptions ? { cookieOptions: config.cookieOptions } : {})
+  });
 }
 
 // Retain backward-compatible alias

@@ -9,6 +9,9 @@ export function LandingCollage({ surface = "ground" }: { surface?: "white" | "gr
   const houseboatPhoto = getApprovedPhotoByPath("/photos/houseboat-sunset-silhouette.jpg");
   const munnarPhoto = getApprovedPhotoByPath("/photos/munnar-tea-stream.jpg");
   const kovalamPhoto = getApprovedPhotoByPath("/photos/kovalam-lighthouse-bay.jpg");
+  // TODO(content): lead to confirm the exact wording and URL for NEXT_PUBLIC_LETGETHOME_URL
+  const letGetHomeUrl =
+    process.env.NEXT_PUBLIC_LETGETHOME_URL?.trim() || "https://letgethome.com";
 
   return (
     <section className={`w-full ${surface === "ground" ? "bg-ground" : "bg-white"} border-b border-line py-12 md:py-16`}>
@@ -40,9 +43,16 @@ export function LandingCollage({ surface = "ground" }: { surface?: "white" | "gr
               <h3 className="text-base font-bold text-navy mt-0.5">
                 Kumarakom Houseboat Journeys
               </h3>
-              <p className="text-xs text-ink/80 mt-1">
-                Traditional canoe trails, palm-fringed canals, and sunset cruises across Kumarakom.
-              </p>
+              <div className="pt-2">
+                <a
+                  href={letGetHomeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center rounded-full bg-navy text-white px-4 py-1.5 text-xs font-semibold hover:bg-mid-blue transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"
+                >
+                  Explore letgethome.com
+                </a>
+              </div>
             </div>
           </div>
 
@@ -74,9 +84,16 @@ export function LandingCollage({ surface = "ground" }: { surface?: "white" | "gr
                 <p className="text-xs text-navy font-bold">
                   Munnar Tea Valleys &amp; Mountain Streams
                 </p>
-                <p className="text-[11px] text-ink/80">
-                  Cool mist routes, sprawling estates, and fresh mountain breezes.
-                </p>
+                <div className="pt-2">
+                  <a
+                    href={letGetHomeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center rounded-full bg-navy text-white px-3.5 py-1 text-[11px] font-semibold hover:bg-mid-blue transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"
+                  >
+                    Explore letgethome.com
+                  </a>
+                </div>
               </div>
             </div>
 
@@ -106,9 +123,16 @@ export function LandingCollage({ surface = "ground" }: { surface?: "white" | "gr
                 <p className="text-xs text-navy font-bold">
                   Kovalam Lighthouse &amp; Seaside Bays
                 </p>
-                <p className="text-[11px] text-ink/80">
-                  Curved golden bays, lighthouse promenade walks, and coastal sunset views.
-                </p>
+                <div className="pt-2">
+                  <a
+                    href={letGetHomeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center rounded-full bg-navy text-white px-3.5 py-1 text-[11px] font-semibold hover:bg-mid-blue transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"
+                  >
+                    Explore letgethome.com
+                  </a>
+                </div>
               </div>
             </div>
           </div>

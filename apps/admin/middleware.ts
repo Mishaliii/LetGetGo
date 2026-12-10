@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createSupabaseMiddlewareClient } from "@letgetgo/db";
+import { getAdminCookieOptions } from "./lib/cookie-config";
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({
@@ -25,7 +26,8 @@ export async function middleware(request: NextRequest) {
           response.cookies.set(name, value, options);
         }
       }
-    }
+    },
+    { cookieOptions: getAdminCookieOptions() }
   );
 
   // Refresh auth session
@@ -42,12 +44,13 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith("/supplier");
   const isPublicAuthPath =
     pathname.startsWith("/login") ||
+    pathname.startsWith("/supplier/login") ||
     pathname.startsWith("/unauthorized") ||
     pathname.startsWith("/logout");
 
   if (!user && isProtectedPath && !isPublicAuthPath) {
     const redirectUrl = request.nextUrl.clone();
-    redirectUrl.pathname = "/login";
+    redirectUrl.pathname = pathname.startsWith("/supplier") ? "/supplier/login" : "/login";
     redirectUrl.searchParams.set("redirectedFrom", pathname);
     return NextResponse.redirect(redirectUrl);
   }

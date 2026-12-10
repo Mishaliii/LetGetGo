@@ -159,7 +159,7 @@ export function SwipeablePhotoGallery({
       className="w-full space-y-2.5 outline-none focus-visible:ring-2 focus-visible:ring-blue rounded-2xl"
     >
       <div
-        className="relative w-full h-64 sm:h-72 lg:h-80 rounded-2xl overflow-hidden bg-ground border border-line shadow-xs select-none"
+        className="relative w-full aspect-[16/10] rounded-2xl overflow-hidden bg-ground border border-line shadow-xs select-none"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
@@ -251,13 +251,13 @@ export function SwipeablePhotoGallery({
 
       <figcaption
         data-testid="gallery-credit"
-        className="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-muted"
+        className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2 px-1 text-[11px] text-muted h-12 sm:h-11 overflow-hidden"
       >
-        <span className="font-medium text-ink truncate max-w-full sm:max-w-[55%]">
+        <span className="font-medium text-ink truncate w-full sm:w-auto sm:max-w-[48%]">
           {activePhoto.title || activePhoto.caption || title}
         </span>
         {creditText && (
-          <span className="font-mono text-[10px] text-muted">
+          <span className="font-mono text-[10px] text-muted truncate w-full sm:w-auto sm:max-w-[50%]">
             {creditText}
             {activePhoto.sourceUrl && (
               <>

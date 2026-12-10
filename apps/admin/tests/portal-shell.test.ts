@@ -6,104 +6,74 @@ import {
 } from "../lib/portal-nav";
 
 describe("Portal Sidebar Navigation Structure", () => {
-  it("renders exact admin sidebar groups in legacy order with coming-soon items having no href", () => {
+  it("renders exact legacy admin sidebar groups in order with zero comingSoon placeholders", () => {
     const items = getAdminNavItems("admin");
     expect(items.map((i) => i.label)).toEqual([
-      "Dashboard",
-      "Users and Roles",
+      "DASHBOARD",
+      "UPDATES",
+      "GENERAL",
+      "HOTEL",
+      "FLIGHTS",
+      "BOATS",
+      "RENTAL",
+      "TOURS",
+      "VISA",
+      "BLOG",
       "Locations",
-      "Stays",
-      "Flights",
-      "Cars and Transfers",
-      "Packages",
-      "Offers",
-      "Coupons",
-      "Newsletter",
-      "Bookings",
-      "Settings"
+      "Payouts",
+      "OFFERS",
+      "COUPONS",
+      "NEWSLETTER",
+      "BOOKINGS"
     ]);
 
-    const locations = items.find((i) => i.id === "locations");
-    expect(locations?.kind).toBe("group");
-    if (locations?.kind === "group") {
-      expect(locations.items.map((c) => c.label)).toEqual([
-        "Destinations",
-        "Places",
-        "Photos",
-        "Reviews"
-      ]);
-      expect(locations.items.every((c) => Boolean(c.href))).toBe(true);
-    }
-
-    const flights = items.find((i) => i.id === "flights");
-    expect(flights?.kind).toBe("group");
-    if (flights?.kind === "group") {
-      expect(flights.items.map((c) => c.label)).toEqual([
-        "Routes",
-        "Airports",
-        "Airlines"
-      ]);
-      expect(flights.items.every((c) => c.comingSoon && c.sampleBadge && !c.href)).toBe(true);
-    }
-
-    const comingSoonLabels = [
-      "Stays",
-      "Packages",
-      "Offers",
-      "Coupons",
-      "Newsletter",
-      "Bookings",
-      "Settings"
-    ];
-    for (const label of comingSoonLabels) {
-      const entry = items.find((i) => i.label === label);
-      expect(entry?.kind).toBe("item");
-      if (entry?.kind === "item") {
-        expect(entry.comingSoon).toBe(true);
-        expect(entry.href).toBeUndefined();
+    for (const item of items) {
+      if (item.kind === "item") {
+        expect(item.href.startsWith("/admin")).toBe(true);
+      } else {
+        expect(item.items.length).toBeGreaterThan(0);
+        for (const leaf of item.items) {
+          expect(leaf.href.startsWith("/admin")).toBe(true);
+        }
       }
     }
+  });
 
-    const transfers = items.find((i) => i.id === "cars-transfers");
-    expect(transfers?.kind).toBe("item");
-    if (transfers?.kind === "item") {
-      expect(transfers.href).toBe("/admin/transfers");
+  it("hides Login Registration and Sub Dealer Registration from editors", () => {
+    const editorItems = getAdminNavItems("editor");
+    const general = editorItems.find((i) => i.id === "general");
+    expect(general?.kind).toBe("group");
+    if (general?.kind === "group") {
+      expect(general.items.some((i) => i.label === "Login Registration")).toBe(false);
+      expect(general.items.some((i) => i.label === "Sub Dealer Registration")).toBe(false);
     }
   });
 
-  it("hides Users and Roles from editors", () => {
-    const editorItems = getAdminNavItems("editor");
-    expect(editorItems.some((i) => i.label === "Users and Roles")).toBe(false);
-  });
-
-  it("renders exact supplier sidebar items with only Dashboard live and the rest Coming soon", () => {
+  it("renders exact legacy supplier sidebar items with real routes", () => {
     const items = getSupplierNavItems();
     expect(items.map((i) => i.label)).toEqual([
-      "Dashboard",
-      "Hotels",
-      "Tours",
+      "DASHBOARD",
+      "HOTELS",
+      "TOURS",
       "Locations",
-      "Bookings",
-      "Widgets"
+      "BOOKINGS",
+      "WIDGETS"
     ]);
 
-    const dashboard = items[0];
-    expect(dashboard?.kind).toBe("item");
-    if (dashboard?.kind === "item") {
-      expect(dashboard.href).toBe("/supplier");
-      expect(dashboard.comingSoon).toBeUndefined();
-    }
-
-    for (const entry of items.slice(1)) {
-      expect(entry.kind).toBe("item");
-      if (entry.kind === "item") {
-        expect(entry.comingSoon).toBe(true);
-        expect(entry.href).toBeUndefined();
-      }
+    const hotels = items.find((i) => i.id === "supplier-hotels-group");
+    expect(hotels?.kind).toBe("group");
+    if (hotels?.kind === "group") {
+      expect(hotels.items.map((c) => c.label)).toEqual([
+        "Manage Hotels",
+        "Manage Rooms",
+        "Add Room",
+        "Extras"
+      ]);
+      expect(hotels.items[0]?.href).toBe("/supplier/hotels");
     }
   });
 
-  it("highlights active routes accurately across Destinations, Places, Photos, Reviews, and Supplier Dashboard", () => {
+  it("highlights active routes accurately across Destinations, Places, Hotels, and Supplier Dashboard", () => {
     const adminItems = getAdminNavItems("admin");
     const locations = adminItems.find((i) => i.id === "locations");
     if (locations?.kind !== "group") throw new Error("Missing locations group");

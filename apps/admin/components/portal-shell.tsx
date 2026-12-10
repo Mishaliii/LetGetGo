@@ -10,6 +10,7 @@ import {
   ChevronDown,
   ChevronRight,
   Compass,
+  FileText,
   Globe,
   ImageIcon,
   LayoutDashboard,
@@ -22,13 +23,16 @@ import {
   Plane,
   PlaneLanding,
   PlaneTakeoff,
+  RefreshCw,
   Route,
   Settings,
+  Ship,
   Star,
   Tag,
   Ticket,
   UserCircle2,
   Users,
+  Wallet,
   X
 } from "lucide-react";
 import { Logo } from "@letgetgo/ui";
@@ -55,6 +59,10 @@ function NavIcon({ name }: { name: PortalIconName }) {
   switch (name) {
     case "dashboard":
       return <LayoutDashboard className={cls} aria-hidden="true" />;
+    case "updates":
+      return <RefreshCw className={cls} aria-hidden="true" />;
+    case "general":
+      return <Settings className={cls} aria-hidden="true" />;
     case "users":
       return <Users className={cls} aria-hidden="true" />;
     case "locations":
@@ -81,6 +89,14 @@ function NavIcon({ name }: { name: PortalIconName }) {
       return <CarFront className={cls} aria-hidden="true" />;
     case "package":
       return <Package className={cls} aria-hidden="true" />;
+    case "ship":
+      return <Ship className={cls} aria-hidden="true" />;
+    case "visa":
+      return <FileText className={cls} aria-hidden="true" />;
+    case "blog":
+      return <FileText className={cls} aria-hidden="true" />;
+    case "payout":
+      return <Wallet className={cls} aria-hidden="true" />;
     case "tag":
       return <Tag className={cls} aria-hidden="true" />;
     case "ticket":
@@ -108,31 +124,6 @@ function SidebarLeaf({
   const active = isPortalLeafActive(item, pathname);
   const padClass = nested ? "pl-7 pr-3 py-2.5 text-xs" : "px-4 py-3 text-xs";
 
-  if (item.comingSoon || !item.href) {
-    return (
-      <div
-        data-testid={`nav-coming-soon-${item.id}`}
-        aria-disabled="true"
-        className={`flex items-center justify-between gap-2 ${padClass} text-white/45 border-b border-white/10 select-none cursor-not-allowed`}
-      >
-        <span className="flex items-center gap-2.5 min-w-0">
-          <NavIcon name={item.icon} />
-          <span className="truncate">{item.label}</span>
-        </span>
-        <span className="inline-flex items-center gap-1 shrink-0">
-          {item.sampleBadge ? (
-            <span className="rounded px-1.5 py-0.5 text-[10px] font-medium bg-white/10 text-white/75 border border-white/20">
-              Sample
-            </span>
-          ) : null}
-          <span className="rounded px-1.5 py-0.5 text-[10px] font-medium bg-white/5 text-white/55 border border-white/15">
-            Coming soon
-          </span>
-        </span>
-      </div>
-    );
-  }
-
   return (
     <Link
       href={item.href}
@@ -148,6 +139,11 @@ function SidebarLeaf({
         <NavIcon name={item.icon} />
         <span className="truncate">{item.label}</span>
       </span>
+      {item.sampleBadge ? (
+        <span className="rounded px-1.5 py-0.5 text-[10px] font-medium bg-white/10 text-white/80 border border-white/20 shrink-0">
+          Sample
+        </span>
+      ) : null}
     </Link>
   );
 }

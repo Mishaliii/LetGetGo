@@ -45,6 +45,56 @@ const LEGACY_ADMIN_HTML = path.resolve(
   __dirname,
   "../../../legacy/letgetgoadmin/project.gtcsmartshop.com/admin/index.html"
 );
+const LEGACY_HOTEL_HTML = path.resolve(
+  __dirname,
+  "../../../legacy/letgetgoadmin/project.gtcsmartshop.com/admin/Hotel.html"
+);
+const LEGACY_SUPPLIER_HTML = path.resolve(
+  __dirname,
+  "../../../legacy/supplier/project.gtcsmartshop.com/supplier/index.html"
+);
+
+async function makeSideBySide(
+  page: Page,
+  legacyHtmlPath: string,
+  liveScreenshotPath: string,
+  outPath: string
+) {
+  if (!fs.existsSync(legacyHtmlPath) || !fs.existsSync(liveScreenshotPath)) return;
+  const legacyPage = await page.context().newPage();
+  await legacyPage.setViewportSize({ width: 1440, height: 900 });
+  await legacyPage.goto(pathToFileURL(legacyHtmlPath).href);
+  await legacyPage.waitForLoadState("load");
+  const legacyBuf = await legacyPage.screenshot({ fullPage: false });
+  await legacyPage.close();
+
+  const liveBuf = fs.readFileSync(liveScreenshotPath);
+  const panelWidth = 720;
+  const panelHeight = 450;
+  const [leftImg, rightImg] = await Promise.all([
+    sharp(legacyBuf)
+      .resize(panelWidth, panelHeight, { fit: "cover", position: "top" })
+      .toBuffer(),
+    sharp(liveBuf)
+      .resize(panelWidth, panelHeight, { fit: "cover", position: "top" })
+      .toBuffer()
+  ]);
+
+  await sharp({
+    create: {
+      width: panelWidth * 2 + 16,
+      height: panelHeight,
+      channels: 4,
+      background: { r: 232, g: 237, b: 243, alpha: 1 }
+    }
+  })
+    .composite([
+      { input: leftImg, left: 0, top: 0 },
+      { input: rightImg, left: panelWidth + 16, top: 0 }
+    ])
+    .png()
+    .toFile(outPath);
+}
 
 function projectSlug(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
@@ -226,11 +276,11 @@ test.describe("Slice D10: Legacy Admin & Supplier Shell, Roles, RLS & Responsive
       pageErrors.push(err.message);
     });
 
-    // 1. Unauthenticated /admin and /supplier redirect to /login
+    // 1. Unauthenticated /admin -> /login, /supplier -> /supplier/login
     await page.goto("/admin");
     await expect(page).toHaveURL(/\/login/);
     await page.goto("/supplier");
-    await expect(page).toHaveURL(/\/login/);
+    await expect(page).toHaveURL(/\/supplier\/login/);
 
     // 2. Normal user sees "No access" and can sign out cleanly
     await signInViaForm(page, customerEmail, password);
@@ -245,8 +295,8 @@ test.describe("Slice D10: Legacy Admin & Supplier Shell, Roles, RLS & Responsive
     await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Hi Editor!" })).toBeVisible();
     await openSidebarIfMobile(page);
-    await expect(page.getByRole("link", { name: "Users and Roles" })).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "Destinations", exact: true })).toBeVisible();
+    await expect(activeSidebar(page).getByRole("link", { name: "Login Registration" })).toHaveCount(0);
+    await expect(activeSidebar(page).getByRole("link", { name: "Destinations", exact: true })).toBeVisible();
 
     const closeBtnEditor = page.getByRole("button", { name: "Close navigation menu" });
     if (await closeBtnEditor.isVisible()) {
@@ -286,19 +336,16 @@ test.describe("Slice D10: Legacy Admin & Supplier Shell, Roles, RLS & Responsive
       await expect(page.getByTestId(`metric-count-${key}`)).toBeVisible();
     }
 
-    // Collapsible Flights group + Sample Coming soon badges + inert coming-soon items
+    // Collapsible FLIGHTS group + zero "Coming soon" badges across legacy sidebar
     await openSidebarIfMobile(page);
     const sidebarAdmin = activeSidebar(page);
-    const flightsToggle = sidebarAdmin.getByRole("button", { name: "Flights" });
+    await expect(sidebarAdmin.getByText("Coming soon")).toHaveCount(0);
+    const flightsToggle = sidebarAdmin.getByRole("button", { name: "FLIGHTS" });
     await flightsToggle.click();
-    await expect(sidebarAdmin.getByTestId("nav-coming-soon-flight-routes")).toContainText("Sample");
-    await expect(sidebarAdmin.getByTestId("nav-coming-soon-flight-routes")).toContainText("Coming soon");
-    await expect(sidebarAdmin.getByTestId("nav-coming-soon-flight-airports")).toContainText("Sample");
-    await expect(sidebarAdmin.getByTestId("nav-coming-soon-flight-airlines")).toContainText("Sample");
-    await expect(sidebarAdmin.getByTestId("nav-coming-soon-packages")).toContainText("Coming soon");
-    await expect(sidebarAdmin.getByTestId("nav-coming-soon-stays")).toContainText("Coming soon");
-    // Ensure Coming soon items do not render links
-    await expect(sidebarAdmin.getByRole("link", { name: /Packages/ })).toHaveCount(0);
+    await expect(sidebarAdmin.getByRole("link", { name: /Routes/ })).toBeVisible();
+    await expect(sidebarAdmin.getByRole("link", { name: /Airports/ })).toBeVisible();
+    await expect(sidebarAdmin.getByRole("link", { name: /Airlines/ })).toBeVisible();
+    await expect(sidebarAdmin.getByRole("link", { name: "BOOKINGS" })).toBeVisible();
 
     const closeBtnAdmin = page.getByRole("button", { name: "Close navigation menu" });
     if (await closeBtnAdmin.isVisible()) {
@@ -311,41 +358,14 @@ test.describe("Slice D10: Legacy Admin & Supplier Shell, Roles, RLS & Responsive
     const liveAdmin1440Path = path.join(SCREENSHOT_DIR, `d10-admin-dashboard-1440px-${proj}.png`);
     await page.screenshot({ path: liveAdmin1440Path, fullPage: true });
 
-    // Generate side-by-side comparison once on Desktop Chrome
-    if (testInfo.project.name === "Desktop Chrome" && fs.existsSync(LEGACY_ADMIN_HTML)) {
-      const legacyPage = await page.context().newPage();
-      await legacyPage.setViewportSize({ width: 1440, height: 900 });
-      await legacyPage.goto(pathToFileURL(LEGACY_ADMIN_HTML).href);
-      await legacyPage.waitForLoadState("load");
-      const legacyBuf = await legacyPage.screenshot({ fullPage: false });
-      await legacyPage.close();
-
-      const liveBuf = fs.readFileSync(liveAdmin1440Path);
-      const panelWidth = 720;
-      const panelHeight = 450;
-      const [leftImg, rightImg] = await Promise.all([
-        sharp(legacyBuf)
-          .resize(panelWidth, panelHeight, { fit: "cover", position: "top" })
-          .toBuffer(),
-        sharp(liveBuf)
-          .resize(panelWidth, panelHeight, { fit: "cover", position: "top" })
-          .toBuffer()
-      ]);
-
-      await sharp({
-        create: {
-          width: panelWidth * 2 + 16,
-          height: panelHeight,
-          channels: 4,
-          background: { r: 232, g: 237, b: 243, alpha: 1 }
-        }
-      })
-        .composite([
-          { input: leftImg, left: 0, top: 0 },
-          { input: rightImg, left: panelWidth + 16, top: 0 }
-        ])
-        .png()
-        .toFile(path.join(SCREENSHOT_DIR, "d10-admin-side-by-side.png"));
+    // Generate side-by-side comparisons once on Desktop Chrome
+    if (testInfo.project.name === "Desktop Chrome") {
+      await makeSideBySide(
+        page,
+        LEGACY_ADMIN_HTML,
+        liveAdmin1440Path,
+        path.join(SCREENSHOT_DIR, "d14-admin-dashboard-side-by-side.png")
+      );
     }
 
     await page.setViewportSize({ width: 768, height: 1024 });
@@ -377,9 +397,28 @@ test.describe("Slice D10: Legacy Admin & Supplier Shell, Roles, RLS & Responsive
         : { width: 393, height: 851 }
     );
 
-    // Keyboard accessibility check on sidebar link
+    // Visit Hotels Management list page and capture Desktop side-by-side
     await openSidebarIfMobile(page);
-    const usersLink = activeSidebar(page).getByRole("link", { name: "Users and Roles", exact: true });
+    await activeSidebar(page).getByRole("button", { name: "HOTEL" }).click();
+    await activeSidebar(page).getByRole("link", { name: "Hotels", exact: true }).click();
+    await expect(page).toHaveURL(/\/admin\/hotels$/);
+    await expect(page.getByRole("heading", { name: "Hotels Management" })).toBeVisible();
+    if (testInfo.project.name === "Desktop Chrome") {
+      const liveHotelsPath = path.join(SCREENSHOT_DIR, "d14-admin-hotels-1440px.png");
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.screenshot({ path: liveHotelsPath, fullPage: true });
+      await makeSideBySide(
+        page,
+        LEGACY_HOTEL_HTML,
+        liveHotelsPath,
+        path.join(SCREENSHOT_DIR, "d14-admin-hotels-side-by-side.png")
+      );
+    }
+
+    // Keyboard accessibility check on sidebar link under GENERAL -> Login Registration
+    await openSidebarIfMobile(page);
+    await activeSidebar(page).getByRole("button", { name: "GENERAL" }).click();
+    const usersLink = activeSidebar(page).getByRole("link", { name: "Login Registration", exact: true });
     await usersLink.focus();
     await expect(usersLink).toBeFocused();
     await page.keyboard.press("Enter");
@@ -440,38 +479,53 @@ test.describe("Slice D10: Legacy Admin & Supplier Shell, Roles, RLS & Responsive
       pageErrors.push(err.message);
     });
 
-    // 1. Supplier A signs in -> routed automatically to /supplier
-    await signInViaForm(page, supplierAEmail, password);
+    // 1. Supplier A signs in via /supplier/login -> routed to /supplier
+    await page.goto("/supplier/login");
+    await expect(page.getByRole("heading", { name: "Supplier Sign In" })).toBeVisible();
+    if (testInfo.project.name === "Desktop Chrome") {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.screenshot({
+        path: path.join(SCREENSHOT_DIR, "d14-supplier-login-1440px.png"),
+        fullPage: false
+      });
+    }
+    await page.getByLabel("Supplier Email").fill(supplierAEmail);
+    await page.getByLabel("Password").fill(password);
+    await page.getByRole("button", { name: "Sign in to Supplier Portal" }).click();
     await expect(page).toHaveURL(/\/supplier$/, { timeout: 15_000 });
     await expect(page.getByRole("heading", { name: "Hi Supplier!" })).toBeVisible();
     await expect(page.getByTestId("supplier-listing-count")).toHaveText("1");
     await expect(page.getByTestId("supplier-listings-section")).toContainText(listingATitle);
     await expect(page.getByTestId("supplier-listings-section")).not.toContainText(listingBTitle);
 
-    // Supplier sidebar items (Hotels, Tours, Locations, Bookings, Widgets are Coming soon without pages)
+    // Supplier sidebar items have zero "Coming soon" placeholders and real links
     await openSidebarIfMobile(page);
     const sidebarSup = activeSidebar(page);
-    for (const id of [
-      "supplier-hotels",
-      "supplier-tours",
-      "supplier-locations",
-      "supplier-bookings",
-      "supplier-widgets"
-    ]) {
-      await expect(sidebarSup.getByTestId(`nav-coming-soon-${id}`)).toContainText("Coming soon");
-    }
+    await expect(sidebarSup.getByText("Coming soon")).toHaveCount(0);
+    await expect(sidebarSup.getByRole("link", { name: "Manage Hotels" })).toBeVisible();
+    await expect(sidebarSup.getByRole("link", { name: "BOOKINGS" })).toBeVisible();
+    await expect(sidebarSup.getByRole("link", { name: "WIDGETS" })).toBeVisible();
     const closeSupMenu = page.getByRole("button", { name: "Close navigation menu" });
     if (await closeSupMenu.isVisible()) {
       await closeSupMenu.click();
     }
 
-    // Supplier screenshots at 1440, 768, 360
+    // Supplier screenshots at 1440, 768, 360 + Desktop side-by-side
     await page.setViewportSize({ width: 1440, height: 900 });
     await assertNoHorizontalOverflow(page, `Supplier Dashboard 1440px (${proj})`);
+    const liveSup1440Path = path.join(SCREENSHOT_DIR, `d10-supplier-dashboard-1440px-${proj}.png`);
     await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, `d10-supplier-dashboard-1440px-${proj}.png`),
+      path: liveSup1440Path,
       fullPage: true
     });
+    if (testInfo.project.name === "Desktop Chrome") {
+      await makeSideBySide(
+        page,
+        LEGACY_SUPPLIER_HTML,
+        liveSup1440Path,
+        path.join(SCREENSHOT_DIR, "d14-supplier-dashboard-side-by-side.png")
+      );
+    }
 
     await page.setViewportSize({ width: 768, height: 1024 });
     await assertNoHorizontalOverflow(page, `Supplier Dashboard 768px (${proj})`);
@@ -501,7 +555,7 @@ test.describe("Slice D10: Legacy Admin & Supplier Shell, Roles, RLS & Responsive
     await expect(page.getByTestId("supplier-listings-section")).not.toContainText(listingATitle);
 
     await page.getByRole("button", { name: "Logout" }).click();
-    await expect(page).toHaveURL(/\/login/);
+    await expect(page).toHaveURL(/\/supplier\/login/);
 
     expect(consoleErrors, `Unexpected browser console errors: ${consoleErrors.join(" | ")}`).toEqual([]);
     expect(pageErrors, `Unexpected uncaught page errors: ${pageErrors.join(" | ")}`).toEqual([]);

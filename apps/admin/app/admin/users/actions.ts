@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { requireFullAdmin } from "../../../lib/auth";
 import { getSupabaseServiceClient } from "../../../lib/supabase-admin";
 import {
+  createSupplierSchema,
+  resetUserPasswordSchema,
   toggleUserDisabledSchema,
   updateUserRoleSchema,
   type AssignableUserRole
@@ -193,6 +195,129 @@ export async function toggleUserDisabledAction(input: {
     return {
       ok: false,
       error: err instanceof Error ? err.message : "Failed to update user status."
+    };
+  }
+}
+
+export async function createSupplierAccountAction(input: {
+  name: string;
+  email: string;
+  mode: "password" | "invite";
+  temporaryPassword?: string;
+}): Promise<UserMutationResult> {
+  const session = await requireFullAdmin();
+
+  const parsed = createSupplierSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Invalid supplier details."
+    };
+  }
+
+  const { name, email, mode, temporaryPassword } = parsed.data;
+
+  try {
+    const service = getSupabaseServiceClient();
+    let userId: string | null = null;
+
+    if (mode === "invite") {
+      const { data, error } = await service.auth.admin.inviteUserByEmail(email, {
+        data: { display_name: name }
+      });
+      if (error || !data.user) {
+        return { ok: false, error: error?.message ?? "Failed to send supplier invite." };
+      }
+      userId = data.user.id;
+    } else {
+      const { data, error } = await service.auth.admin.createUser({
+        email,
+        password: temporaryPassword,
+        email_confirm: true,
+        user_metadata: { display_name: name }
+      });
+      if (error || !data.user) {
+        return { ok: false, error: error?.message ?? "Failed to create supplier account." };
+      }
+      userId = data.user.id;
+    }
+
+    const { error: profileErr } = await service.from("profiles").upsert(
+      { user_id: userId, display_name: name, is_disabled: false },
+      { onConflict: "user_id" }
+    );
+    if (profileErr) {
+      return { ok: false, error: profileErr.message };
+    }
+
+    const { error: roleErr } = await service
+      .from("user_roles")
+      .upsert({ user_id: userId, role: "supplier" });
+    if (roleErr) {
+      return { ok: false, error: roleErr.message };
+    }
+
+    await service.from("admin_audit_logs").insert({
+      actor_user_id: session.userId,
+      action: "role_changed",
+      target_user_id: userId,
+      details: { previous_role: "none", next_role: "supplier", created_supplier: true }
+    });
+
+    revalidatePath("/admin/users");
+    revalidatePath("/admin");
+
+    return {
+      ok: true,
+      message:
+        mode === "invite"
+          ? `Invited supplier ${email}.`
+          : `Created supplier account for ${email}.`
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "Failed to create supplier."
+    };
+  }
+}
+
+export async function resetUserPasswordAction(input: {
+  targetUserId: string;
+  newPassword: string;
+}): Promise<UserMutationResult> {
+  const session = await requireFullAdmin();
+
+  const parsed = resetUserPasswordSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Invalid password reset input."
+    };
+  }
+
+  try {
+    const service = getSupabaseServiceClient();
+    const { error } = await service.auth.admin.updateUserById(parsed.data.targetUserId, {
+      password: parsed.data.newPassword
+    });
+    if (error) {
+      return { ok: false, error: error.message };
+    }
+
+    await service.from("admin_audit_logs").insert({
+      actor_user_id: session.userId,
+      action: "role_changed",
+      target_user_id: parsed.data.targetUserId,
+      details: { password_reset: true }
+    });
+
+    revalidatePath("/admin/users");
+    return { ok: true, message: "Password updated for user." };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "Failed to reset password."
     };
   }
 }
