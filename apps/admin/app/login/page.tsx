@@ -3,6 +3,7 @@
 import React, { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createSupabaseBrowserClient } from "@letgetgo/db";
+import { getAdminCookieOptions } from "../../lib/cookie-config";
 import { BrandHeader, Button, Input, ValidationError } from "@letgetgo/ui";
 
 function LoginForm() {
@@ -21,7 +22,9 @@ function LoginForm() {
     setLoading(true);
 
     try {
-      const supabase = createSupabaseBrowserClient();
+      const supabase = createSupabaseBrowserClient({
+        cookieOptions: getAdminCookieOptions()
+      });
       const { data, error: signInError } = await supabase.auth.signInWithPassword({
         email,
         password

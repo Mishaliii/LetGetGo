@@ -263,7 +263,7 @@ test.describe("Slice D2 / D2c: Legacy Home Page, Top Corner Pill, Tab Stability 
       // Verify images inside row have no duplicates and loaded cleanly
       const imgs = section.locator('[data-testid="deck-card"] img');
       const count = await imgs.count();
-      expect(count).toBeGreaterThanOrEqual(4);
+      expect(count).toBeGreaterThanOrEqual(title === "Explore Our Medical Packages" ? 1 : 4);
       const srcs: string[] = [];
       for (let i = 0; i < count; i++) {
         const src = (await imgs.nth(i).getAttribute("src")) || "";
@@ -527,6 +527,27 @@ test.describe("Slice D2 / D2c: Legacy Home Page, Top Corner Pill, Tab Stability 
         const href = (await enquireLink.getAttribute("href")) || "";
         expect(href).toContain("https://wa.me/");
       }
+      // Cards 2-4 use neutral labelled placeholder (no reused hotel/destination photos)
+      await expect(cards.nth(1)).toContainText("Photo coming soon");
     }
+  });
+
+  test("11. D14: Collage renders clickable Explore letgethome.com pill buttons and sign-in clears on signedOut=1", async ({
+    page
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    const collageLinks = page.getByRole("link", { name: "Explore letgethome.com" });
+    await expect(collageLinks.first()).toBeVisible();
+    expect(await collageLinks.count()).toBeGreaterThanOrEqual(3);
+    const href = (await collageLinks.first().getAttribute("href")) || "";
+    expect(href).toMatch(/^https?:\/\//);
+
+    await page.goto("/sign-in?signedOut=1", { waitUntil: "domcontentloaded" });
+    await expect(page.locator("#signin-email")).toHaveValue("");
+    await expect(page.locator("#signin-password")).toHaveValue("");
+    await expect(page.locator("#signin-email")).toHaveAttribute("autocomplete", "email");
+    await expect(page.locator("#signin-password")).toHaveAttribute("autocomplete", "current-password");
   });
 });

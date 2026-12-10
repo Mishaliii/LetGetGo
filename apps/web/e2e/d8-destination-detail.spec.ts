@@ -109,6 +109,25 @@ test.describe("Slice D8: Full Destination & Place Detail Pages (/destinations/[s
       await page.goto("/destinations/munnar", { waitUntil: "networkidle" });
       await waitImagesReady();
 
+      // Verify zero vertical layout shift below destination gallery when advancing slides
+      const heroGallery = page.getByTestId("destination-hero-gallery");
+      const nextSlideBtn = heroGallery.getByTestId("gallery-next");
+      await nextSlideBtn.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(150);
+      const overviewSec = page.getByTestId("section-overview");
+      const galleryBoxBefore = await heroGallery.boundingBox();
+      const overviewBoxBefore = await overviewSec.boundingBox();
+      await nextSlideBtn.click();
+      await page.waitForTimeout(150);
+      const galleryBoxAfter = await heroGallery.boundingBox();
+      const overviewBoxAfter = await overviewSec.boundingBox();
+      if (galleryBoxBefore && galleryBoxAfter && overviewBoxBefore && overviewBoxAfter) {
+        expect(Math.abs(galleryBoxAfter.height - galleryBoxBefore.height)).toBeLessThanOrEqual(2);
+        const distBefore = overviewBoxBefore.y - galleryBoxBefore.y;
+        const distAfter = overviewBoxAfter.y - galleryBoxAfter.y;
+        expect(Math.abs(distAfter - distBefore)).toBeLessThanOrEqual(2);
+      }
+
       // Verify package cards show photo credit at most once (never duplicated)
       const pkgSection = page.getByTestId("section-packages");
       const pkgArticles = pkgSection.locator("article");

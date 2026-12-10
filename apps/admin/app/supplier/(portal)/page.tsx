@@ -1,5 +1,5 @@
 import { AlertTriangle, Building2 } from "lucide-react";
-import { getAdminServerClient, requireSupplierPortalUser } from "../../lib/auth";
+import { getAdminServerClient, requireSupplierPortalUser } from "../../../lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +33,6 @@ export default async function SupplierDashboardPage() {
     .order("created_at", { ascending: false });
 
   const listings: SupplierListingItem[] = (data ?? []) as SupplierListingItem[];
-  const upcomingModules = ["Hotels", "Tours", "Locations", "Bookings", "Widgets"];
 
   return (
     <div className="space-y-6">
@@ -71,19 +70,26 @@ export default async function SupplierDashboardPage() {
           <div>
             <h2 className="font-display text-lg font-semibold text-ink">Management Tools</h2>
             <p className="text-xs text-muted mt-2 leading-relaxed">
-              Only the Supplier Dashboard is active today. Additional supplier modules are marked Coming soon in the sidebar.
+              Manage your assigned hotels, tours, and Kerala destinations directly from your partner workspace.
             </p>
           </div>
 
-          <ul className="flex flex-wrap gap-1.5 border-t border-line pt-3">
-            {upcomingModules.map((label) => (
-              <li
-                key={label}
-                className="text-[11px] text-muted bg-ground border border-line px-2 py-0.5 rounded"
-              >
-                {label} (Coming soon)
-              </li>
-            ))}
+          <ul className="space-y-2 text-xs border-t border-line pt-3">
+            <li>
+              <a href="/supplier/hotels" className="text-blue hover:underline font-medium">
+                Manage Hotels
+              </a>
+            </li>
+            <li>
+              <a href="/supplier/tours" className="text-blue hover:underline font-medium">
+                Manage Tours
+              </a>
+            </li>
+            <li>
+              <a href="/supplier/locations" className="text-blue hover:underline font-medium">
+                Locations directory
+              </a>
+            </li>
           </ul>
         </div>
       </section>

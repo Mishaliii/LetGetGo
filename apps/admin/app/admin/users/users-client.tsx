@@ -17,6 +17,8 @@ import {
   type AssignableUserRole
 } from "../../../lib/validations/users";
 import {
+  createSupplierAccountAction,
+  resetUserPasswordAction,
   toggleUserDisabledAction,
   updateUserRoleAction
 } from "./actions";
@@ -102,6 +104,13 @@ export function UsersClient({
   const [disableTarget, setDisableTarget] = useState<AdminUserRow | null>(null);
   const [disableReason, setDisableReason] = useState("");
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [showCreateSupplier, setShowCreateSupplier] = useState(false);
+  const [supName, setSupName] = useState("");
+  const [supEmail, setSupEmail] = useState("");
+  const [supMode, setSupMode] = useState<"password" | "invite">("password");
+  const [supPassword, setSupPassword] = useState("");
+  const [resetTarget, setResetTarget] = useState<AdminUserRow | null>(null);
+  const [resetPasswordVal, setResetPasswordVal] = useState("");
   const [pendingUserId, setPendingUserId] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -209,7 +218,16 @@ export function UsersClient({
           </p>
         </div>
 
-        <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 w-full md:w-auto">
+        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+          <button
+            type="button"
+            onClick={() => setShowCreateSupplier((prev) => !prev)}
+            className="rounded-full bg-blue text-white px-4 py-2 text-xs font-medium hover:bg-blue/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue shrink-0"
+          >
+            Create supplier
+          </button>
+
+          <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 flex-1 md:w-auto">
           <div className="relative flex-1 md:w-72">
             <label htmlFor="users-search" className="sr-only">
               Search users by email, name, or role
@@ -243,8 +261,174 @@ export function UsersClient({
               Clear
             </button>
           )}
-        </form>
+          </form>
+        </div>
       </div>
+
+      {showCreateSupplier ? (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            setFeedback(null);
+            startTransition(async () => {
+              const res = await createSupplierAccountAction({
+                name: supName,
+                email: supEmail,
+                mode: supMode,
+                temporaryPassword: supPassword
+              });
+              if (res.ok) {
+                setSupName("");
+                setSupEmail("");
+                setSupPassword("");
+                setShowCreateSupplier(false);
+                setFeedback({ type: "success", text: res.message ?? "Supplier created." });
+                router.refresh();
+              } else {
+                setFeedback({ type: "error", text: res.error ?? "Failed to create supplier." });
+              }
+            });
+          }}
+          className="bg-white border border-line rounded-xl p-5 space-y-4"
+        >
+          <h2 className="font-display text-base font-semibold text-navy">
+            Create supplier account
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label htmlFor="create-sup-name" className="block text-xs font-medium text-ink mb-1">
+                Supplier Name *
+              </label>
+              <input
+                id="create-sup-name"
+                required
+                value={supName}
+                onChange={(e) => setSupName(e.target.value)}
+                placeholder="Kerala Partner Stays"
+                className="w-full rounded border border-line bg-white px-3 py-2 text-sm text-ink"
+              />
+            </div>
+            <div>
+              <label htmlFor="create-sup-email" className="block text-xs font-medium text-ink mb-1">
+                Supplier Email *
+              </label>
+              <input
+                id="create-sup-email"
+                type="email"
+                required
+                value={supEmail}
+                onChange={(e) => setSupEmail(e.target.value)}
+                placeholder="partner@example.com"
+                className="w-full rounded border border-line bg-white px-3 py-2 text-sm text-ink"
+              />
+            </div>
+            <div>
+              <label htmlFor="create-sup-mode" className="block text-xs font-medium text-ink mb-1">
+                Onboarding Method
+              </label>
+              <select
+                id="create-sup-mode"
+                value={supMode}
+                onChange={(e) => setSupMode(e.target.value as "password" | "invite")}
+                className="w-full rounded border border-line bg-white px-3 py-2 text-sm text-ink"
+              >
+                <option value="password">Temporary password</option>
+                <option value="invite">Send invite email</option>
+              </select>
+            </div>
+            {supMode === "password" ? (
+              <div>
+                <label htmlFor="create-sup-pass" className="block text-xs font-medium text-ink mb-1">
+                  Temporary Password *
+                </label>
+                <input
+                  id="create-sup-pass"
+                  type="password"
+                  required
+                  minLength={8}
+                  value={supPassword}
+                  onChange={(e) => setSupPassword(e.target.value)}
+                  placeholder="Min 8 characters"
+                  className="w-full rounded border border-line bg-white px-3 py-2 text-sm text-ink"
+                />
+              </div>
+            ) : null}
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="submit"
+              disabled={isPending}
+              className="rounded-full bg-navy text-white px-4 py-2 text-xs font-medium hover:bg-navy/90 disabled:opacity-60"
+            >
+              {isPending ? "Creating..." : "Create supplier"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowCreateSupplier(false)}
+              className="rounded-full border border-line bg-white text-ink px-4 py-2 text-xs font-medium hover:bg-ground"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      ) : null}
+
+      {resetTarget ? (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            setFeedback(null);
+            startTransition(async () => {
+              const res = await resetUserPasswordAction({
+                targetUserId: resetTarget.id,
+                newPassword: resetPasswordVal
+              });
+              if (res.ok) {
+                setResetTarget(null);
+                setResetPasswordVal("");
+                setFeedback({ type: "success", text: res.message ?? "Password updated." });
+                router.refresh();
+              } else {
+                setFeedback({ type: "error", text: res.error ?? "Password reset failed." });
+              }
+            });
+          }}
+          className="bg-white border border-line rounded-xl p-5 space-y-3"
+        >
+          <p className="text-sm font-semibold text-navy">
+            Reset password for {resetTarget.email}
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="password"
+              required
+              minLength={8}
+              aria-label="New temporary password"
+              placeholder="New temporary password (min 8 chars)"
+              value={resetPasswordVal}
+              onChange={(e) => setResetPasswordVal(e.target.value)}
+              className="rounded border border-line bg-white px-3 py-2 text-sm text-ink min-w-[260px]"
+            />
+            <button
+              type="submit"
+              disabled={isPending}
+              className="rounded-full bg-navy text-white px-4 py-2 text-xs font-medium"
+            >
+              Save password
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setResetTarget(null);
+                setResetPasswordVal("");
+              }}
+              className="rounded-full border border-line bg-white text-ink px-4 py-2 text-xs font-medium"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      ) : null}
 
       {/* Feedback & Errors */}
       {loadError && (
@@ -474,29 +658,44 @@ export function UsersClient({
                         <td className="py-3.5 px-4 align-middle text-right">
                           {isSelf ? (
                             <span className="text-xs text-muted">Active session</span>
-                          ) : user.isDisabled ? (
-                            <button
-                              type="button"
-                              disabled={busy}
-                              onClick={() => handleEnableUser(user)}
-                              className="inline-flex items-center gap-1.5 rounded-full border border-monsoon bg-white px-3 py-1.5 text-xs font-medium text-monsoon hover:bg-monsoon/10 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
-                            >
-                              <UserCheck className="w-3.5 h-3.5" aria-hidden="true" />
-                              {busy ? "Updating..." : "Enable user"}
-                            </button>
                           ) : (
-                            <button
-                              type="button"
-                              disabled={busy}
-                              onClick={() => {
-                                setDisableTarget(user);
-                                setDisableReason("");
-                              }}
-                              className="inline-flex items-center gap-1.5 rounded-full border border-red bg-white px-3 py-1.5 text-xs font-medium text-red hover:bg-red/10 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
-                            >
-                              <UserX className="w-3.5 h-3.5" aria-hidden="true" />
-                              Disable user
-                            </button>
+                            <div className="inline-flex items-center justify-end gap-2">
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => {
+                                  setResetTarget(user);
+                                  setResetPasswordVal("");
+                                }}
+                                className="inline-flex items-center rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium text-navy hover:bg-ground disabled:opacity-50"
+                              >
+                                Reset password
+                              </button>
+                              {user.isDisabled ? (
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() => handleEnableUser(user)}
+                                  className="inline-flex items-center gap-1.5 rounded-full border border-monsoon bg-white px-3 py-1.5 text-xs font-medium text-monsoon hover:bg-monsoon/10 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+                                >
+                                  <UserCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                                  {busy ? "Updating..." : "Enable user"}
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() => {
+                                    setDisableTarget(user);
+                                    setDisableReason("");
+                                  }}
+                                  className="inline-flex items-center gap-1.5 rounded-full border border-red bg-white px-3 py-1.5 text-xs font-medium text-red hover:bg-red/10 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+                                >
+                                  <UserX className="w-3.5 h-3.5" aria-hidden="true" />
+                                  Disable user
+                                </button>
+                              )}
+                            </div>
                           )}
                         </td>
                       </tr>

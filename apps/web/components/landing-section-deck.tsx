@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { LabelledPlaceholder } from "./labelled-placeholder";
+import { getResponsivePhotoSrcSet } from "./responsive-photo";
 import { getApprovedPhotoByPath } from "../lib/photo-manifest";
 import { useCarouselScroll } from "../lib/use-carousel-scroll";
 
@@ -100,6 +101,42 @@ function LandingSectionDeckView({
     handleKeyDown
   } = useCarouselScroll(`${activeChip}-${displayCards.length}`);
 
+  const chipsRef = useRef<HTMLDivElement>(null);
+  const [chipsOverflow, setChipsOverflow] = useState(false);
+
+  useEffect(() => {
+    const el = chipsRef.current;
+    if (!el) return;
+    const check = () => {
+      setChipsOverflow(el.scrollWidth - el.clientWidth > 4);
+    };
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, [chips]);
+
+  // Preload the first photo of every other tab so switching tabs renders immediately
+  useEffect(() => {
+    if (typeof window === "undefined" || !chips.length || !cards.length) return;
+    const sizes = "(max-width: 640px) 264px, (max-width: 1024px) 45vw, 280px";
+    for (const chip of chips) {
+      if (chip.toLowerCase() === activeChip.toLowerCase()) continue;
+      const chipNorm = chip.toLowerCase();
+      const firstMatch = cards.find((c) => {
+        const catNorm = c.category.toLowerCase();
+        return Boolean(c.imageUrl) && (catNorm.includes(chipNorm) || chipNorm.includes(catNorm));
+      });
+      if (!firstMatch?.imageUrl) continue;
+      const img = new window.Image();
+      const srcSet = getResponsivePhotoSrcSet(firstMatch.imageUrl);
+      if (srcSet) {
+        img.sizes = sizes;
+        img.srcset = srcSet;
+      }
+      img.src = firstMatch.imageUrl;
+    }
+  }, [chips, cards, activeChip]);
+
   if (!cards || cards.length === 0) {
     return null;
   }
@@ -116,30 +153,55 @@ function LandingSectionDeckView({
           </h2>
 
           <div className="flex items-center justify-between md:justify-end gap-2 sm:gap-4 min-w-0 flex-1">
-            <div
-              data-testid="section-chips"
-              className="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 py-0.5"
-            >
-              {chips.map((chip) => {
-                const isActive = activeChip.toLowerCase() === chip.toLowerCase();
-                const inactiveClass =
-                  surface === "ground"
-                    ? "bg-white text-ink border border-line hover:border-navy"
-                    : "bg-ground text-ink border border-line hover:border-navy";
-                return (
-                  <button
-                    key={chip}
-                    type="button"
-                    data-testid={`chip-${chip.toLowerCase()}`}
-                    onClick={() => onChipClick?.(chip)}
-                    className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap shrink-0 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy ${
-                      isActive ? "bg-navy text-white shadow-2xs" : inactiveClass
-                    }`}
-                  >
-                    {chip}
-                  </button>
-                );
-              })}
+            <div className="flex items-center gap-1 min-w-0 flex-1 md:flex-initial">
+              {chipsOverflow ? (
+                <button
+                  type="button"
+                  aria-label={`Scroll ${title} categories left`}
+                  onClick={() => chipsRef.current?.scrollBy({ left: -160, behavior: "smooth" })}
+                  className="w-6 h-6 rounded-full border border-line bg-white flex items-center justify-center text-ink hover:text-navy hover:border-navy shrink-0 cursor-pointer"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              ) : null}
+
+              <div
+                ref={chipsRef}
+                data-testid="section-chips"
+                className="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 py-0.5"
+              >
+                {chips.map((chip) => {
+                  const isActive = activeChip.toLowerCase() === chip.toLowerCase();
+                  const inactiveClass =
+                    surface === "ground"
+                      ? "bg-white text-ink border border-line hover:border-navy"
+                      : "bg-ground text-ink border border-line hover:border-navy";
+                  return (
+                    <button
+                      key={chip}
+                      type="button"
+                      data-testid={`chip-${chip.toLowerCase()}`}
+                      onClick={() => onChipClick?.(chip)}
+                      className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap shrink-0 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy ${
+                        isActive ? "bg-navy text-white shadow-2xs" : inactiveClass
+                      }`}
+                    >
+                      {chip}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {chipsOverflow ? (
+                <button
+                  type="button"
+                  aria-label={`Scroll ${title} categories right`}
+                  onClick={() => chipsRef.current?.scrollBy({ left: 160, behavior: "smooth" })}
+                  className="w-6 h-6 rounded-full border border-line bg-white flex items-center justify-center text-ink hover:text-navy hover:border-navy shrink-0 cursor-pointer"
+                >
+                  <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              ) : null}
             </div>
 
             <Link
@@ -189,7 +251,7 @@ function LandingSectionDeckView({
             aria-label={`${title} carousel`}
             className="flex gap-4 sm:gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3 no-scrollbar focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded-xl"
           >
-            {displayCards.map((card) => (
+            {displayCards.map((card, cardIdx) => (
               <div
                 key={card.id}
                 data-testid="deck-card"
@@ -202,6 +264,7 @@ function LandingSectionDeckView({
                       category={card.category}
                       src={card.imageUrl}
                       isDemo={card.isDemo}
+                      priority={cardIdx < 4}
                       caption={resolveDeckCardCaption(card)}
                       alt={getApprovedPhotoByPath(card.imageUrl)?.alt || card.title}
                       aspect="aspect-[4/3]"
@@ -212,7 +275,7 @@ function LandingSectionDeckView({
 
                 <div className="p-4 flex flex-col flex-1 justify-between space-y-3">
                   <div className="space-y-1.5">
-                    <h3 className="text-sm sm:text-base font-bold text-ink line-clamp-2 min-h-[2.5rem] leading-snug">
+                    <h3 className="text-sm sm:text-base font-bold text-ink line-clamp-2 min-h-[2.75rem] leading-snug">
                       {card.title}
                     </h3>
                     <p className="text-xs sm:text-sm font-bold text-navy font-poppins">

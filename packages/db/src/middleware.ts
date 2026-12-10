@@ -25,6 +25,7 @@ export function createSupabaseMiddlewareClient(
   const key = config?.publishableKey ?? fallback.publishableKey;
 
   return createServerClient<Database>(url, key, {
+    ...(config?.cookieOptions ? { cookieOptions: config.cookieOptions } : {}),
     cookies: {
       getAll() {
         return request.cookies.getAll();

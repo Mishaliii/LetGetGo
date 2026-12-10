@@ -118,10 +118,13 @@ async function runStrictThrottledImageCheck(page: Page, baseOrigin?: string) {
         const cardCount = await cards.count();
         expect(cardCount).toBeGreaterThan(0);
         for (let c = 0; c < cardCount; c++) {
-          await assertContainerImagesLoaded(
-            cards.nth(c),
-            `${title} [${chipLabel}] card #${c}`
-          );
+          const cardLoc = cards.nth(c);
+          if ((await cardLoc.locator("img").count()) > 0) {
+            await assertContainerImagesLoaded(
+              cardLoc,
+              `${title} [${chipLabel}] card #${c}`
+            );
+          }
         }
         await waitForInFlightImages();
       }

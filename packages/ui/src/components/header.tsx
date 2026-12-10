@@ -289,10 +289,10 @@ export function Header({
 
         setResolvedUser(null);
         setAccountMenuOpen(false);
-        window.location.href = "/sign-in";
+        window.location.href = "/sign-in?signedOut=1";
       }
     } catch {
-      window.location.href = "/sign-in";
+      window.location.href = "/sign-in?signedOut=1";
     } finally {
       setIsSigningOut(false);
     }
