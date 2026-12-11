@@ -6,7 +6,8 @@ import { FileDown, PlusCircle, Printer, Trash2 } from "lucide-react";
 import {
   createPortalListingAction,
   deletePortalListingsAction,
-  togglePortalListingStatusAction
+  togglePortalListingStatusAction,
+  updatePortalListingAction
 } from "../lib/listings-actions";
 
 export interface ListingRowView {
@@ -58,7 +59,37 @@ export function ListingsManagerClient({
   const [title, setTitle] = useState("");
   const [destinationId, setDestinationId] = useState("");
   const [status, setStatus] = useState<"draft" | "published">("draft");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editDestinationId, setEditDestinationId] = useState("");
   const [statusMsg, setStatusMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+
+  function startEdit(row: ListingRowView) {
+    setEditingId(row.id);
+    setEditTitle(row.title);
+    const matchedDest = destinations.find((d) => d.name === row.destinationName);
+    setEditDestinationId(matchedDest?.id ?? "");
+    setStatusMsg(null);
+  }
+
+  function handleSaveEdit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editingId) return;
+    setStatusMsg(null);
+    startTransition(async () => {
+      const res = await updatePortalListingAction(portal, editingId, {
+        title: editTitle,
+        destinationId: editDestinationId
+      });
+      if (!res.ok) {
+        setStatusMsg({ kind: "err", text: res.error || "Could not update listing." });
+        return;
+      }
+      setEditingId(null);
+      setStatusMsg({ kind: "ok", text: "Listing updated." });
+      router.refresh();
+    });
+  }
 
   function toggleSelect(id: string) {
     setSelectedIds((prev) =>
@@ -273,6 +304,61 @@ export function ListingsManagerClient({
         </form>
       ) : null}
 
+      {editingId ? (
+        <form onSubmit={handleSaveEdit} className="border border-line bg-ground p-4 space-y-3">
+          <p className="text-xs font-semibold uppercase tracking-wide text-navy">Edit Listing</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="edit-listing-title" className="block text-xs font-medium text-ink mb-1">
+                Title
+              </label>
+              <input
+                id="edit-listing-title"
+                type="text"
+                required
+                value={editTitle}
+                onChange={(e) => setEditTitle(e.target.value)}
+                className="w-full border border-line bg-white px-3 py-1.5 text-sm text-ink"
+              />
+            </div>
+            <div>
+              <label htmlFor="edit-listing-dest" className="block text-xs font-medium text-ink mb-1">
+                Destination
+              </label>
+              <select
+                id="edit-listing-dest"
+                value={editDestinationId}
+                onChange={(e) => setEditDestinationId(e.target.value)}
+                className="w-full border border-line bg-white px-3 py-1.5 text-sm text-ink"
+              >
+                <option value="">Unassigned</option>
+                {destinations.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="submit"
+              disabled={isPending}
+              className="bg-navy text-white px-4 py-1.5 text-xs font-medium hover:bg-navy/90 disabled:opacity-60"
+            >
+              {isPending ? "Saving..." : "Update Listing"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setEditingId(null)}
+              className="border border-line bg-white text-ink px-4 py-1.5 text-xs font-medium hover:bg-ground"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      ) : null}
+
       {rows.length === 0 ? (
         <div className="border border-line p-6 text-sm text-muted">
           No listings stored in the database yet. Click <strong>Add</strong> above to create a listing.
@@ -317,10 +403,22 @@ export function ListingsManagerClient({
                     <button
                       type="button"
                       disabled={isPending}
+                      onClick={() => startEdit(row)}
+                      className="text-xs font-medium text-ink hover:underline"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isPending}
                       onClick={() => handleToggleStatus(row)}
                       className="text-xs font-medium text-blue hover:underline"
                     >
-                      {row.status === "published" ? "Unpublish" : "Publish"}
+                      {row.status === "published"
+                        ? "Unpublish"
+                        : portal === "admin"
+                          ? "Approve"
+                          : "Publish"}
                     </button>
                     <button
                       type="button"

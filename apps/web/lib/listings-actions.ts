@@ -131,3 +131,56 @@ export async function deletePortalListingsAction(
   revalidatePath("/admin/tours");
   return { ok: true };
 }
+
+const UpdateListingSchema = z.object({
+  title: z.string().trim().min(2, "Title must be at least 2 characters").max(160),
+  destinationId: z.string().uuid().optional().or(z.literal(""))
+});
+
+export async function updatePortalListingAction(
+  portal: "admin" | "supplier",
+  id: string,
+  input: z.infer<typeof UpdateListingSchema>
+): Promise<{ ok: boolean; error?: string }> {
+  if (!z.string().uuid().safeParse(id).success) {
+    return { ok: false, error: "Invalid listing ID." };
+  }
+  const parsed = UpdateListingSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message || "Invalid listing input." };
+  }
+
+  if (portal === "supplier") {
+    const session = await requireSupplierPortalUser();
+    const supabase = await getAdminServerClient();
+    const { error } = await supabase
+      .from("supplier_listings")
+      .update({
+        title: parsed.data.title,
+        destination_id: parsed.data.destinationId || null
+      })
+      .eq("id", id)
+      .eq("supplier_user_id", session.userId);
+
+    if (error) return { ok: false, error: error.message };
+    revalidatePath("/supplier");
+    revalidatePath("/supplier/hotels");
+    revalidatePath("/supplier/tours");
+    return { ok: true };
+  }
+
+  await requireFullAdmin();
+  const service = getSupabaseServiceClient();
+  const { error } = await service
+    .from("supplier_listings")
+    .update({
+      title: parsed.data.title,
+      destination_id: parsed.data.destinationId || null
+    })
+    .eq("id", id);
+
+  if (error) return { ok: false, error: error.message };
+  revalidatePath("/admin/hotels");
+  revalidatePath("/admin/tours");
+  return { ok: true };
+}

@@ -119,7 +119,7 @@ function SidebarLeaf({
   item: PortalNavLeaf;
   pathname: string;
   nested?: boolean;
-  onNavigate?: () => void;
+  onNavigate?: (href: string) => void;
 }) {
   const active = isPortalLeafActive(item, pathname);
   const padClass = nested ? "pl-7 pr-3 py-2.5 text-xs" : "px-4 py-3 text-xs";
@@ -127,7 +127,8 @@ function SidebarLeaf({
   return (
     <Link
       href={item.href}
-      onClick={onNavigate}
+      prefetch
+      onClick={() => onNavigate?.(item.href)}
       aria-current={active ? "page" : undefined}
       className={`flex items-center justify-between gap-2 ${padClass} border-b border-white/10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blue ${
         active
@@ -142,6 +143,10 @@ function SidebarLeaf({
       {item.sampleBadge ? (
         <span className="rounded px-1.5 py-0.5 text-[10px] font-medium bg-white/10 text-white/80 border border-white/20 shrink-0">
           Sample
+        </span>
+      ) : item.soonBadge || item.href.includes("/module/") ? (
+        <span className="rounded px-1.5 py-0.5 text-[10px] font-medium bg-white/10 text-white/75 border border-white/20 shrink-0">
+          Soon
         </span>
       ) : null}
     </Link>
@@ -159,7 +164,7 @@ function SidebarGroup({
   pathname: string;
   isOpen: boolean;
   onToggle: () => void;
-  onNavigate?: () => void;
+  onNavigate?: (href: string) => void;
 }) {
   const panelId = useId();
   const hasActiveChild = group.items.some((leaf) => isPortalLeafActive(leaf, pathname));
@@ -212,7 +217,7 @@ function SidebarContent({
   homeHref,
   navItems,
   pathname,
-  openGroups,
+  openGroupId,
   onToggleGroup,
   onNavigate,
   onCloseMobile
@@ -223,15 +228,15 @@ function SidebarContent({
   homeHref: string;
   navItems: PortalNavItem[];
   pathname: string;
-  openGroups: Record<string, boolean>;
+  openGroupId: string | null;
   onToggleGroup: (groupId: string) => void;
-  onNavigate?: () => void;
+  onNavigate?: (href: string) => void;
   onCloseMobile?: () => void;
 }) {
   return (
     <>
       <div className="bg-white px-4 h-16 flex items-center justify-between gap-2 border-b border-line shrink-0">
-        <Logo size="sm" href={homeHref} onClick={onNavigate} />
+        <Logo size="sm" href={homeHref} onClick={() => onNavigate?.(homeHref)} />
         {onCloseMobile ? (
           <button
             type="button"
@@ -247,8 +252,7 @@ function SidebarContent({
       <nav aria-label={`${portalName} navigation`} className="flex-1 overflow-y-auto">
         {navItems.map((item) => {
           if (item.kind === "group") {
-            const hasActiveChild = item.items.some((leaf) => isPortalLeafActive(leaf, pathname));
-            const isOpen = openGroups[item.id] ?? (Boolean(item.defaultOpen) || hasActiveChild);
+            const isOpen = openGroupId === item.id;
             return (
               <SidebarGroup
                 key={item.id}
@@ -280,6 +284,15 @@ function SidebarContent({
   );
 }
 
+function findActiveGroupId(navItems: PortalNavItem[], path: string): string | null {
+  for (const entry of navItems) {
+    if (entry.kind === "group" && entry.items.some((leaf) => isPortalLeafActive(leaf, path))) {
+      return entry.id;
+    }
+  }
+  return null;
+}
+
 export function PortalShell({
   portalName,
   roleLabel,
@@ -290,9 +303,21 @@ export function PortalShell({
   children
 }: PortalShellProps) {
   const pathname = usePathname();
+  const [prevPath, setPrevPath] = useState(pathname);
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+  const [openGroupId, setOpenGroupId] = useState<string | null>(() =>
+    findActiveGroupId(navItems, pathname)
+  );
+
+  if (prevPath !== pathname) {
+    setPrevPath(pathname);
+    setPendingHref(null);
+    setOpenGroupId(findActiveGroupId(navItems, pathname));
+  }
+
+  const effectivePath = pendingHref ?? pathname;
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -306,18 +331,15 @@ export function PortalShell({
   }, []);
 
   function toggleGroup(groupId: string) {
-    const group = navItems.find(
-      (entry): entry is PortalNavGroup => entry.kind === "group" && entry.id === groupId
-    );
-    const currentlyOpen =
-      openGroups[groupId] ??
-      (Boolean(group?.defaultOpen) ||
-        Boolean(group?.items.some((leaf) => isPortalLeafActive(leaf, pathname))));
+    setOpenGroupId((prev) => (prev === groupId ? null : groupId));
+  }
 
-    setOpenGroups((prev) => ({
-      ...prev,
-      [groupId]: !currentlyOpen
-    }));
+  function handleNavigate(href: string) {
+    setPendingHref(href);
+    const targetGroup = findActiveGroupId(navItems, href);
+    if (targetGroup) {
+      setOpenGroupId(targetGroup);
+    }
   }
 
   return (
@@ -330,9 +352,10 @@ export function PortalShell({
           email={email}
           homeHref={homeHref}
           navItems={navItems}
-          pathname={pathname}
-          openGroups={openGroups}
+          pathname={effectivePath}
+          openGroupId={openGroupId}
           onToggleGroup={toggleGroup}
+          onNavigate={handleNavigate}
         />
       </aside>
 
@@ -356,10 +379,13 @@ export function PortalShell({
               email={email}
               homeHref={homeHref}
               navItems={navItems}
-              pathname={pathname}
-              openGroups={openGroups}
+              pathname={effectivePath}
+              openGroupId={openGroupId}
               onToggleGroup={toggleGroup}
-              onNavigate={() => setMobileOpen(false)}
+              onNavigate={(href) => {
+                handleNavigate(href);
+                setMobileOpen(false);
+              }}
               onCloseMobile={() => setMobileOpen(false)}
             />
           </aside>

@@ -27,6 +27,7 @@ describe("Supabase SQL Migrations & RLS Policies Verification", () => {
     expect(files).toContain("0021_audit_clear_unverified_sources_and_hours.sql");
     expect(files).toContain("0022_supplier_applications.sql");
     expect(files).toContain("0023_grant_update_supplier_applications.sql");
+    expect(files).toContain("0024_supplier_rooms.sql");
   });
 
   it("verifies 0022_supplier_applications enables RLS for applicants and admins", () => {

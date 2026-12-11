@@ -1,7 +1,9 @@
 "use client";
 
-import React, { useState, Suspense } from "react";
+import React, { useEffect, useState, Suspense } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { Eye, EyeOff } from "lucide-react";
 import { createSupabaseBrowserClient } from "@letgetgo/db";
 import { BrandHeader, Button, Input, ValidationError } from "@letgetgo/ui";
 
@@ -17,18 +19,35 @@ function LoginForm() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(initialError);
 
-  async function handleLogin(e: React.FormEvent) {
-    e.preventDefault();
+  const [forgotMode, setForgotMode] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotLoading, setForgotLoading] = useState(false);
+  const [forgotNotice, setForgotNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    const id = setTimeout(() => {
+      setEmail("");
+      setPassword("");
+    }, 0);
+    return () => clearTimeout(id);
+  }, []);
+
+  async function handleLogin() {
     setError(null);
+    if (!email.trim() || !password) {
+      setError("Enter both operational email and password.");
+      return;
+    }
     setLoading(true);
 
     try {
       const supabase = createSupabaseBrowserClient();
       const { data, error: signInError } = await supabase.auth.signInWithPassword({
-        email,
+        email: email.trim(),
         password
       });
 
@@ -53,20 +72,6 @@ function LoginForm() {
           return;
         }
 
-        const roleRes = await fetch("/api/auth/portal-role", { cache: "no-store" });
-        const roleJson = roleRes.ok
-          ? ((await roleRes.json()) as { role?: string | null })
-          : { role: null };
-
-        if (roleJson.role === "supplier") {
-          const safeDestination = redirectedFrom.startsWith("/supplier")
-            ? redirectedFrom
-            : "/supplier";
-          router.push(safeDestination);
-          router.refresh();
-          return;
-        }
-
         await supabase.auth.signOut();
         setError("Your account does not have admin or editor access. Sign in with an admin account.");
         setLoading(false);
@@ -77,8 +82,91 @@ function LoginForm() {
     }
   }
 
+  async function handleForgotPassword() {
+    setForgotNotice(null);
+    const targetEmail = forgotEmail.trim();
+    if (!targetEmail) {
+      setForgotNotice("If the email exists, a link was sent.");
+      return;
+    }
+    setForgotLoading(true);
+    try {
+      const supabase = createSupabaseBrowserClient();
+      await supabase.auth.resetPasswordForEmail(targetEmail, {
+        redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`
+      });
+    } catch {
+      // Always show neutral message
+    } finally {
+      setForgotLoading(false);
+      setForgotNotice("If the email exists, a link was sent.");
+    }
+  }
+
+  if (forgotMode) {
+    return (
+      <div role="group" aria-label="Reset admin password" className="space-y-5">
+        {forgotNotice && (
+          <div role="status" className="border border-line bg-ground p-3.5 text-xs text-navy">
+            {forgotNotice}
+          </div>
+        )}
+
+        <div>
+          <label
+            className="block text-xs uppercase tracking-wider text-ink/80 font-medium mb-1.5"
+            htmlFor="admin-reset-email"
+          >
+            Operational Email
+          </label>
+          <Input
+            id="admin-reset-email"
+            name="admin-reset-op-id"
+            type="email"
+            autoComplete="off"
+            placeholder="ops@letgetgo.com"
+            value={forgotEmail}
+            onChange={(e) => setForgotEmail(e.target.value)}
+            disabled={forgotLoading}
+          />
+        </div>
+
+        <Button
+          type="button"
+          variant="primary"
+          className="w-full justify-center bg-navy hover:bg-navy/90 text-white"
+          disabled={forgotLoading}
+          onClick={handleForgotPassword}
+        >
+          {forgotLoading ? "Sending reset link..." : "Send password reset link"}
+        </Button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setForgotMode(false);
+            setForgotNotice(null);
+          }}
+          className="w-full text-center text-xs text-navy font-medium hover:underline"
+        >
+          Back to Admin Sign In
+        </button>
+      </div>
+    );
+  }
+
   return (
-    <form onSubmit={handleLogin} className="space-y-6">
+    <div
+      role="group"
+      aria-label="Admin credentials"
+      className="space-y-5"
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && !loading) {
+          e.preventDefault();
+          void handleLogin();
+        }
+      }}
+    >
       {error && <ValidationError message={error} />}
 
       <div>
@@ -87,8 +175,9 @@ function LoginForm() {
         </label>
         <Input
           id="admin-email"
+          name="admin-op-id"
           type="email"
-          required
+          autoComplete="off"
           placeholder="ops@letgetgo.com"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -97,33 +186,70 @@ function LoginForm() {
       </div>
 
       <div>
-        <label className="block text-xs uppercase tracking-wider text-ink/80 font-medium mb-1.5" htmlFor="admin-password">
-          Password
-        </label>
-        <Input
-          id="admin-password"
-          type="password"
-          required
-          placeholder="••••••••••••"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          disabled={loading}
-        />
+        <div className="flex items-center justify-between mb-1.5">
+          <label className="block text-xs uppercase tracking-wider text-ink/80 font-medium" htmlFor="admin-password">
+            Password
+          </label>
+          <button
+            type="button"
+            onClick={() => {
+              setForgotEmail(email);
+              setForgotMode(true);
+            }}
+            className="text-xs text-navy hover:underline font-medium"
+          >
+            Forgot password?
+          </button>
+        </div>
+        <div className="relative">
+          <Input
+            id="admin-password"
+            name="admin-secret-key"
+            type={showPassword ? "text" : "password"}
+            autoComplete="new-password"
+            placeholder="••••••••••••"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            disabled={loading}
+            className="pr-10"
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((prev) => !prev)}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-ink p-1"
+          >
+            {showPassword ? (
+              <EyeOff className="w-4 h-4" aria-hidden="true" />
+            ) : (
+              <Eye className="w-4 h-4" aria-hidden="true" />
+            )}
+          </button>
+        </div>
       </div>
 
       <Button
-        type="submit"
+        type="button"
         variant="primary"
         className="w-full justify-center bg-navy hover:bg-navy/90 text-white"
         disabled={loading}
+        onClick={handleLogin}
       >
         {loading ? "Authenticating..." : "Sign in to Admin"}
       </Button>
 
-      <p className="text-xs text-muted text-center pt-2">
-        Role-based access enforced. Authorized administrators, editors, and suppliers only.
-      </p>
-    </form>
+      <div className="pt-3 border-t border-line flex flex-wrap items-center justify-between gap-2 text-xs">
+        <Link href="/" className="text-muted hover:text-navy hover:underline">
+          Back to website
+        </Link>
+        <Link href="/sign-in" className="text-muted hover:text-navy hover:underline">
+          Sign in as a traveller
+        </Link>
+        <Link href="/supplier/login" className="text-navy font-medium hover:underline">
+          Supplier login
+        </Link>
+      </div>
+    </div>
   );
 }
 
@@ -131,32 +257,32 @@ export default function AdminLoginPage() {
   return (
     <div className="min-h-screen bg-ground flex flex-col justify-between">
       <BrandHeader
-        title="LetGetGo Admin"
-        subtitle="Internal workspace for Kerala destinations, content, transfers, and user administration."
+        title="LetGetGo Operations"
+        subtitle="Authorized personnel portal for catalogue, locations, transfers, and moderation."
       />
 
       <main className="flex-1 max-w-md mx-auto w-full px-6 py-16 flex flex-col justify-center">
-        <div className="bg-white border border-line rounded-xl p-6 sm:p-8">
-          <div className="mb-6">
-            <span className="text-xs uppercase tracking-widest text-mid-blue font-semibold mb-2 block">
+        <div className="bg-white border border-line p-8 sm:p-10 shadow-xs">
+          <div className="mb-8">
+            <span className="text-xs uppercase tracking-wider text-navy font-semibold block mb-1">
               Internal Portal
             </span>
-            <h1 className="font-display text-2xl sm:text-3xl text-navy font-semibold mb-2">
+            <h1 className="font-display text-2xl font-bold text-navy">
               Admin Sign In
             </h1>
-            <p className="font-body text-sm text-muted">
-              Sign in with your Supabase email and password. Authorized admins and editors only.
+            <p className="text-xs text-muted mt-1">
+              Sign in with your assigned operational credentials.
             </p>
           </div>
 
-          <Suspense fallback={<div className="py-8 text-center text-sm text-muted">Loading portal...</div>}>
+          <Suspense fallback={<div className="text-sm text-muted py-4">Loading portal...</div>}>
             <LoginForm />
           </Suspense>
         </div>
       </main>
 
-      <footer className="py-6 px-6 border-t border-line bg-white text-xs text-muted text-center">
-        &copy; {new Date().getFullYear()} LetGetGo Kerala. Internal Admin Portal.
+      <footer className="py-6 text-center text-xs text-muted border-t border-line bg-white">
+        &copy; {new Date().getFullYear()} LetGetGo Kerala. Strictly internal use only.
       </footer>
     </div>
   );
