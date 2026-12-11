@@ -11,8 +11,9 @@ function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectedFrom = searchParams.get("redirectedFrom") || "/admin";
+  const safeDestination = redirectedFrom.startsWith("/admin") ? redirectedFrom : "/admin";
   const urlError = searchParams.get("error");
-  const initialError =
+  const urlErrorMessage =
     urlError === "wrong_role"
       ? "Your account does not have admin or editor access. Sign in with an admin account."
       : null;
@@ -21,12 +22,16 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(initialError);
+  const [error, setError] = useState<string | null>(null);
 
   const [forgotMode, setForgotMode] = useState(false);
   const [forgotEmail, setForgotEmail] = useState("");
   const [forgotLoading, setForgotLoading] = useState(false);
   const [forgotNotice, setForgotNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    router.prefetch(safeDestination);
+  }, [router, safeDestination]);
 
   useEffect(() => {
     const id = setTimeout(() => {
@@ -35,6 +40,12 @@ function LoginForm() {
     }, 0);
     return () => clearTimeout(id);
   }, []);
+
+  useEffect(() => {
+    if (!urlError) return;
+    const id = setTimeout(() => setLoading(false), 0);
+    return () => clearTimeout(id);
+  }, [urlError]);
 
   async function handleLogin() {
     setError(null);
@@ -58,22 +69,8 @@ function LoginForm() {
       }
 
       if (data.user) {
-        const { data: adminRole, error: roleError } = await supabase.rpc("get_my_admin_role");
-
-        if (!roleError && (adminRole === "admin" || adminRole === "editor")) {
-          const safeDestination =
-            redirectedFrom.startsWith("/supplier") ||
-            (adminRole === "editor" && redirectedFrom.startsWith("/admin/users"))
-              ? "/admin"
-              : redirectedFrom;
-
-          router.push(safeDestination);
-          router.refresh();
-          return;
-        }
-
-        await supabase.auth.signOut();
-        setError("Your account does not have admin or editor access. Sign in with an admin account.");
+        router.push(safeDestination);
+      } else {
         setLoading(false);
       }
     } catch (err: unknown) {
@@ -167,7 +164,9 @@ function LoginForm() {
         }
       }}
     >
-      {error && <ValidationError message={error} />}
+      {(error || urlErrorMessage) && (
+        <ValidationError message={error || urlErrorMessage || ""} />
+      )}
 
       <div>
         <label className="block text-xs uppercase tracking-wider text-ink/80 font-medium mb-1.5" htmlFor="admin-email">
@@ -235,7 +234,7 @@ function LoginForm() {
         disabled={loading}
         onClick={handleLogin}
       >
-        {loading ? "Authenticating..." : "Sign in to Admin"}
+        {loading ? "Signing in..." : "Sign in to Admin"}
       </Button>
 
       <div className="pt-3 border-t border-line flex flex-wrap items-center justify-between gap-2 text-xs">

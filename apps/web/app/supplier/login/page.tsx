@@ -11,8 +11,9 @@ function SupplierLoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectedFrom = searchParams.get("redirectedFrom") || "/supplier";
+  const safeDestination = redirectedFrom.startsWith("/supplier") ? redirectedFrom : "/supplier";
   const urlError = searchParams.get("error");
-  const initialError =
+  const urlErrorMessage =
     urlError === "pending"
       ? "Your request is pending."
       : urlError === "wrong_role"
@@ -23,12 +24,16 @@ function SupplierLoginForm() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(initialError);
+  const [error, setError] = useState<string | null>(null);
 
   const [forgotMode, setForgotMode] = useState(false);
   const [forgotEmail, setForgotEmail] = useState("");
   const [forgotLoading, setForgotLoading] = useState(false);
   const [forgotNotice, setForgotNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    router.prefetch(safeDestination);
+  }, [router, safeDestination]);
 
   useEffect(() => {
     const id = setTimeout(() => {
@@ -37,6 +42,12 @@ function SupplierLoginForm() {
     }, 0);
     return () => clearTimeout(id);
   }, []);
+
+  useEffect(() => {
+    if (!urlError) return;
+    const id = setTimeout(() => setLoading(false), 0);
+    return () => clearTimeout(id);
+  }, [urlError]);
 
   async function handleLogin() {
     setError(null);
@@ -60,26 +71,8 @@ function SupplierLoginForm() {
       }
 
       if (data.user) {
-        const roleRes = await fetch("/api/auth/portal-role", { cache: "no-store" });
-        const roleJson = roleRes.ok
-          ? ((await roleRes.json()) as { role?: string | null; pendingApplication?: boolean })
-          : { role: null, pendingApplication: false };
-
-        if (roleJson.role === "supplier") {
-          const safeDestination = redirectedFrom.startsWith("/supplier")
-            ? redirectedFrom
-            : "/supplier";
-          router.push(safeDestination);
-          router.refresh();
-          return;
-        }
-
-        await supabase.auth.signOut();
-        setError(
-          roleJson.pendingApplication
-            ? "Your request is pending."
-            : "Only active supplier accounts may sign in to the Supplier Portal."
-        );
+        router.push(safeDestination);
+      } else {
         setLoading(false);
       }
     } catch (err: unknown) {
@@ -173,7 +166,9 @@ function SupplierLoginForm() {
         }
       }}
     >
-      {error && <ValidationError message={error} />}
+      {(error || urlErrorMessage) && (
+        <ValidationError message={error || urlErrorMessage || ""} />
+      )}
 
       <div>
         <label className="block text-xs uppercase tracking-wider text-ink/80 font-medium mb-1.5" htmlFor="supplier-email">
@@ -241,7 +236,7 @@ function SupplierLoginForm() {
         disabled={loading}
         onClick={handleLogin}
       >
-        {loading ? "Authenticating..." : "Sign in to Supplier Portal"}
+        {loading ? "Signing in..." : "Sign in to Supplier Portal"}
       </Button>
 
       <div className="pt-3 border-t border-line flex flex-wrap items-center justify-between gap-2 text-xs">
