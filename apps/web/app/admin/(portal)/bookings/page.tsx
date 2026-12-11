@@ -1,5 +1,6 @@
 import { requireFullAdmin } from "../../../../lib/auth";
 import { getSupabaseServiceClient } from "../../../../lib/supabase-admin";
+import { AdminBookingsClient, type AdminBookingRowView } from "./bookings-client";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,15 @@ export default async function AdminBookingsPage() {
     .order("created_at", { ascending: false })
     .limit(50);
 
-  const rows = data ?? [];
+  const rows: AdminBookingRowView[] = (data ?? []).map((b) => ({
+    id: b.id,
+    bookingReference: b.booking_reference,
+    routeLabel: `${b.pickup_address} → ${b.dropoff_address}`,
+    status: b.status,
+    paymentStatus: b.payment_status,
+    totalAmountPaise: b.total_amount_paise ?? 0,
+    createdAtLabel: formatIst(b.created_at)
+  }));
 
   return (
     <div className="bg-white border border-line p-5 space-y-4">
@@ -45,40 +54,7 @@ export default async function AdminBookingsPage() {
       ) : rows.length === 0 ? (
         <p className="text-sm text-muted py-4">No bookings recorded in the database yet.</p>
       ) : (
-        <div className="overflow-x-auto border border-line">
-          <table className="w-full text-left border-collapse text-sm">
-            <thead>
-              <tr className="bg-ground border-b border-line text-xs uppercase tracking-wide text-muted">
-                <th className="py-2.5 px-3 font-semibold">Reference</th>
-                <th className="py-2.5 px-3 font-semibold">Route</th>
-                <th className="py-2.5 px-3 font-semibold">Status</th>
-                <th className="py-2.5 px-3 font-semibold">Total (INR)</th>
-                <th className="py-2.5 px-3 font-semibold">Created (IST)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((b) => (
-                <tr key={b.id} className="border-b border-line last:border-b-0">
-                  <td className="py-2.5 px-3 font-mono text-xs text-navy font-semibold">
-                    {b.booking_reference}
-                  </td>
-                  <td className="py-2.5 px-3 text-xs text-muted">
-                    {b.pickup_address} &rarr; {b.dropoff_address}
-                  </td>
-                  <td className="py-2.5 px-3 text-xs font-medium text-ink">
-                    {b.status} ({b.payment_status})
-                  </td>
-                  <td className="py-2.5 px-3 text-xs font-semibold tabular-nums">
-                    ₹ {Math.round((b.total_amount_paise ?? 0) / 100).toLocaleString("en-IN")}
-                  </td>
-                  <td className="py-2.5 px-3 text-xs text-muted whitespace-nowrap">
-                    {formatIst(b.created_at)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <AdminBookingsClient rows={rows} />
       )}
     </div>
   );

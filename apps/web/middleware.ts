@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { createSupabaseMiddlewareClient, createSupabaseServiceClient } from "@letgetgo/db";
+import { createSupabaseMiddlewareClient } from "@letgetgo/db";
 
 const PUBLIC_ROUTES_SKIP_REFRESH = [
   "/sign-in",
@@ -76,72 +76,14 @@ export async function middleware(request: NextRequest) {
   );
 
   if ((isAdminPath || isSupplierPath) && !isPortalPublicAuthPath) {
-    const {
-      data: { user },
-      error: userErr
-    } = await supabase.auth.getUser();
+    // Verify session locally from JWT claims (zero Auth server or DB role queries in middleware)
+    const { data: claimsData, error: claimsErr } = await supabase.auth.getClaims();
 
-    if (userErr || !user) {
+    if (claimsErr || !claimsData?.claims?.sub) {
       const redirectUrl = request.nextUrl.clone();
       redirectUrl.pathname = isSupplierPath ? "/supplier/login" : "/admin/login";
       redirectUrl.searchParams.set("redirectedFrom", pathname);
       return NextResponse.redirect(redirectUrl);
-    }
-
-    if (isAdminPath) {
-      const { data: portalRole, error: roleError } = await supabase.rpc("get_my_admin_role");
-      const hasAdminAccess =
-        !roleError && (portalRole === "admin" || portalRole === "editor");
-      const editorRestricted =
-        portalRole === "editor" && pathname.startsWith("/admin/users");
-
-      if (!hasAdminAccess || editorRestricted) {
-        const redirectUrl = request.nextUrl.clone();
-        redirectUrl.pathname = "/admin/login";
-        redirectUrl.searchParams.set("error", "wrong_role");
-        return NextResponse.redirect(redirectUrl);
-      }
-    }
-
-    if (isSupplierPath) {
-      const service = createSupabaseServiceClient();
-      const [profileRes, roleRes] = await Promise.all([
-        service
-          .from("profiles")
-          .select("is_disabled")
-          .eq("user_id", user.id)
-          .maybeSingle(),
-        service
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", user.id)
-          .eq("role", "supplier")
-          .maybeSingle()
-      ]);
-
-      const isSupplier =
-        !profileRes.error &&
-        !roleRes.error &&
-        profileRes.data?.is_disabled !== true &&
-        roleRes.data?.role === "supplier";
-
-      if (!isSupplier) {
-        const { data: appRow } = await service
-          .from("supplier_applications")
-          .select("status")
-          .eq("user_id", user.id)
-          .order("created_at", { ascending: false })
-          .limit(1)
-          .maybeSingle();
-
-        const redirectUrl = request.nextUrl.clone();
-        redirectUrl.pathname = "/supplier/login";
-        redirectUrl.searchParams.set(
-          "error",
-          appRow?.status === "pending" ? "pending" : "wrong_role"
-        );
-        return NextResponse.redirect(redirectUrl);
-      }
     }
 
     return response;

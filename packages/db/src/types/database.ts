@@ -1423,6 +1423,39 @@ export interface Database {
         };
         Relationships: [];
       };
+      supplier_rooms: {
+        Row: {
+          id: string;
+          listing_id: string;
+          name: string;
+          price_paise: number;
+          capacity: number;
+          count: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          listing_id: string;
+          name: string;
+          price_paise: number;
+          capacity?: number;
+          count?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          listing_id?: string;
+          name?: string;
+          price_paise?: number;
+          capacity?: number;
+          count?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       supplier_listings: {
         Row: {
           id: string;

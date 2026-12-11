@@ -371,12 +371,6 @@ function SignInContent() {
           >
             Login as Supplier
           </Link>
-          <Link
-            href="/supplier/apply"
-            className="inline-flex items-center px-3 py-1.5 rounded-full border border-navy/20 bg-white text-[11px] font-semibold text-navy hover:bg-ground transition-colors"
-          >
-            Become a supplier
-          </Link>
         </div>
       </div>
     </div>

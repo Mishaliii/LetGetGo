@@ -30,6 +30,7 @@ export interface PortalNavLeaf {
   label: string;
   href: string;
   sampleBadge?: boolean;
+  soonBadge?: boolean;
   icon: PortalIconName;
   adminOnly?: boolean;
 }
@@ -68,7 +69,8 @@ export function getAdminNavItems(role: "admin" | "editor"): PortalNavItem[] {
           {
             id: "subdealer-reg",
             label: "Sub Dealer Registration",
-            href: "/admin/users?tab=suppliers",
+            href: "/admin/module/sub-dealer-registration",
+            soonBadge: true,
             icon: "users" as const,
             adminOnly: true
           }
@@ -289,8 +291,8 @@ export function getSupplierNavItems(): PortalNavItem[] {
       defaultOpen: true,
       items: [
         { id: "supplier-manage-hotels", label: "Manage Hotels", href: "/supplier/hotels", icon: "stays" },
-        { id: "supplier-manage-rooms", label: "Manage Rooms", href: "/supplier/module/manage-rooms", icon: "stays" },
-        { id: "supplier-add-room", label: "Add Room", href: "/supplier/module/add-room", icon: "stays" },
+        { id: "supplier-manage-rooms", label: "Manage Rooms", href: "/supplier/rooms", icon: "stays" },
+        { id: "supplier-add-room", label: "Add Room", href: "/supplier/rooms?add=1", icon: "stays" },
         { id: "supplier-hotel-extras", label: "Extras", href: "/supplier/module/hotel-extras", icon: "settings" }
       ]
     },
@@ -334,6 +336,9 @@ export function getSupplierNavItems(): PortalNavItem[] {
 
 export function isPortalLeafActive(item: PortalNavLeaf, pathname: string): boolean {
   const cleanHref = item.href.split("?")[0] || item.href;
+  if (item.id === "supplier-add-room") {
+    return false;
+  }
   if (item.id === "places") {
     return pathname.includes("/places");
   }

@@ -56,16 +56,24 @@ export default function SupplierApplyPage() {
 
       <main className="flex-1 max-w-lg mx-auto w-full px-6 py-12 flex flex-col justify-center">
         <div className="bg-white border border-line p-8 sm:p-10 shadow-xs space-y-6">
-          <div className="space-y-1">
-            <p className="text-xs uppercase tracking-wider text-navy font-semibold">
-              Supplier Application
-            </p>
-            <h1 className="font-display text-2xl font-bold text-navy">
-              Apply as a Partner
-            </h1>
-            <p className="text-xs text-muted">
-              Submit your business details. An admin will review and activate your supplier portal access.
-            </p>
+          <div className="flex items-start justify-between gap-3">
+            <div className="space-y-1">
+              <p className="text-xs uppercase tracking-wider text-navy font-semibold">
+                Supplier Application
+              </p>
+              <h1 className="font-display text-2xl font-bold text-navy">
+                Apply as a Partner
+              </h1>
+              <p className="text-xs text-muted">
+                Submit your business details. An admin will review and activate your supplier portal access.
+              </p>
+            </div>
+            <Link
+              href="/supplier/login"
+              className="shrink-0 inline-flex items-center px-3 py-1.5 border border-line bg-white text-xs font-medium text-ink hover:bg-ground"
+            >
+              Back
+            </Link>
           </div>
 
           {successMessage ? (
@@ -146,17 +154,24 @@ export default function SupplierApplyPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs uppercase tracking-wider text-ink/80 font-medium mb-1" htmlFor="apply-phone">
-                    Phone (E.164)
+                    Phone
                   </label>
-                  <Input
-                    id="apply-phone"
-                    type="tel"
-                    required
-                    placeholder="+919876543210"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    disabled={submitting}
-                  />
+                  <div className="flex items-stretch">
+                    <span className="inline-flex items-center px-3 border border-r-0 border-line bg-ground text-xs font-mono text-ink">
+                      +91
+                    </span>
+                    <Input
+                      id="apply-phone"
+                      type="tel"
+                      inputMode="numeric"
+                      maxLength={10}
+                      required
+                      placeholder="9876543210"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                      disabled={submitting}
+                    />
+                  </div>
                 </div>
 
                 <div>

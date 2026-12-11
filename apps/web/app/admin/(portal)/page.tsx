@@ -209,7 +209,7 @@ export default async function AdminDashboardPage() {
           <div>
             <h2 className="font-display text-lg font-semibold text-ink">Management Tools</h2>
             <p className="text-xs text-muted mt-2 leading-relaxed">
-              Quick links to active modules backed by Supabase. Unbuilt legacy sections remain greyed in the sidebar until their slice ships.
+              Quick links to active modules backed by Supabase. Sections marked Soon show an honest empty state until their database tables ship.
             </p>
           </div>
 

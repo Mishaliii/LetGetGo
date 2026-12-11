@@ -1,7 +1,11 @@
 "use server";
 
 import { createSupabaseServiceClient } from "@letgetgo/db";
-import { supplierApplicationSchema, type SupplierApplicationInput } from "../../../lib/validations/supplier-apply";
+import {
+  supplierApplicationSchema,
+  toIndianE164,
+  type SupplierApplicationInput
+} from "../../../lib/validations/supplier-apply";
 
 export interface SupplierApplyResult {
   ok: boolean;
@@ -18,6 +22,7 @@ export async function submitSupplierApplicationAction(
   }
 
   const { email, password, businessName, phone, type, location } = parsed.data;
+  const phoneE164 = toIndianE164(phone);
   const service = createSupabaseServiceClient();
 
   const { data: userRes, error: createErr } = await service.auth.admin.createUser({
@@ -41,7 +46,7 @@ export async function submitSupplierApplicationAction(
     .from("profiles")
     .update({
       display_name: businessName,
-      phone_e164: phone,
+      phone_e164: phoneE164,
       is_disabled: false
     })
     .eq("user_id", userId);
@@ -53,7 +58,7 @@ export async function submitSupplierApplicationAction(
   const { error: appErr } = await service.from("supplier_applications").insert({
     user_id: userId,
     business_name: businessName,
-    phone,
+    phone: phoneE164,
     type,
     location,
     status: "pending"

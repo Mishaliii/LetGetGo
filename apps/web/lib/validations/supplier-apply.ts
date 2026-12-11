@@ -14,7 +14,7 @@ export const supplierApplicationSchema = z.object({
   phone: z
     .string()
     .trim()
-    .regex(/^\+[1-9]\d{6,14}$/, "Phone number must be in E.164 format (e.g. +919876543210)."),
+    .regex(/^\d{10}$/, "Enter a 10-digit Indian mobile number."),
   type: z.enum(["hotel", "tour"], {
     message: "Select hotel or tour."
   }),
@@ -29,3 +29,8 @@ export const supplierApplicationSchema = z.object({
 });
 
 export type SupplierApplicationInput = z.infer<typeof supplierApplicationSchema>;
+
+export function toIndianE164(tenDigits: string): string {
+  const digits = tenDigits.trim().replace(/\D/g, "");
+  return `+91${digits}`;
+}

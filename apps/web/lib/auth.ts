@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient, createSupabaseServiceClient } from "@letgetgo/db";
@@ -9,7 +10,7 @@ export interface AdminAuthResult {
   role: string | null;
 }
 
-export async function getAdminServerClient() {
+export const getAdminServerClient = cache(async () => {
   const cookieStore = await cookies();
   return createSupabaseServerClient(
     {
@@ -27,7 +28,28 @@ export async function getAdminServerClient() {
       }
     }
   );
-}
+});
+
+const getCachedAuthUser = cache(async () => {
+  const supabase = await getAdminServerClient();
+  const {
+    data: { user },
+    error
+  } = await supabase.auth.getUser();
+  return error ? null : user;
+});
+
+const getCachedAuthAndAdminRole = cache(async () => {
+  const supabase = await getAdminServerClient();
+  const [user, roleRes] = await Promise.all([
+    getCachedAuthUser(),
+    supabase.rpc("get_my_admin_role")
+  ]);
+  return {
+    user,
+    portalRole: roleRes?.error ? null : (roleRes?.data ?? null)
+  };
+});
 
 export type AdminPortalRole = "admin" | "editor";
 
@@ -41,19 +63,9 @@ export interface AdminPortalUser {
  * Returns the signed-in portal user if they hold an active admin or editor role
  * and their account has not been disabled. Returns null otherwise.
  */
-export async function getAdminPortalUser(): Promise<AdminPortalUser | null> {
-  const supabase = await getAdminServerClient();
-  const {
-    data: { user },
-    error: authError
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
-    return null;
-  }
-
-  const { data: portalRole, error: roleError } = await supabase.rpc("get_my_admin_role");
-  if (roleError || (portalRole !== "admin" && portalRole !== "editor")) {
+export const getAdminPortalUser = cache(async (): Promise<AdminPortalUser | null> => {
+  const { user, portalRole } = await getCachedAuthAndAdminRole();
+  if (!user || (portalRole !== "admin" && portalRole !== "editor")) {
     return null;
   }
 
@@ -62,25 +74,20 @@ export async function getAdminPortalUser(): Promise<AdminPortalUser | null> {
     email: user.email ?? "",
     role: portalRole
   };
-}
+});
 
 /**
  * Requires either an active 'admin' or 'editor' portal role.
- * Redirects unauthenticated users to /login and non-admin/non-editor or disabled users to /unauthorized.
+ * Redirects unauthenticated users to /admin/login and wrong-role users to /admin/login?error=wrong_role.
  */
-export async function requireAdminPortalUser(): Promise<AdminPortalUser> {
-  const supabase = await getAdminServerClient();
-  const {
-    data: { user },
-    error: authError
-  } = await supabase.auth.getUser();
+export const requireAdminPortalUser = cache(async (): Promise<AdminPortalUser> => {
+  const { user, portalRole } = await getCachedAuthAndAdminRole();
 
-  if (authError || !user) {
+  if (!user) {
     redirect("/admin/login");
   }
 
-  const { data: portalRole, error: roleError } = await supabase.rpc("get_my_admin_role");
-  if (roleError || (portalRole !== "admin" && portalRole !== "editor")) {
+  if (portalRole !== "admin" && portalRole !== "editor") {
     redirect("/admin/login?error=wrong_role");
   }
 
@@ -89,7 +96,7 @@ export async function requireAdminPortalUser(): Promise<AdminPortalUser> {
     email: user.email ?? "",
     role: portalRole
   };
-}
+});
 
 /**
  * Strictly requires a full administrator role ('admin', 'ops_admin', or 'super_admin').
@@ -171,14 +178,9 @@ async function hasActiveSupplierRole(userId: string): Promise<boolean> {
  * Returns the signed-in portal user if they hold an active 'supplier' role.
  * Admins, editors, and customers return null here so supplier and admin portals stay isolated.
  */
-export async function getSupplierPortalUser(): Promise<SupplierPortalUser | null> {
-  const supabase = await getAdminServerClient();
-  const {
-    data: { user },
-    error: authError
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
+export const getSupplierPortalUser = cache(async (): Promise<SupplierPortalUser | null> => {
+  const user = await getCachedAuthUser();
+  if (!user) {
     return null;
   }
 
@@ -192,7 +194,7 @@ export async function getSupplierPortalUser(): Promise<SupplierPortalUser | null
     email: user.email ?? "",
     role: "supplier"
   };
-}
+});
 
 async function getLatestSupplierApplicationStatus(
   userId: string
@@ -218,14 +220,10 @@ async function getLatestSupplierApplicationStatus(
  * Redirects unauthenticated users to /supplier/login, pending applicants with error=pending,
  * and other wrong-role users with error=wrong_role.
  */
-export async function requireSupplierPortalUser(): Promise<SupplierPortalUser> {
-  const supabase = await getAdminServerClient();
-  const {
-    data: { user },
-    error: authError
-  } = await supabase.auth.getUser();
+export const requireSupplierPortalUser = cache(async (): Promise<SupplierPortalUser> => {
+  const user = await getCachedAuthUser();
 
-  if (authError || !user) {
+  if (!user) {
     redirect("/supplier/login");
   }
 
@@ -243,4 +241,4 @@ export async function requireSupplierPortalUser(): Promise<SupplierPortalUser> {
     email: user.email ?? "",
     role: "supplier"
   };
-}
+});

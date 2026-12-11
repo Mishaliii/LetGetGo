@@ -1,7 +1,5 @@
 import fs from "fs";
 import path from "path";
-import { pathToFileURL } from "url";
-import sharp from "sharp";
 import { test, expect, type Page } from "@playwright/test";
 import { createSupabaseServiceClient, type SupabaseClient, type Database } from "@letgetgo/db";
 
@@ -41,61 +39,6 @@ const SCREENSHOT_DIR = path.resolve(
   "C:/Users/muham/.gemini/antigravity/brain/cab4c9d5-6068-46eb-a1e2-cd38ef0eb1e8/screenshots"
 );
 
-const LEGACY_ADMIN_HTML = path.resolve(
-  __dirname,
-  "../../../legacy/letgetgoadmin/project.gtcsmartshop.com/admin/index.html"
-);
-const LEGACY_HOTEL_HTML = path.resolve(
-  __dirname,
-  "../../../legacy/letgetgoadmin/project.gtcsmartshop.com/admin/Hotel.html"
-);
-const LEGACY_SUPPLIER_HTML = path.resolve(
-  __dirname,
-  "../../../legacy/supplier/project.gtcsmartshop.com/supplier/index.html"
-);
-
-async function makeSideBySide(
-  page: Page,
-  legacyHtmlPath: string,
-  liveScreenshotPath: string,
-  outPath: string
-) {
-  if (!fs.existsSync(legacyHtmlPath) || !fs.existsSync(liveScreenshotPath)) return;
-  const legacyPage = await page.context().newPage();
-  await legacyPage.setViewportSize({ width: 1440, height: 900 });
-  await legacyPage.goto(pathToFileURL(legacyHtmlPath).href);
-  await legacyPage.waitForLoadState("load");
-  const legacyBuf = await legacyPage.screenshot({ fullPage: false });
-  await legacyPage.close();
-
-  const liveBuf = fs.readFileSync(liveScreenshotPath);
-  const panelWidth = 720;
-  const panelHeight = 450;
-  const [leftImg, rightImg] = await Promise.all([
-    sharp(legacyBuf)
-      .resize(panelWidth, panelHeight, { fit: "cover", position: "top" })
-      .toBuffer(),
-    sharp(liveBuf)
-      .resize(panelWidth, panelHeight, { fit: "cover", position: "top" })
-      .toBuffer()
-  ]);
-
-  await sharp({
-    create: {
-      width: panelWidth * 2 + 16,
-      height: panelHeight,
-      channels: 4,
-      background: { r: 232, g: 237, b: 243, alpha: 1 }
-    }
-  })
-    .composite([
-      { input: leftImg, left: 0, top: 0 },
-      { input: rightImg, left: panelWidth + 16, top: 0 }
-    ])
-    .png()
-    .toFile(outPath);
-}
-
 function projectSlug(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 }
@@ -104,7 +47,7 @@ async function signInViaForm(page: Page, email: string, password: string) {
   await page.goto("/admin/login");
   await expect(page.getByRole("heading", { name: "Admin Sign In" })).toBeVisible();
   await page.getByLabel("Operational Email").fill(email);
-  await page.getByLabel("Password").fill(password);
+  await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in to Admin" }).click();
 }
 
@@ -293,6 +236,7 @@ test.describe("Slice D10: Legacy Admin & Supplier Shell, Roles, RLS & Responsive
     await expect(page.getByRole("heading", { name: "Hi Editor!" })).toBeVisible();
     await openSidebarIfMobile(page);
     await expect(activeSidebar(page).getByRole("link", { name: "Login Registration" })).toHaveCount(0);
+    await activeSidebar(page).getByRole("button", { name: "LOCATIONS" }).click();
     await expect(activeSidebar(page).getByRole("link", { name: "Destinations", exact: true })).toBeVisible();
 
     const closeBtnEditor = page.getByRole("button", { name: "Close navigation menu" });
@@ -350,43 +294,19 @@ test.describe("Slice D10: Legacy Admin & Supplier Shell, Roles, RLS & Responsive
       await closeBtnAdmin.click();
     }
 
-    // Screenshots at 1440px, 768px, 360px
+    // Responsive checks at 1440px, 768px, 360px (1 screenshot here)
     await page.setViewportSize({ width: 1440, height: 900 });
     await assertNoHorizontalOverflow(page, `Admin Dashboard 1440px (${proj})`);
-    const liveAdmin1440Path = path.join(SCREENSHOT_DIR, `d10-admin-dashboard-1440px-${proj}.png`);
-    await page.screenshot({ path: liveAdmin1440Path, fullPage: true });
-
-    // Generate side-by-side comparisons once on Desktop Chrome
-    if (testInfo.project.name === "Desktop Chrome") {
-      await makeSideBySide(
-        page,
-        LEGACY_ADMIN_HTML,
-        liveAdmin1440Path,
-        path.join(SCREENSHOT_DIR, "d14-admin-dashboard-side-by-side.png")
-      );
-    }
 
     await page.setViewportSize({ width: 768, height: 1024 });
     await assertNoHorizontalOverflow(page, `Admin Dashboard 768px (${proj})`);
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, `d10-admin-dashboard-768px-${proj}.png`),
-      fullPage: true
-    });
 
     await page.setViewportSize({ width: 360, height: 800 });
     await assertNoHorizontalOverflow(page, `Admin Dashboard 360px (${proj})`);
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, `d10-admin-dashboard-360px-${proj}.png`),
-      fullPage: true
-    });
 
     // Verify phone drawer opens cleanly at 360px
     await openSidebarIfMobile(page);
     await expect(page.getByRole("dialog")).toBeVisible();
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, `d10-admin-drawer-360px-${proj}.png`),
-      fullPage: false
-    });
     await page.getByRole("button", { name: "Close navigation menu" }).click();
 
     await page.setViewportSize(
@@ -395,27 +315,18 @@ test.describe("Slice D10: Legacy Admin & Supplier Shell, Roles, RLS & Responsive
         : { width: 393, height: 851 }
     );
 
-    // Visit Hotels Management list page and capture Desktop side-by-side
+    // Visit Hotels Management list page and verify single-group accordion
     await openSidebarIfMobile(page);
     await activeSidebar(page).getByRole("button", { name: "HOTEL" }).click();
     await activeSidebar(page).getByRole("link", { name: "Hotels", exact: true }).click();
     await expect(page).toHaveURL(/\/admin\/hotels$/);
     await expect(page.getByRole("heading", { name: "Hotels Management" })).toBeVisible();
-    if (testInfo.project.name === "Desktop Chrome") {
-      const liveHotelsPath = path.join(SCREENSHOT_DIR, "d14-admin-hotels-1440px.png");
-      await page.setViewportSize({ width: 1440, height: 900 });
-      await page.screenshot({ path: liveHotelsPath, fullPage: true });
-      await makeSideBySide(
-        page,
-        LEGACY_HOTEL_HTML,
-        liveHotelsPath,
-        path.join(SCREENSHOT_DIR, "d14-admin-hotels-side-by-side.png")
-      );
-    }
 
     // Keyboard accessibility check on sidebar link under GENERAL -> Login Registration
     await openSidebarIfMobile(page);
     await activeSidebar(page).getByRole("button", { name: "GENERAL" }).click();
+    // Accordion: opening GENERAL closes HOTEL
+    await expect(activeSidebar(page).getByRole("button", { name: "HOTEL" })).toHaveAttribute("aria-expanded", "false");
     const usersLink = activeSidebar(page).getByRole("link", { name: "Login Registration", exact: true });
     await usersLink.focus();
     await expect(usersLink).toBeFocused();
@@ -480,15 +391,8 @@ test.describe("Slice D10: Legacy Admin & Supplier Shell, Roles, RLS & Responsive
     // 1. Supplier A signs in via /supplier/login -> routed to /supplier
     await page.goto("/supplier/login");
     await expect(page.getByRole("heading", { name: "Supplier Sign In" })).toBeVisible();
-    if (testInfo.project.name === "Desktop Chrome") {
-      await page.setViewportSize({ width: 1440, height: 900 });
-      await page.screenshot({
-        path: path.join(SCREENSHOT_DIR, "d14-supplier-login-1440px.png"),
-        fullPage: false
-      });
-    }
     await page.getByLabel("Supplier Email").fill(supplierAEmail);
-    await page.getByLabel("Password").fill(password);
+    await page.getByLabel("Password", { exact: true }).fill(password);
     await page.getByRole("button", { name: "Sign in to Supplier Portal" }).click();
     await expect(page).toHaveURL(/\/supplier$/, { timeout: 15_000 });
     await expect(page.getByRole("heading", { name: "Hi Supplier!" })).toBeVisible();
@@ -500,6 +404,7 @@ test.describe("Slice D10: Legacy Admin & Supplier Shell, Roles, RLS & Responsive
     await openSidebarIfMobile(page);
     const sidebarSup = activeSidebar(page);
     await expect(sidebarSup.getByText("Coming soon")).toHaveCount(0);
+    await sidebarSup.getByRole("button", { name: "HOTELS" }).click();
     await expect(sidebarSup.getByRole("link", { name: "Manage Hotels" })).toBeVisible();
     await expect(sidebarSup.getByRole("link", { name: "BOOKINGS" })).toBeVisible();
     await expect(sidebarSup.getByRole("link", { name: "WIDGETS" })).toBeVisible();
@@ -508,36 +413,15 @@ test.describe("Slice D10: Legacy Admin & Supplier Shell, Roles, RLS & Responsive
       await closeSupMenu.click();
     }
 
-    // Supplier screenshots at 1440, 768, 360 + Desktop side-by-side
+    // Supplier responsive overflow checks at 1440, 768, 360
     await page.setViewportSize({ width: 1440, height: 900 });
     await assertNoHorizontalOverflow(page, `Supplier Dashboard 1440px (${proj})`);
-    const liveSup1440Path = path.join(SCREENSHOT_DIR, `d10-supplier-dashboard-1440px-${proj}.png`);
-    await page.screenshot({
-      path: liveSup1440Path,
-      fullPage: true
-    });
-    if (testInfo.project.name === "Desktop Chrome") {
-      await makeSideBySide(
-        page,
-        LEGACY_SUPPLIER_HTML,
-        liveSup1440Path,
-        path.join(SCREENSHOT_DIR, "d14-supplier-dashboard-side-by-side.png")
-      );
-    }
 
     await page.setViewportSize({ width: 768, height: 1024 });
     await assertNoHorizontalOverflow(page, `Supplier Dashboard 768px (${proj})`);
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, `d10-supplier-dashboard-768px-${proj}.png`),
-      fullPage: true
-    });
 
     await page.setViewportSize({ width: 360, height: 800 });
     await assertNoHorizontalOverflow(page, `Supplier Dashboard 360px (${proj})`);
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, `d10-supplier-dashboard-360px-${proj}.png`),
-      fullPage: true
-    });
 
     // Supplier cannot access /admin -> redirected to /admin/login?error=wrong_role
     await page.goto("/admin");
@@ -548,7 +432,7 @@ test.describe("Slice D10: Legacy Admin & Supplier Shell, Roles, RLS & Responsive
 
     // 2. Supplier B signs in -> sees only Supplier B's row (RLS isolation)
     await page.getByLabel("Supplier Email").fill(supplierBEmail);
-    await page.getByLabel("Password").fill(password);
+    await page.getByLabel("Password", { exact: true }).fill(password);
     await page.getByRole("button", { name: "Sign in to Supplier Portal" }).click();
     await expect(page).toHaveURL(/\/supplier$/, { timeout: 15_000 });
     await expect(page.getByTestId("supplier-listing-count")).toHaveText("1");
@@ -565,31 +449,53 @@ test.describe("Slice D10: Legacy Admin & Supplier Shell, Roles, RLS & Responsive
   test("public sign-in links, /supplier/apply pending state, and admin Supplier Requests approval", async ({
     page
   }, testInfo) => {
-    const proj = projectSlug(testInfo.project.name);
     const applicantEmail = `e2e-d15-apply-${Date.now()}-${Math.floor(Math.random() * 1000)}@letgetgo-e2e.local`;
     const applicantBusiness = `Munnar Cardamom Lodge ${Date.now()}`;
 
     try {
-      // 1. Public /sign-in displays Admin, Supplier, and Become a supplier links (no public chat on admin/supplier)
+      // 1. Public /sign-in displays Admin and Supplier links only (no Become a supplier)
       await page.goto("/sign-in");
       await expect(page.getByRole("link", { name: "Login as Admin" })).toHaveAttribute("href", "/admin/login");
       await expect(page.getByRole("link", { name: "Login as Supplier" })).toHaveAttribute("href", "/supplier/login");
-      await expect(page.getByRole("link", { name: "Become a supplier" })).toHaveAttribute("href", "/supplier/apply");
+      await expect(page.getByRole("link", { name: "Become a supplier" })).toHaveCount(0);
+
+      // Verify Admin Login UX (show/hide password, Forgot password?, cross-links)
+      await page.getByRole("link", { name: "Login as Admin" }).click();
+      await expect(page).toHaveURL(/\/admin\/login/);
+      await expect(page.getByLabel("Operational Email")).toHaveValue("");
+      await expect(page.getByLabel("Password", { exact: true })).toHaveValue("");
+      await expect(page.getByRole("link", { name: "Back to website" })).toHaveAttribute("href", "/");
+      await expect(page.getByRole("link", { name: "Sign in as a traveller" })).toHaveAttribute("href", "/sign-in");
+      await page.getByRole("button", { name: "Show password" }).click();
+      await expect(page.getByLabel("Password", { exact: true })).toHaveAttribute("type", "text");
       if (testInfo.project.name === "Desktop Chrome") {
         await page.setViewportSize({ width: 1440, height: 900 });
         await page.screenshot({
-          path: path.join(SCREENSHOT_DIR, `d15-public-signin-${proj}.png`),
-          fullPage: true
+          path: path.join(SCREENSHOT_DIR, "d16-admin-login-1440px.png"),
+          fullPage: false
         });
       }
+      await page.getByRole("button", { name: "Forgot password?" }).click();
+      await page.getByRole("button", { name: "Send password reset link" }).click();
+      await expect(page.getByRole("status")).toContainText("If the email exists, a link was sent.");
+      await page.getByRole("button", { name: "Back to Admin Sign In" }).click();
 
-      // 2. Submit /supplier/apply
-      await page.getByRole("link", { name: "Become a supplier" }).click();
+      // 2. Supplier Login has Sign up as a supplier -> /supplier/apply (+91 10-digit phone & Back link)
+      await page.getByRole("link", { name: "Supplier login" }).click();
+      await expect(page).toHaveURL(/\/supplier\/login/);
+      if (testInfo.project.name === "Desktop Chrome") {
+        await page.screenshot({
+          path: path.join(SCREENSHOT_DIR, "d16-supplier-login-1440px.png"),
+          fullPage: false
+        });
+      }
+      await page.getByRole("link", { name: "Sign up as a supplier" }).click();
       await expect(page).toHaveURL(/\/supplier\/apply/);
+      await expect(page.getByRole("link", { name: "Back" })).toHaveAttribute("href", "/supplier/login");
       await page.getByLabel("Email").fill(applicantEmail);
-      await page.getByLabel("Password").fill(password);
+      await page.getByLabel("Password", { exact: true }).fill(password);
       await page.getByLabel("Business Name").fill(applicantBusiness);
-      await page.getByLabel("Phone (E.164)").fill("+919876543210");
+      await page.getByLabel("Phone").fill("9876543210");
       await page.getByLabel("Business Type").selectOption("hotel");
       await page.getByLabel("Location").fill("Munnar, Kerala");
       await page.locator("#apply-consent").check();
@@ -599,20 +505,13 @@ test.describe("Slice D10: Legacy Admin & Supplier Shell, Roles, RLS & Responsive
       // 3. Pending applicant trying /supplier/login sees "Your request is pending."
       await page.goto("/supplier/login");
       await page.getByLabel("Supplier Email").fill(applicantEmail);
-      await page.getByLabel("Password").fill(password);
+      await page.getByLabel("Password", { exact: true }).fill(password);
       await page.getByRole("button", { name: "Sign in to Supplier Portal" }).click();
       await expect(page.locator("p[role='alert']")).toContainText("Your request is pending.");
 
       // 4. Admin opens Supplier Requests and approves the request
       await signInViaForm(page, adminEmail, password);
       await expect(page).toHaveURL(/\/admin$/, { timeout: 15_000 });
-      if (testInfo.project.name === "Desktop Chrome") {
-        await page.setViewportSize({ width: 1440, height: 900 });
-        await page.screenshot({
-          path: path.join(SCREENSHOT_DIR, `d15-admin-dashboard-${proj}.png`),
-          fullPage: true
-        });
-      }
 
       await openSidebarIfMobile(page);
       await activeSidebar(page).getByRole("button", { name: "GENERAL" }).click();
@@ -620,31 +519,41 @@ test.describe("Slice D10: Legacy Admin & Supplier Shell, Roles, RLS & Responsive
       await expect(page).toHaveURL(/\/admin\/supplier-requests/);
       const appRow = page.locator("tr", { hasText: applicantBusiness });
       await expect(appRow).toBeVisible({ timeout: 10_000 });
-      if (testInfo.project.name === "Desktop Chrome") {
-        await page.screenshot({
-          path: path.join(SCREENSHOT_DIR, `d15-admin-supplier-requests-${proj}.png`),
-          fullPage: true
-        });
-      }
       await appRow.getByRole("button", { name: "Approve" }).click();
       await expect(page.getByRole("status")).toContainText("Supplier request approved.");
 
       await page.getByRole("button", { name: "Logout" }).click();
       await expect(page).toHaveURL(/\/admin\/login/);
 
-      // 5. Approved supplier logs in at /supplier/login -> lands on /supplier (zero public header/chat)
+      // 5. Approved supplier logs in at /supplier/login -> creates a hotel & room
       await page.goto("/supplier/login");
       await page.getByLabel("Supplier Email").fill(applicantEmail);
-      await page.getByLabel("Password").fill(password);
+      await page.getByLabel("Password", { exact: true }).fill(password);
       await page.getByRole("button", { name: "Sign in to Supplier Portal" }).click();
       await expect(page).toHaveURL(/\/supplier$/, { timeout: 15_000 });
       await expect(page.getByRole("heading", { name: "Hi Supplier!" })).toBeVisible();
       await expect(page.getByRole("button", { name: /Open Kerala Assistant/i })).toHaveCount(0);
+
+      await openSidebarIfMobile(page);
+      await activeSidebar(page).getByRole("button", { name: "HOTELS" }).click();
+      await activeSidebar(page).getByRole("link", { name: "Manage Hotels" }).click();
+      await expect(page).toHaveURL(/\/supplier\/hotels/);
+      await page.getByRole("button", { name: "Add" }).click();
+      await page.getByLabel("Title").fill(`${applicantBusiness} Stay`);
+      await page.getByRole("button", { name: "Save Listing" }).click();
+      await expect(page.getByText(`${applicantBusiness} Stay`)).toBeVisible({ timeout: 10_000 });
+
+      await openSidebarIfMobile(page);
+      await activeSidebar(page).getByRole("link", { name: "Manage Rooms" }).click();
+      await expect(page).toHaveURL(/\/supplier\/rooms/);
+      await page.getByRole("button", { name: "Add Room" }).click();
+      await page.getByLabel("Room Name").fill("Tea Valley Suite");
+      await page.getByRole("button", { name: "Save Room" }).click();
+      await expect(page.getByText("Tea Valley Suite")).toBeVisible({ timeout: 10_000 });
       if (testInfo.project.name === "Desktop Chrome") {
-        await page.setViewportSize({ width: 1440, height: 900 });
         await page.screenshot({
-          path: path.join(SCREENSHOT_DIR, `d15-supplier-dashboard-${proj}.png`),
-          fullPage: true
+          path: path.join(SCREENSHOT_DIR, "d16-supplier-rooms-1440px.png"),
+          fullPage: false
         });
       }
     } finally {
@@ -652,6 +561,7 @@ test.describe("Slice D10: Legacy Admin & Supplier Shell, Roles, RLS & Responsive
         const { data: usersList } = await serviceClient.auth.admin.listUsers({ page: 1, perPage: 500 });
         const found = usersList?.users?.find((u) => u.email === applicantEmail);
         if (found) {
+          await serviceClient.from("supplier_listings").delete().eq("supplier_user_id", found.id);
           await serviceClient.from("supplier_applications").delete().eq("user_id", found.id);
           await serviceClient.auth.admin.deleteUser(found.id);
         }
